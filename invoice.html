@@ -9,6 +9,14 @@
   .msg { max-width:640px; margin:60px auto; text-align:center; color:#8B6914; font-size:14px; }
   .print-btn { display:block; max-width:640px; margin:0 auto 14px; text-align:center; }
   .print-btn button, .print-btn a.pdf-btn { font-family:Georgia,serif; background:#8B6914; color:#fff; border:none; padding:10px 22px; border-radius:6px; cursor:pointer; font-size:13px; text-decoration:none; display:inline-block; margin-left:8px; }
+  .due { max-width:640px; margin:0 auto 14px; padding:16px; border:2px solid #b03a2e; border-radius:8px; background:#fff; text-align:center; color:#1A1208; box-sizing:border-box; }
+  .due h2 { margin:0 0 4px; font-size:20px; color:#b03a2e; }
+  .due .amt { font-size:24px; font-weight:700; margin:6px 0; }
+  .due img { width:100%; max-width:240px; }
+  .due .btn { display:flex; align-items:center; justify-content:center; min-height:48px; margin:10px auto 0; max-width:280px; border-radius:24px; background:#8B6914; color:#fff; text-decoration:none; }
+  .due .btn.wa { background:#1a7f43; }
+  .due summary { min-height:44px; line-height:44px; cursor:pointer; color:#8B6914; }
+  @media print { .due img, .due .btn, .due details { display:none; } }
   @media print { .print-btn { display:none; } body { background:#fff; margin:0; } }
 </style>
 </head>
@@ -56,7 +64,48 @@ function buildInvHTML(s) {
     return `<tr><td style="padding:6px 8px;">${i + 1}</td><td style="padding:6px 8px;">${esc(it.name)}${variant ? ' (' + esc(variant) + ')' : ''}<br><small style="color:#888">${esc(it.notes || '')}</small></td><td style="padding:6px 8px;text-align:right;">${sym}${fmt(mrp)}</td><td style="padding:6px 8px;text-align:right;">${sym}${fmt(salePrice)}</td><td style="padding:6px 8px;text-align:center;">${qty}</td><td style="padding:6px 8px;text-align:right;">${sym}${fmt(discount)}</td><td style="padding:6px 8px;text-align:right;font-weight:700;">${sym}${fmt(amount)}</td></tr>`;
   }).join('');
   const slogan = INV_SLOGANS[Math.floor(Math.random() * INV_SLOGANS.length)];
-  return `<div style="font-family:Georgia,serif;max-width:640px;margin:0 auto;"><div style="background:#E8D9B8;padding:16px 22px;border-radius:8px 8px 0 0;text-align:center;"><img src="logo.svg" alt="Meensha" style="height:72px;"></div><div style="background:#fdf9f2;padding:13px 20px;border:1px solid #e0d5c0;border-top:none;border-radius:0 0 8px 8px;"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:11px;font-size:13px;"><div><strong>Invoice:</strong> ${esc(s.inv)}<br><strong>Date:</strong> ${s.date}${s.delivery_mode === 'shipping' ? `<br><strong>Ship to:</strong> ${esc(s.shipping_address || '')}` : ''}</div><div style="text-align:right;"><strong>To:</strong> ${esc(s.customer?.name || '')}<br>${esc(s.customer?.wa || '')}</div></div><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="background:#1A1208;color:#C9A84C;"><th style="padding:6px 8px;text-align:left;">#</th><th style="padding:6px 8px;text-align:left;">Item</th><th style="padding:6px 8px;text-align:right;">MRP</th><th style="padding:6px 8px;text-align:right;">Sale</th><th style="padding:6px 8px;text-align:center;">Qty</th><th style="padding:6px 8px;text-align:right;">Disc</th><th style="padding:6px 8px;text-align:right;">Amount</th></tr></thead><tbody>${rows}</tbody></table><div style="margin-top:11px;text-align:right;font-size:12px;">${Number(s.overall_discount) > 0 ? `<div>Overall discount: -${sym}${fmt(s.overall_discount)}</div>` : ''}<div>Total: <strong style="font-size:15px;color:#8B6914;">${sym}${fmt(s.total)}</strong></div><div style="color:#27ae60;">Paid: ${sym}${fmt(s.paid)}</div>${s.balance > 0 ? `<div style="color:#e74c3c;">Balance: ${sym}${fmt(s.balance)}</div>` : '<div style="color:#27ae60;">✅ Fully Paid</div>'}</div>${s.notes ? `<div style="margin-top:9px;padding:7px;background:#fff;border-radius:5px;border:1px solid #e0d5c0;font-size:11px;color:#666;">${esc(s.notes)}</div>` : ''}<div style="margin-top:14px;padding-top:10px;border-top:1px dashed #e0d5c0;text-align:center;font-size:11px;color:#8B6914;font-style:italic;">${slogan}</div><div style="margin-top:6px;text-align:center;font-size:9px;color:#aaa;">meensha.in</div></div></div>`;
+  return `<div style="font-family:Georgia,serif;max-width:640px;margin:0 auto;"><div style="background:#E8D9B8;padding:16px 22px;border-radius:8px 8px 0 0;text-align:center;"><img src="logo.svg" alt="Meensha" style="height:72px;"></div><div style="background:#fdf9f2;padding:13px 20px;border:1px solid #e0d5c0;border-top:none;border-radius:0 0 8px 8px;"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:11px;font-size:13px;"><div><strong>Invoice:</strong> ${esc(s.inv)}<br><strong>Date:</strong> ${esc(s.date)}${s.delivery_mode === 'shipping' ? `<br><strong>Ship to:</strong> ${esc(s.shipping_address || '')}` : ''}</div><div style="text-align:right;"><strong>To:</strong> ${esc(s.customer?.name || '')}<br>${esc(s.customer?.wa || '')}</div></div><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="background:#1A1208;color:#C9A84C;"><th style="padding:6px 8px;text-align:left;">#</th><th style="padding:6px 8px;text-align:left;">Item</th><th style="padding:6px 8px;text-align:right;">MRP</th><th style="padding:6px 8px;text-align:right;">Sale</th><th style="padding:6px 8px;text-align:center;">Qty</th><th style="padding:6px 8px;text-align:right;">Disc</th><th style="padding:6px 8px;text-align:right;">Amount</th></tr></thead><tbody>${rows}</tbody></table>${s.pay_mode === 'Cancelled' ? '' : `<div style="margin-top:11px;text-align:right;font-size:12px;">${Number(s.overall_discount) > 0 ? `<div>Overall discount: -${sym}${fmt(s.overall_discount)}</div>` : ''}<div>Total: <strong style="font-size:15px;color:#8B6914;">${sym}${fmt(s.total)}</strong></div><div style="color:#27ae60;">Paid: ${sym}${fmt(s.paid)}</div>${s.balance > 0 ? `<div style="color:#e74c3c;">Balance: ${sym}${fmt(s.balance)}</div>` : '<div style="color:#27ae60;">✅ Fully Paid</div>'}</div>`}${s.notes ? `<div style="margin-top:9px;padding:7px;background:#fff;border-radius:5px;border:1px solid #e0d5c0;font-size:11px;color:#666;">${esc(s.notes)}</div>` : ''}<div style="margin-top:14px;padding-top:10px;border-top:1px dashed #e0d5c0;text-align:center;font-size:11px;color:#8B6914;font-style:italic;">${slogan}</div><div style="margin-top:6px;text-align:center;font-size:9px;color:#aaa;">meensha.in</div></div></div>`;
+}
+
+// Draft (payment requested), balance due, cancelled, or a finished invoice.
+function statusHTML(s) {
+  if (s.pay_mode === 'Cancelled') return '<div class="due"><h2>This invoice was cancelled</h2></div>';
+  if (!(Number(s.balance) > 0)) { return '<h1 style="text-align:center;font-size:18px;color:#8B6914;">Invoice</h1>'; }
+  const au = /au/i.test(s.source || ''), draft = /^(UPI|Card) requested$/.test(s.pay_mode || '');
+  return `<div class="due"><h2>${draft ? 'Draft: payment awaited' : 'Balance due'}</h2><div class="amt">Balance due ${au ? 'A$' : '₹'}${fmt(s.balance)}</div><div id="pay"></div></div>`;
+}
+
+const loadScript = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+
+// INR only: a QR and tap-to-pay link for the exact balance, from the shop's saved UPI QR.
+async function showPayment(s) {
+  const box = document.getElementById('pay');
+  if (!box || /au/i.test(s.source || '')) return;
+  let set = {};
+  try {
+    const r = await fetch(`${_SB}/rest/v1/settings?key=in.(wa_num_in,upi_qr_code_url)&select=key,value`, { headers: { apikey: _SK, Authorization: 'Bearer ' + _SK } });
+    (await r.json()).forEach(x => set[x.key] = x.value);
+  } catch { /* the balance above still shows */ }
+  let upi = '';
+  const saved = set.upi_qr_code_url;
+  if (saved) {
+    let who = null, link = null, qr = '';
+    try {
+      for (const f of ['jsqr.js', 'qrcode.js', 'upi.js']) await loadScript(f);
+      who = await upiFromQr(saved);
+      link = who && upiLink({ ...who, am: s.balance, tn: s.inv });
+      if (link) qr = upiQrDataUrl(link);
+    } catch { link = null; }
+    const phone = window.matchMedia('(max-width:767px), (pointer:coarse)').matches;
+    upi = link && qr
+      ? `<p>Pay to <strong>${esc(who.pn || who.pa)}</strong></p><img src="${esc(qr)}" alt="UPI QR code for ₹${fmt(s.balance)}">${phone ? `<a class="btn" id="upi-pay" href="${esc(link)}">Pay by UPI</a>` : ''}`
+      : `<p>Scan and pay <strong>₹${fmt(s.balance)}</strong></p><img src="${esc(saved)}" alt="Meensha UPI QR code">`;
+  }
+  if (s.pay_mode === 'Card requested' && upi) upi = `<p>Use the card payment link sent to you on WhatsApp</p><details><summary>Or pay by UPI instead</summary>${upi}</details>`;
+  else if (s.pay_mode === 'Card requested') upi = '<p>Use the card payment link sent to you on WhatsApp</p>';
+  const num = String(set.wa_num_in || '918709525218').replace(/\D/g, '');
+  const msg = encodeURIComponent(`Hi Meensha! I have paid ₹${fmt(s.balance)} for invoice ${s.inv}.`);
+  box.innerHTML = upi + `<a class="btn wa" id="paid-wa" href="https://wa.me/${num}?text=${msg}" target="_blank" rel="noopener">I have paid</a>`;
 }
 
 async function loadInvoice() {
@@ -84,8 +133,12 @@ async function loadInvoice() {
       document.querySelector('.print-btn').style.display = 'none';
       return;
     }
-    content.innerHTML = buildInvHTML(s);
-    if (s.id) {
+    content.innerHTML = statusHTML(s) + buildInvHTML(s);
+    const draft = Number(s.balance) > 0 && /^(UPI|Card) requested$/.test(s.pay_mode || '');
+    document.title = 'Meensha · ' + (draft ? 'Draft invoice' : 'Invoice');
+    if (Number(s.balance) > 0 && s.pay_mode !== 'Cancelled') showPayment(s);
+    // No PDF for a draft or a cancelled invoice: it would not say so.
+    if (s.id && !draft && s.pay_mode !== 'Cancelled') {
       // Calls generate-invoice-pdf unconditionally, not just when
       // invoice_pdf_path is already set — that function is idempotent
       // (renders on first request, just re-signs on later ones), so this

@@ -16,17 +16,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sarees/weave.css">
+<link rel="stylesheet" href="shop-nav.css">
 </head>
 <body>
 <header class="wv-nav">
   <a href="./"><img src="navbar_80.webp" alt="Meensha" width="52" height="52"></a>
-  <nav><a href="sarees/">All weaves</a><a href="about.html">About</a><a href="./#catalogue">Shop</a></nav>
+  <nav class="msh-main" aria-label="Main"><a href="./#open-shop">Shop</a><a href="sarees/">All weaves</a><a href="about.html">Our Story</a></nav>
+  <div class="msh-tools"><a href="./#open-cart">🛍️ Cart <b class="msh-count" id="cart-count"></b></a><button type="button" id="currency-toggle" data-msh="1">🇮🇳 INR</button><a href="./#open-account" aria-label="Account">👤</a></div>
 </header>
 <main class="wv-main">
   <nav class="wv-crumbs" aria-label="Breadcrumb"><a href="./">Home</a> › <a href="sarees/">Sarees</a> › <span id="pd-crumb">Saree</span></nav>
   <div id="pd-root"><p class="wv-empty">Loading…</p></div>
 </main>
 <footer class="wv-foot">Meensha · करघों की विरासत · <a href="https://wa.me/918709525218">WhatsApp</a> · <a href="mailto:meensha.fabrics@gmail.com">Email</a></footer>
+<script src="shop-nav.js"></script>
 <script>
 // One page for every SKU (?id=<inventory_skus.id>) so each product has a
 // stable URL and Product/Offer structured data. Buying hands off to the
@@ -113,7 +116,7 @@
         <p class="pd-price">${price ? sym + price.toLocaleString(loc) : missing ? 'Not available in ' + missing : 'Price on request'}${price && mrp > price ? `<span class="pd-mrp">${sym}${mrp.toLocaleString(loc)}</span>` : ''}</p>
         ${mine ? '<p class="pd-sold">In your cart · <a href="./#open-cart">View cart</a></p>' : inStock ? '' : '<p class="pd-sold">Sold out — ask us about similar pieces</p>'}
         <div class="pd-btns">
-          ${!mine && inStock && price && au === shopperAu ? `<a class="pd-btn primary" href="./?buy=${encodeURIComponent(it.id)}">Add to Cart</a>` : ''}
+          ${!mine && inStock && price && au === shopperAu ? `<a class="pd-btn primary" rel="nofollow" href="./?buy=${encodeURIComponent(it.id)}">Add to Cart</a>` : ''}
           <a class="pd-btn" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank" rel="noopener">Ask on WhatsApp</a>
         </div>
       </div>
@@ -122,11 +125,23 @@
     const designOf = x => ((x.photos || []).join(' ').match(/design_([0-9a-f]{8})_/) || [])[1];
     const design = designOf(it);
     if (design) Promise.all([
-      get('public_skus?select=id,display_variant,photos,india_available,au_available&order=sku_code'),
+      get('public_skus?select=id,sku_code,name,display_material,display_variant,photos,sale_price,mrp,sale_price_aud,india_available,au_available&order=sku_code'),
       get('public_units?status=eq.available&select=sku_id'),
     ]).then(([all, free]) => {
       const more = all.filter(x => x.id !== it.id && designOf(x) === design && (au ? x.au_available : x.india_available) && free.some(u => u.sku_id === x.id));
-      if (more.length) root.querySelector('.pd-btns').insertAdjacentHTML('beforebegin', `<details class="pd-more"><summary><span class="pd-stack">${more.slice(0, 3).map(x => `<img src="${esc(x.photos[0])}" alt="">`).join('')}</span>More like this (${more.length})</summary><div class="pd-thumbs">${more.map((x, i) => `<a href="product.html?id=${x.id}"><img src="${esc(x.photos[0])}" alt="" loading="lazy">${esc(x.display_variant || 'Variety ' + (i + 1))}</a>`).join('')}</div></details>`);
+      // Each piece shows what the shop grid shows: photo, name, material, price, button.
+      const card = (x, i) => {
+        const n = Number((au ? x.sale_price_aud : x.sale_price) || 0), m = au ? 0 : Number(x.mrp || 0);
+        const name = x.name + (x.display_variant && x.display_variant !== '-' ? ' (' + x.display_variant + ')' : '');
+        const held = JSON.parse(localStorage.getItem('msh_cart') || '[]').some(c => c.skuId === x.id);
+        const btn = held ? '<a class="wv-btn" href="./#open-cart">In Cart</a>'
+          : n && au === shopperAu ? `<a class="wv-btn" href="./?buy=${x.id}" rel="nofollow">🛍️ Add to Cart</a>`
+          : `<a class="wv-btn" href="https://wa.me/${waNum}?text=${encodeURIComponent('Hi Meensha! Interested in: ' + name + ' — ' + x.sku_code + '\nCould you share details? 🙏')}" target="_blank" rel="noopener">Ask on WhatsApp</a>`;
+        return `<div class="wv-item"><a href="product.html?id=${x.id}"><div class="wv-img"><img src="${esc(x.photos[0])}" alt="${esc(name)}" loading="lazy"></div>
+          <div class="wv-nm">${esc(name)}</div><div class="wv-fab">${esc(x.display_material || '')}</div>
+          <div class="wv-pr">${n ? sym + n.toLocaleString(loc) : 'Price on request'}${n && m > n ? `<s class="wv-mrp">${sym}${m.toLocaleString(loc)}</s>` : ''}</div></a>${btn}</div>`;
+      };
+      if (more.length) root.querySelector('.pd-btns').insertAdjacentHTML('beforebegin', `<details class="pd-more"><summary><span class="pd-stack">${more.slice(0, 3).map(x => `<img src="${esc(x.photos[0])}" alt="">`).join('')}</span>More like this (${more.length})</summary><div class="pd-thumbs">${more.map(card).join('')}</div></details>`);
     }).catch(() => {});
     root.querySelectorAll('.pd-thumbs img[data-src]').forEach(t => t.addEventListener('click', () => { document.getElementById('pd-img').src = t.dataset.src; }));
   } catch (e) {

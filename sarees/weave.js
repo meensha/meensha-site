@@ -23,9 +23,10 @@
   const country = chosen ? null : lookupCountry();
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   try {
-    const [skus, units] = await Promise.all([
-      get('public_skus?select=id,name,display_material,display_variant,pattern,photos,sale_price,mrp,sale_price_aud,india_available,au_available&order=sku_code'),
+    const [skus, units, st] = await Promise.all([
+      get('public_skus?select=id,sku_code,name,display_material,display_variant,pattern,photos,sale_price,mrp,sale_price_aud,india_available,au_available&order=sku_code'),
       get('public_units?select=sku_id,status&status=eq.available'),
+      get('settings?key=in.(wa_num_in,wa_num_au)&select=key,value').catch(() => []),
     ]);
     const au = chosen ? chosen === 'AU' : await country === 'AU';
     const avail = {};
@@ -37,15 +38,24 @@
       g.innerHTML = '<p class="wv-empty">Nothing in stock right now. <a href="https://wa.me/918709525218">Message us on WhatsApp</a> and we\'ll source one for you.</p>';
       return;
     }
+    let cart = [];
+    try { cart = JSON.parse(localStorage.getItem('msh_cart') || '[]'); } catch (e) {}
+    const wa = {}; st.forEach(x => wa[x.key] = x.value);
+    const waNum = ((au ? wa.wa_num_au : wa.wa_num_in) || '918709525218').replace(/\D/g, '');
     g.innerHTML = items.map(it => {
       const nm = it.name + (it.display_variant && it.display_variant !== '-' ? ' (' + it.display_variant + ')' : '');
       const alt = nm + (it.display_material ? ' – ' + it.display_material : '');
       const n = Number((au ? it.sale_price_aud : it.sale_price) || 0);
       const price = !n ? 'Price on request' : au ? 'A$' + n.toLocaleString('en-AU') : '₹' + n.toLocaleString('en-IN');
       const ph = (it.photos || [])[0];
-      return `<a class="wv-item" href="../../product.html?id=${encodeURIComponent(it.id)}">
+      const mrp = !au && n && Number(it.mrp) > n ? `<s class="wv-mrp">₹${Number(it.mrp).toLocaleString('en-IN')}</s>` : '';
+      // Same button as the shop grid. Adding happens on the home page (?buy=).
+      const btn = !n ? `<a class="wv-btn" href="https://wa.me/${waNum}?text=${encodeURIComponent('Hi Meensha! Interested in: ' + nm + ' — ' + it.sku_code + '\nCould you share details? 🙏')}" target="_blank" rel="noopener">Ask on WhatsApp</a>`
+        : cart.some(c => c.skuId === it.id) ? '<a class="wv-btn" href="../../#open-cart">In Cart</a>'
+        : `<a class="wv-btn" href="../../?buy=${encodeURIComponent(it.id)}" rel="nofollow">🛍️ Add to Cart</a>`;
+      return `<div class="wv-item"><a href="../../product.html?id=${encodeURIComponent(it.id)}">
         <div class="wv-img">${ph ? `<img src="${esc(ph)}" alt="${esc(alt)}" loading="lazy" decoding="async">` : '<span>🧵</span>'}</div>
-        <div class="wv-nm">${esc(nm)}</div><div class="wv-fab">${esc(it.display_material || '')}</div><div class="wv-pr">${price}</div></a>`;
+        <div class="wv-nm">${esc(nm)}</div><div class="wv-fab">${esc(it.display_material || '')}</div><div class="wv-pr">${price}${mrp}</div></a>${btn}</div>`;
     }).join('');
   } catch (e) {
     g.innerHTML = '<p class="wv-empty">Couldn\'t load pieces right now. <button class="pd-btn" onclick="location.reload()">Retry</button></p>';
