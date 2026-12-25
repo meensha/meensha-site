@@ -665,6 +665,9 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
           <button class="btn btn-ghost btn-sm" id="item-search-clear" style="display:none;" onclick="clearItemSearch()">✕</button>
           <button class="btn btn-ghost btn-sm" onclick="openScanner()">📷 Scan</button>
         </div>
+        <input type="file" accept="image/*" capture="environment" id="find-photo-input" style="display:none;" onchange="onFindPhotoChosen(event)">
+        <button class="btn btn-outline btn-block" id="find-photo-btn" style="margin-bottom:16px;" onclick="document.getElementById('find-photo-input').click()">📷 Search by photo</button>
+        <div id="find-photo-note"></div>
         <div id="cart-strip" class="cart-summary-strip" style="display:none;"></div>
         <div id="item-grid-wrap"></div>
       </div>
@@ -2007,6 +2010,7 @@ let S = {};
 let skuCache = {}; // id -> sku row, populated by loadItemPicker/loadUnitPicker
 function resetSale(){
   S = { cart: [], customer_wa:null, customer_name:null, appliedDiscounts: [] };
+  photoHits=null;
   renderCartBadge();
 }
 
@@ -2301,6 +2305,8 @@ function renderItemPicker(){
       (s.display_material||'').toLowerCase().includes(q) ||
       (s.display_variant||'').toLowerCase().includes(q));
   }
+  if(photoHits)list=photoHits.map(id=>list.find(s=>s.id===id)).filter(Boolean);
+  renderFindPhotoNote(availCount);
 
   const stripEl=document.getElementById('cart-strip');
   if(S.cart.length){
@@ -2313,7 +2319,7 @@ function renderItemPicker(){
 
   const wrap=document.getElementById('item-grid-wrap');
   if(!list.length){
-    wrap.innerHTML=`<div class="empty-state" style="padding:60px 20px;"><p>${q?`No items matched "${esc(q)}".`:'Nothing in stock right now.'}</p></div>`;
+    wrap.innerHTML=`<div class="empty-state" style="padding:60px 20px;"><p>${q?`No items matched "${esc(q)}".`:photoHits?'The closest items are all sold out.':'Nothing in stock right now.'}</p></div>`;
     return;
   }
   wrap.innerHTML=`<div class="item-grid">${list.map(s=>{
@@ -2337,7 +2343,102 @@ function renderItemPicker(){
     </div>`;
   }).join('')}</div>`;
 }
-function onItemSearch(){ renderItemPicker(); }
+// ───────── Search by photo — no AI: the phone compares colour and texture with
+// every catalogue photo and shows the closest items. It ranks, it can't say
+// "not in stock", so staff judge by eye. Items without a photo can't be found.
+const PHOTO_HITS=6;
+let photoHits=null; // sku ids, closest first; null when not searching by photo
+let findPhotoUrl=null;
+// Photo → numbers: share of each Lab colour, each hue, and each edge strength,
+// over the whole square and its middle 80%. Values are square-rooted so that
+// comparing two photos is a plain dot product (Bhattacharyya similarity).
+async function photoFeatures(blob){
+  const bm=await createImageBitmap(blob), N=128, out=[];
+  const c=document.createElement('canvas');c.width=c.height=N;
+  const g=c.getContext('2d',{willReadFrequently:true});
+  const add=(h,w)=>{const t=h.reduce((a,b)=>a+b,0)||1;h.forEach(v=>out.push(Math.round(1000*Math.sqrt(w*v/t))));};
+  const lin=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4, f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+  const bin=v=>Math.max(0,Math.min(6,Math.round(v/16)+3));
+  for(const crop of [.8,1]){
+    const side=Math.min(bm.width,bm.height)*crop;
+    g.drawImage(bm,(bm.width-side)/2,(bm.height-side)/2,side,side,0,0,N,N);
+    const d=g.getImageData(0,0,N,N).data;
+    const lab=new Array(245).fill(0), hue=new Array(41).fill(0), y=new Float32Array(N*N);
+    for(let i=0;i<N*N;i++){
+      const r=d[i*4]/255,gr=d[i*4+1]/255,b=d[i*4+2]/255;
+      y[i]=255*(.3*r+.59*gr+.11*b);
+      const R=lin(r),G=lin(gr),B=lin(b);
+      const X=f((.4124*R+.3576*G+.1805*B)/.9505),Y=f(.2126*R+.7152*G+.0722*B),Z=f((.0193*R+.1192*G+.9505*B)/1.089);
+      lab[Math.max(0,Math.min(4,Math.floor((116*Y-16)/20)))*49+bin(500*(X-Y))*7+bin(200*(Y-Z))]++;
+      const M=Math.max(r,gr,b),D=M-Math.min(r,gr,b),S=M?D/M:0;
+      if(S<.15||M<.15){hue[36+Math.min(4,Math.floor(M*5))]++;continue;}
+      const H=2*(M===r?((gr-b)/D+6)%6:M===gr?(b-r)/D+2:(r-gr)/D+4),k=Math.floor(H),sb=M<.45?0:S<.5?1:2;
+      hue[(k%12)*3+sb]+=1-(H-k); hue[((k+1)%12)*3+sb]+=H-k;
+    }
+    add(lab,.2); add(hue,.15);
+    for(const s of [1,2,4]){
+      const h=new Array(8).fill(0);
+      for(let j=s;j<N-s;j++)for(let i=s;i<N-s;i++)
+        h[Math.min(7,Math.floor(Math.hypot(y[j*N+i+s]-y[j*N+i-s],y[(j+s)*N+i]-y[(j-s)*N+i])/14))]++;
+      add(h,.05);
+    }
+  }
+  return out;
+}
+// Kept on the phone by photo URL, so only new photos are downloaded next time.
+async function catalogueFeatures(urls){
+  let saved={};
+  try{ saved=JSON.parse(localStorage.getItem('MSN_PHOTO_FEATURES'))||{}; }catch{}
+  const now={};
+  await Promise.all(urls.map(async u=>{
+    try{
+      if(saved[u]){now[u]=saved[u];return;}
+      const r=await fetch(u);
+      if(r.ok)now[u]=await photoFeatures(await r.blob());
+    }catch{ /* skip a photo that won't load */ }
+  }));
+  try{ localStorage.setItem('MSN_PHOTO_FEATURES',JSON.stringify(now)); }catch{}
+  return now;
+}
+async function closestSkus(blob,skus){
+  const q=await photoFeatures(blob);
+  const cat=await catalogueFeatures(skus.flatMap(s=>s.photos||[]));
+  const score=u=>cat[u]?cat[u].reduce((a,v,i)=>a+v*q[i],0):0;
+  const ranked=skus.map(s=>({id:s.id,v:Math.max(0,...(s.photos||[]).map(score))})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  if(!ranked.length)throw new Error('no catalogue photos');
+  return ranked.slice(0,PHOTO_HITS).map(x=>x.id);
+}
+async function onFindPhotoChosen(e){
+  const file=e.target.files[0]; e.target.value='';
+  if(!file||!itemPickerData)return;
+  const btn=document.getElementById('find-photo-btn');
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Checking inventory…';
+  try{
+    const small=await compressImage(file);
+    photoHits=await closestSkus(small,itemPickerData.skus.filter(s=>effRegion()!=='australia'||s.au_available));
+    findPhotoUrl=await readFileAsDataUrl(small);
+    document.getElementById('item-search').value='';
+    renderItemPicker();
+  }catch{ toast("Couldn't check that photo — try again, or search by name."); }
+  finally{ btn.disabled=false;btn.textContent='📷 Search by photo'; }
+}
+function clearFindPhoto(){ photoHits=null; findPhotoUrl=null; renderItemPicker(); }
+function renderFindPhotoNote(availCount){
+  const box=document.getElementById('find-photo-note');
+  if(!photoHits){box.innerHTML='';return;}
+  const sold=photoHits.filter(id=>!availCount[id]).map(id=>skuCache[id]).filter(Boolean)
+    .map(s=>[s.name,s.display_variant].filter(Boolean).join(' · '));
+  const noPhoto=itemPickerData.skus.filter(s=>availCount[s.id] && !(s.photos||[]).length && (effRegion()!=='australia'||s.au_available)).length;
+  box.innerHTML=`<div class="cart-line" style="display:flex;gap:12px;align-items:center;margin-bottom:16px;">
+    <img src="${findPhotoUrl}" alt="Your photo" style="width:64px;height:80px;object-fit:cover;border-radius:8px;flex-shrink:0;">
+    <div style="flex:1;min-width:0;"><div class="cl-name">Closest items</div>
+      <div class="cl-sub">Compare by eye. The best match is first.</div>
+      ${sold.length?`<div class="cl-sub">Also close, but sold out or in the cart: ${esc(sold.join(', '))}</div>`:''}
+      ${noPhoto?`<div class="cl-sub">${noPhoto} in-stock item${noPhoto===1?' has':'s have'} no photo and can't be checked.</div>`:''}</div>
+    <button class="btn btn-ghost btn-sm" aria-label="Clear photo search" onclick="clearFindPhoto()">✕</button>
+  </div>`;
+}
+function onItemSearch(){ photoHits=null; renderItemPicker(); }
 function clearItemSearch(){ document.getElementById('item-search').value=''; renderItemPicker(); }
 function goItems(){
   showScreen('scr-items');
@@ -3998,6 +4099,8 @@ MAINTENANCE — Sidebar → Maintenance has these items, each reached as Sidebar
 SHARE MY VISITING CARD (the small stacked-card icon in the topbar, only shown for Shalini's/Meenakshi's own logins — not a sidebar item): opens that owner's own digital visiting card. "Share" is always offered — it asks for a customer's name, WhatsApp number and optional comments, saves them as a Potential Customer, and opens a prefilled WhatsApp message with the card. If there's an active cart, "Add to invoice" is ALSO offered alongside Share (the card link gets appended to that sale's WhatsApp invoice message) — the two aren't exclusive when a cart is active.
 
 POTENTIAL CUSTOMERS — Sidebar → Potential Customers → View list: everyone whose visiting card has been shared with them (from the kiosk or the Telegram bot), showing their name, WhatsApp number, total purchases so far, whether their card is marked shared, any logged customer "requests" (tap "Requests: N" to expand), and an editable follow-up note per person. Potential Customers → ➕ New requests (India login) saves a request: pick a saved customer, a phone contact (Android Chrome only) or type their details, take a photo and/or add comments, then Save request.
+
+SEARCH BY PHOTO — on the Items screen, under the search box: take a photo of a saree and the kiosk shows the closest-looking items in inventory, best match first. It compares colour and pattern only, so check by eye. Items with no catalogue photo can't be found this way. Tap ✕ to see all items again.
 
 If a question doesn't match anything above, say you're not sure and suggest asking Shalini, Meenakshi, or checking with admin.`;
 
