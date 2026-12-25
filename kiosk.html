@@ -1113,13 +1113,15 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
     <section class="screen" id="scr-si-item">
       <div class="scr-body">
         <div class="scr-head"><h1 id="sic-head"></h1><p id="sic-sub"></p></div>
-        <input type="file" accept="image/*" capture="environment" id="sic-photo-input" style="display:none;" onchange="onSiItemPhotoChosen(event)">
-        <button class="btn btn-outline btn-block" onclick="document.getElementById('sic-photo-input').click()">📷 Add photo</button>
-        <div class="photo-thumb-row" id="sic-photos"></div>
+        <input type="file" accept="image/*" capture="environment" id="sic-camera" style="display:none;" onchange="onSiSlotPhotos(event)">
+        <input type="file" accept="image/*" multiple id="sic-gallery" style="display:none;" onchange="onSiSlotPhotos(event)">
+        <button class="btn btn-outline btn-block" id="sic-fill-btn" onclick="pickSiPhotos(null,'gallery')">🖼️ Choose several from gallery</button>
+        <button class="btn btn-outline btn-block" id="sic-allsame-btn" style="margin-top:8px;" onclick="toggleSiAllSame()"></button>
+        <div id="sic-slots" style="margin-top:14px;"></div>
       </div>
       <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="exitInventoryFlow()">✕ Exit</button>
-        <button class="btn btn-primary btn-flex" onclick="finishSiItemPhotos()">Done ▶</button>
+        <button class="btn btn-ghost btn-flex" onclick="if(!siSlots.some(s=>s.photos.length)||confirm('Exit? The photos you added will be lost.'))exitInventoryFlow()">✕ Exit</button>
+        <button class="btn btn-primary btn-flex" id="sic-done-btn" onclick="finishSiItemPhotos()">Done ▶</button>
       </div>
     </section>
 
@@ -1149,7 +1151,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
             <button class="pay-btn" id="sidc-type-wrong_item" onclick="setSiDiscType('wrong_item')">🔄 Wrong item</button>
           </div>
         </div>
-        <div class="field"><label>How many affected?</label><input type="number" id="sidc-affected" min="1"></div>
+        <div class="field"><label>How many affected?</label><input type="number" id="sidc-affected" readonly></div>
         <div class="field">
           <label>Photo of the issue *</label>
           <input type="file" accept="image/*" capture="environment" id="sidc-photo-input" style="display:none;" onchange="onSiDiscPhotoChosen(event)">
@@ -3954,44 +3956,97 @@ function startSiItemLoop(){
   SI.siIdx=0; SI.siResults=[]; SI.discrepancies=[];
   showSiItemPrompt();
 }
-let siItemPhotosLocal=[];
+// One slot per piece on the bill: {photos:[{file,dataUrl,url,name}],variety,like,bad,code}.
+// like = index of the earlier piece it is the same design as, or null.
+// Pieces on one bill line start as one design. bad = missing or faulty.
+let siSlots=[],siPickSlot=null;
 function showSiItemPrompt(){
   const item=SI.draft.items[SI.siIdx];
-  SI.curSiPhotos=[];
-  siItemPhotosLocal=[];
+  siSlots=Array.from({length:item.qty},(_,i)=>({photos:[],variety:'',like:i?0:null,bad:false,code:crypto.randomUUID().slice(0,8)}));
   document.getElementById('sic-head').textContent=`Item ${SI.siIdx+1}/${SI.draft.items.length}: ${item.description}`;
-  document.getElementById('sic-sub').textContent=`Expected ${item.qty}. Send ${item.qty} photo(s), then tap Done.`;
-  document.getElementById('sic-photos').innerHTML='';
+  document.getElementById('sic-sub').textContent=item.qty>1
+    ?`${item.qty} pieces, so ${item.qty} slots. Each piece needs its own photo; add more to any piece if you like.`
+    :'Add at least one photo; more are welcome.';
+  renderSiSlots();
   showScreen('scr-si-item');
 }
-async function onSiItemPhotoChosen(e){
-  const file=e.target.files[0]; e.target.value='';
-  if(!file)return;
-  siItemPhotosLocal.push({dataUrl:await readFileAsDataUrl(file)});
-  renderPhotoThumbs('sic-photos',siItemPhotosLocal,'removeSiItemPhoto');
+function renderSiSlots(){
+  const many=siSlots.length>1,ready=siSlots.filter(s=>s.bad||s.photos.length).length;
+  document.getElementById('sic-fill-btn').style.display=many?'':'none';
+  const all=document.getElementById('sic-allsame-btn');
+  all.style.display=many?'':'none';
+  all.textContent=siSlots.slice(1).every(s=>s.like!==null)?'↩ Keep all pieces separate':'🔗 Map all as the same design';
+  document.getElementById('sic-done-btn').textContent=many?`Done ${ready}/${siSlots.length} ▶`:'Done ▶';
+  document.getElementById('sic-slots').innerHTML=siSlots.map((s,i)=>`
+    <div class="cart-line" id="sic-slot-${i}">
+      <div class="cl-top"><div class="cl-name">${s.bad?'⚠️':s.photos.length?'✅':'⬜'} Piece ${i+1}</div></div>
+      ${s.bad?'<div class="hint">Missing or faulty: no photo needed here.</div>':`
+      ${s.photos.length?`<div class="photo-thumb-row">${s.photos.map((p,j)=>`<div class="photo-thumb"><img src="${p.dataUrl}" alt=""><button class="rm" aria-label="Remove photo" onclick="removeSiSlotPhoto(${i},${j})">✕</button></div>`).join('')}</div>`:''}
+      <div class="cl-actions" style="margin-top:10px;">
+        <button class="btn btn-outline btn-sm btn-flex" onclick="pickSiPhotos(${i},'camera')">📷 ${s.photos.length?'More':'Photo'}</button>
+        <button class="btn btn-outline btn-sm btn-flex" onclick="pickSiPhotos(${i},'gallery')">🖼️ Gallery</button>
+      </div>
+      <div class="field" style="margin:10px 0 0;"><label for="sic-var-${i}">Variety name (optional)</label><input type="text" id="sic-var-${i}" maxlength="40" value="${esc(s.variety)}" placeholder="e.g. Red border" oninput="siSlots[${i}].variety=this.value"></div>
+      ${i?`<div class="field" style="margin:10px 0 0;"><label for="sic-like-${i}">More like this</label><select id="sic-like-${i}" onchange="siSlots[${i}].like=this.value===''?null:+this.value;renderSiSlots()"><option value="">Separate item</option>${siSlots.slice(0,i).map((x,j)=>`<option value="${j}"${s.like===j?' selected':''}>Same design as piece ${j+1}${x.variety.trim()?' ('+esc(x.variety.trim())+')':''}</option>`).join('')}</select></div>`:''}`}
+      <div class="cl-actions" style="margin-top:10px;">
+        <button class="btn btn-ghost btn-sm btn-flex" aria-pressed="${s.bad}" onclick="toggleSiBad(${i})">${s.bad?'↩ Piece is fine':'⚠️ Missing / faulty'}</button>
+      </div>
+    </div>`).join('');
 }
-function removeSiItemPhoto(i){ siItemPhotosLocal.splice(i,1); renderPhotoThumbs('sic-photos',siItemPhotosLocal,'removeSiItemPhoto'); }
+function toggleSiBad(i){ siSlots[i].bad=!siSlots[i].bad; renderSiSlots(); }
+function toggleSiAllSame(){ const on=!siSlots.slice(1).every(s=>s.like!==null); siSlots.forEach((s,i)=>{s.like=on&&i?0:null;}); renderSiSlots(); }
+function removeSiSlotPhoto(i,j){ siSlots[i].photos.splice(j,1); renderSiSlots(); }
+// slot=null fills the empty slots in order, one photo each.
+function pickSiPhotos(slot,from){ siPickSlot=slot; document.getElementById('sic-'+from).click(); }
+async function onSiSlotPhotos(e){
+  const files=[...e.target.files],slots=siSlots,slot=siPickSlot; e.target.value='';
+  let extra=0;
+  for(const f of files){
+    const target=slot===null?slots.find(s=>!s.bad&&!s.photos.length):slots[slot];
+    if(!target){extra++;continue;}
+    const file=await compressImage(f);
+    target.photos.push({file,dataUrl:URL.createObjectURL(file)});
+  }
+  if(slots!==siSlots)return;
+  renderSiSlots();
+  if(extra)toast(`${extra} extra photo${extra>1?'s':''} not used. To add more to a piece, use its own button.`);
+}
 async function finishSiItemPhotos(){
-  const item=SI.draft.items[SI.siIdx];
-  if(!siItemPhotosLocal.length){toast('Send at least one photo first.');return;}
-  if(siItemPhotosLocal.length!==item.qty){toast(`Note: sent ${siItemPhotosLocal.length}, invoice says ${item.qty} — continuing with ${siItemPhotosLocal.length}.`);}
+  const slots=siSlots,empty=slots.findIndex(s=>!s.bad&&!s.photos.length);
+  if(empty>=0){
+    toast(`Piece ${empty+1} still needs a photo.`);
+    document.getElementById('sic-slot-'+empty).scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  // Pieces of one design share a code in their photo file names; the website
+  // reads it (designOf) to stack them as "More like this".
+  slots.forEach((s,i)=>{ s.design=s.like===null?s.code:slots[s.like].design; });
+  const btn=document.getElementById('sic-done-btn');
+  btn.disabled=true;
+  const good=slots.filter(s=>!s.bad),total=good.reduce((a,s)=>a+s.photos.length,0);
+  let n=0;
   try{
-    const urls=[];
-    for(const p of siItemPhotosLocal){
-      const blob=await fetch(p.dataUrl).then(r=>r.blob());
-      urls.push(await uploadFile('item-photos', new File([blob],'ph.jpg',{type:'image/jpeg'})));
+    for(const s of good){
+      const name=good.filter(x=>x.design===s.design).length>1?`design_${s.design}_.jpg`:'ph.jpg';
+      for(const p of s.photos){
+        btn.textContent=`Saving ${++n}/${total}…`;
+        if(p.url&&p.name===name)continue;
+        p.url=await uploadFile('item-photos',new File([p.file],name,{type:p.file.type}));
+        p.name=name;
+      }
     }
-    SI.curSiPhotos=urls;
   }catch{ toast("Couldn't save those photos — try again."); return; }
+  finally{ btn.disabled=false; if(slots===siSlots)renderSiSlots(); }
+  if(!SI||slots!==siSlots)return;
+  if(good.length<slots.length){ openSiDisc(); return; }
   document.getElementById('sidy-sub').textContent='Short count / defective / wrong item on this item?';
   showScreen('scr-si-discyn');
 }
-function siDiscNo(){ finishSiItem(); }
-function finishSiItem(){
+function siDiscNo(){ pushSiGoodPieces(); advanceSiItem(); }
+// Every good piece becomes its own item, with its own photos and variety name.
+function pushSiGoodPieces(){
   const item=SI.draft.items[SI.siIdx];
-  SI.siResults.push({description:item.description,hsn:item.hsn,qty:item.qty,rate:item.rate,photos:SI.curSiPhotos||[]});
-  SI.curSiPhotos=null;
-  advanceSiItem();
+  siSlots.filter(s=>!s.bad).forEach(s=>SI.siResults.push({description:item.description,hsn:item.hsn,qty:1,rate:item.rate,photos:s.photos.map(p=>p.url),variety:s.variety.trim()}));
 }
 function advanceSiItem(){
   SI.siIdx+=1;
@@ -4000,10 +4055,11 @@ function advanceSiItem(){
 }
 
 let siDiscPhotoLocal=null;
-function siDiscYes(){
+function siDiscYes(){ showScreen('scr-si-item'); toast('Tap ⚠️ on each piece with a problem, then Done.'); }
+function openSiDisc(){
   SI.curDisc={};
   document.getElementById('sidc-sub').textContent=SI.draft.items[SI.siIdx].description;
-  document.getElementById('sidc-affected').value='';
+  document.getElementById('sidc-affected').value=siSlots.filter(s=>s.bad).length;
   document.getElementById('sidc-reason').value='';
   document.getElementById('sidc-credit').value='';
   siDiscPhotoLocal=null;
@@ -4028,8 +4084,7 @@ async function saveSiDisc(){
   if(!siDiscPhotoLocal){toast('Add a photo of the issue.');return;}
   const reason=document.getElementById('sidc-reason').value.trim();
   if(!reason){toast('Enter a reason.');return;}
-  const affectedRaw=parseInt(document.getElementById('sidc-affected').value,10);
-  const affected=(!affectedRaw||affectedRaw<=0)?item.qty:Math.min(affectedRaw,item.qty);
+  const affected=siSlots.filter(s=>s.bad).length;
   const credit=parseFloat(document.getElementById('sidc-credit').value)||0;
 
   let photoUrl;
@@ -4039,14 +4094,13 @@ async function saveSiDisc(){
   }catch{ toast("Couldn't save that photo — try again."); return; }
 
   SI.discrepancies.push({description:item.description,type:SI.curDisc.type,affectedQty:affected,reason,credit,photo:photoUrl});
-  const goodQty=item.qty-affected;
-  if(goodQty>0) SI.siResults.push({description:item.description,hsn:item.hsn,qty:goodQty,rate:item.rate,photos:SI.curSiPhotos||[]});
-  SI.curDisc=null; SI.curSiPhotos=null;
+  pushSiGoodPieces();
+  SI.curDisc=null;
   advanceSiItem();
 }
 
 function showSiSummary(){
-  const goodLines=(SI.siResults||[]).map((it,i)=>`${i+1}. ${esc(it.description)} — qty ${it.qty} x ₹${fmt(it.rate)}`).join('<br>')||'(none)';
+  const goodLines=(SI.siResults||[]).map((it,i)=>`${i+1}. ${esc(it.description)}${it.variety?' ('+esc(it.variety)+')':''} — qty ${it.qty} x ₹${fmt(it.rate)}, ${it.photos.length} photo${it.photos.length>1?'s':''}`).join('<br>')||'(none)';
   const discLines=(SI.discrepancies||[]).map((dc,i)=>`${i+1}. ${esc(dc.description)} — ${dc.type.replace('_',' ')}, ${dc.affectedQty} affected, credit ₹${fmt(dc.credit)}: ${esc(dc.reason)}`).join('<br>')||'(none)';
   const invoiceTotal=SI.draft.total ?? SI.draft.items.reduce((a,it)=>a+it.amount,0);
   const creditTotal=(SI.discrepancies||[]).reduce((a,dc)=>a+(dc.credit||0),0);
@@ -4078,7 +4132,7 @@ async function finalizeSiPurchase(){
   if(goodItems.length){
     const items=goodItems.map(it=>({
       proposed_name:it.description, proposed_material:null,
-      proposed_variant:it.hsn?`HSN ${it.hsn}`:null, proposed_sale_price:null,
+      proposed_variant:it.variety||null, notes:it.hsn?`HSN ${it.hsn}`:null, proposed_sale_price:null,
       purchase_price:it.rate, qty:it.qty, photo_urls:it.photos||[],
       is_defective:false, defect_qty:null, defect_reason:null,
     }));
@@ -4185,7 +4239,7 @@ SALES HISTORY — Sidebar → Sales → Sales history: read-only, newest first, 
 
 VENDOR PURCHASE — Sidebar → Inventory → Vendor Purchase: manually log a purchase from a vendor. Search/pick an existing vendor or add a new one, then add items one at a time — name, material, variant, cost per piece, quantity, an optional AI-suggested sale price (appears once name + cost are filled in), 1-4 required photos, and a yes/no for any defective pieces in that batch (with how many and why). Once all items are added, enter the total amount paid, how it was paid (UPI/Cash/Bank Transfer/Cheque), and the Shalini/Meenakshi split (blank = even 50/50). Submitting sends it for admin approval — it is NOT live stock yet.
 
-STOCK INTAKE — Sidebar → Inventory → Stock Intake: the photo-first alternative to Vendor Purchase. Take photo(s) of the vendor's paper invoice, or choose bill images from the phone's gallery, and AI reads the vendor, invoice number, date, line items and total into an editable draft (tap "Fix a field" to correct anything misread, or add/remove lines). Or paste the vendor's WhatsApp bill and tap "Suggest intake from message": AI fills in the same draft for you to edit, and nothing is saved until you finish the flow. Confirm/match the vendor, then go through each invoice line one at a time: take delivery photo(s) of that item, then say whether there's a discrepancy (short count / defective / wrong item) — if yes, pick the type, how many pieces, a required photo, a reason, and an expected credit amount. At the end you get a summary (good items vs. discrepancies, adjusted total due) and a ready-to-copy WhatsApp message for the vendor about any discrepancy; good items go to admin for approval and discrepancies are logged to Vendor Issues.
+STOCK INTAKE — Sidebar → Inventory → Stock Intake: the photo-first alternative to Vendor Purchase. Take photo(s) of the vendor's paper invoice, or choose bill images from the phone's gallery, and AI reads the vendor, invoice number, date, line items and total into an editable draft (tap "Fix a field" to correct anything misread, or add/remove lines). Or paste the vendor's WhatsApp bill and tap "Suggest intake from message": AI fills in the same draft for you to edit, and nothing is saved until you finish the flow. Confirm/match the vendor, then go through each invoice line one at a time: there is one slot per piece (11 pieces = 11 slots) and every piece needs at least one photo, more are allowed; "Choose several from gallery" fills the empty slots in order. Each piece becomes its own item, with an optional variety name. Pieces on the same bill line start mapped as one design; under "More like this" you can make a piece a separate item or map it to another piece ("Keep all pieces separate" does it for all). The website shows mapped pieces as one card with a "More like this" deck that opens into small photos of each variety. Tap "Missing / faulty" on any piece with a problem (no photo needed there), then pick the type, a required photo of the issue, a reason, and an expected credit amount. At the end you get a summary (good items vs. discrepancies, adjusted total due) and a ready-to-copy WhatsApp message for the vendor about any discrepancy; good items go to admin for approval and discrepancies are logged to Vendor Issues.
 
 MAINTENANCE — Sidebar → Maintenance has these items, each reached as Sidebar → Maintenance → <name below>:
 - Help / Ask me — this chatbot (also reachable from the topbar 💬 icon).

@@ -104,7 +104,17 @@
         </div>
       </div>
     </div>`;
-    root.querySelectorAll('.pd-thumbs img').forEach(t => t.addEventListener('click', () => { document.getElementById('pd-img').src = t.dataset.src; }));
+    // Other pieces of this design (code set in the kiosk's Stock Intake).
+    const designOf = x => ((x.photos || []).join(' ').match(/design_([0-9a-f]{8})_/) || [])[1];
+    const design = designOf(it);
+    if (design) Promise.all([
+      get('public_skus?select=id,display_variant,photos,india_available,au_available&order=sku_code'),
+      get('public_units?status=eq.available&select=sku_id'),
+    ]).then(([all, free]) => {
+      const more = all.filter(x => x.id !== it.id && designOf(x) === design && (au ? x.au_available : x.india_available) && free.some(u => u.sku_id === x.id));
+      if (more.length) root.querySelector('.pd-btns').insertAdjacentHTML('beforebegin', `<details class="pd-more"><summary><span class="pd-stack">${more.slice(0, 3).map(x => `<img src="${esc(x.photos[0])}" alt="">`).join('')}</span>More like this (${more.length})</summary><div class="pd-thumbs">${more.map((x, i) => `<a href="product.html?id=${x.id}"><img src="${esc(x.photos[0])}" alt="" loading="lazy">${esc(x.display_variant || 'Variety ' + (i + 1))}</a>`).join('')}</div></details>`);
+    }).catch(() => {});
+    root.querySelectorAll('.pd-thumbs img[data-src]').forEach(t => t.addEventListener('click', () => { document.getElementById('pd-img').src = t.dataset.src; }));
   } catch (e) {
     root.innerHTML = '<p class="wv-empty">Couldn\'t load this piece right now. Please try again shortly.</p>';
   }
