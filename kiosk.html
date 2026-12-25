@@ -2961,7 +2961,7 @@ async function handleScanResult(text){
   // Always re-read the item, so a kiosk left open bills today's name and price.
   const skuRows=await sbGet('inventory_skus','?id=eq.'+row.sku_id+'&select=*');
   if(skuRows && skuRows[0]) skuCache[row.sku_id]=skuRows[0];
-  if(!skuCache[row.sku_id]){ toast('Item data unavailable.'); showScreen('scr-items'); return; }
+  else { toast("Couldn't check today's price. Scan again."); showScreen('scr-items'); return; }
   S.pendingSkuId=row.sku_id;
   S.pendingSkuName=skuCache[row.sku_id].name;
   S.qtyRemaining=1;

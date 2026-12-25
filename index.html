@@ -1918,6 +1918,7 @@ function reconcileCart() {
 // far better than a hand-maintained keyword list ever did.
 function matchF(it, f) {
   if (f.startsWith('pattern:')) return patternText(it).includes(f.slice(8));
+  if ((window.MSH_WEAVES || {})[f.toLowerCase()]) return patternText(it).includes(f.toLowerCase());
   return f === 'all' ? true : (it.name||'').trim().split(/\s+/)[0].toLowerCase() === f.toLowerCase();
 }
 

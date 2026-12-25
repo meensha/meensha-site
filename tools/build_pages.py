@@ -3,6 +3,7 @@
 
   python3 tools/build_pages.py            # reads the public list, as the website does
   python3 tools/build_pages.py --data f   # reads {"skus": [...], "units": [...]} from a file
+  Add --allow-drop when far fewer items or pieces than last time is really true.
 
 Writes saree/<name>-<id>/index.html for every item (made from product.html),
 saree/pages.js (item id -> page), the piece list on each weave page, sitemap.xml,
@@ -54,9 +55,14 @@ def load():
     base, key = (re.search(rf"const {k} = '([^']+)'", page).group(1) for k in ("SB", "SK"))
 
     def get(q):
-        rq = urllib.request.Request(f"{base}/rest/v1/{q}", headers={"apikey": key, "Authorization": "Bearer " + key})
-        return json.load(urllib.request.urlopen(rq, timeout=30))
-    return get("public_skus?select=*&order=sku_code"), get("public_units?select=sku_id&status=eq.available")
+        rows = []
+        while True:  # the database returns at most 1,000 rows at a time
+            rq = urllib.request.Request(f"{base}/rest/v1/{q}&limit=1000&offset={len(rows)}", headers={"apikey": key, "Authorization": "Bearer " + key})
+            part = json.load(urllib.request.urlopen(rq, timeout=30))
+            rows += part
+            if len(part) < 1000:
+                return rows
+    return get("public_skus?select=*&order=id"), get("public_units?select=sku_id&status=eq.available&order=id")
 
 
 # ── names ──
@@ -71,7 +77,7 @@ def name(it):
 
 
 def is_dupatta(it):
-    return "dupatta" in name(it).lower() or "-DPT" in it["sku_code"].upper()
+    return "dupatta" in name(it).lower() or "-DPT" in str(it.get("sku_code")).upper()
 
 
 def title(it):
@@ -90,21 +96,28 @@ def slug(it, have):
 
 # ── data ──
 skus, units = load()
+skus.sort(key=lambda it: (it.get("sku_code") or "", it["id"]))
 have = {os.path.basename(d)[-8:]: os.path.basename(d) for d in glob.glob(path("saree", "*-*")) if os.path.isdir(d)}
-if not skus or len(skus) < len(have) / 2:
-    sys.exit(f"Stopped, nothing written: the list has {len(skus)} items but there are {len(have)} pages.")
+was = read("llms.txt").count("](" + SITE + "saree/") if have else 0  # in stock last time
+ids = {u["sku_id"] for u in units}
+now = sum(1 for it in skus if it["id"] in ids and it["india_available"])
+if not skus or not units or "--allow-drop" not in sys.argv and (len(skus) < len(have) * .9 - 1 or now < was * .75 - 1):
+    sys.exit(f"Stopped, nothing written: {len(skus)} items ({len(have)} pages now), {now} in stock ({was} last time). If that is right, add --allow-drop.")
 free = {}
 for u in units:
     free[u["sku_id"]] = free.get(u["sku_id"], 0) + 1
 weaves = json.loads("{" + re.sub(r"(\w+): \['([^']*)', '([^']*)'\]", r'"\1": ["\2", "\3"]', re.search(r"MSH_WEAVES = \{(.*?)\};", read("shop-nav.js"))[1]) + "}")
 text_of = lambda it: " ".join(str(it.get(k) or "") for k in ("name", "display_variant", "display_material", "pattern")).lower()
 for it in skus:
+    for k in ("name", "display_variant", "display_material"):
+        v = re.sub(r"[\x00-\x1f\x7f]+", " ", it.get(k) or "").strip()
+        it[k] = "" if v in ("-", "None") and k != "name" else v
     it["slug"], it["free"] = slug(it, have), free.get(it["id"], 0)
     it["weave"] = next((w for k, w in weaves.items() if k in text_of(it)), None)
     it["inr"] = float(it.get("sale_price") or 0) if it["india_available"] else 0
     it["url"] = f"{SITE}saree/{it['slug']}/"
     it["photos"] = it.get("photos") or []
-rupees = lambda n: "₹" + re.sub(r"(?<=\d)(?=(\d\d)+\d{3}$)|(?<=\d)(?=\d{3}$)", ",", str(int(n)))
+rupees = lambda n: "₹" + re.sub(r"(?<=\d)(?=(\d\d)+\d{3}$)|(?<=\d)(?=\d{3}$)", ",", str(int(n))) + (f"{n % 1:.2f}"[1:] if n % 1 else "")
 in_stock = [it for it in skus if it["free"] and it["india_available"]]
 
 
@@ -123,12 +136,18 @@ def offer(it):
             "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}
 
 
+# The weave text describes the usual fibre, so it is left off pieces made of another.
+OTHER_FIBRE = {"kota-doria": "viscose", "mangalgiri": "silk"}
+
+
 def about(it):
     if not it["weave"]:
         return '<section class="wv-copy pd-about"><p><a href="sarees/">Browse all weaves</a></p></section>'
     folder, plural = it["weave"]
     copy = re.search(r'<section class="wv-copy">(.*?)</section>', read(f"sarees/{folder}/index.html"), re.S)[1]
     paras = "\n".join(re.findall(r"<p>.*?</p>", copy, re.S)[:2])
+    if OTHER_FIBRE.get(folder, "\n") in text_of(it):
+        paras = ""
     more = [x for x in in_stock if x["weave"] == it["weave"] and x is not it][:6]
     links = "".join(f'<a href="saree/{x["slug"]}/">{esc(pretty(name(x)))}</a>' for x in more)
     return (f'<section class="wv-copy pd-about"><h2>About {esc(plural[:-7])}</h2>\n{paras}\n'
@@ -141,8 +160,10 @@ def item_page(it):
     alt = nm + (f" – {it['display_material']}" if it.get("display_material") else "")
     desc = f"{t} from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct."
     trail = [("Home", ""), ("Sarees", "sarees/")] + ([(it["weave"][1], f"sarees/{it['weave'][0]}/")] if it["weave"] else []) + [(nm, f"saree/{it['slug']}/")]
-    prod = {"@context": "https://schema.org", "@type": "Product", "name": nm, "sku": it["sku_code"], "description": desc,
-            "image": ph or [SITE + "og-image.jpg"], "brand": {"@type": "Brand", "name": "Meensha"}}
+    prod = {"@context": "https://schema.org", "@type": "Product", "name": nm, "sku": it.get("sku_code") or it["id"][:8], "description": desc,
+            "brand": {"@type": "Brand", "name": "Meensha"}}
+    if ph:
+        prod["image"] = ph
     if it.get("display_material"):
         prod["material"] = it["display_material"]
     if it["inr"]:

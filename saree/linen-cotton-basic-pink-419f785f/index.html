@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sarees/weave.css">
 <link rel="stylesheet" href="shop-nav.css">
-<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Linen cotton basic (Pink)", "sku": "LINENCOTTO-1225-2322", "description": "Linen cotton basic (Pink) Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.", "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1798184577268-design_c3afa883_.jpg"], "brand": {"@type": "Brand", "name": "Meensha"}, "offers": {"@type": "Offer", "url": "https://meensha.in/saree/linen-cotton-basic-pink-419f785f/", "priceCurrency": "INR", "price": "3600.00", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Linen cotton basic (Pink)", "item": "https://meensha.in/saree/linen-cotton-basic-pink-419f785f/"}]}]</script>
+<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Linen cotton basic (Pink)", "sku": "LINENCOTTO-1225-2322", "description": "Linen cotton basic (Pink) Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.", "brand": {"@type": "Brand", "name": "Meensha"}, "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1798184577268-design_c3afa883_.jpg"], "offers": {"@type": "Offer", "url": "https://meensha.in/saree/linen-cotton-basic-pink-419f785f/", "priceCurrency": "INR", "price": "3600.00", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Linen cotton basic (Pink)", "item": "https://meensha.in/saree/linen-cotton-basic-pink-419f785f/"}]}]</script>
 </head>
 <body data-id="419f785f-be0b-493c-9c98-f00baae68625">
 <header class="wv-nav">
@@ -125,7 +125,7 @@
 
     const ld = {
       '@context': 'https://schema.org', '@type': 'Product', name: nm, sku: it.sku_code,
-      description: document.querySelector('meta[name="description"]').content, image: photos.length ? photos : ['https://meensha.in/og-image.jpg'], brand: { '@type': 'Brand', name: 'Meensha' },
+      description: document.querySelector('meta[name="description"]').content, image: photos.length ? photos : undefined, brand: { '@type': 'Brand', name: 'Meensha' },
       material: it.display_material || undefined,
       offers: !price ? undefined : { '@type': 'Offer', url, priceCurrency: cur, price: price.toFixed(2),
         availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',

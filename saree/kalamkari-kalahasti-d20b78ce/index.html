@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sarees/weave.css">
 <link rel="stylesheet" href="shop-nav.css">
-<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Kalamkari (Kalahasti)", "sku": "KLM-COT-KHSTI", "description": "Kalamkari (Kalahasti) Saree in Cotton from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.", "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784405552120-ph.jpg"], "brand": {"@type": "Brand", "name": "Meensha"}, "material": "Cotton", "offers": {"@type": "Offer", "url": "https://meensha.in/saree/kalamkari-kalahasti-d20b78ce/", "priceCurrency": "INR", "price": "1900.00", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Kalamkari Sarees", "item": "https://meensha.in/sarees/kalamkari/"}, {"@type": "ListItem", "position": 4, "name": "Kalamkari (Kalahasti)", "item": "https://meensha.in/saree/kalamkari-kalahasti-d20b78ce/"}]}]</script>
+<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Kalamkari (Kalahasti)", "sku": "KLM-COT-KHSTI", "description": "Kalamkari (Kalahasti) Saree in Cotton from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.", "brand": {"@type": "Brand", "name": "Meensha"}, "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784405552120-ph.jpg"], "material": "Cotton", "offers": {"@type": "Offer", "url": "https://meensha.in/saree/kalamkari-kalahasti-d20b78ce/", "priceCurrency": "INR", "price": "1900.00", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Kalamkari Sarees", "item": "https://meensha.in/sarees/kalamkari/"}, {"@type": "ListItem", "position": 4, "name": "Kalamkari (Kalahasti)", "item": "https://meensha.in/saree/kalamkari-kalahasti-d20b78ce/"}]}]</script>
 </head>
 <body data-id="d20b78ce-bc3a-4dd2-82aa-d4fc3ed98b6f">
 <header class="wv-nav">
@@ -50,7 +50,7 @@
     </div></div>
   <section class="wv-copy pd-about"><h2>About Kalamkari</h2>
 <p>Kalamkari means &#x27;pen-work&#x27;. The tradition comes from Andhra Pradesh in two styles: Srikalahasti, where motifs are drawn freehand with a bamboo kalam, and Machilipatnam (Pedana), where they are block-printed.</p>
-<p>Both use natural dyes fixed with mordants through many rounds of painting, washing and sun-drying. Srikalahasti work often tells stories from the epics; Machilipatnam favours floral and Persian-influenced motifs.</p>
+<p>Both traditionally use natural dyes fixed with mordants through many rounds of painting, washing and sun-drying. Srikalahasti work often tells stories from the epics; Machilipatnam favours floral and Persian-influenced motifs.</p>
 <p><a href="sarees/kalamkari/">All Kalamkari Sarees</a></p></section><section class="wv-more"><h2>More in Kalamkari</h2><div class="wv-links"><a href="saree/kalamkari-saree-all-over-425b810b/">Kalamkari Saree (All Over)</a><a href="saree/kalamkari-dupatta-66c7c54c/">Kalamkari (Dupatta)</a><a href="saree/kalamkari-print-71c91434/">Kalamkari (Print)</a><a href="saree/kalamkari-nellore-dupatta-3146ff0c/">Kalamkari Nellore (Dupatta)</a><a href="saree/kalamkari-kota-doria-zari-border-8d563361/">Kalamkari Kota Doria (Zari Border)</a><a href="saree/kalamkari-nellore-0330f610/">Kalamkari Nellore</a></div></section>
 </main>
 <footer class="wv-foot">Meensha · करघों की विरासत · <a href="https://wa.me/918709525218">WhatsApp</a> · <a href="mailto:meensha.fabrics@gmail.com">Email</a></footer>
@@ -128,7 +128,7 @@
 
     const ld = {
       '@context': 'https://schema.org', '@type': 'Product', name: nm, sku: it.sku_code,
-      description: document.querySelector('meta[name="description"]').content, image: photos.length ? photos : ['https://meensha.in/og-image.jpg'], brand: { '@type': 'Brand', name: 'Meensha' },
+      description: document.querySelector('meta[name="description"]').content, image: photos.length ? photos : undefined, brand: { '@type': 'Brand', name: 'Meensha' },
       material: it.display_material || undefined,
       offers: !price ? undefined : { '@type': 'Offer', url, priceCurrency: cur, price: price.toFixed(2),
         availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',

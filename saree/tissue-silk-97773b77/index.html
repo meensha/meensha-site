@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sarees/weave.css">
 <link rel="stylesheet" href="shop-nav.css">
-<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Tissue silk", "sku": "TSU-SLK", "description": "Tissue silk Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.", "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1798179515832-ph.jpg"], "brand": {"@type": "Brand", "name": "Meensha"}, "material": "Tissue silk", "offers": {"@type": "Offer", "url": "https://meensha.in/saree/tissue-silk-97773b77/", "priceCurrency": "INR", "price": "3200.00", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Tissue silk", "item": "https://meensha.in/saree/tissue-silk-97773b77/"}]}]</script>
+<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Tissue silk", "sku": "TSU-SLK", "description": "Tissue silk Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.", "brand": {"@type": "Brand", "name": "Meensha"}, "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1798179515832-ph.jpg"], "material": "Tissue silk", "offers": {"@type": "Offer", "url": "https://meensha.in/saree/tissue-silk-97773b77/", "priceCurrency": "INR", "price": "3200.00", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Tissue silk", "item": "https://meensha.in/saree/tissue-silk-97773b77/"}]}]</script>
 </head>
 <body data-id="97773b77-66d9-4c53-b5d8-7666586fac91">
 <header class="wv-nav">
@@ -125,7 +125,7 @@
 
     const ld = {
       '@context': 'https://schema.org', '@type': 'Product', name: nm, sku: it.sku_code,
-      description: document.querySelector('meta[name="description"]').content, image: photos.length ? photos : ['https://meensha.in/og-image.jpg'], brand: { '@type': 'Brand', name: 'Meensha' },
+      description: document.querySelector('meta[name="description"]').content, image: photos.length ? photos : undefined, brand: { '@type': 'Brand', name: 'Meensha' },
       material: it.display_material || undefined,
       offers: !price ? undefined : { '@type': 'Offer', url, priceCurrency: cur, price: price.toFixed(2),
         availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
