@@ -459,6 +459,8 @@ td input,td select{padding:4px 7px;border:1px solid var(--bd);border-radius:4px;
       <input type="password" id="SI-GEMKEY" placeholder="Paste key for AI price suggestions..." style="flex:1;min-width:200px;padding:5px 8px;border:1px solid var(--bd);border-radius:4px;font-size:11px;">
       <button class="btn bgy xs" onclick="saveGeminiKey()">Save</button>
       <a href="https://aistudio.google.com/apikey" target="_blank" style="font-size:10px;color:var(--gy);">Get a free key →</a>
+      <label for="SI-GEMMODEL" style="font-size:11px;font-weight:700;color:var(--gdk);">Model</label>
+      <select id="SI-GEMMODEL" onchange="saveGeminiModel()" style="padding:5px 8px;border:1px solid var(--bd);border-radius:4px;font-size:11px;"><option value="gemini-3.5-flash-lite">3.5 Flash-Lite (cheapest)</option><option value="gemini-3.8-flash">3.8 Flash (better, costs more)</option></select>
     </div>
   </div>
   <div class="card" style="padding:10px 14px;">
@@ -2240,6 +2242,7 @@ async function loadAll(){
     populateSIVendors();
     const gk=await getGeminiKey();
     const gkEl=document.getElementById('SI-GEMKEY');if(gkEl&&gk)gkEl.placeholder='Key saved ✓ (paste to replace)';
+    const gmEl=document.getElementById('SI-GEMMODEL');if(gmEl)gmEl.value=await getGeminiModel();
     const orRows=await sbQ('settings','?key=eq.openrouter_key');
     const orEl=document.getElementById('SI-ORKEY');if(orEl&&orRows&&orRows.length)orEl.placeholder='Key saved ✓ (paste to replace)';
     // Load Edge Function URL for email sender (used by rachnakar password reset + suspicious activity alerts)
@@ -4212,7 +4215,7 @@ async function callAiText(prompt){
   }
   if(!byKey.gemini_key)return null;
   try{
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${byKey.gemini_key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    const r=await fetch(await geminiUrl(byKey.gemini_key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
     return r.ok?(await r.json())?.candidates?.[0]?.content?.parts?.[0]?.text||null:null;
   }catch{return null;}
 }
@@ -4397,6 +4400,15 @@ async function getGeminiKey(){
   geminiKeyCache=(r&&r.length)?r[0].value:'';
   return geminiKeyCache;
 }
+// Google retired gemini-2.5-flash on 1 Dec 2026.
+async function getGeminiModel(){return (await sbQ('settings','?key=eq.gemini_model'))?.[0]?.value||'gemini-3.5-flash-lite';}
+async function geminiUrl(key){return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(await getGeminiModel())}:generateContent?key=${key}`;}
+async function saveGeminiModel(){
+  const el=document.getElementById('SI-GEMMODEL'),val=el.value,ex=await sbQ('settings','?key=eq.gemini_model');
+  if(ex&&ex.length)await sbUpd('settings','?key=eq.gemini_model',{value:val});else await sbIns('settings',{key:'gemini_model',value:val});
+  el.value=await getGeminiModel();
+  toast(el.value===val?'✅ Gemini model saved':'Not saved. Please try again.',el.value===val?'#27ae60':'var(--red)');
+}
 async function saveGeminiKey(){
   const val=document.getElementById('SI-GEMKEY').value.trim();if(!val)return;
   const ex=await sbQ('settings','?key=eq.gemini_key');
@@ -4413,7 +4425,7 @@ async function callGeminiSearch(query){
   const key=await getGeminiKey();
   if(!key){toast('Add your Gemini API key above first','var(--red)');return null;}
   try{
-    const url=`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
+    const url=await geminiUrl(key);
     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:query}]}],tools:[{google_search:{}}]})});
     if(!r.ok)return null;
     const j=await r.json();
@@ -4430,7 +4442,7 @@ async function handleInvoiceScan(e){
   try{
     const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f);});
     const prompt=`This is a photo of a handloom saree vendor's purchase invoice/bill. Extract each saree/textile line item. Return ONLY a raw JSON array (no markdown code fences, no explanation), each object exactly: {"name":"","material":"","variant":"","qty":0,"unit_cost":0}. Skip subtotal/tax/shipping/total lines. If a field is unclear, make a reasonable guess from context or use empty string / 0.`;
-    const url=`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
+    const url=await geminiUrl(key);
     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:f.type||'image/jpeg',data:b64}}]}]})});
     if(!r.ok){status.textContent='';toast('Invoice scan failed','var(--red)');e.target.value='';return;}
     const j=await r.json();
