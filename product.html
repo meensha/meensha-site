@@ -61,7 +61,7 @@
     const waNum = ((au ? wa.wa_num_au : wa.wa_num_in) || '918709525218').replace(/\D/g, '');
     const inStock = units.length > 0;
     const nm = it.name + (it.display_variant && it.display_variant !== '-' ? ' (' + it.display_variant + ')' : '');
-    const price = au ? Number(it.sale_price_aud || 0) : Number(it.sale_price || it.mrp || 0);
+    const price = au ? Number(it.sale_price_aud || 0) : Number(it.sale_price || 0);
     const mrp = au ? 0 : Number(it.mrp || 0);
     const cur = au ? 'AUD' : 'INR', sym = au ? 'A$' : '₹', loc = au ? 'en-AU' : 'en-IN';
     const photos = it.photos || [];
@@ -79,7 +79,7 @@
       '@context': 'https://schema.org', '@type': 'Product', name: nm, sku: it.sku_code,
       description: desc, image: photos.length ? photos : ['https://meensha.in/og-image.jpg'], brand: { '@type': 'Brand', name: 'Meensha' },
       material: it.display_material || undefined,
-      offers: { '@type': 'Offer', url, priceCurrency: cur, price: price.toFixed(2),
+      offers: !price ? undefined : { '@type': 'Offer', url, priceCurrency: cur, price: price.toFixed(2),
         availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'Meensha' } },
     };
@@ -96,10 +96,10 @@
       <div>
         <h1>${esc(nm)}</h1>
         ${it.display_material ? `<p class="pd-meta">Material: ${esc(it.display_material)}</p>` : ''}
-        <p class="pd-price">${sym}${price.toLocaleString(loc)}${mrp > price ? `<span class="pd-mrp">${sym}${mrp.toLocaleString(loc)}</span>` : ''}</p>
+        <p class="pd-price">${price ? sym + price.toLocaleString(loc) : 'Price on request'}${price && mrp > price ? `<span class="pd-mrp">${sym}${mrp.toLocaleString(loc)}</span>` : ''}</p>
         ${inStock ? '' : '<p class="pd-sold">Sold out — ask us about similar pieces</p>'}
         <div class="pd-btns">
-          ${inStock ? `<a class="pd-btn primary" href="./?buy=${encodeURIComponent(it.id)}">Add to Cart</a>` : ''}
+          ${inStock && price ? `<a class="pd-btn primary" href="./?buy=${encodeURIComponent(it.id)}">Add to Cart</a>` : ''}
           <a class="pd-btn" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank" rel="noopener">Ask on WhatsApp</a>
         </div>
       </div>

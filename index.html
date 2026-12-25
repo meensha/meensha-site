@@ -2024,13 +2024,14 @@ function renderShopGrid() {
         <div class="sp-nm"><a href="product.html?id=${it.id}" style="color:inherit;text-decoration:none;">${it.name}</a></div>
         ${it.display_variant ? `<div class="sp-sub">${it.display_variant}</div>` : ''}
         <div class="sp-fab">${it.display_material||''}</div>
-        <div class="sp-pr-row"><span class="sp-pr">${sym}${fmtP(sp2)}</span>${mrp2>sp2 ? `<span class="sp-mrp">${sym}${fmtP(mrp2)}</span>` : ''}</div>
+        <div class="sp-pr-row"><span class="sp-pr">${sellPrice(it) ? sym+fmtP(sp2) : 'Price on request'}</span>${mrp2>sp2 ? `<span class="sp-mrp">${sym}${fmtP(mrp2)}</span>` : ''}</div>
         ${crossNote}
         ${deck.length > 1 ? `<div class="sp-more">
           <button class="sp-deck" aria-expanded="${spOpen.has(design)}" onclick="toggleDeck('${design}')"><span class="sp-stack">${[...deck.filter(c => c.id !== it.id).slice(0,2), it].map(c => `<img src="${c.photos[0]}" alt="">`).join('')}</span><span>More like this (${deck.length}) ${spOpen.has(design) ? '▴' : '▾'}</span></button>
           ${spOpen.has(design) ? `<div class="sp-fan">${deck.map((c, i) => { const l = (c.display_variant || 'Variety ' + (i+1)).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); return `<button class="${c.id === it.id ? 'on' : ''}" aria-pressed="${c.id === it.id}" onclick="pickVariety('${design}','${c.id}')"><img src="${c.photos[0]}" alt="" loading="lazy">${l}</button>`; }).join('')}</div>` : ''}
         </div>` : ''}
-        ${!sold ? `<button class="sp-cart-btn" onclick="addToCart('${it.id}')" ${cartHasUnitForSku(it.id)?'disabled':''}>🛍️ ${cartHasUnitForSku(it.id)?'In Cart':'Add to Cart'}</button>` : ''}
+        ${!sold && !sellPrice(it) ? `<a class="sp-cart-btn" style="text-decoration:none;" href="https://wa.me/${waNum}?text=${wam}" target="_blank" rel="noopener">Ask on WhatsApp</a>` : ''}
+        ${!sold && sellPrice(it) ? `<button class="sp-cart-btn" onclick="addToCart('${it.id}')" ${cartHasUnitForSku(it.id)?'disabled':''}>🛍️ ${cartHasUnitForSku(it.id)?'In Cart':'Add to Cart'}</button>` : ''}
       </div></div>`;
   }).join('');
 }
@@ -2134,10 +2135,13 @@ function updateCategoryAvailability(){
     if (!has && spF === cat) filterShop('all', document.querySelector('.sp-cb[data-cat="all"]'));
   });
 }
+// What this market pays; 0 = no price set, so it can't be sold online.
+function sellPrice(sku) { return Number(currency === 'AU' ? sku.sale_price_aud : sku.sale_price) || 0; }
 async function addToCart(skuId, btn) {
   btn = btn || event?.target;
   const sku = spSkus.find(s => s.id === skuId);
   if (!sku || sku.avail <= 0) return;
+  if (!sellPrice(sku)) { alert('Please ask us on WhatsApp for the price of this piece.'); return; }
   const origText = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
   const avUnit = spUnits.find(u => u.sku_id === skuId && u.status === 'available');
