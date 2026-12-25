@@ -2055,6 +2055,9 @@ async function initPosterCanvas(){
   if(!loadedOk){errEl.style.display='block';return false;}
   errEl.style.display='none';
   posterCanvas=new fabric.Canvas('POST-CANVAS',{width:1240,height:1754,selection:false});
+  // On screen it fits its box (full size made the whole tab 1280px wide on phones); saved and printed size is unchanged.
+  const posterW=Math.min(420,document.getElementById('POST-WRAP').clientWidth||420);
+  posterCanvas.setDimensions({width:posterW+'px',height:posterW*1754/1240+'px'},{cssOnly:true});
   await new Promise(resolve=>{
     fabric.Image.fromURL(templateUrl,img=>{
       posterCanvas.setBackgroundImage(img,posterCanvas.renderAll.bind(posterCanvas),{

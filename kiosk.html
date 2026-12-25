@@ -458,7 +458,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
       </button>
       <div class="sidebar-children">
         <button class="sidebar-item" onclick="closeSidebar();openItemGuide(false);">📘 How to add items</button>
-        <button class="sidebar-item" onclick="closeSidebar();startVendorPurchase();">Vendor Purchase</button>
+        <button class="sidebar-item" onclick="closeSidebar();startSiManualEntry();">Vendor Purchase</button>
         <button class="sidebar-item" onclick="closeSidebar();startStockIntake();">Stock Intake</button>
         <button class="sidebar-item" id="sb-stockdel" style="display:none;" onclick="closeSidebar();sdOpen();">🗑️ Delete an item</button>
         <button class="sidebar-item" onclick="closeSidebar();printKioskStockSheet();">🧾 Stock Sheet (A4)</button>
@@ -473,17 +473,18 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <button class="sidebar-item" onclick="closeSidebar();openMaintHowWorks();">💬 Help / Ask me</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintGodown();">📦 Godown check</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintNote();">📝 Add a note</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintAucost();">💰 Pending AU costs</button>
+        <button class="sidebar-item" data-admin-tab="inv" onclick="closeSidebar();openMaintAucost();">💰 Pending AU costs</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintAddPhoto();">📷 Add photo to item</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintPostSuggest();">📣 Suggest a post</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintSetQr();">🔳 Set UPI QR code</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintIglink();">🔗 Insta link</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintVoucher();">🎟️ Create voucher</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintEventPromo();">🎉 Create event/promotion</button>
+        <button class="sidebar-item" data-admin-tab="inv" onclick="closeSidebar();openMaintIglink();">🔗 Insta link</button>
+        <button class="sidebar-item" data-admin-tab="coup" onclick="closeSidebar();openMaintVoucher();">🎟️ Create voucher</button>
+        <button class="sidebar-item" data-admin-tab="coup" onclick="closeSidebar();openMaintEventPromo();">🎉 Create event/promotion</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintShareCard();">📇 Share visiting card</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintEvPhoto();">📸 Event photo submissions</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintNewPopup();">🎪 New Pop-up Event</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintChecklistTemplate();">⚙️ Edit Checklist Template</button>
+        <button class="sidebar-item" data-admin-tab="conn" onclick="closeSidebar();openMaintChecklistTemplate();">⚙️ Edit Checklist Template</button>
+        <button class="sidebar-item" id="sb-admin-link" style="display:none;" onclick="closeSidebar();window.open('admin.html','_blank','noopener');">🗂️ Vouchers, events, AU costs, Insta link: open Admin</button>
       </div>
     </div>
 
@@ -569,16 +570,15 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
       <p id="itemguide-intro" style="color:var(--cream);margin-bottom:14px;"></p>
       <ol style="padding-left:20px;color:var(--cream);line-height:1.6;margin-bottom:14px;">
         <li>Tap <b>Start adding an item</b> below (or Sidebar → Inventory → <b>Vendor Purchase</b>).</li>
-        <li>Pick the vendor from the list, or add a new one.</li>
-        <li>For each piece, fill in the <b>name, material, variant, cost and quantity</b>.</li>
-        <li>Add <b>1–4 photos</b> with <b>📷 Add photo</b> — a photo is required, clear light helps.</li>
-        <li>Say whether any pieces are <b>defective</b>; if yes, how many and why.</li>
-        <li>Tap to add another item, or finish when the whole batch is in.</li>
-        <li>Enter the <b>total paid</b>, how it was paid, and the Shalini/Meenakshi split (blank = 50/50).</li>
+        <li>For each item, fill in the <b>name, material, rate per piece and quantity</b>. Add more items, then tap <b>Done</b>.</li>
+        <li>Check the list, then pick the vendor or add a new one.</li>
+        <li>For each piece, add <b>photos</b> and the <b>selling price</b>. If the saree is already in stock, tap <b>Already in stock: pick it</b>.</li>
+        <li>If a piece is damaged or missing, mark the problem on that piece.</li>
+        <li>Tap <b>Finalize</b> and say <b>how much of the bill is paid</b>, how, and the Shalini/Meenakshi split (blank = 50/50).</li>
         <li>Tap <b>✅ Submit</b>. It goes to admin for approval and is <b>not live</b> until approved.</li>
       </ol>
       <p class="hint" style="margin-bottom:14px;">Got a vendor's invoice instead? Use <b>Stock Intake</b> — photograph the invoice and the items are read from it. Stuck? Tap the 💬 Help icon and ask.</p>
-      <button class="btn btn-primary btn-block" onclick="closeItemGuide();startVendorPurchase();">Start adding an item ▶</button>
+      <button class="btn btn-primary btn-block" onclick="closeItemGuide();startSiManualEntry();">Start adding an item ▶</button>
       <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="closeItemGuide();startStockIntake();">I have an invoice photo (Stock Intake)</button>
       <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="closeItemGuide()">Close — remind me next time</button>
     </div>
@@ -1106,6 +1106,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <div class="scr-head"><h1 id="simi-head">Add item</h1></div>
         <div class="err-box" id="simi-err"></div>
         <div class="field"><label>Item name *</label><input type="text" id="simi-name"></div>
+        <div class="field"><label>Material</label><input type="text" id="simi-material"></div>
         <div class="field"><label>HSN code</label><input type="text" id="simi-hsn"></div>
         <div class="field"><label>Rate per piece (₹) *</label><input type="number" id="simi-rate" min="0" inputmode="decimal"></div>
         <div class="field"><label>Quantity *</label><input type="number" id="simi-qty" min="1" inputmode="numeric" value="1"></div>
@@ -2007,8 +2008,28 @@ async function checkIgAlerts(){
 }
 function pollIgAlerts(){ checkIgAlerts(); clearInterval(igAlertTimer); igAlertTimer=setInterval(checkIgAlerts,60*1000); }
 
+// Owners do these in Admin (same login), so the kiosk hides them there. Sales
+// staff keep them, and so does anyone whose Admin tab is switched off or
+// unknown. Admin shows the checklist template to super_admin only.
+async function updateAdminOnlyItems(){
+  const role=CU?.role, items=[...document.querySelectorAll('[data-admin-tab]')];
+  let tabs=[];
+  if(role==='owner'||role==='super_admin'){
+    try{
+      const rows=await sbRows('settings','?key=eq.role_permissions&select=value');
+      if(rows) tabs=JSON.parse(rows[0]?.value||'{}')[role]||['inv','coup','conn'];
+    }catch{}
+  }
+  if(CU?.role!==role)return;
+  items.forEach(b=>{
+    const t=b.dataset.adminTab;
+    b.style.display=tabs.includes(t)&&(t!=='conn'||role==='super_admin')?'none':'';
+  });
+  document.getElementById('sb-admin-link').style.display=items.some(b=>b.style.display==='none')?'':'none';
+}
 function startKiosk(){
   sdInit();
+  updateAdminOnlyItems();
   initRegionUI();
   resetSale();
   renderSidebarShareCard();
@@ -4492,6 +4513,7 @@ function startSiManualItemEntry(){
   document.getElementById('simi-err').style.display='none';
   document.getElementById('simi-head').textContent='Add item';
   document.getElementById('simi-name').value='';
+  document.getElementById('simi-material').value='';
   document.getElementById('simi-hsn').value='';
   document.getElementById('simi-rate').value='';
   document.getElementById('simi-qty').value='1';
@@ -4512,7 +4534,7 @@ function saveSiManualItem(){
   const qty=parseInt(document.getElementById('simi-qty').value,10);
   if(!qty||qty<=0) return show('Enter a valid quantity.');
   const hsn=document.getElementById('simi-hsn').value.trim()||null;
-  SI.manualItems.push({description,hsn,qty,rate,amount:rate*qty});
+  SI.manualItems.push({description,material:document.getElementById('simi-material').value.trim()||null,hsn,qty,rate,amount:rate*qty});
   showSiManualSummary();
 }
 function showSiManualSummary(){
@@ -4843,7 +4865,7 @@ function siDiscNo(){ pushSiGoodPieces(); advanceSiItem(); }
 // Every good piece becomes its own item, with its own photos and variety name.
 function pushSiGoodPieces(){
   const item=SI.draft.items[SI.siIdx];
-  siSlots.filter(s=>!s.bad).forEach(s=>SI.siResults.push({description:item.description,hsn:item.hsn,qty:1,rate:item.rate,photos:s.photos.map(p=>p.url),variety:siPick?'':s.variety.trim(),sell:s.sell,sku:siPick}));
+  siSlots.filter(s=>!s.bad).forEach(s=>SI.siResults.push({description:item.description,material:item.material||null,hsn:item.hsn,qty:1,rate:item.rate,photos:s.photos.map(p=>p.url),variety:siPick?'':s.variety.trim(),sell:s.sell,sku:siPick}));
 }
 function advanceSiItem(){
   SI.siIdx+=1;
@@ -4945,7 +4967,7 @@ async function finalizeSiPurchase(){
       }
     }
     const items=goodItems.map(it=>({
-      sku_id:it.sku?.id||null, proposed_name:it.sku?.name||it.description, proposed_material:null,
+      sku_id:it.sku?.id||null, proposed_name:it.sku?.name||it.description, proposed_material:it.material||null,
       proposed_variant:it.variety||null, notes:it.hsn?`HSN ${it.hsn}`:null, proposed_sale_price:it.sell||null,
       purchase_price:it.rate, qty:it.qty, photo_urls:it.photos||[],
       is_defective:false, defect_qty:null, defect_reason:null,
@@ -5052,11 +5074,11 @@ REGION TOGGLE: most owner logins are locked to one region (India ₹ or Australi
 
 SALES HISTORY — Sidebar → Sales → Sales history: read-only, newest first, 5 per page; tap a sale to see its full item/payment breakdown and resend its invoice link on WhatsApp.
 
-VENDOR PURCHASE — Sidebar → Inventory → Vendor Purchase: manually log a purchase from a vendor. Search/pick an existing vendor or add a new one, then add items one at a time — name, material, variant, cost per piece, quantity, an optional AI-suggested sale price (appears once name + cost are filled in), 1-4 required photos, and a yes/no for any defective pieces in that batch (with how many and why). Once all items are added, enter the total amount paid, how it was paid (UPI/Cash/Bank Transfer/Cheque), and the Shalini/Meenakshi split (blank = even 50/50). Submitting sends it for admin approval — it is NOT live stock yet.
+VENDOR PURCHASE — Sidebar → Inventory → Vendor Purchase: opens Stock Intake with the items typed in by hand instead of read from a photo. Enter each item's name, material, HSN code, rate per piece and quantity, tap Done, then carry on exactly as in Stock Intake below (vendor, photos and price for each piece, what was paid, submit for approval).
 
 STOCK INTAKE — Sidebar → Inventory → Stock Intake: the photo-first alternative to Vendor Purchase. Take photo(s) of the vendor's paper invoice, or choose bill images from the phone's gallery, and AI reads the vendor, invoice number, date, line items and total into an editable draft (tap "Fix a field" to correct anything misread, or add/remove lines). Or paste the vendor's WhatsApp bill and tap "Suggest intake from message": AI fills in the same draft for you to edit, and nothing is saved until you finish the flow. Confirm/match the vendor, then go through each invoice line one at a time: there is one slot per piece (11 pieces = 11 slots) and every piece needs at least one photo, more are allowed; enter the selling price once for the line, or a different one on any piece; "Choose several from gallery" fills the empty slots in order. Each piece becomes its own item, with an optional variety name. Pieces on the same bill line start mapped as one design; under "More like this" you can make a piece a separate item or map it to another piece ("Keep all pieces separate" does it for all). The website shows mapped pieces as one card with a "More like this" deck that opens into small photos of each variety. Tap "Missing / faulty" on any piece with a problem (no photo needed there), then pick the type, a required photo of the issue, a reason, and an expected credit amount. At the end you get a summary (good items vs. discrepancies, adjusted total due) and a ready-to-copy WhatsApp message for the vendor about any discrepancy; On each line you can tap "Already in stock: pick it" to add the pieces to an existing item (sold-out ones too), which keeps that item's own price. Before submitting good items you say how much of the bill is paid (in full, part or not yet), with mode and Shalini/Meenakshi split if anything was paid; good items go to admin for approval and discrepancies are logged to Vendor Issues.
 
-MAINTENANCE — Sidebar → Maintenance has these items, each reached as Sidebar → Maintenance → <name below>:
+MAINTENANCE — Sidebar → Maintenance has these items, each reached as Sidebar → Maintenance → <name below>. For Shalini and Meenakshi, four of them are in Admin instead (the "open Admin" button in the same menu): Create voucher and Create event/promotion are in Admin's Coupons tab; Pending AU costs and Insta link (the 🔗 button on each item) are in Admin's Inventory tab:
 - Help / Ask me — this chatbot (also reachable from the topbar 💬 icon).
 - Godown check — "End-of-day reconciliation" walks through everything sold today and asks if the remaining physical count in the godown matches; "Spot check an item" does the same for one item you search for. Either way, a mismatch asks for a discrepancy type (missing/damaged/extra), optionally which exact piece(s), and a note/photo — damaged pieces get marked unavailable, and it's logged as a Vendor Issue for follow-up.
 - Add a note — a free-text note saved for the admin dashboard.
