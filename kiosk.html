@@ -457,6 +457,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <button class="sidebar-item" onclick="closeSidebar();openItemGuide(false);">📘 How to add items</button>
         <button class="sidebar-item" onclick="closeSidebar();startVendorPurchase();">Vendor Purchase</button>
         <button class="sidebar-item" onclick="closeSidebar();startStockIntake();">Stock Intake</button>
+        <button class="sidebar-item" id="sb-stockdel" style="display:none;" onclick="closeSidebar();sdOpen();">🗑️ Delete an item</button>
         <button class="sidebar-item" onclick="closeSidebar();printKioskStockSheet();">🧾 Stock Sheet (A4)</button>
       </div>
     </div>
@@ -888,6 +889,19 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <button class="btn btn-ghost btn-flex" onclick="historyBack()">◀ Back to list</button>
       </div>
     </section>
+
+    <!-- STOCK: DELETE / TAKEN FOR SELF (begin) -->
+    <section class="screen" id="scr-stockdel">
+      <style>#sg-inventory.open .sidebar-children{max-height:340px;}</style>
+      <div class="scr-body">
+        <div class="scr-head"><h1 id="sd-title"></h1></div>
+        <div id="sd-body"></div>
+      </div>
+      <div class="bottombar">
+        <button class="btn btn-ghost btn-flex" onclick="goItems()">◀ Close</button>
+      </div>
+    </section>
+    <!-- STOCK: DELETE / TAKEN FOR SELF (end) -->
 
     <!-- VENDOR SEARCH (shared by Vendor Purchase + Stock Intake, same as the
          bot's inv_vendor_search / si_vendor_search states) -->
@@ -1959,6 +1973,7 @@ async function checkIgAlerts(){
 function pollIgAlerts(){ checkIgAlerts(); clearInterval(igAlertTimer); igAlertTimer=setInterval(checkIgAlerts,60*1000); }
 
 function startKiosk(){
+  sdInit();
   initRegionUI();
   resetSale();
   renderSidebarShareCard();
@@ -3268,6 +3283,285 @@ function afterSuccess(){
   resetSale();
   goItems();
 }
+
+// ═══════════════════════════════════════════════
+// STOCK: DELETE COMPLETELY / TAKEN FOR SELF (begin)
+// Self-contained: its own screen (#scr-stockdel) and sd* functions. Uses only
+// SB, AHDR, CU, fmt, showScreen and loadItemPicker from the rest of the page.
+// Delete completely needs only today's tables. Taken for self and Put back
+// appear only once unit rows carry taken_by (new columns and RPCs).
+// ═══════════════════════════════════════════════
+const SD_OWNERS=['Shalini','Meenakshi'];
+const sdCanEdit=()=>CU?.role==='owner'||CU?.role==='super_admin';
+const sdInit=()=>{document.getElementById('sb-stockdel').style.display=sdCanEdit()?'':'none';};
+function sdEl(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
+function sdBtn(text,fn,cls){
+  const b=sdEl('button',text,'btn btn-block '+(cls||'btn-outline'));
+  b.style.marginTop='10px';
+  b.onclick=async()=>{b.disabled=true;try{await fn();}finally{b.disabled=false;}};
+  return b;
+}
+function sdShow(title,...nodes){
+  document.getElementById('sd-title').textContent=title;
+  document.getElementById('sd-body').replaceChildren(...nodes);
+  document.querySelector('#scr-stockdel .scr-body').scrollTop=0;
+}
+async function sdRead(path){
+  const r=await fetch(`${SB}/rest/v1/${path}`,{headers:AHDR()});
+  if(!r.ok)throw new Error('could not read '+path.split('?')[0]);
+  return r.json();
+}
+async function sdReadAll(path){
+  const out=[];
+  for(let off=0;;off+=1000){
+    const rows=await sdRead(`${path}&order=id&limit=1000&offset=${off}`);
+    out.push(...rows);
+    if(rows.length<1000)return out;
+  }
+}
+// Rows actually removed. A delete blocked by row rules says OK with none.
+async function sdDelete(path){
+  try{
+    const r=await fetch(`${SB}/rest/v1/${path}`,{method:'DELETE',headers:{...AHDR(),'Prefer':'return=representation'}});
+    return r.ok?(await r.json()).length:0;
+  }catch{return 0;}
+}
+async function sdRpc(name,body){
+  try{
+    const r=await fetch(`${SB}/rest/v1/rpc/${name}`,{method:'POST',headers:AHDR(),body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>null);
+    return r.ok?{data:j}:{error:j?.message||'error '+r.status};
+  }catch{return {error:'no reply — check the item before trying again'};}
+}
+
+// ── Every item, whether or not it has a price or photo ──
+async function sdOpen(){
+  if(!sdCanEdit())return;
+  showScreen('scr-stockdel');
+  sdShow('Items and pieces',sdEl('p','Loading…'));
+  let skus,units;
+  try{
+    skus=await sdReadAll('inventory_skus?select=id,name,sku_code');
+    units=await sdReadAll('inventory_units?select=id,sku_id,status');
+  }catch{ sdShow('Items and pieces',sdEl('p','Could not load stock. Check the connection and try again.')); return; }
+  skus.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  const row=sdEl('div',null,'search-row'), q=sdEl('input'), list=sdEl('div');
+  q.type='text';q.id='sd-search';q.placeholder='Search name or code…';
+  row.appendChild(q);
+  const draw=()=>{
+    const t=q.value.trim().toLowerCase();
+    list.replaceChildren(...skus.filter(s=>!t||`${s.name} ${s.sku_code}`.toLowerCase().includes(t)).map(s=>{
+      const left=units.filter(u=>u.sku_id===s.id&&u.status==='available').length;
+      const b=sdEl('button',null,'disc-opt');
+      b.append(sdEl('span',`${s.name} (${s.sku_code})`),sdEl('span',left+' in stock','dtag'));
+      b.onclick=()=>sdItem(s.id);
+      return b;
+    }));
+  };
+  q.oninput=draw; draw();
+  sdShow('Items and pieces',row,list);
+}
+
+// ── One item and its pieces ──
+async function sdItem(skuId){
+  sdShow('Loading…');
+  let sku,units;
+  try{
+    sku=(await sdRead(`inventory_skus?id=eq.${skuId}&select=*`))[0];
+    units=await sdRead(`inventory_units?sku_id=eq.${skuId}&select=*&order=unit_code`);
+  }catch{ sdShow('Could not load this item',sdBtn('◀ All items',sdOpen)); return; }
+  if(!sku){ sdShow('This item is no longer there',sdBtn('◀ All items',sdOpen)); return; }
+  const rows=units.map(u=>{
+    const line=sdEl('div',null,'cart-line');
+    line.append(sdEl('div',u.unit_code,'cl-name'),
+      sdEl('div',u.status==='taken'?'taken by '+(u.taken_by==='shalini'?'Shalini':'Meenakshi'):u.status,'cl-sub'));
+    if(u.status==='available')line.appendChild(sdBtn('🗑️ Delete',()=>sdChoose(sku,units,u),'btn-danger btn-sm'));
+    if(u.status==='taken'&&'taken_by' in u)line.appendChild(sdBtn('↩ Put back in stock',()=>sdPutBack(sku,u),'btn-outline btn-sm'));
+    return line;
+  });
+  sdShow(`${sku.name} (${sku.sku_code})`,
+    ...(rows.length?rows:[sdEl('p','No pieces.')]),
+    sdBtn('🗑️ Delete whole item',()=>sdChoose(sku,units,null),'btn-danger'),
+    sdBtn('◀ All items',sdOpen,'btn-ghost'));
+}
+
+// Step 1: what kind of delete. u is null for the whole item.
+function sdChoose(sku,units,u){
+  const nodes=[sdBtn('Delete completely',()=>sdConfirmDelete(sku.id,u?[u.id]:null),'btn-danger')];
+  if(units.length&&'taken_by' in units[0]){
+    const free=units.filter(x=>x.status==='available');
+    if(u||free.length)nodes.push(sdBtn('Taken for self',()=>{
+      if(u||free.length===1)sdConfirmTake(sku,units,u||free[0]);
+      else sdShow('Which piece?',...free.map(x=>sdBtn(x.unit_code,()=>sdConfirmTake(sku,units,x))),sdBtn('◀ Back',()=>sdChoose(sku,units,u),'btn-ghost'));
+    }));
+  }
+  sdShow('Delete '+(u?u.unit_code:sku.name)+'?',...nodes,sdBtn('◀ Back',()=>sdItem(sku.id),'btn-ghost'));
+}
+
+// Step 2 for "Taken for self": who, then yes. The login's owner is picked already.
+function sdConfirmTake(sku,units,u){
+  const login=((CU?.username||'')+' '+(CU?.display_name||'')).toLowerCase();
+  let who=SD_OWNERS.find(n=>login.includes(n.toLowerCase()))||null;
+  const known=sku.cost!=null;
+  const cost=sdEl('input');cost.type='number';cost.min='0';cost.id='sd-cost';
+  const costBox=sdEl('div',null,'field');costBox.append(sdEl('label','No cost is recorded for this item. Enter it (₹)'),cost);
+  const text=sdEl('p'), err=sdEl('p');
+  text.id='sd-sentence';err.id='sd-err';err.style.color='#f0a99c';
+  const yes=sdBtn('Yes, mark it',async()=>{
+    const c=known?Number(sku.cost):parseFloat(cost.value);
+    if(!(c>=0)){ err.textContent='Enter the cost.'; return; }
+    const res=await sdRpc('take_out_unit',{p_unit_id:u.id,p_owner:who.toLowerCase(),p_cost:c});
+    if(res.error||res.data?.status!=='taken'){ err.textContent='Not marked: '+(res.error||'the database did not confirm it.'); return; }
+    await loadItemPicker();
+    await sdItem(sku.id);
+  },'btn-primary');
+  const picks=SD_OWNERS.map(n=>sdBtn(n,()=>{who=n;draw();}));
+  const draw=()=>{
+    picks.forEach((b,i)=>{const on=SD_OWNERS[i]===who;b.className='btn btn-block '+(on?'btn-primary':'btn-outline');b.textContent=(on?'✓ ':'')+SD_OWNERS[i];});
+    const c=known?Number(sku.cost):parseFloat(cost.value);
+    text.textContent=`${sku.name}, piece ${u.unit_code}${c>=0?', cost ₹'+fmt(c):''}. `
+      +(who?`This will be marked as taken by ${who} and charged to her account at cost. It is not a sale or a business loss.`:'Choose who is taking it.');
+    yes.style.display=who?'':'none';
+  };
+  cost.oninput=draw; draw();
+  sdShow('Taken for self',sdEl('p','By whom?'),...picks,text,...(known?[]:[costBox]),err,yes,sdBtn('◀ Back',()=>sdChoose(sku,units,u),'btn-ghost'));
+}
+async function sdPutBack(sku,u){
+  if(!confirm(`Put ${u.unit_code} back in stock?`))return;
+  const res=await sdRpc('put_back_unit',{p_unit_id:u.id});
+  if(res.error||res.data?.status!=='available'){ sdShow('Not put back',sdEl('p',res.error||'The database did not confirm it.'),sdBtn('◀ Back',()=>sdItem(sku.id),'btn-ghost')); return; }
+  await loadItemPicker();
+  await sdItem(sku.id);
+}
+
+// ── Delete completely ──
+// Everything is read fresh from the server. Any failed read throws, so nothing
+// is deleted unless every check could be made. unitIds null = the whole item.
+async function sdCheck(skuId,unitIds){
+  const sku=(await sdRead(`inventory_skus?id=eq.${skuId}&select=*`))[0];
+  if(!sku)throw new Error('this item is no longer there');
+  const all=await sdReadAll(`inventory_units?sku_id=eq.${skuId}&select=*`);
+  const units=unitIds?all.filter(u=>unitIds.includes(u.id)):all;
+  const whole=!unitIds;
+  const blocks=[];
+  if(unitIds&&units.length!==unitIds.length)blocks.push('That piece is no longer there.');
+  units.forEach(u=>{
+    if(u.status==='sold'||u.sold_in_sale_id)blocks.push(`${u.unit_code} is sold.`);
+    else if(u.status==='reserved')blocks.push(`${u.unit_code} is reserved (in a cart) right now.`);
+    else if(u.status==='taken')blocks.push(`${u.unit_code} was taken for self. Put it back in stock first.`);
+    else if(u.status!=='available')blocks.push(`${u.unit_code} is marked "${u.status}".`);
+  });
+  const sales=await sdReadAll('sales?select=id,inv,items');
+  const codes=new Set(units.map(u=>u.unit_code));
+  if(whole)codes.add(sku.sku_code);
+  sales.forEach(s=>{
+    const hit=(s.items||[]).find(i=>codes.has(i.sku_code)||(whole&&(i.itId===sku.id||i.cat===sku.sku_code)));
+    if(hit)blocks.push(`${hit.sku_code||sku.sku_code} is on invoice ${s.inv}.`);
+  });
+  const returns=await sdReadAll('inventory_returns_pending?select=*');
+  const issues=await sdReadAll('vendor_issues?select=*');
+  const drafts=[];
+  for(const st of ['pending','approved','rejected']){
+    const res=await sdRpc('admin_list_stock_intake_drafts',{p_status:st});
+    if(!Array.isArray(res.data))throw new Error('could not read the stock intake records');
+    drafts.push(...res.data);
+  }
+  const ids=new Set(units.map(u=>u.id));
+  const holds=rows=>rows.some(r=>(r.unit_ids||[]).some(id=>ids.has(id)));
+  if(holds(returns))blocks.push('A piece is listed in a return to the seller.');
+  if(holds(issues))blocks.push('A piece is listed in a seller issue.');
+  // These point at the item itself, so its entry has to stay.
+  const itemHeld=[];
+  if(returns.some(r=>r.sku_id===sku.id))itemHeld.push('a return to the seller');
+  if(issues.some(r=>r.sku_id===sku.id))itemHeld.push('a seller issue');
+  if(drafts.some(r=>r.sku_id===sku.id))itemHeld.push('a stock intake record');
+  if(whole&&itemHeld.length)blocks.push(`The item entry is used by ${itemHeld.join(' and ')}, so it has to stay. Delete single pieces instead.`);
+  // A purchase entry may go only if nothing else uses it.
+  const purchases=[];
+  for(const pid of [...new Set(units.map(u=>u.purchase_id).filter(Boolean))]){
+    const p=(await sdRead(`purchases?id=eq.${pid}&select=*`))[0];
+    if(!p)continue;
+    const linked=await sdRead(`inventory_units?purchase_id=eq.${pid}&select=id`);
+    const mine=units.filter(u=>u.purchase_id===pid).length;
+    const items=p.items||[];
+    const onlyThis=linked.every(u=>ids.has(u.id)) && items.length>0
+      && items.every(i=>i.code===sku.sku_code||i.name===sku.name)
+      && items.reduce((a,i)=>a+(Number(i.qty)||1),0)<=mine
+      && !returns.some(r=>r.purchase_id===pid) && !drafts.some(r=>r.purchase_id===pid);
+    let vendor=p.seller;
+    if(!vendor&&p.vendor_uuid)vendor=(await sdRead(`vendors?id=eq.${p.vendor_uuid}&select=name`))[0]?.name;
+    purchases.push({id:pid,onlyThis,label:`₹${fmt(p.total)}, ${vendor||'unknown seller'}, ${p.date||'no date'}`});
+  }
+  return {sku,all,units,whole,blocks,itemHeld,purchases};
+}
+function sdTick(text,id,on){
+  const l=sdEl('label');l.style.cssText='display:flex;gap:10px;align-items:flex-start;margin-top:12px;';
+  const c=sdEl('input');c.type='checkbox';c.id=id;c.checked=!!on;c.style.marginTop='4px';
+  l.append(c,sdEl('span',text));
+  return {label:l,box:c};
+}
+async function sdConfirmDelete(skuId,unitIds){
+  sdShow('Checking…');
+  const back=sdBtn('◀ Back',()=>sdItem(skuId),'btn-ghost');
+  let k;
+  try{ k=await sdCheck(skuId,unitIds); }
+  catch(e){ sdShow('Not deleted',sdEl('p',`Could not check: ${e.message}. Nothing was removed.`),back); return; }
+  if(k.blocks.length){ sdShow('Cannot delete',...k.blocks.map(b=>sdEl('p','• '+b)),back); return; }
+  const n=k.units.length;
+  const nodes=[sdEl('p',`${k.sku.name} (${k.sku.sku_code}): ${n} piece${n===1?'':'s'}${k.whole?' and the item itself':''} will be removed.`)];
+  if(n)nodes.push(sdEl('p',k.units.map(u=>u.unit_code).join(', ')));
+  const last=!k.whole&&n===k.all.length&&!k.itemHeld.length;
+  const also=last?sdTick('Also remove the item itself (this is its last piece)','sd-also-item',true):null;
+  if(also)nodes.push(also.label);
+  const ticks=[];
+  k.purchases.forEach(p=>{
+    if(!p.onlyThis){ nodes.push(sdEl('p',`The purchase entry (${p.label}) covers more than this, so it stays and its cost stays on the profit page.`)); return; }
+    const t=sdTick(`Also remove the purchase entry (${p.label})`,'sd-purchase');
+    nodes.push(t.label,sdEl('p','If you leave it, the cost stays on the profit page.'));
+    ticks.push({id:p.id,box:t.box});
+  });
+  const warn=sdEl('p','This cannot be undone.');warn.style.cssText='color:#f0a99c;font-weight:700;margin-top:12px;';
+  nodes.push(warn,sdBtn('Yes, delete completely',()=>sdDoDelete(skuId,unitIds,!!also?.box.checked,ticks.filter(t=>t.box.checked).map(t=>t.id)),'btn-danger'),back);
+  sdShow('Delete completely?',...nodes);
+}
+// Order: pieces, then (with the item) batch counters and the item, then purchase.
+async function sdDoDelete(skuId,unitIds,alsoItem,purchaseIds){
+  sdShow('Deleting…');
+  const back=sdBtn('◀ All items',sdOpen,'btn-ghost');
+  let k;
+  try{ k=await sdCheck(skuId,unitIds); }
+  catch(e){ sdShow('Not deleted',sdEl('p',`Could not check: ${e.message}. Nothing was removed.`),back); return; }
+  if(k.blocks.length){ sdShow('Cannot delete',...k.blocks.map(b=>sdEl('p','• '+b)),back); return; }
+  const fail=async(...msg)=>{ await loadItemPicker(); sdShow('Not fully deleted',...msg.map(m=>sdEl('p',m)),back); };
+  const n=k.units.length;
+  const dropItem=k.whole||(alsoItem&&n===k.all.length&&!k.itemHeld.length);
+  if(n){
+    const list=k.units.map(u=>u.id).join(',');
+    const gone=await sdDelete(`inventory_units?id=in.(${list})&status=eq.available`);
+    if(gone!==n){
+      let left='';
+      try{ left=(await sdRead(`inventory_units?id=in.(${list})&select=unit_code`)).map(u=>u.unit_code).join(', '); }catch{}
+      return fail(`Only ${gone} of ${n} piece(s) were removed.`,`Still there: ${left||'could not check'}.`,'The item and the purchase entry were not touched.');
+    }
+  }
+  const done=[`${n} piece(s) removed`];
+  if(dropItem){
+    let batches;
+    try{ batches=await sdRead(`sku_vendor_batches?sku_id=eq.${skuId}&select=sku_id`); }
+    catch{ return fail(done[0]+'.',`The item ${k.sku.sku_code} is still there (its batch records could not be read).`); }
+    if(batches.length&&await sdDelete(`sku_vendor_batches?sku_id=eq.${skuId}`)!==batches.length)return fail(done[0]+'.',`The item ${k.sku.sku_code} and its batch records are still there.`);
+    if(await sdDelete(`inventory_skus?id=eq.${skuId}`)!==1)return fail(done[0]+'.',`The item ${k.sku.sku_code} is still there.`);
+    done.push(`item ${k.sku.sku_code} removed`);
+  }
+  for(const p of k.purchases.filter(p=>p.onlyThis&&purchaseIds.includes(p.id))){
+    if(await sdDelete(`purchases?id=eq.${p.id}`)!==1)return fail(done.join(', ')+'.',`The purchase entry (${p.label}) is still there.`);
+    done.push('purchase entry removed');
+  }
+  await loadItemPicker();
+  sdShow('Deleted',sdEl('p',done.join(', ')+'.'),...(dropItem?[]:[sdBtn('Back to the item',()=>sdItem(skuId))]),back);
+}
+// STOCK: DELETE COMPLETELY / TAKEN FOR SELF (end)
+// ═══════════════════════════════════════════════
 
 // ═══════════════════════════════════════════════
 // SALES HISTORY (read-only) — direct port of the bot's handleSalesHistory /
