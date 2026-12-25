@@ -1420,7 +1420,8 @@ function updateMetaForShopTerm(term) {
   document.title = title;
   const setMeta = (selector, attr, value) => { const el = document.querySelector(selector); if (el) el.setAttribute(attr, value); };
   setMeta('meta[name="description"]', 'content', desc);
-  setMeta('link[rel="canonical"]', 'href', url);
+  const weave = window.MSH_WEAVES?.[term.trim().toLowerCase()];
+  setMeta('link[rel="canonical"]', 'href', weave ? `https://meensha.in/sarees/${weave[0]}/` : url);
   setMeta('meta[property="og:title"]', 'content', title);
   setMeta('meta[property="og:description"]', 'content', desc);
   setMeta('meta[property="og:url"]', 'content', url);

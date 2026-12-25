@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Saree — Meensha</title>
 <meta name="description" content="Handloom and heritage sarees from Meensha, sourced weaver-direct.">
-<link rel="canonical" href="https://meensha.in/product.html">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="Meensha">
 <meta property="og:title" content="Saree — Meensha">
@@ -61,7 +60,7 @@
   const country = chosen ? null : lookupCountry();
   try {
     const [skus, units, st] = await Promise.all([
-      get(`public_skus?id=eq.${id}&select=id,sku_code,name,display_material,display_variant,photos,sale_price,mrp,sale_price_aud,india_available,au_available`),
+      get(`public_skus?id=eq.${id}&select=id,sku_code,name,display_material,display_variant,pattern,photos,sale_price,mrp,sale_price_aud,india_available,au_available`),
       get(`public_units?sku_id=eq.${id}&status=eq.available&select=id`),
       get('settings?key=in.(wa_num_in,wa_num_au)&select=key,value').catch(() => []),
     ]);
@@ -87,10 +86,13 @@
 
     document.title = `${nm} — Meensha`;
     document.querySelector('meta[name="description"]').content = desc;
-    document.querySelector('link[rel="canonical"]').href = url;
+    const canon = document.createElement('link'); canon.rel = 'canonical'; canon.href = url; document.head.appendChild(canon);
     document.querySelector('meta[property="og:title"]').content = `${nm} — Meensha`;
     if (photos[0]) document.querySelector('meta[property="og:image"]').content = photos[0];
-    document.getElementById('pd-crumb').textContent = nm;
+    const crumb = document.getElementById('pd-crumb'), weave = window.mshWeave([it.name, it.display_variant, it.display_material, it.pattern].join(' '));
+    crumb.textContent = nm;
+    if (weave) crumb.insertAdjacentHTML('beforebegin', `<a href="sarees/${weave[0]}/">${weave[1]}</a> › `);
+    const trail = [['Home', ''], ['Sarees', 'sarees/'], ...(weave ? [[weave[1], `sarees/${weave[0]}/`]] : []), [nm, `product.html?id=${it.id}`]];
 
     const ld = {
       '@context': 'https://schema.org', '@type': 'Product', name: nm, sku: it.sku_code,
@@ -100,7 +102,10 @@
         availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'Meensha' } },
     };
-    const s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify(ld);
+    const s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify([ld, {
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: trail.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: 'https://meensha.in/' + path })),
+    }]);
     document.head.appendChild(s);
 
     const alt = nm + (it.display_material ? ' – ' + it.display_material : '');

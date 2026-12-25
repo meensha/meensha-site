@@ -1,3 +1,6 @@
+// Weave pages by the word each one lists its pieces by (its data-term); first match wins.
+window.MSH_WEAVES = {ajrakh: ['ajrakh', 'Ajrakh Sarees'], bandhani: ['bandhani', 'Bandhani Sarees'], batik: ['batik', 'Batik Sarees'], chiffon: ['chiffon', 'Chiffon Sarees'], dola: ['dola-silk', 'Dola Silk Sarees'], khaddi: ['khaddi-georgette', 'Khaddi Georgette Sarees'], georgette: ['georgette', 'Georgette Sarees'], kalamkari: ['kalamkari', 'Kalamkari Sarees'], katan: ['katan', 'Katan Sarees'], kota: ['kota-doria', 'Kota Doria Sarees'], madhubani: ['madhubani', 'Madhubani Sarees'], mangalgiri: ['mangalgiri', 'Mangalgiri Sarees'], modal: ['modal-silk', 'Modal Silk Sarees'], mothra: ['mothra', 'Mothra Sarees'], muga: ['muga-silk', 'Muga Silk Sarees']};
+window.mshWeave = text => { const t = String(text || '').toLowerCase(), k = Object.keys(window.MSH_WEAVES).find(w => t.includes(w)); return k ? window.MSH_WEAVES[k] : null; };
 // Shared shop navigation: phone bar, and cart count / currency on pages without their own.
 (function () {
   const src = document.currentScript.getAttribute('src'), root = src.slice(0, -'shop-nav.js'.length) || './';
