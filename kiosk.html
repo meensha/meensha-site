@@ -699,10 +699,25 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
           <button id="qty-plus" onclick="qtyStep(1)">+</button>
         </div>
         <div class="qty-avail" id="qty-avail"></div>
+        <button class="btn btn-ghost btn-sm" id="qty-price-btn" style="margin-top:18px;" onclick="openPriceEdit(qtyState.skuId)"></button>
       </div>
       <div class="bottombar">
         <button class="btn btn-ghost btn-flex" onclick="goItems()">◀ Back</button>
         <button class="btn btn-primary btn-flex" onclick="confirmQty()">Pick piece(s) ▶</button>
+      </div>
+    </section>
+
+    <!-- EDIT PRICE -->
+    <section class="screen" id="scr-price">
+      <div class="scr-body">
+        <div class="scr-head"><h1 id="price-head"></h1><p id="price-sub"></p></div>
+        <div class="err-box" id="price-err"></div>
+        <div class="field"><label id="price-sale-label" for="price-sale"></label><input type="number" id="price-sale" min="0" inputmode="decimal"></div>
+        <div class="field" id="price-mrp-field"><label for="price-mrp">MRP (₹)</label><input type="number" id="price-mrp" min="0" inputmode="decimal"><div class="hint">Leave blank if there is no discount.</div></div>
+      </div>
+      <div class="bottombar">
+        <button class="btn btn-ghost btn-flex" onclick="goItems()">◀ Back</button>
+        <button class="btn btn-primary btn-flex" id="price-save-btn" onclick="savePrice()">Save price ▶</button>
       </div>
     </section>
 
@@ -1274,7 +1289,8 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
          have open items (see openPrepBanner()). -->
     <section class="screen" id="scr-prep-picklist">
       <div class="scr-body">
-        <div class="scr-head"><h1>⚠️ Prep items pending</h1><p>Pick an event</p></div>
+        <div class="scr-head"><h1>⚠️ Pending</h1><p>Clears by itself once everything here is done</p></div>
+        <div id="pending-invoices"></div>
         <div id="prep-pick-list"></div>
       </div>
       <div class="bottombar">
@@ -2357,7 +2373,7 @@ function renderItemPicker(){
       <div class="item-info">
         <div class="nm">${esc(s.name)}</div>
         ${sub?`<div class="sub">${esc(sub)}</div>`:''}
-        <div class="price">${mrpTxt}${fmtMoney(price)}</div>
+        <div class="price">${price>0?mrpTxt+fmtMoney(price):'Set price'}</div>
       </div>
     </div>`;
   }).join('')}</div>`;
@@ -2495,15 +2511,63 @@ function toggleSidebarGroup(id){
 // calls out that the unit-picker pattern is the correct one here.
 // ═══════════════════════════════════════════════
 let qtyState=null;
+let priceSkuId=null;
+function hasPrice(sku){ return Number(sku[priceField()])>0; }
+// Any logged-in owner can set a price. Edits the active region's price only.
+function openPriceEdit(skuId){
+  const s=skuCache[skuId]; if(!s)return;
+  priceSkuId=skuId;
+  const au=priceField()==='sale_price_aud';
+  document.getElementById('price-head').textContent=s.name;
+  document.getElementById('price-sub').textContent=hasPrice(s)?'Applies to every piece of this item, here and on the website.':'This item has no price yet. Set one before selling it.';
+  document.getElementById('price-sale-label').textContent=`Sale price (${curSymbol()})`;
+  document.getElementById('price-sale').value=hasPrice(s)?s[priceField()]:'';
+  document.getElementById('price-mrp').value=s.mrp>0?s.mrp:'';
+  document.getElementById('price-mrp-field').style.display=au?'none':'block';
+  document.getElementById('price-err').style.display='none';
+  showScreen('scr-price');
+}
+async function savePrice(){
+  const err=document.getElementById('price-err');
+  const show=m=>{err.textContent=m;err.style.display='block';};
+  err.style.display='none';
+  const pf=priceField(), sale=parseFloat(document.getElementById('price-sale').value);
+  if(!(sale>0)) return show('Enter a sale price above 0.');
+  const data={[pf]:sale,updated_at:new Date().toISOString()};
+  if(pf==='sale_price'){
+    const mrp=parseFloat(document.getElementById('price-mrp').value)||sale;
+    if(mrp<sale) return show('MRP cannot be lower than the sale price.');
+    data.mrp=mrp; data.disc=Math.round((1-sale/mrp)*100);
+  }
+  const btn=document.getElementById('price-save-btn');
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
+  // Read the row back: a PATCH the database filters out still returns HTTP ok.
+  let saved=null;
+  try{
+    const r=await fetch(`${SB}/rest/v1/inventory_skus?id=eq.${priceSkuId}`,{method:'PATCH',headers:AHDR(),body:JSON.stringify(data)});
+    if(r.ok) saved=(await r.json())[0];
+  }catch{}
+  btn.disabled=false;btn.textContent='Save price ▶';
+  if(!saved) return show("Couldn't save the price. Check the connection, or log out and in again.");
+  // Pieces already in this cart take the new price; a discount on them is redone.
+  if(S.cart.some(c=>c.sku_id===saved.id)){
+    clearDiscountIfUnitRemoved(saved.id);
+    S.cart.forEach(c=>{ if(c.sku_id===saved.id) c.price=saved[pf]; });
+  }
+  toast(`✅ ${saved.name}: ${fmtMoney(saved[pf])}`);
+  goItems();
+}
 function selectItem(skuId){
   const sku=skuCache[skuId];
   if(!sku){toast('That item is no longer available.');loadItemPicker();return;}
   const inCart=new Set(S.cart.map(c=>c.unit_id));
   const avail=(itemPickerData.units||[]).filter(u=>u.sku_id===skuId && !inCart.has(u.id)).length;
   if(!avail){toast('That item is no longer available.');loadItemPicker();return;}
+  if(!hasPrice(sku)){openPriceEdit(skuId);return;}
   qtyState={skuId,skuName:sku.name,avail,qty:1};
   document.getElementById('qty-item-name').textContent=sku.name;
   document.getElementById('qty-num').textContent='1';
+  document.getElementById('qty-price-btn').textContent=`${fmtMoney(sku[priceField()])} · ✏️ Edit price`;
   document.getElementById('qty-avail').textContent=`${avail} available`;
   document.getElementById('qty-minus').disabled=true;
   document.getElementById('qty-plus').disabled=avail<=1;
@@ -2551,6 +2615,8 @@ async function pickUnit(unitId, unitCodeOverride){
   if(!unitCodeOverride){
     try{ const codes=JSON.parse(document.getElementById('unit-grid').dataset.codes||'{}'); unitCode=codes[unitId]||'—'; }catch{}
   }
+  // Covers scanned tags too: nothing goes into the cart at ₹0.
+  if(!hasPrice(sku)){ toast('No price set for this item yet.'); openPriceEdit(sku.id); return; }
   // Hold the physical piece server-side for CART_HOLD_MS before adding it to
   // the cart — same reserve_unit() gate index.html's addToCart() uses, so a
   // kiosk sale and a storefront customer can't both walk off with it.
@@ -2662,7 +2728,7 @@ async function handleScanResult(text){
   }else{
     // pickUnit already toasted its own failure (e.g. "just taken") but — unlike
     // the manual picker — there's no scr-unit screen to fall back to here.
-    showScreen('scr-items');
+    if(hasPrice(skuCache[row.sku_id])) showScreen('scr-items');
   }
 }
 
@@ -2722,6 +2788,7 @@ function editCartGroup(skuId){
   qtyState={skuId,skuName:sku.name,avail,qty:1};
   document.getElementById('qty-item-name').textContent='New quantity of "'+sku.name+'"';
   document.getElementById('qty-num').textContent='1';
+  document.getElementById('qty-price-btn').textContent=`${fmtMoney(sku[priceField()])} · ✏️ Edit price`;
   document.getElementById('qty-avail').textContent=`${avail} available`;
   document.getElementById('qty-minus').disabled=true;
   document.getElementById('qty-plus').disabled=avail<=1;
@@ -3710,6 +3777,7 @@ async function submitVpPurchase(){
   if(res===null){toast("Couldn't submit that purchase — try again, or check with admin.");return;}
   document.getElementById('vpd-msg').textContent=`✅ Submitted for approval (${items.length} items) — admin will review on the web dashboard before it's live.`;
   VP=null;
+  pollPrepBanner();
   showScreen('scr-vp-done');
 }
 
@@ -4175,6 +4243,7 @@ async function finalizeSiPurchase(){
   if((SI.discrepancies||[]).length){ document.getElementById('sidn-vendormsg').value=buildSiVendorMessage(); wrap.style.display='block'; }
   else { wrap.style.display='none'; }
   SI=null;
+  pollPrepBanner();
   showScreen('scr-si-done');
 }
 
@@ -4521,24 +4590,47 @@ async function moveKtplItem(phaseIdx,itemIdx,dir){
 // shows — same popup_checklist_open_summary() RPC admin.html could call,
 // though admin.html doesn't need the banner itself. Polled after login,
 // after every checklist toggle, and periodically while logged in.
-let prepOpenEvents=[];
+// Shalini's login also gets purchases taken in but not yet approved in Admin,
+// in this same bar, until every one is approved or rejected.
+let prepOpenEvents=[], pendingInvoices=[];
+async function loadPendingInvoices(){
+  if((CU?.username||'').trim().toLowerCase()!=='shalini'){pendingInvoices=[];return;}
+  const rows=await rpcA('admin_list_stock_intake_drafts',{p_status:'pending'});
+  if(!Array.isArray(rows))return; // offline: keep what was showing
+  const vendors=rows.length?await sbGet('vendors','?select=id,name'):[];
+  const batches={}; rows.forEach(d=>(batches[d.batch_id]=batches[d.batch_id]||[]).push(d));
+  pendingInvoices=Object.values(batches).map(b=>({
+    vendor:vendors.find(v=>v.id===b[0].vendor_uuid)?.name||'Vendor',
+    items:[...new Set(b.map(d=>d.proposed_name))].join(', '),
+    pieces:b.reduce((a,d)=>a+(d.qty||0),0),
+  }));
+}
 async function pollPrepBanner(){
   if(!CU)return;
-  prepOpenEvents=await rpcA('popup_checklist_open_summary',{})||[];
+  const [events]=await Promise.all([rpcA('popup_checklist_open_summary',{}),loadPendingInvoices()]);
+  prepOpenEvents=events||[];
   const banner=document.getElementById('prep-banner');
+  const parts=[], n=pendingInvoices.length;
+  if(n) parts.push(`${n} invoice${n===1?'':'s'} taken in, admin approval pending`);
   if(prepOpenEvents.length){
     const totalOpen=prepOpenEvents.reduce((n,e)=>n+e.open_count,0);
-    document.getElementById('prep-banner-text').textContent=prepOpenEvents.length===1
+    parts.push(prepOpenEvents.length===1
       ? `${totalOpen} prep item(s) pending — ${prepOpenEvents[0].title}`
-      : `${totalOpen} prep item(s) pending across ${prepOpenEvents.length} events`;
+      : `${totalOpen} prep item(s) pending across ${prepOpenEvents.length} events`);
+  }
+  if(parts.length){
+    document.getElementById('prep-banner-text').textContent=parts.join(' · ');
     banner.classList.add('show');
   } else {
     banner.classList.remove('show');
   }
 }
 function openPrepBanner(){
-  if(!prepOpenEvents.length)return;
-  if(prepOpenEvents.length===1){ openPrepChecklist(prepOpenEvents[0].popup_id); return; }
+  if(!prepOpenEvents.length && !pendingInvoices.length)return;
+  document.getElementById('pending-invoices').innerHTML=pendingInvoices.length?pendingInvoices.map(p=>
+    `<div class="cart-line"><div class="cl-name">⏳ ${esc(p.vendor)}</div><div class="cl-sub">${esc(p.items)} · ${p.pieces} piece${p.pieces===1?'':'s'}</div></div>`
+  ).join('')+'<p class="cl-sub" style="margin-bottom:20px;">Taken in and waiting for approval in Admin. They join the stock once approved, so there is no need to enter them again.</p>':'';
+  if(prepOpenEvents.length===1 && !pendingInvoices.length){ openPrepChecklist(prepOpenEvents[0].popup_id); return; }
   document.getElementById('prep-pick-list').innerHTML=prepOpenEvents.map(e=>
     `<button class="disc-opt" onclick="openPrepChecklist('${e.popup_id}')"><span>${esc(e.title)}</span><span class="dtag">${e.open_count} open</span></button>`
   ).join('');
