@@ -2497,6 +2497,11 @@ async function createRazorpayLink() {
     });
     const data = await res.json();
     if (!res.ok) { const se = new Error(data.error || 'Could not create payment link'); se.fromServer = !!data.error; throw se; }
+    // The server now holds these pieces until just after the link expires.
+    if (data.hold_until) {
+      cart.forEach(c => { if (unit_ids.includes(c.unitId)) c.reservedAt = Date.parse(data.hold_until) - CART_HOLD_MS; });
+      saveCart();
+    }
     statusEl.textContent = '';
     statusEl.style.display = 'none';
     document.getElementById('cart-razorpay').style.display = 'flex';

@@ -109,6 +109,8 @@ async function showPayment(s) {
   box.innerHTML = upi + `<a class="btn wa" id="paid-wa" href="https://wa.me/${num}?text=${msg}" target="_blank" rel="noopener">I have paid</a>`;
 }
 
+// Back from Razorpay: its message to the shop can land a few seconds after the customer.
+let confirmTries = 0;
 async function loadInvoice() {
   const params = new URLSearchParams(location.search);
   const inv = (params.get('invoice') || params.get('inv') || '').trim();
@@ -137,7 +139,13 @@ async function loadInvoice() {
     content.innerHTML = statusHTML(s) + buildInvHTML(s);
     const draft = Number(s.balance) > 0 && /^(UPI|Card) requested$/.test(s.pay_mode || '');
     document.title = 'Meensha · ' + (draft ? 'Draft invoice' : 'Invoice');
-    if (Number(s.balance) > 0 && s.pay_mode !== 'Cancelled') showPayment(s);
+    if (Number(s.balance) > 0 && s.pay_mode !== 'Cancelled') {
+      if ((params.get('paid') || '').startsWith('1') && confirmTries < 6) {
+        confirmTries++;
+        document.getElementById('pay').innerHTML = '<p id="confirming">Thank you. We are confirming your payment. This page updates by itself.</p>';
+        setTimeout(loadInvoice, 5000);
+      } else showPayment(s);
+    }
     // No PDF for a draft or a cancelled invoice: it would not say so.
     if (s.id && !draft && s.pay_mode !== 'Cancelled') {
       // Calls generate-invoice-pdf unconditionally, not just when

@@ -860,7 +860,6 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
           <button class="btn btn-outline btn-block btn-sm" style="margin-top:8px;" onclick="requestPayment('Card requested')">💳 Credit card</button>
         </div>
         <div id="upi-qr-area"></div>
-        <div id="rzp-area"></div>
       </div>
       <div class="bottombar">
         <button class="btn btn-ghost btn-flex" onclick="goItems()">◀ Add more items</button>
@@ -3313,7 +3312,6 @@ function goPaymentMode(){
   document.getElementById('pay-other-box').classList.remove('open');
   document.getElementById('pay-request-box').classList.remove('open');
   document.getElementById('upi-qr-area').innerHTML='';
-  document.getElementById('rzp-area').innerHTML='';
   renderPayGrid();
   showScreen('scr-payment');
 }
@@ -3340,12 +3338,8 @@ async function choosePayMode(mode){
   if(mode==='cash'){ S.pay_mode='Cash'; goAmount(); return; }
   if(mode==='card'){ S.pay_mode='Card'; goAmount(); return; }
   if(mode==='upi'){ S.pay_mode='UPI Direct'; await showUpiQr(); goAmount(); return; }
-  if(mode==='razorpay'){
-    // create-payment-link only knows coupon-based discounts — a custom ₹/A$
-    // discount would be quoted here but charged at the full price.
-    if((S.appliedDiscounts||[]).some(d=>d.isCustom)||overallDiscountApplied()>0){ toast('Razorpay can\'t include a custom or overall discount — use Cash/UPI or Other instead.'); return; }
-    S.pay_mode='Razorpay'; await sendRazorpayLink(); return;
-  }
+  // Saved as unpaid first, so the piece can't be sold twice while the customer pays.
+  if(mode==='razorpay'){ requestPayment('Card requested'); return; }
 }
 function submitPayOther(){
   const v=document.getElementById('pay-other-input').value.trim();
@@ -3368,46 +3362,6 @@ async function showUpiQr(){
   area.innerHTML = (qrUrl?`<div class="qr-box"><img src="${esc(qrUrl)}" alt="UPI QR"><p class="hint" style="margin-top:8px;">UPI QR — ₹${fmt(total)}</p></div>`
     : `<div class="err-box" style="display:block;margin-top:16px;">No UPI QR code set yet (set one from the Telegram bot's Maintenance menu).</div>`)
     + (waLink?`<a class="btn btn-outline btn-block" style="margin-top:10px;" href="${waLink}" target="_blank" rel="noopener">💬 Send WhatsApp draft to customer</a>`:'');
-}
-async function sendRazorpayLink(){
-  const area=document.getElementById('rzp-area');
-  area.innerHTML='<div class="center-wait" style="padding:20px 0;"><span class="spin"></span> Creating payment link…</div>';
-  const total=orderTotal();
-  const unit_ids=S.cart.map(c=>c.unit_id);
-  let linkData=null;
-  try{
-    const res=await fetch(`${SB}/functions/v1/create-payment-link`,{
-      method:'POST',headers:FN_HDR(),
-      body:JSON.stringify({
-        items:S.cart.map(c=>({name:c.name})),
-        total,
-        customer:{name:S.customer_name,wa:S.customer_wa},
-        unit_ids,
-        currency:'INR',
-        coupons:(S.appliedDiscounts||[]).filter(d=>!d.isCustom).map(d=>({code:d.code,wa:d.wa})),
-        source:'kiosk_pwa',
-      }),
-    });
-    linkData=await res.json();
-    if(!res.ok || !linkData.short_url) throw new Error(linkData?.error||'unknown error');
-  }catch(e){
-    area.innerHTML=`<div class="err-box" style="display:block;">Couldn't create the Razorpay link: ${esc(e.message||'error')} — try Cash/UPI instead, or retry.</div>`;
-    return;
-  }
-  const waDigits=(S.customer_wa||'').replace(/\D/g,'');
-  const waMsg=encodeURIComponent(`Hi ${S.customer_name}! Please pay ₹${fmt(total)} for your Meensha order here: ${linkData.short_url}`);
-  const waLink=waDigits?`https://wa.me/${waDigits}?text=${waMsg}`:null;
-  area.innerHTML=`<div class="qr-box" style="text-align:left;">
-    <p style="color:var(--gold-light);font-weight:700;">💳 Razorpay link created — ₹${fmt(total)}</p>
-    <p class="hint" style="word-break:break-all;margin-top:6px;"><a href="${linkData.short_url}" target="_blank" rel="noopener" style="color:var(--gold-light);">${linkData.short_url}</a></p>
-    ${waLink?`<a class="btn btn-outline btn-block" style="margin-top:14px;" href="${waLink}" target="_blank" rel="noopener">💬 Send to customer on WhatsApp</a>`:''}
-    <p class="hint" style="margin-top:14px;">This sale finalizes automatically once Razorpay confirms payment. Starting the next sale now.</p>
-    <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="afterRazorpay()">🛍️ Next sale</button>
-  </div>`;
-}
-function afterRazorpay(){
-  resetSale();
-  goItems();
 }
 
 // ═══════════════════════════════════════════════
@@ -3589,8 +3543,9 @@ function afterSuccess(){
 // ═══════════════════════════════════════════════
 // REQUEST PAYMENT — the sale is saved unpaid (paid 0, full balance) through
 // the normal finalize path, then the customer gets the invoice link and the
-// exact balance. UPI helpers live in upi.js. Card links are made by hand in
-// the Razorpay dashboard and pasted back: no API call, nothing stored.
+// exact balance. UPI helpers live in upi.js. The card link is made by
+// create-payment-link, and Razorpay's payment marks the sale paid by itself.
+// If the link can't be made, staff can still paste one from the dashboard.
 // ═══════════════════════════════════════════════
 const REQUEST_MODES=['UPI requested','Card requested'];
 const RZP_LINKS_URL='https://dashboard.razorpay.com/app/paymentlinks';
@@ -3604,7 +3559,7 @@ const isAuSource=src=>src==='telegram_au'||src==='kiosk_pwa_au';
 const round2=n=>Math.round(n*100)/100;
 function showRequestScreen(sale,fromHistory){
   const balance=round2(Number(sale.total)-(Number(sale.paid)||0));
-  REQ={sale,balance,method:sale.pay_mode==='Card requested'?'card':'upi',cardLink:'',qrFile:null,qrSrc:'',qrSaved:false,fromHistory};
+  REQ={sale,balance,method:sale.pay_mode==='Card requested'?'card':'upi',cardLink:'',cardErr:'',qrFile:null,qrSrc:'',qrSaved:false,fromHistory};
   document.getElementById('success-inv').textContent='📨 Payment requested — '+sale.inv;
   renderRequest();
   showScreen('scr-success');
@@ -3622,14 +3577,18 @@ function requestMessage(){
 function renderRequest(){
   const {sale,balance,method,fromHistory}=REQ;
   document.getElementById('success-amt').textContent=`Balance ₹${fmt(balance)} · ${method==='card'?'Credit card':'UPI'} · not paid yet`;
-  const card=method==='card'?`
+  const card=method==='card'?(REQ.cardErr?`
+    <p class="hint" id="req-card-fail" style="color:#f0a99c;">Couldn't make the card link: ${esc(REQ.cardErr)}</p>
+    <button class="btn btn-outline btn-block" onclick="createCardLink()">↻ Try again</button>
+    <p class="hint">Or make one in Razorpay and paste it. Then mark the sale paid yourself.</p>
     <button class="btn btn-outline btn-block" onclick="window.open(RZP_LINKS_URL,'_blank','noopener')">💳 Open Razorpay payment links</button>
     <div style="display:flex;gap:8px;">
       <button class="btn btn-ghost btn-sm btn-flex" onclick="copyText('${balance.toFixed(2)}')">Copy amount</button>
       <button class="btn btn-ghost btn-sm btn-flex" onclick="copyText(REQ.sale.inv)">Copy invoice no.</button>
     </div>
     <div class="field" style="margin:0;text-align:left;"><label>Paste the Razorpay link</label><input type="url" id="req-card-link" value="${esc(REQ.cardLink)}" placeholder="https://rzp.io/…" oninput="setCardLink(this.value)"></div>
-    <div class="hint" id="req-card-err" style="color:#f0a99c;"></div>`:'';
+    <div class="hint" id="req-card-err" style="color:#f0a99c;"></div>`
+    :`<p class="hint" id="req-card-status">${REQ.cardLink?'💳 Card link added. The sale is marked paid by itself when the customer pays.':'<span class="spin"></span> Making the card link…'}</p>`):'';
   document.getElementById('success-actions').innerHTML=
     (fromHistory?'':'<div id="sale-warnings"></div>')
     + card
@@ -3642,10 +3601,42 @@ function renderRequest(){
   if(!fromHistory)renderSaleWarnings();
   updateRequestMessage();
   if(method==='upi')prepareRequestQr();
+  else if(!REQ.cardLink&&!REQ.cardErr)createCardLink();
+}
+// Asking twice gives the same link while it is still good.
+async function saleLinkCall(sale,action){
+  const r=await fetch(`${SB}/functions/v1/create-payment-link`,{method:'POST',
+    headers:{...FN_HDR(),'x-admin-session':CU?.session_token||''},body:JSON.stringify({sale_id:sale.id,...(action?{action}:{})})});
+  return {ok:r.ok,...await r.json()};
+}
+async function createCardLink(){
+  const req=REQ;
+  if(req.making)return;
+  req.making=true;
+  if(req.cardErr){ req.cardErr=''; renderRequest(); }
+  let d;
+  try{ d=await saleLinkCall(req.sale); }catch{ d={error:'no connection'}; }
+  req.making=false;
+  req.cardLink=d.ok&&cardLinkOk(d.short_url||'')?d.short_url:'';
+  req.cardErr=req.cardLink?'':(d.error||'no link came back');
+  if(REQ===req&&req.method==='card')renderRequest();
+}
+// Before a sale is paid another way or cancelled, so the customer can't pay it again.
+// false = they have just paid by card, so nothing may be changed.
+async function closeCardLinks(sale){
+  if(isAuSource(sale.source))return true;
+  try{
+    const d=await saleLinkCall(sale,'cancel');
+    if(d.paid)return false;
+    if(d.ok)return true;
+  }catch{}
+  toast('Could not close the card link. Tell the customer not to use it.');
+  return true;
 }
 function updateRequestMessage(){
   const text=requestMessage(), raw=REQ.sale.customer?.wa||'';
   document.getElementById('req-msg').textContent=text;
+  if(REQ.method==='card'&&!REQ.cardLink&&!REQ.cardErr){ document.getElementById('req-wa').innerHTML=''; return; }
   document.getElementById('req-wa').innerHTML=String(raw).replace(/\D/g,'')
     ? `<a class="btn btn-primary btn-block" href="https://wa.me/${waIntlDigits(raw,'india')}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">💬 Send on WhatsApp</a>`
     : '<p class="hint">No WhatsApp number on this sale.</p>';
@@ -3756,6 +3747,7 @@ async function markPaid(){
   const paid=Number(cur.paid)||0, balance=round2(Number(cur.total)-paid);
   if(paid!==(Number(shown.paid)||0)){ await viewSaleSummary(shown.id); toast('This sale changed meanwhile — check Paid, then try again. Nothing was recorded.'); return; }
   if(amt>balance){ btn.disabled=false; toast(`Only ${fmtSaleAmount(balance,shown.source)} is due.`); return; }
+  if(!(await closeCardLinks(shown))){ await viewSaleSummary(shown.id); toast('The customer has just paid by card. Nothing was recorded here: check again in a minute.'); return; }
   const left=round2(balance-amt);
   const saved=await patchSaleIf(`?id=eq.${shown.id}&${paidFilter(cur.paid)}`,
     {paid:round2(paid+amt),balance:left,...(left<=0?{pay_mode:method}:{}),invoice_pdf_path:null});
@@ -3775,6 +3767,7 @@ async function cancelRequest(){
   const cur=(await sbRows('sales',`?id=eq.${s.id}&select=total,paid,pay_mode,notes`))?.[0];
   if(!cur){ btn.disabled=false; toast('Could not read the sale — nothing was changed.'); return; }
   if(Number(cur.paid)>0 || !REQUEST_MODES.includes(cur.pay_mode)){ await viewSaleSummary(s.id); toast('This sale changed meanwhile — not cancelled.'); return; }
+  if(!(await closeCardLinks(s))){ await viewSaleSummary(s.id); toast('The customer has just paid by card, so it was not cancelled.'); return; }
   const note=`Cancelled ${todayStr()}: was ${fmtSaleAmount(Number(cur.total),s.source)}`;
   const saved=await patchSaleIf(`?id=eq.${s.id}&${paidFilter(cur.paid)}&pay_mode=eq.${encodeURIComponent(cur.pay_mode)}`,
     {total:0,balance:0,pay_mode:'Cancelled',notes:cur.notes?cur.notes+' · '+note:note,invoice_pdf_path:null});
