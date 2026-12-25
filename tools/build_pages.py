@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Writes the pages search engines and AI tools read, from the public saree list.
+
+  python3 tools/build_pages.py            # reads the public list, as the website does
+  python3 tools/build_pages.py --data f   # reads {"skus": [...], "units": [...]} from a file
+  Add --allow-drop when far fewer items or pieces than last time is really true.
+
+Writes saree/<name>-<id>/index.html for every item (made from product.html),
+saree/pages.js (item id -> page), the piece list on each weave page, sitemap.xml,
+the piece list in llms.txt, and google-products.xml for Google Merchant Center.
+Visitors still get live price and stock: the pages' own scripts refresh them.
+Run it again after stock, names or prices change. Same data = no file changes.
+"""
+import datetime, glob, html, json, os, re, shutil, sys, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = "https://meensha.in/"
+TODAY = datetime.date.today().isoformat()
+esc = lambda s: html.escape(str(s if s is not None else ""), quote=True)
+path = lambda *p: os.path.join(ROOT, *p)
+changed = []
+
+
+def read(f):
+    return open(path(f), encoding="utf-8").read() if os.path.exists(path(f)) else ""
+
+
+def write(f, text):
+    if read(f) == text:
+        return
+    os.makedirs(os.path.dirname(path(f)), exist_ok=True)
+    open(path(f), "w", encoding="utf-8").write(text)
+    changed.append(f)
+
+
+def once(text, old, new):
+    assert text.count(old) == 1, f"expected once, found {text.count(old)}: {old[:70]}"
+    return text.replace(old, new)
+
+
+def between(text, a, b, new):
+    i = text.index(a) + len(a)
+    return text[:i] + new + text[text.index(b, i):]
+
+
+def ld(data):
+    return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+
+
+def load():
+    if "--data" in sys.argv:
+        d = json.load(open(sys.argv[sys.argv.index("--data") + 1]))
+        return d["skus"], d["units"]
+    page = read("product.html")
+    base, key = (re.search(rf"const {k} = '([^']+)'", page).group(1) for k in ("SB", "SK"))
+
+    def get(q):
+        rows = []
+        while True:  # the database returns at most 1,000 rows at a time
+            rq = urllib.request.Request(f"{base}/rest/v1/{q}&limit=1000&offset={len(rows)}", headers={"apikey": key, "Authorization": "Bearer " + key})
+            part = json.load(urllib.request.urlopen(rq, timeout=30))
+            rows += part
+            if len(part) < 1000:
+                return rows
+    return get("public_skus?select=*&order=id"), get("public_units?select=sku_id&status=eq.available&order=id")
+
+
+# ── names ──
+def pretty(s):
+    """KALAMKARI -> Kalamkari, for titles; the page itself shows the name as entered."""
+    return re.sub(r"[A-Z]{3,}", lambda m: m[0].capitalize(), s or "")
+
+
+def name(it):
+    v = it.get("display_variant")
+    return it["name"] + (f" ({v})" if v and v != "-" else "")
+
+
+def is_dupatta(it):
+    return "dupatta" in name(it).lower() or "-DPT" in str(it.get("sku_code")).upper()
+
+
+def title(it):
+    t = pretty(name(it))
+    if not re.search("saree|dupatta", t, re.I):
+        t += " Dupatta" if is_dupatta(it) else " Saree"
+    m = pretty(it.get("display_material") or "").strip("- ")
+    return t + (f" in {m}" if m and m.lower() not in t.lower() else "")
+
+
+def slug(it, have):
+    # Once a page exists its address stays, even if the item is renamed.
+    tail = it["id"][:8]
+    return have.get(tail) or re.sub(r"[^a-z0-9]+", "-", pretty(name(it)).lower()).strip("-") + "-" + tail
+
+
+# ── data ──
+skus, units = load()
+skus.sort(key=lambda it: (it.get("sku_code") or "", it["id"]))
+have = {os.path.basename(d)[-8:]: os.path.basename(d) for d in glob.glob(path("saree", "*-*")) if os.path.isdir(d)}
+was = read("llms.txt").count("](" + SITE + "saree/") if have else 0  # in stock last time
+ids = {u["sku_id"] for u in units}
+now = sum(1 for it in skus if it["id"] in ids and it["india_available"])
+if not skus or not units or "--allow-drop" not in sys.argv and (len(skus) < len(have) * .9 - 1 or now < was * .75 - 1):
+    sys.exit(f"Stopped, nothing written: {len(skus)} items ({len(have)} pages now), {now} in stock ({was} last time)."
+             + (" If that is right, add --allow-drop." if skus and units else ""))
+free = {}
+for u in units:
+    free[u["sku_id"]] = free.get(u["sku_id"], 0) + 1
+weaves = json.loads("{" + re.sub(r"(\w+): \['([^']*)', '([^']*)'\]", r'"\1": ["\2", "\3"]', re.search(r"MSH_WEAVES = \{(.*?)\};", read("shop-nav.js"))[1]) + "}")
+text_of = lambda it: " ".join(str(it.get(k) or "") for k in ("name", "display_variant", "display_material", "pattern")).lower()
+for it in skus:
+    for k in ("name", "display_variant", "display_material"):
+        v = re.sub(r"[\x00-\x1f\x7f]+", " ", it.get(k) or "").strip()
+        it[k] = "" if v in ("-", "None") and k != "name" else v
+    it["slug"], it["free"] = slug(it, have), free.get(it["id"], 0)
+    it["weave"] = next((w for k, w in weaves.items() if k in text_of(it)), None)
+    it["inr"] = float(it.get("sale_price") or 0) if it["india_available"] else 0
+    it["url"] = f"{SITE}saree/{it['slug']}/"
+    it["photos"] = it.get("photos") or []
+rupees = lambda n: "₹" + re.sub(r"(?<=\d)(?=(\d\d)+\d{3}$)|(?<=\d)(?=\d{3}$)", ",", str(int(n))) + (f"{n % 1:.2f}"[1:] if n % 1 else "")
+in_stock = [it for it in skus if it["free"] and it["india_available"]]
+
+
+# ── one page per item ──
+def price_html(it, tag):
+    n, m = it["inr"], float(it.get("mrp") or 0)
+    el = f'<s class="wv-mrp">{rupees(m)}</s>' if tag == "s" else f'<span class="pd-mrp">{rupees(m)}</span>'
+    if not n:
+        return "Price on request" if it["india_available"] else "Not available in India"
+    return rupees(n) + (el if m > n else "")
+
+
+def offer(it):
+    return {"@type": "Offer", "url": it["url"], "priceCurrency": "INR", "price": f"{it['inr']:.2f}",
+            "availability": "https://schema.org/" + ("InStock" if it["free"] else "OutOfStock"),
+            "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}
+
+
+# The weave text describes the usual fibre, so it is left off pieces made of another.
+OTHER_FIBRE = {"kota-doria": "viscose", "mangalgiri": "silk"}
+
+
+def about(it):
+    if not it["weave"]:
+        return '<section class="wv-copy pd-about"><p><a href="sarees/">Browse all weaves</a></p></section>'
+    folder, plural = it["weave"]
+    copy = re.search(r'<section class="wv-copy">(.*?)</section>', read(f"sarees/{folder}/index.html"), re.S)[1]
+    paras = "\n".join(re.findall(r"<p>.*?</p>", copy, re.S)[:2])
+    if OTHER_FIBRE.get(folder, "\n") in text_of(it):
+        paras = ""
+    more = [x for x in in_stock if x["weave"] == it["weave"] and x is not it][:6]
+    links = "".join(f'<a href="saree/{x["slug"]}/">{esc(pretty(name(x)))}</a>' for x in more)
+    return (f'<section class="wv-copy pd-about"><h2>About {esc(plural[:-7])}</h2>\n{paras}\n'
+            f'<p><a href="sarees/{folder}/">All {esc(plural)}</a></p></section>'
+            + (f'<section class="wv-more"><h2>More in {esc(plural[:-7])}</h2><div class="wv-links">{links}</div></section>' if links else ""))
+
+
+def item_page(it):
+    nm, t, ph = name(it), title(it), it["photos"]
+    alt = nm + (f" – {it['display_material']}" if it.get("display_material") else "")
+    desc = f"{t} from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct."
+    trail = [("Home", ""), ("Sarees", "sarees/")] + ([(it["weave"][1], f"sarees/{it['weave'][0]}/")] if it["weave"] else []) + [(nm, f"saree/{it['slug']}/")]
+    prod = {"@context": "https://schema.org", "@type": "Product", "name": nm, "sku": it.get("sku_code") or it["id"][:8], "description": desc,
+            "brand": {"@type": "Brand", "name": "Meensha"}}
+    if ph:
+        prod["image"] = ph
+    if it.get("display_material"):
+        prod["material"] = it["display_material"]
+    if it["inr"]:
+        prod["offers"] = offer(it)
+    crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (n, u) in enumerate(trail)]}
+    tags = it.get("tags") or []
+    note = next((x[5:] for x in tags if x.startswith("note:")), "") or "Image generated by AI. Each piece is handmade by craftsmen, so the actual saree will differ."
+    thumbs = "".join(f'<img src="{esc(p)}" alt="{esc(alt)} — photo {i + 1}" loading="lazy" data-src="{esc(p)}">' for i, p in enumerate(ph)) if len(ph) > 1 else ""
+    body = f"""<div class="pd">
+      <div>
+        <div class="pd-main">{f'<img id="pd-img" src="{esc(ph[0])}" alt="{esc(alt)}">' if ph else ''}</div>
+        {f'<div class="pd-thumbs">{thumbs}</div>' if thumbs else ''}
+      </div>
+      <div>
+        <h1>{esc(nm)}</h1>
+        {f'<p class="pd-meta">Material: {esc(it["display_material"])}</p>' if it.get("display_material") else ''}
+        <p class="pd-price">{price_html(it, 'span')}</p>
+        {f'<p class="pd-meta"><strong>Pre-book.</strong> {esc(note)}</p>' if 'prebook' in tags else ''}
+        {'' if it["free"] else '<p class="pd-sold">Sold out — ask us about similar pieces</p>'}
+        <div class="pd-btns">
+          {f'<a class="pd-btn primary" rel="nofollow" href="./?buy={it["id"]}">Add to Cart</a>' if it["free"] and it["inr"] else ''}
+          <a class="pd-btn" href="https://wa.me/918709525218" target="_blank" rel="noopener">Ask on WhatsApp</a>
+        </div>
+      </div>
+    </div>"""
+    p = read("product.html")
+    p = once(p, '<meta charset="UTF-8">', '<meta charset="UTF-8">\n<!-- Made by tools/build_pages.py from product.html: edit those, not this file. -->\n<base href="../../">')
+    p = once(p, "<title>Saree — Meensha</title>", f"<title>{esc(t)} | Meensha</title>")
+    p = once(p, '<meta name="description" content="Handloom and heritage sarees from Meensha, sourced weaver-direct.">',
+             f'<meta name="description" content="{esc(desc)}">\n<link rel="canonical" href="{it["url"]}">\n<meta property="og:url" content="{it["url"]}">\n<meta property="og:description" content="{esc(desc)}">')
+    p = once(p, '<meta property="og:title" content="Saree — Meensha">', f'<meta property="og:title" content="{esc(t)} | Meensha">')
+    if ph:
+        p = once(p, 'content="https://meensha.in/og-image.jpg"', f'content="{esc(ph[0])}"')
+    p = once(p, "</head>", f'<script type="application/ld+json" id="pd-ld">{ld([prod, crumbs])}</script>\n</head>')
+    p = once(p, "<body>", f'<body data-id="{it["id"]}">')
+    weave = f'<a href="sarees/{it["weave"][0]}/">{it["weave"][1]}</a> › ' if it["weave"] else ""
+    p = once(p, '<span id="pd-crumb">Saree</span>', f'{weave}<span id="pd-crumb">{esc(nm)}</span>')
+    p = once(p, '<p class="wv-empty">Loading…</p></div>', body + "</div>\n  " + about(it))
+    return p
+
+
+for it in skus:
+    write(f"saree/{it['slug']}/index.html", item_page(it))
+for tail, d in have.items():  # items no longer on the public list
+    if d not in {it["slug"] for it in skus}:
+        shutil.rmtree(path("saree", d))
+        changed.append(f"saree/{d}/ removed")
+write("saree/pages.js", "// Made by tools/build_pages.py: each item's own page. Newer items fall back to product.html.\n"
+      "window.MSH_ITEMS = " + json.dumps({it["id"]: it["slug"] for it in sorted(skus, key=lambda x: x["id"])}, indent=0) + ";\n"
+      "window.mshItem = id => window.MSH_ITEMS[id] ? `saree/${window.MSH_ITEMS[id]}/` : `product.html?id=${encodeURIComponent(id)}`;\n")
+
+
+# ── weave pages: the pieces, already in the page ──
+def card(it):
+    alt = name(it) + (f" – {it['display_material']}" if it.get("display_material") else "")
+    img = f'<img src="{esc(it["photos"][0])}" alt="{esc(alt)}" loading="lazy" decoding="async">' if it["photos"] else "<span>🧵</span>"
+    btn = f'<a class="wv-btn" href="../../?buy={it["id"]}" rel="nofollow">🛍️ Add to Cart</a>' if it["inr"] else '<a class="wv-btn" href="https://wa.me/918709525218" target="_blank" rel="noopener">Ask on WhatsApp</a>'
+    return (f'<div class="wv-item"><a href="../../saree/{it["slug"]}/"><div class="wv-img">{img}</div><div class="wv-nm">{esc(name(it))}</div>'
+            f'<div class="wv-fab">{esc(it.get("display_material"))}</div><div class="wv-pr">{price_html(it, "s")}</div></a>{btn}</div>')
+
+
+for folder, _ in weaves.values():
+    f = f"sarees/{folder}/index.html"
+    p = read(f)
+    term = re.search(r'data-term="([^"]*)"', p)[1].lower()
+    items = [it for it in in_stock if term in text_of(it)]  # same rule as weave.js
+    p = between(p, "<!--pieces-->", "<!--/pieces-->", "".join(map(card, items)) or '<p class="wv-empty">Nothing in stock right now. <a href="https://wa.me/918709525218">Message us on WhatsApp</a> and we\'ll source one for you.</p>')
+    listing = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "url": it["url"], "name": name(it)} for i, it in enumerate(items)]}
+    p = between(p, '<script type="application/ld+json" id="wv-ld">', "</script>", ld(listing) if items else "{}")
+    write(f, p)
+
+# ── llms.txt ──
+lines = [f"- [{title(it)}]({it['url']}): " + (rupees(it["inr"]) if it["inr"] else "price on request") for it in in_stock]
+head = read("llms.txt").split("\n## Pieces in stock")[0].rstrip("\n")
+write("llms.txt", head + "\n\n## Pieces in stock\nPrices in Indian rupees. The page shows today's price and stock.\n" + "\n".join(lines) + "\n")
+
+# ── Google Merchant Center: in stock, priced, photographed; no Pre-book pieces (AI images) ──
+feed = []
+for it in in_stock:
+    if not it["inr"] or not it["photos"] or "prebook" in (it.get("tags") or []):
+        continue
+    g = [("id", it["id"]), ("title", title(it)), ("description", f"{title(it)} from Meensha."), ("link", it["url"]), ("image_link", it["photos"][0])]
+    g += [("additional_image_link", p) for p in it["photos"][1:10]]
+    g += [("availability", "in_stock"), ("price", f"{it['inr']:.2f} INR"), ("brand", "Meensha"), ("condition", "new"), ("identifier_exists", "no"),
+          ("google_product_category", "177" if is_dupatta(it) else "8248"), ("gender", "female"), ("age_group", "adult")]
+    if it.get("display_material"):
+        g.append(("material", it["display_material"]))
+    feed.append("<item>" + "".join(f"<g:{k}>{esc(v)}</g:{k}>" for k, v in g) + "</item>")
+write("google-products.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>Meensha</title>'
+      f"<link>{SITE}</link><description>Meensha sarees in stock</description>\n" + "\n".join(feed) + "\n</channel></rss>\n")
+
+# ── sitemap: a page's date moves only when the page itself changed ──
+dates = dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", read("sitemap.xml")))
+main = [u for u in dates if "/saree/" not in u]
+rows = []
+for u in main + [it["url"] for it in skus]:
+    f = u[len(SITE):]
+    f += "index.html" if not f or f.endswith("/") else ""
+    rows.append(f"  <url><loc>{u}</loc><lastmod>{TODAY if f in changed or u not in dates else dates[u]}</lastmod></url>")
+write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(rows) + "\n</urlset>\n")
+print(f"{len(skus)} item pages, {len(in_stock)} in stock, {len(feed)} in the Google file; {len(changed)} files changed")

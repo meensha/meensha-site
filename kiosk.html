@@ -45,7 +45,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .label-sm{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-light);opacity:.85;}
 
 /* ───────────────────────── App shell ───────────────────────── */
-#app{display:flex;flex-direction:column;min-height:100dvh;}
+#app{display:flex;flex-direction:column;min-height:100dvh;overflow-x:clip;}
 .topbar{
   position:sticky;top:0;z-index:50;
   display:flex;align-items:center;gap:10px;
@@ -76,6 +76,8 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   padding:7px 13px;font-size:14px;cursor:pointer;white-space:nowrap;
 }
 .tb-cart{position:relative;}
+/* Shalini's login has five buttons here; they must fit a phone's width. */
+@media(max-width:430px){ .topbar{gap:5px;padding-left:10px;padding-right:10px;} .topbar .tb-btn{padding:7px 7px;} }
 .tb-cart .badge{
   position:absolute;top:-6px;right:-6px;background:var(--gold);color:var(--dark);
   font-family:'Cinzel',serif;font-size:10px;font-weight:600;border-radius:10px;
@@ -302,6 +304,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .amount-total .at-amt{font-size:44px;font-weight:700;color:var(--gold-light);margin-top:6px;}
 
 /* ───────────────────────── Success ───────────────────────── */
+#scr-success{overflow-y:auto;}
 .success-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;text-align:center;}
 .success-check{width:72px;height:72px;border-radius:50%;background:rgba(58,139,92,.15);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
 .success-check svg{width:34px;height:34px;color:var(--green);}
@@ -324,6 +327,10 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .center-wait{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;color:rgba(247,243,236,.6);}
 
 /* ───────────────────────── Vendor Purchase / Stock Intake ───────────────────────── */
+.item-badges{position:absolute;left:6px;bottom:6px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;}
+.item-badges span{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;color:#fff;}
+.item-badges .ib-new{background:var(--gold-light);color:var(--dark);}
+.ib-trend{background:#c13584;} .ib-prebook{background:#1f5f5b;} .ib-limited{background:#9c2f1f;}
 .photo-thumb-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
 .photo-thumb{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--gold-dim);background:var(--dark2);}
 .photo-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -399,6 +406,9 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 #pne-status{color:var(--gold-light);font-size:13px;}
 </style>
 <script src="jsqr.js"></script>
+<script src="qrcode.js"></script>
+<script src="upi.js"></script>
+<script src="approve.js"></script>
 <script src="vendor/tiptap-notes.js"></script>
 </head>
 <body>
@@ -412,7 +422,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <div class="tb-menu-hint" aria-hidden="true">☰</div>
       </div>
     </button>
-    <button class="tb-btn tb-cart" id="tb-cart-btn" onclick="goCart()">🧺 <span id="tb-cart-count">0</span><span class="badge" id="tb-cart-badge" style="display:none;"></span></button>
+    <button class="tb-btn tb-cart" id="tb-cart-btn" onclick="goCart()">🛍️ <span id="tb-cart-count">0</span><span class="badge" id="tb-cart-badge" style="display:none;"></span></button>
     <button class="tb-btn" id="tb-help-btn" onclick="openMaintHowWorks()" aria-label="Help / Ask me">💬</button>
     <button class="tb-btn" id="tb-notes-btn" onclick="openPopupNotes()" aria-label="Post-event notes">📝</button>
     <button class="tb-btn tb-sharecard" id="tb-sharecard-btn" style="display:none;" onclick="openShareCardModal();" aria-label="Share my Visiting Card">
@@ -455,8 +465,9 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
       </button>
       <div class="sidebar-children">
         <button class="sidebar-item" onclick="closeSidebar();openItemGuide(false);">📘 How to add items</button>
-        <button class="sidebar-item" onclick="closeSidebar();startVendorPurchase();">Vendor Purchase</button>
+        <button class="sidebar-item" onclick="closeSidebar();startSiManualEntry();">Vendor Purchase</button>
         <button class="sidebar-item" onclick="closeSidebar();startStockIntake();">Stock Intake</button>
+        <button class="sidebar-item" id="sb-approve" style="display:none;" onclick="closeSidebar();openApprovals();">✅ Approvals</button>
         <button class="sidebar-item" id="sb-stockdel" style="display:none;" onclick="closeSidebar();sdOpen();">🗑️ Delete an item</button>
         <button class="sidebar-item" onclick="closeSidebar();printKioskStockSheet();">🧾 Stock Sheet (A4)</button>
       </div>
@@ -470,17 +481,18 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <button class="sidebar-item" onclick="closeSidebar();openMaintHowWorks();">💬 Help / Ask me</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintGodown();">📦 Godown check</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintNote();">📝 Add a note</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintAucost();">💰 Pending AU costs</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintAddPhoto();">📷 Add photo to item</button>
+        <button class="sidebar-item" data-admin-tab="inv" onclick="closeSidebar();openMaintAucost();">💰 Pending AU costs</button>
+        <button class="sidebar-item" onclick="closeSidebar();openMaintAddPhoto();"><span id="sb-photo-label">📷 Add photo to item</span></button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintPostSuggest();">📣 Suggest a post</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintSetQr();">🔳 Set UPI QR code</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintIglink();">🔗 Insta link</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintVoucher();">🎟️ Create voucher</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintEventPromo();">🎉 Create event/promotion</button>
+        <button class="sidebar-item" data-admin-tab="inv" onclick="closeSidebar();openMaintIglink();">🔗 Insta link</button>
+        <button class="sidebar-item" data-admin-tab="coup" onclick="closeSidebar();openMaintVoucher();">🎟️ Create voucher</button>
+        <button class="sidebar-item" data-admin-tab="coup" onclick="closeSidebar();openMaintEventPromo();">🎉 Create event/promotion</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintShareCard();">📇 Share visiting card</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintEvPhoto();">📸 Event photo submissions</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintNewPopup();">🎪 New Pop-up Event</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintChecklistTemplate();">⚙️ Edit Checklist Template</button>
+        <button class="sidebar-item" data-admin-tab="conn" onclick="closeSidebar();openMaintChecklistTemplate();">⚙️ Edit Checklist Template</button>
+        <button class="sidebar-item" id="sb-admin-link" style="display:none;" onclick="closeSidebar();window.open('admin.html','_blank','noopener');">🗂️ Vouchers, events, AU costs, Insta link: open Admin</button>
       </div>
     </div>
 
@@ -566,16 +578,15 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
       <p id="itemguide-intro" style="color:var(--cream);margin-bottom:14px;"></p>
       <ol style="padding-left:20px;color:var(--cream);line-height:1.6;margin-bottom:14px;">
         <li>Tap <b>Start adding an item</b> below (or Sidebar → Inventory → <b>Vendor Purchase</b>).</li>
-        <li>Pick the vendor from the list, or add a new one.</li>
-        <li>For each piece, fill in the <b>name, material, variant, cost and quantity</b>.</li>
-        <li>Add <b>1–4 photos</b> with <b>📷 Add photo</b> — a photo is required, clear light helps.</li>
-        <li>Say whether any pieces are <b>defective</b>; if yes, how many and why.</li>
-        <li>Tap to add another item, or finish when the whole batch is in.</li>
-        <li>Enter the <b>total paid</b>, how it was paid, and the Shalini/Meenakshi split (blank = 50/50).</li>
-        <li>Tap <b>✅ Submit</b>. It goes to admin for approval and is <b>not live</b> until approved.</li>
+        <li>For each item, fill in the <b>name, material, rate per piece and quantity</b>. Add more items, then tap <b>Done</b>.</li>
+        <li>Check the list, then pick the vendor or add a new one.</li>
+        <li>For each piece, add <b>photos</b> and the <b>selling price</b>. If the saree is already in stock, tap <b>Already in stock: pick it</b>.</li>
+        <li>If a piece is damaged or missing, mark the problem on that piece.</li>
+        <li>Tap <b>Finalize</b> and say <b>how much of the bill is paid</b>, how, and the Shalini/Meenakshi split (blank = 50/50).</li>
+        <li>Tap <b>✅ Submit</b>. It is <b>not live</b> until approved. Shalini can approve it in the kiosk (<b>Inventory → Approvals</b>); it can also be approved in Admin.</li>
       </ol>
       <p class="hint" style="margin-bottom:14px;">Got a vendor's invoice instead? Use <b>Stock Intake</b> — photograph the invoice and the items are read from it. Stuck? Tap the 💬 Help icon and ask.</p>
-      <button class="btn btn-primary btn-block" onclick="closeItemGuide();startVendorPurchase();">Start adding an item ▶</button>
+      <button class="btn btn-primary btn-block" onclick="closeItemGuide();startSiManualEntry();">Start adding an item ▶</button>
       <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="closeItemGuide();startStockIntake();">I have an invoice photo (Stock Intake)</button>
       <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="closeItemGuide()">Close — remind me next time</button>
     </div>
@@ -713,12 +724,13 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
       <div class="scr-body">
         <div class="scr-head"><h1 id="price-head"></h1><p id="price-sub"></p></div>
         <div class="err-box" id="price-err"></div>
-        <div class="field hint" style="font-size:14px;">Price is saved at once. Name, material and SKU code go to Admin for approval.</div>
+        <div class="field hint" data-staff-only style="font-size:14px;">Price is saved at once. Name, material and SKU code go for approval.</div>
         <div class="field"><label for="price-name">Name</label><input type="text" id="price-name" oninput="showNameCategory()"><div class="hint" id="price-cat-hint"></div></div>
         <div class="field"><label for="price-material">Material</label><input type="text" id="price-material" list="price-materials" autocomplete="off"><datalist id="price-materials"></datalist></div>
         <div class="field"><label for="price-code">SKU code</label><input type="text" id="price-code" autocapitalize="characters" autocomplete="off"></div>
         <div class="field"><label id="price-sale-label" for="price-sale"></label><input type="number" id="price-sale" min="0" inputmode="decimal"></div>
         <div class="field" id="price-mrp-field"><label for="price-mrp">MRP (₹)</label><input type="number" id="price-mrp" min="0" inputmode="decimal"><div class="hint">Leave blank if there is no discount.</div></div>
+        <button class="btn btn-outline btn-block" id="price-photo-btn" style="margin-bottom:10px;display:none;" onclick="openItemPhotos()">📷 Add or replace photos</button>
         <button class="btn btn-outline btn-block" id="price-cat-btn" onclick="openCategoryRename()"></button>
       </div>
       <div class="bottombar">
@@ -730,7 +742,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
     <!-- RENAME CATEGORY (first word of the item name, on every item that has it) -->
     <section class="screen" id="scr-cat">
       <div class="scr-body">
-        <div class="scr-head"><h1 id="cat-head"></h1><p>Once approved in Admin, this changes every item listed below, here and on the website.</p></div>
+        <div class="scr-head"><h1 id="cat-head"></h1><p>This changes every item listed below, here and on the website<span data-staff-only>, once approved</span>.</p></div>
         <div class="err-box" id="cat-err"></div>
         <div class="field"><label for="cat-new">New category name (one word)</label><input type="text" id="cat-new" autocomplete="off"></div>
         <div id="cat-items"></div>
@@ -842,6 +854,11 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
           <div class="field" style="margin-bottom:10px;"><label>How was it paid?</label><input type="text" id="pay-other-input" placeholder="e.g. Bank Transfer, Cheque"></div>
           <button class="btn btn-primary btn-block btn-sm" onclick="submitPayOther()">Continue</button>
         </div>
+        <div class="disc-inline" id="pay-request-box">
+          <p class="hint" style="margin-bottom:10px;">Saves the sale as unpaid. The customer gets the draft invoice and the amount.</p>
+          <button class="btn btn-primary btn-block btn-sm" onclick="requestPayment('UPI requested')">📲 UPI</button>
+          <button class="btn btn-outline btn-block btn-sm" style="margin-top:8px;" onclick="requestPayment('Card requested')">💳 Credit card</button>
+        </div>
         <div id="upi-qr-area"></div>
         <div id="rzp-area"></div>
       </div>
@@ -874,6 +891,18 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
       <div class="center-wait"><span class="spin"></span> Recording sale…</div>
     </section>
 
+    <!-- SALE NOT SAVED -->
+    <section class="screen" id="scr-save-fail">
+      <div class="success-wrap">
+        <div class="success-inv">⚠️ Sale not saved</div>
+        <div class="success-amt" id="save-fail-msg" role="alert"></div>
+        <div class="success-actions">
+          <button class="btn btn-primary btn-block" onclick="runFinalizeSale()">↻ Try again</button>
+          <button class="btn btn-ghost btn-block" onclick="goCart()">🛍️ Back to cart</button>
+        </div>
+      </div>
+    </section>
+
     <!-- SUCCESS -->
     <section class="screen" id="scr-success">
       <div class="success-wrap">
@@ -888,6 +917,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
     <section class="screen" id="scr-history-list">
       <div class="scr-body">
         <div class="scr-head"><h1>Sales history</h1></div>
+        <button class="btn btn-outline btn-block btn-sm" id="history-unpaid-btn" style="margin-bottom:12px;" onclick="toggleUnpaid()">💰 Unpaid</button>
         <div id="history-list-body"></div>
       </div>
       <div class="bottombar">
@@ -1016,7 +1046,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <div class="field"><label>Amount paid (₹) *</label><input type="number" id="vpa-amount" min="0" inputmode="decimal"></div>
       </div>
       <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="showScreen('scr-vp-summary')">◀ Back</button>
+        <button class="btn btn-ghost btn-flex" onclick="payBack('amount')">◀ Back</button>
         <button class="btn btn-primary btn-flex" onclick="submitVpAmount()">Continue ▶</button>
       </div>
     </section>
@@ -1032,7 +1062,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         </div>
       </div>
       <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="showScreen('scr-vp-amount')">◀ Back</button>
+        <button class="btn btn-ghost btn-flex" onclick="payBack('mode')">◀ Back</button>
       </div>
     </section>
 
@@ -1054,7 +1084,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <div class="confirm-customer" id="vpc-summary"></div>
       </div>
       <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="showScreen('scr-vp-split')">◀ Back</button>
+        <button class="btn btn-ghost btn-flex" onclick="payBack('confirm')">◀ Back</button>
         <button class="btn btn-primary btn-flex" id="vpc-submit-btn" onclick="submitVpPurchase()">✅ Submit</button>
       </div>
     </section>
@@ -1104,6 +1134,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <div class="scr-head"><h1 id="simi-head">Add item</h1></div>
         <div class="err-box" id="simi-err"></div>
         <div class="field"><label>Item name *</label><input type="text" id="simi-name"></div>
+        <div class="field"><label>Material</label><input type="text" id="simi-material"></div>
         <div class="field"><label>HSN code</label><input type="text" id="simi-hsn"></div>
         <div class="field"><label>Rate per piece (₹) *</label><input type="number" id="simi-rate" min="0" inputmode="decimal"></div>
         <div class="field"><label>Quantity *</label><input type="number" id="simi-qty" min="1" inputmode="numeric" value="1"></div>
@@ -1163,7 +1194,13 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <div class="scr-head"><h1 id="sic-head"></h1><p id="sic-sub"></p></div>
         <input type="file" accept="image/*" capture="environment" id="sic-camera" style="display:none;" onchange="onSiSlotPhotos(event)">
         <input type="file" accept="image/*" multiple id="sic-gallery" style="display:none;" onchange="onSiSlotPhotos(event)">
-        <div class="field"><label for="sic-price" id="sic-price-lbl"></label><input type="number" id="sic-price" min="0" inputmode="decimal" onchange="renderSiSlots()"></div>
+        <div id="sic-restock" style="margin-bottom:14px;"></div>
+        <div class="field" id="sic-price-field"><label for="sic-price" id="sic-price-lbl"></label><input type="number" id="sic-price" min="0" inputmode="decimal" onchange="renderSiSlots()"></div>
+        <div class="field"><label>Tags on the website (choose any)</label>
+          <div id="sic-tags" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+          <div class="hint">A new saree is New stock for its first 14 days anyway. Tick it to keep it at the top longer, or for a restock.</div>
+        </div>
+        <div class="field" id="sic-note-field" style="display:none;"><label for="sic-note">Pre-book note for customers</label><textarea id="sic-note" class="vendor-msg-box" rows="3" maxlength="200"></textarea></div>
         <button class="btn btn-outline btn-block" id="sic-fill-btn" onclick="pickSiPhotos(null,'gallery')">🖼️ Choose several from gallery</button>
         <button class="btn btn-outline btn-block" id="sic-allsame-btn" style="margin-top:8px;" onclick="toggleSiAllSame()"></button>
         <div id="sic-slots" style="margin-top:14px;"></div>
@@ -1226,7 +1263,20 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
       </div>
       <div class="bottombar">
         <button class="btn btn-ghost btn-flex" onclick="exitInventoryFlow()">✕ Exit</button>
-        <button class="btn btn-primary btn-flex" onclick="finalizeSiPurchase()">✅ Finalize</button>
+        <button class="btn btn-primary btn-flex" onclick="goSiPay()">✅ Finalize</button>
+      </div>
+    </section>
+
+    <!-- STOCK INTAKE: HOW MUCH IS PAID (then the Vendor Purchase amount/mode/split/confirm screens) -->
+    <section class="screen" id="scr-si-paid">
+      <div class="scr-body">
+        <div class="scr-head"><h1>How much of this bill is paid?</h1><p id="sip-sub"></p></div>
+        <button class="disc-opt" id="sip-full" onclick="chooseSiPaid('full')"></button>
+        <button class="disc-opt" onclick="chooseSiPaid('part')">Part paid (enter the amount)</button>
+        <button class="disc-opt" onclick="chooseSiPaid('none')">Not paid yet</button>
+      </div>
+      <div class="bottombar">
+        <button class="btn btn-ghost btn-flex" onclick="showScreen('scr-si-summary')">◀ Back</button>
       </div>
     </section>
 
@@ -1240,6 +1290,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
           <textarea id="sidn-vendormsg" class="vendor-msg-box" rows="6" readonly></textarea>
           <button class="btn btn-outline btn-block" style="margin-top:10px;" onclick="copySiVendorMsg()">📋 Copy message</button>
         </div>
+        <div id="sidn-approve" style="margin-top:14px;"></div>
       </div>
       <div class="bottombar">
         <button class="btn btn-ghost btn-flex" onclick="closeSidebar();goItems();">◀ Back to kiosk</button>
@@ -1410,7 +1461,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
     <!-- ADD PHOTO TO ITEM (mirrors showAddPhotoPicker / startAddPhoto / handleAddPhotoUpload) -->
     <section class="screen" id="scr-maint-addphoto-list">
       <div class="scr-body">
-        <div class="scr-head"><h1>📷 Add photo to item</h1></div>
+        <div class="scr-head"><h1>📷 Item photos</h1></div>
         <div class="search-row"><input type="text" id="map-search" placeholder="Search by name…" oninput="renderMaintAddPhotoList()"></div>
         <div id="map-list"></div>
       </div>
@@ -1422,7 +1473,12 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
       <div class="scr-body">
         <div class="scr-head"><h1 id="mapu-head"></h1><p>Add as many photos as you like</p></div>
         <input type="file" accept="image/*" capture="environment" id="mapu-photo-input" style="display:none;" onchange="onMaintAddPhotoChosen(event)">
-        <button class="btn btn-outline btn-block" onclick="document.getElementById('mapu-photo-input').click()">📷 Add photo</button>
+        <input type="file" accept="image/*" id="mapu-gallery-input" style="display:none;" onchange="onMaintAddPhotoChosen(event)">
+        <input type="file" accept="image/*" id="mapu-replace-input" style="display:none;" onchange="onReplacePhotoChosen(event)">
+        <div style="display:flex;gap:10px;margin-bottom:14px;">
+          <button class="btn btn-outline btn-flex" onclick="document.getElementById('mapu-photo-input').click()">📷 Camera</button>
+          <button class="btn btn-outline btn-flex" onclick="document.getElementById('mapu-gallery-input').click()">🖼️ Gallery</button>
+        </div>
         <div class="photo-thumb-row" id="mapu-photos"></div>
       </div>
       <div class="bottombar">
@@ -1781,17 +1837,17 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 // ═══════════════════════════════════════════════
 let ACTIVE_REGION='india';
 function effRegion(){ return (CU && CU.region) ? CU.region : ACTIVE_REGION; }
-// AU currency/format matches telegram-bot-au/index.ts's fmtAud() exactly
-// (A$ + 2 decimals, no thousands grouping) — not kiosk's own en-IN fmt().
+// A$ amounts read as on the website: A$1,200, with cents only when there are any.
+function fmtAud(n){ n=Number(n)||0; return 'A$'+n.toLocaleString('en-AU',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}); }
 // 'All' (shameen, untoggled catalog-wide view) has no single currency of its
 // own; judgment call: default to ₹/INR, same as the pre-region-split kiosk.
-function fmtMoney(n){ return effRegion()==='australia' ? 'A$'+(n??0).toFixed(2) : '₹'+fmt(n); }
+function fmtMoney(n){ return effRegion()==='australia' ? fmtAud(n) : '₹'+fmt(n); }
 function curSymbol(){ return effRegion()==='australia' ? 'A$' : '₹'; }
 function priceField(){ return effRegion()==='australia' ? 'sale_price_aud' : 'sale_price'; }
 // A sale row's OWN currency (for Sales History/Godown, which can show sales
 // recorded under a different active region than the one currently selected,
 // e.g. shameen on 'All') is read from its source, not the live toggle.
-function fmtSaleAmount(n,source){ return (source==='telegram_au'||source==='kiosk_pwa_au') ? 'A$'+(n??0).toFixed(2) : '₹'+fmt(n); }
+function fmtSaleAmount(n,source){ return (source==='telegram_au'||source==='kiosk_pwa_au') ? fmtAud(n) : '₹'+fmt(n); }
 // Coupons/events region filter — mirrors the India bot's own local filter
 // (['india','all'].includes(region)) extended with an 'australia' case and
 // an unrestricted case for the 'All' toggle, since there's no "any region"
@@ -1991,8 +2047,33 @@ async function checkIgAlerts(){
 }
 function pollIgAlerts(){ checkIgAlerts(); clearInterval(igAlertTimer); igAlertTimer=setInterval(checkIgAlerts,60*1000); }
 
+// Owners do these in Admin (same login), so the kiosk hides them there. Sales
+// staff keep them, and so does anyone whose Admin tab is switched off or
+// unknown. Admin shows the checklist template to super_admin only.
+async function updateAdminOnlyItems(){
+  const role=CU?.role, items=[...document.querySelectorAll('[data-admin-tab]')];
+  let tabs=[];
+  if(role==='owner'||role==='super_admin'){
+    try{
+      const rows=await sbRows('settings','?key=eq.role_permissions&select=value');
+      if(rows) tabs=JSON.parse(rows[0]?.value||'{}')[role]||['inv','coup','conn'];
+    }catch{}
+  }
+  if(CU?.role!==role)return;
+  items.forEach(b=>{
+    const t=b.dataset.adminTab;
+    b.style.display=tabs.includes(t)&&(t!=='conn'||role==='super_admin')?'none':'';
+  });
+  document.getElementById('sb-admin-link').style.display=items.some(b=>b.style.display==='none')?'':'none';
+}
 function startKiosk(){
   sdInit();
+  updateAdminOnlyItems();
+  document.getElementById('sb-photo-label').textContent=canApprove()?'📷 Add or replace photos':'📷 Add photo to item';
+  document.getElementById('price-photo-btn').style.display=canApprove()?'':'none';
+  document.getElementById('sb-approve').style.display=canApprove()?'':'none';
+  document.querySelectorAll('[data-staff-only]').forEach(e=>e.style.display=canApprove()?'none':'');
+  document.getElementById('cat-save-btn').textContent=canApprove()?'Save ▶':'Send for approval ▶';
   initRegionUI();
   resetSale();
   renderSidebarShareCard();
@@ -2346,12 +2427,18 @@ async function loadItemPicker(){
   const wrap=document.getElementById('item-grid-wrap');
   wrap.innerHTML='<div class="center-wait" style="padding:40px 0;"><span class="spin"></span> Loading items…</div>';
   const [skus,units]=await Promise.all([
-    sbGet('inventory_skus','?select=id,sku_code,name,mrp,sale_price,sale_price_aud,display_variant,display_material,au_available,photos'),
+    sbGet('inventory_skus','?select=id,sku_code,name,mrp,sale_price,sale_price_aud,display_variant,display_material,au_available,photos,tags,trending,created_at'),
     sbGet('inventory_units','?select=id,sku_id,status&status=eq.available'),
   ]);
   skuCache={};(skus||[]).forEach(s=>skuCache[s.id]=s);
   itemPickerData={skus:skus||[],units:units||[]};
   renderItemPicker();
+}
+// The same shop tags customers see on the website (index.html .sp-badge).
+function itemBadges(s){
+  const isNew=(s.tags||[]).includes('new')||!!s.created_at&&Date.now()-new Date(s.created_at).getTime()<14*24*60*60*1000;
+  const on=[...(isNew?[['new','New stock']]:[]),...(s.trending?[['trend','Trending']]:[]),...SHOP_TAGS.filter(([k])=>k!=='new'&&(s.tags||[]).includes(k))];
+  return on.length?`<div class="item-badges">${on.map(([k,l])=>`<span class="ib-${k}">${l}</span>`).join('')}</div>`:'';
 }
 function renderItemPicker(){
   if(!itemPickerData)return;
@@ -2381,7 +2468,7 @@ function renderItemPicker(){
   if(S.cart.length){
     const sub=S.cart.reduce((a,c)=>a+c.price,0);
     stripEl.style.display='block';
-    stripEl.textContent=`🧺 ${S.cart.length} in cart — ${fmtMoney(sub)} so far`;
+    stripEl.textContent=`🛍️ ${S.cart.length} in cart — ${fmtMoney(sub)} so far`;
   } else {
     stripEl.style.display='none';
   }
@@ -2403,7 +2490,7 @@ function renderItemPicker(){
     const photo=(s.photos&&s.photos[0])?`<img src="${esc(s.photos[0])}" loading="lazy" alt="">`:`<svg class="ph-fallback" viewBox="0 0 24 24" fill="none" stroke="var(--gold-dim)" stroke-width="1.3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`;
     const sub=[s.display_material,s.display_variant].filter(Boolean).join(' · ');
     return `<div class="item-card" onclick="selectItem('${s.id}')">
-      <div class="item-thumb">${photo}${au}<div class="item-avail">${availCount[s.id]} left</div></div>
+      <div class="item-thumb">${photo}${au}<div class="item-avail">${availCount[s.id]} left</div>${itemBadges(s)}</div>
       <div class="item-info">
         <div class="nm">${esc(s.name)}</div>
         ${sub?`<div class="sub">${esc(sub)}</div>`:''}
@@ -2552,7 +2639,12 @@ function categoryOf(name){ return (name||'').trim().split(/\s+/)[0]||''; }
 function sameText(a,b){ return a.toLowerCase()===b.toLowerCase(); }
 // Name, category, material and SKU code changes are asked twice, then wait for
 // approval in Admin. Nothing in stock changes until then.
+// Shalini decides these herself in the kiosk; so does super_admin. Everyone
+// else's still wait for her, or for Admin.
+const canApprove=()=>(CU?.username||'').trim().toLowerCase()==='shalini'||CU?.role==='super_admin';
+const reviewer=()=>CU?.display_name||CU?.username||'';
 function confirmTwice(changes){
+  if(canApprove())return confirm(`${changes}\n\nAre you sure you want to change this?`) && confirm(`Please confirm once more. This changes stock and the website now.\n\n${changes}`);
   return confirm(`${changes}\n\nSend this to Admin for approval?`) && confirm(`Please confirm once more. Once approved, this changes stock and the website.\n\n${changes}`);
 }
 // One settings row per request, key item_edit:<id>, value JSON:
@@ -2562,7 +2654,7 @@ async function loadItemEdits(){
   try{
     const r=await fetch(`${SB}/rest/v1/settings?key=like.item_edit:*&select=key,value`,{headers:AHDR()});
     if(!r.ok)return null;
-    return (await r.json()).map(x=>{try{return JSON.parse(x.value);}catch{return null;}}).filter(x=>x&&x.status==='pending');
+    return (await r.json()).map(x=>{try{return {key:x.key,...JSON.parse(x.value)};}catch{return null;}}).filter(x=>x&&x.status==='pending');
   }catch{ return null; }
 }
 // Returns '' when filed, else the reason it was not.
@@ -2571,12 +2663,15 @@ async function fileItemEdit(summary,changes){
   if(!pending) return "Couldn't reach the approval list. Check the connection, or log out and in again.";
   const ids=new Set(changes.map(c=>c.id));
   const clash=pending.find(p=>p.changes.some(c=>ids.has(c.id)));
-  if(clash) return `Already waiting for approval in Admin: ${clash.summary.replace(/\n/g,', ')}. Send this one after that is decided.`;
+  if(clash) return `Already waiting for approval: ${clash.summary.replace(/\n/g,', ')}. Send this one after that is decided.`;
   const value=JSON.stringify({status:'pending',by:CU?.display_name||CU?.username||'staff',at:new Date().toISOString(),summary,changes});
-  const saved=await sbInsert('settings',{key:`item_edit:${Date.now()}-${Math.random().toString(36).slice(2,8)}`,value});
+  const key=`item_edit:${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+  const saved=await sbInsert('settings',{key,value});
   if(!saved||!saved.length) return "Couldn't send the request. Try again.";
+  // The approver's own change is applied at once; the request stays as the record.
+  const problem=canApprove()?await approveEditNow({key,...JSON.parse(value)},reviewer()):'';
   pollPrepBanner();
-  return '';
+  return problem&&`${problem} It is waiting under Inventory → Approvals.`;
 }
 // Updates one item and returns the saved row, or null. Reads the row back
 // because a PATCH the database filters out still returns HTTP ok.
@@ -2620,9 +2715,9 @@ async function saveCategoryRename(){
   const btn=document.getElementById('cat-save-btn');
   btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
   const problem=await fileItemEdit(summary,items.map(s=>({id:s.id,from:{name:s.name},to:{name:s.name.trim().replace(/^\S+/,()=>to)}})));
-  btn.disabled=false;btn.textContent='Send for approval ▶';
+  btn.disabled=false;btn.textContent=canApprove()?'Save ▶':'Send for approval ▶';
   if(problem) return show(problem);
-  toast('✅ Sent to Admin for approval');
+  toast(canApprove()?'✅ Category renamed':'✅ Sent for approval');
   goItems();
 }
 // Any login can edit an item. Price is saved at once, for the active region
@@ -2702,7 +2797,7 @@ async function savePrice(){
     if(problem) return done(priceMsg+problem);
   }
   done();
-  toast(`✅ ${priceMsg}${ask.length?'Other changes sent to Admin for approval.':''}`);
+  toast(`✅ ${priceMsg}${ask.length?(canApprove()?'Changes saved.':'Other changes sent for approval.'):''}`);
   goItems();
 }
 function selectItem(skuId){
@@ -2859,14 +2954,14 @@ async function handleScanResult(text){
   const m=/^MSNU1:([0-9a-f-]{36})$/i.exec(text||'');
   if(!m){ toast('Not a recognized Meensha tag.'); showScreen('scr-items'); return; }
   const unitId=m[1];
+  if(S.cart.some(c=>c.unit_id===unitId)){ toast('Already in the cart.'); showScreen('scr-cart'); renderCart(); return; }
   const rows=await sbGet('inventory_units','?id=eq.'+unitId+'&status=eq.available&select=id,sku_id,unit_code');
   if(!rows || !rows.length){ toast('That piece is no longer available.'); showScreen('scr-items'); return; }
   const row=rows[0];
-  if(!skuCache[row.sku_id]){
-    const skuRows=await sbGet('inventory_skus','?id=eq.'+row.sku_id+'&select=*');
-    if(skuRows && skuRows[0]) skuCache[row.sku_id]=skuRows[0];
-  }
-  if(!skuCache[row.sku_id]){ toast('Item data unavailable.'); showScreen('scr-items'); return; }
+  // Always re-read the item, so a kiosk left open bills today's name and price.
+  const skuRows=await sbGet('inventory_skus','?id=eq.'+row.sku_id+'&select=*');
+  if(skuRows && skuRows[0]) skuCache[row.sku_id]=skuRows[0];
+  else { toast("Couldn't check today's price. Scan again."); showScreen('scr-items'); return; }
   S.pendingSkuId=row.sku_id;
   S.pendingSkuName=skuCache[row.sku_id].name;
   S.qtyRemaining=1;
@@ -3216,6 +3311,7 @@ function goPaymentMode(){
   const ovErr=overallDiscountError();
   if(ovErr){ toast(ovErr); return; }
   document.getElementById('pay-other-box').classList.remove('open');
+  document.getElementById('pay-request-box').classList.remove('open');
   document.getElementById('upi-qr-area').innerHTML='';
   document.getElementById('rzp-area').innerHTML='';
   renderPayGrid();
@@ -3235,10 +3331,12 @@ function renderPayGrid(){
       <button class="pay-btn" onclick="choosePayMode('cash')">💵 Cash</button>
       <button class="pay-btn" onclick="choosePayMode('upi')">📲 UPI Direct</button>
       <button class="pay-btn" onclick="choosePayMode('razorpay')">💳 Razorpay</button>
-      <button class="pay-btn" onclick="choosePayMode('other')">🔁 Other</button>`;
+      <button class="pay-btn" onclick="choosePayMode('other')">🔁 Other</button>
+      <button class="pay-btn" onclick="choosePayMode('request')">📨 Request payment</button>`;
 }
 async function choosePayMode(mode){
   if(mode==='other'){ document.getElementById('pay-other-box').classList.add('open'); return; }
+  if(mode==='request'){ document.getElementById('pay-request-box').classList.add('open'); return; }
   if(mode==='cash'){ S.pay_mode='Cash'; goAmount(); return; }
   if(mode==='card'){ S.pay_mode='Card'; goAmount(); return; }
   if(mode==='upi'){ S.pay_mode='UPI Direct'; await showUpiQr(); goAmount(); return; }
@@ -3338,51 +3436,91 @@ function submitAmountCustom(){
 // admin.html table write does; consume_coupon/generate-invoice-pdf use the
 // anon key alone, matching their exact call sites in admin.html/the bot.
 // ═══════════════════════════════════════════════
+// Set when a sale's insert failed or its reply was lost: lives on S so a retry
+// reuses the same invoice number and looks for the row before inserting again.
+let finalizing=false;
 async function runFinalizeSale(){
+  if(finalizing)return;
+  finalizing=true;
+  try{ await finalizeSaleInner(); }finally{ finalizing=false; }
+}
+// null = the read itself failed (sbGet can't tell that apart from "no rows").
+async function sbRows(table,q){try{const r=await fetch(`${SB}/rest/v1/${table}${q}`,{headers:AHDR()});return r.ok?(await r.json()):null;}catch{return null;}}
+const saleUnits=items=>(items||[]).map(i=>i.sku_code).join();
+function saleSaveFailed(msg){
+  document.getElementById('save-fail-msg').textContent=msg;
+  showScreen('scr-save-fail');
+}
+async function finalizeSaleInner(){
   showScreen('scr-wait');
-  const total=orderTotal();
-  const paid=S.amount??total;
+  const S_=S; // this sale, even if a new one is started while we wait
+  let pending=S_.pending, saleRow=null, inv=pending?.body.inv;
 
-  const ctrRows=await sbGet('settings','?key=eq.inv_counter&select=value');
-  const nextCtr=(parseInt(ctrRows?.[0]?.value??'1000')||1000)+1;
-  await sbPatch('settings','?key=eq.inv_counter',{value:String(nextCtr)});
-  const inv='MSH-'+nextCtr;
-
-  const saleBody={
-    inv, date:new Date().toISOString().slice(0,10),
-    customer:{name:S.customer_name,wa:S.customer_wa},
-    items:S.cart.map(c=>({
-      name:c.name, variant:c.variant||'', sku_code:c.unit_code, price:c.price,
-      discount:(S.appliedDiscounts||[]).find(d=>d.unit_id===c.unit_id)?.discount??0,
-      ...((S.appliedDiscounts||[]).find(d=>d.unit_id===c.unit_id&&d.auto)?{auto_applied_coupon:(S.appliedDiscounts||[]).find(d=>d.unit_id===c.unit_id).code}:{}),
-    })),
-    total, paid, balance:total-paid,
-    ...(overallDiscountApplied()>0?{overall_discount:overallDiscountApplied(),subtotal:S.cart.reduce((a,c)=>a+c.price,0)-(S.appliedDiscounts||[]).reduce((a,d)=>a+d.discount,0)}:{}),
-    pay_mode:S.pay_mode, delivery_mode:'offline', shipping_status:'na', taxes:[],
-    created_by: CU?.display_name || CU?.username || 'kiosk',
-    // 'kiosk_pwa_au' is new (mirrors telegram_au vs telegram): AU-mode kiosk
-    // sales are AUD-denominated like telegram_au, not INR like plain
-    // kiosk_pwa, so reporting that branches on source (e.g. admin.html's
-    // P&L currency conversion at source==='telegram_au') needs to treat the
-    // two the same way. Flagged in the handback report — admin.html itself
-    // is out of scope here.
-    source: effRegion()==='australia' ? 'kiosk_pwa_au' : 'kiosk_pwa',
-  };
-  const saved=await sbInsert('sales',saleBody);
-  const saleRow=saved && saved[0];
-
-  if(saleRow){
-    for(const item of S.cart){
-      await rpcA('claim_unit',{p_unit_id:item.unit_id,p_sale_id:saleRow.id});
-    }
+  if(pending){
+    const rows=await sbRows('sales',`?inv=eq.${encodeURIComponent(inv)}&select=*`);
+    if(!rows)return saleSaveFailed(`Can't check whether ${inv} was saved. Check the connection and try again.`);
+    saleRow=rows.find(r=>r.customer?.wa===pending.body.customer.wa && Number(r.total)===pending.body.total && saleUnits(r.items)===saleUnits(pending.body.items))||null;
+    if(!saleRow && rows.length)inv=null; // that number went to another sale
   }
-  for(const d of (S.appliedDiscounts||[])){
-    if(d.isCustom)continue;
-    await rpcP('consume_coupon',{p_code:d.code,p_wa:d.wa});
+
+  if(!saleRow){
+    if(!S_.cart.length){ toast('The cart is empty — add the pieces again.'); goItems(); return; }
+    if(!inv){
+      const ctrRows=await sbRows('settings','?key=eq.inv_counter&select=value');
+      const nextCtr=(parseInt(ctrRows?.[0]?.value??'1000')||1000)+1;
+      if(!ctrRows || !(await sbPatch('settings','?key=eq.inv_counter',{value:String(nextCtr)})))return saleSaveFailed('Could not get an invoice number. Nothing was saved.');
+      inv='MSH-'+nextCtr;
+    }
+    const total=orderTotal();
+    const paid=S_.amount??total;
+    const saleBody={
+      inv, date:new Date().toISOString().slice(0,10),
+      customer:{name:S_.customer_name,wa:S_.customer_wa},
+      items:S_.cart.map(c=>({
+        name:c.name, variant:c.variant||'', sku_code:c.unit_code, price:c.price,
+        discount:(S_.appliedDiscounts||[]).find(d=>d.unit_id===c.unit_id)?.discount??0,
+        ...((S_.appliedDiscounts||[]).find(d=>d.unit_id===c.unit_id&&d.auto)?{auto_applied_coupon:(S_.appliedDiscounts||[]).find(d=>d.unit_id===c.unit_id).code}:{}),
+      })),
+      total, paid, balance:total-paid,
+      ...(overallDiscountApplied()>0?{overall_discount:overallDiscountApplied(),subtotal:S_.cart.reduce((a,c)=>a+c.price,0)-(S_.appliedDiscounts||[]).reduce((a,d)=>a+d.discount,0)}:{}),
+      pay_mode:S_.pay_mode, delivery_mode:'offline', shipping_status:'na', taxes:[],
+      created_by: CU?.display_name || CU?.username || 'kiosk',
+      // 'kiosk_pwa_au' is new (mirrors telegram_au vs telegram): AU-mode kiosk
+      // sales are AUD-denominated like telegram_au, not INR like plain
+      // kiosk_pwa, so reporting that branches on source (e.g. admin.html's
+      // P&L currency conversion at source==='telegram_au') needs to treat the
+      // two the same way. Flagged in the handback report — admin.html itself
+      // is out of scope here.
+      source: effRegion()==='australia' ? 'kiosk_pwa_au' : 'kiosk_pwa',
+    };
+    pending=S_.pending={body:saleBody, cart:S_.cart.slice(), discounts:(S_.appliedDiscounts||[]).slice()};
+    const saved=await sbInsert('sales',saleBody);
+    saleRow=saved && saved[0];
+    if(!saleRow)return saleSaveFailed(`The sale was not confirmed as saved (${inv}). Your cart and customer are kept. Try again — it will not be recorded twice. If you give up, check Sales history for ${inv} first.`);
+  }
+
+  const total=pending.body.total, paid=pending.body.paid;
+  // The sale exists now: take its pieces out of the cart so it can't be billed again.
+  const sold=pending.cart.map(c=>c.unit_id);
+  S_.cart=S_.cart.filter(c=>!sold.includes(c.unit_id));
+  S_.pending=null;
+  renderCartBadge();
+
+  const steps=[
+    ...pending.cart.map(c=>({item:c,saleId:saleRow.id})),
+    ...pending.discounts.filter(d=>!d.isCustom).map(d=>({coupon:d})),
+  ];
+  for(const st of steps) await runSaleStep(st);
+  window._saleSteps=steps.filter(st=>st.problem);
+
+  if(REQUEST_MODES.includes(pending.body.pay_mode)){
+    showRequestScreen({...saleRow,...pending.body,id:saleRow.id});
+    return;
   }
 
   let pdfUrl=null;
-  if(saleRow){
+  // The PDF can't say "Draft" yet, so unpaid sales only get the invoice link.
+  if(total-paid<=0){
     try{
       const pr=await fetch(`${SB}/functions/v1/generate-invoice-pdf`,{method:'POST',headers:FN_HDR(),body:JSON.stringify({sale_id:saleRow.id})});
       const pj=await pr.json();
@@ -3390,31 +3528,279 @@ async function runFinalizeSale(){
     }catch{}
   }
 
-  const waDigits=(S.customer_wa||'').replace(/\D/g,'');
+  const waDigits=(S_.customer_wa||'').replace(/\D/g,'');
   const invoiceUrl=`${STOREFRONT_URL}/invoice.html?invoice=${encodeURIComponent(inv)}&wa=${waDigits}`;
-  // "Add to invoice" from the Share my Visiting Card popup (S.attachCard,
+  // "Add to invoice" from the Share my Visiting Card popup (S_.attachCard,
   // set in attachCardToInvoice()) just appends an extra line to this same
   // WhatsApp message — doesn't touch the invoice/sales record itself.
   const cardKey=vcPersonKey();
-  const cardLine=(S.attachCard && cardKey)?`\n\nMy Meensha visiting card: ${STOREFRONT_URL}/visiting-card.html?person=${cardKey}`:'';
-  const waMsg=encodeURIComponent(invoiceShareMessage(S.customer_name,inv,invoiceUrl,pdfUrl,cardLine));
+  const cardLine=(S_.attachCard && cardKey)?`\n\nMy Meensha visiting card: ${STOREFRONT_URL}/visiting-card.html?person=${cardKey}`:'';
+  const waMsg=encodeURIComponent(invoiceShareMessage(S_.customer_name,inv,invoiceUrl,pdfUrl,cardLine));
   const waLink=waDigits?`https://wa.me/${waDigits}?text=${waMsg}`:null;
-  const pdfText=invoiceShareMessage(S.customer_name,inv,invoiceUrl,pdfUrl,cardLine,true);
+  const pdfText=invoiceShareMessage(S_.customer_name,inv,invoiceUrl,pdfUrl,cardLine,true);
   window._pdfShare={pdfUrl,text:pdfText,link:waLink};
   prefetchInvoicePdf(pdfUrl,inv);
 
   document.getElementById('success-inv').textContent='✅ Sale recorded — '+inv;
   document.getElementById('success-amt').textContent=`Total ${fmtMoney(total)} · Paid ${fmtMoney(paid)}`+(total-paid>0?` · Balance ${fmtMoney(total-paid)}`:'');
   document.getElementById('success-actions').innerHTML=
-    (pdfUrl?`<button class="btn btn-primary btn-block" onclick="shareInvoicePdf(_pdfShare.pdfUrl,_pdfShare.text,_pdfShare.link)">📎 Send invoice PDF</button>`:'')
+    `<div id="sale-warnings"></div>`
+    + (pdfUrl?`<button class="btn btn-primary btn-block" onclick="shareInvoicePdf(_pdfShare.pdfUrl,_pdfShare.text,_pdfShare.link)">📎 Send invoice PDF</button>`:'')
     + (waLink?`<a class="btn btn-outline btn-block" href="${waLink}" target="_blank" rel="noopener">💬 Send invoice link on WhatsApp</a>`:'')
     + `<a class="btn btn-ghost btn-block" href="${invoiceUrl}" target="_blank" rel="noopener">🧾 View / print invoice</a>`
     + `<button class="btn btn-primary btn-block" onclick="afterSuccess()">🛍️ Next sale</button>`;
+  renderSaleWarnings();
   showScreen('scr-success');
+}
+// One follow-up write after a saved sale. Sets st.problem if it didn't take.
+async function runSaleStep(st){
+  if(st.item){
+    const c=st.item;
+    if(await rpcA('claim_unit',{p_unit_id:c.unit_id,p_sale_id:st.saleId})===true){ st.problem=null; return; }
+    // false/no reply: an earlier try may already have worked, so look at the piece.
+    const u=(await sbRows('inventory_units',`?id=eq.${c.unit_id}&select=status,sold_in_sale_id`))?.[0];
+    if(u?.sold_in_sale_id===st.saleId){ st.problem=null; return; }
+    st.problem=u?.status==='sold'
+      ? `Piece ${c.unit_code} (${c.name}) is already marked sold on another sale. Tell admin.`
+      : `Piece ${c.unit_code} (${c.name}) was not marked sold — it still shows as in stock. Retry, or tell admin.`;
+  }else{
+    const d=st.coupon;
+    const ok=await rpcP('consume_coupon',{p_code:d.code,p_wa:d.wa});
+    st.problem=ok===true ? null : ok===false
+      ? `Coupon ${d.code} could not be marked used (it may already be used or switched off). Tell admin to check it.`
+      : `Coupon ${d.code} was not marked used. Retry, or tell admin.`;
+  }
+}
+function renderSaleWarnings(){
+  document.getElementById('sale-warnings').innerHTML=(window._saleSteps||[]).map((st,i)=>st.problem
+    ? `<div style="border:1px solid #e74c3c;border-radius:8px;padding:10px;margin-bottom:10px;text-align:left;"><p>⚠️ ${esc(st.problem)}</p><button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="retrySaleStep(${i},this)">↻ Retry ${esc(st.item?st.item.unit_code:st.coupon.code)}</button></div>`
+    : `<p class="hint">✅ ${esc(st.item?st.item.unit_code:st.coupon.code)} done</p>`).join('');
+}
+async function retrySaleStep(i,btn){
+  btn.disabled=true;
+  await runSaleStep(window._saleSteps[i]);
+  renderSaleWarnings();
 }
 function afterSuccess(){
   resetSale();
   goItems();
+}
+
+// ═══════════════════════════════════════════════
+// REQUEST PAYMENT — the sale is saved unpaid (paid 0, full balance) through
+// the normal finalize path, then the customer gets the invoice link and the
+// exact balance. UPI helpers live in upi.js. Card links are made by hand in
+// the Razorpay dashboard and pasted back: no API call, nothing stored.
+// ═══════════════════════════════════════════════
+const REQUEST_MODES=['UPI requested','Card requested'];
+const RZP_LINKS_URL='https://dashboard.razorpay.com/app/paymentlinks';
+let REQ=null;
+function requestPayment(mode){
+  S.pay_mode=mode;
+  S.amount=0; // 0, not empty: empty would be read as "paid in full"
+  runFinalizeSale();
+}
+const isAuSource=src=>src==='telegram_au'||src==='kiosk_pwa_au';
+const round2=n=>Math.round(n*100)/100;
+function showRequestScreen(sale,fromHistory){
+  const balance=round2(Number(sale.total)-(Number(sale.paid)||0));
+  REQ={sale,balance,method:sale.pay_mode==='Card requested'?'card':'upi',cardLink:'',qrFile:null,qrSrc:'',qrSaved:false,fromHistory};
+  document.getElementById('success-inv').textContent='📨 Payment requested — '+sale.inv;
+  renderRequest();
+  showScreen('scr-success');
+  document.getElementById('scr-success').scrollTop=0;
+}
+function requestMessage(){
+  const {sale,balance,method,cardLink}=REQ;
+  const wa=String(sale.customer?.wa||'').replace(/\D/g,'');
+  const url=`${STOREFRONT_URL}/invoice.html?invoice=${encodeURIComponent(sale.inv)}&wa=${wa}`;
+  return `Hi ${(sale.customer?.name||'there').trim()} 👋\n`
+    +`Your Meensha invoice ${sale.inv}: please pay ₹${fmt(balance)} by ${method==='card'?'credit card':'UPI'}.\n\n`
+    +(method==='card'&&cardLink?`Pay by card: ${cardLink}\n`:'')
+    +`Invoice (draft, payment awaited): ${url}`;
+}
+function renderRequest(){
+  const {sale,balance,method,fromHistory}=REQ;
+  document.getElementById('success-amt').textContent=`Balance ₹${fmt(balance)} · ${method==='card'?'Credit card':'UPI'} · not paid yet`;
+  const card=method==='card'?`
+    <button class="btn btn-outline btn-block" onclick="window.open(RZP_LINKS_URL,'_blank','noopener')">💳 Open Razorpay payment links</button>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost btn-sm btn-flex" onclick="copyText('${balance.toFixed(2)}')">Copy amount</button>
+      <button class="btn btn-ghost btn-sm btn-flex" onclick="copyText(REQ.sale.inv)">Copy invoice no.</button>
+    </div>
+    <div class="field" style="margin:0;text-align:left;"><label>Paste the Razorpay link</label><input type="url" id="req-card-link" value="${esc(REQ.cardLink)}" placeholder="https://rzp.io/…" oninput="setCardLink(this.value)"></div>
+    <div class="hint" id="req-card-err" style="color:#f0a99c;"></div>`:'';
+  document.getElementById('success-actions').innerHTML=
+    (fromHistory?'':'<div id="sale-warnings"></div>')
+    + card
+    + `<div id="req-msg" style="white-space:pre-wrap;word-break:break-word;text-align:left;font-size:13px;border:1px solid var(--gold-dim);border-radius:10px;padding:10px;"></div>`
+    + `<div id="req-wa"></div>`
+    + (method==='upi'?`<button class="btn btn-outline btn-block" id="req-qr-btn" onclick="shareRequestQr()" disabled>🔳 Share QR picture</button><div id="req-qr"></div>`:'')
+    + `<button class="btn btn-ghost btn-sm btn-block" onclick="switchRequestMethod()">Use ${method==='card'?'UPI':'a credit card link'} instead</button>`
+    + (fromHistory?`<button class="btn btn-primary btn-block" onclick="viewSaleSummary('${sale.id}')">◀ Back to the sale</button>`
+      :`<button class="btn btn-primary btn-block" onclick="afterSuccess()">🛍️ Next sale</button>`);
+  if(!fromHistory)renderSaleWarnings();
+  updateRequestMessage();
+  if(method==='upi')prepareRequestQr();
+}
+function updateRequestMessage(){
+  const text=requestMessage(), raw=REQ.sale.customer?.wa||'';
+  document.getElementById('req-msg').textContent=text;
+  document.getElementById('req-wa').innerHTML=String(raw).replace(/\D/g,'')
+    ? `<a class="btn btn-primary btn-block" href="https://wa.me/${waIntlDigits(raw,'india')}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">💬 Send on WhatsApp</a>`
+    : '<p class="hint">No WhatsApp number on this sale.</p>';
+}
+function switchRequestMethod(){
+  REQ.method=REQ.method==='card'?'upi':'card';
+  renderRequest();
+}
+function cardLinkOk(v){
+  try{
+    const u=new URL(v);
+    return u.protocol==='https:' && !u.username && !u.password && /(^|\.)(rzp\.io|razorpay\.com)$/.test(u.hostname);
+  }catch{ return false; }
+}
+function setCardLink(value){
+  const v=value.trim();
+  REQ.cardLink=cardLinkOk(v)?new URL(v).href:'';
+  document.getElementById('req-card-err').textContent=v&&!REQ.cardLink?'Not added: paste an https link from rzp.io or razorpay.com.':'';
+  updateRequestMessage();
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); toast('Copied '+text); }
+  catch{ toast('Could not copy — type it: '+text); }
+}
+// Prepared before the tap, so the share call still counts as a user gesture.
+async function prepareRequestQr(){
+  const req=REQ;
+  const rows=await sbGet('settings','?key=eq.upi_qr_code_url&select=value');
+  const saved=rows?.[0]?.value;
+  req.qrSrc=saved||'';
+  req.qrSaved=true;
+  try{ // any trouble making the exact-amount QR falls back to the saved picture
+    const who=await upiFromQr(saved);
+    const link=who&&upiLink({...who,am:req.balance,tn:req.sale.inv});
+    if(link){ req.qrSrc=upiQrDataUrl(link); req.qrSaved=false; }
+  }catch{}
+  if(req.qrSrc){
+    try{
+      const b=await (await fetch(req.qrSrc)).blob();
+      req.qrFile=new File([b],`Meensha-UPI-${req.sale.inv}.${(b.type.split('/')[1]||'png')}`,{type:b.type});
+    }catch{}
+  }
+  if(REQ!==req||req.method!=='upi')return;
+  const btn=document.getElementById('req-qr-btn');
+  if(!req.qrSrc){ document.getElementById('req-qr').innerHTML='<p class="hint">No UPI QR code set yet (Maintenance → Set UPI QR code).</p>'; return; }
+  btn.disabled=false;
+  if(req.qrSaved)document.getElementById('req-qr').innerHTML=`<p class="hint">The saved QR has no amount in it — ask for exactly ₹${fmt(req.balance)}.</p>`;
+}
+async function shareRequestQr(){
+  const f=REQ.qrFile;
+  try{
+    if(f && navigator.canShare && navigator.canShare({files:[f]})){
+      await navigator.share({files:[f],text:`${REQ.sale.inv}: ₹${fmt(REQ.balance)}`});
+      return;
+    }
+  }catch(e){ if(e&&e.name==='AbortError')return; }
+  document.getElementById('req-qr').innerHTML=`<div class="qr-box"><img src="${esc(REQ.qrSrc)}" alt="UPI QR"><p class="hint" style="margin-top:8px;">${esc(REQ.sale.inv)} — ₹${fmt(REQ.balance)}</p></div>`;
+}
+
+// ── Unpaid sales: list, mark as paid, cancel ──────────
+function toggleUnpaid(){
+  HIST.unpaid=!HIST.unpaid;
+  HIST.offset=0;
+  loadHistoryPage();
+}
+async function loadUnpaid(body){
+  const rows=await sbRows('sales',`?select=id,inv,date,customer,balance,pay_mode,source&balance=gt.0&order=created_at.desc${salesSourceQueryParam()}`);
+  if(!HIST.unpaid)return;
+  if(!rows){ body.innerHTML='<div class="empty-state"><p>Could not load unpaid sales. Check the connection and try again.</p></div>'; return; }
+  body.innerHTML=rows.length?rows.map(s=>`<button class="hist-row" onclick="viewSaleSummary('${s.id}')">
+      <div><div class="cl-name">${esc(s.inv)}</div><div class="cl-sub">${esc(s.customer?.name||'—')} · ${esc(s.date)} · ${esc(s.pay_mode||'—')}</div></div>
+      <div class="cl-amt">${fmtSaleAmount(Number(s.balance),s.source)} due</div>
+    </button>`).join(''):'<div class="empty-state"><p>No unpaid sales.</p></div>';
+}
+function unpaidActionsHtml(s){
+  if(!(Number(s.balance)>0))return '';
+  const au=isAuSource(s.source);
+  const methods=au?['Cash','Card','Bank Transfer']:['UPI Direct','Cash','Card','Razorpay','Bank Transfer'];
+  return (au?'':`<button class="btn btn-outline btn-block" onclick="showRequestScreen(HIST.current,true)">📨 Request payment again</button>`)
+    + `<div class="disc-inline open" style="text-align:left;">
+        <div class="field" style="margin-bottom:10px;"><label>Amount received</label><input type="number" id="mp-amount" min="0" step="0.01" inputmode="decimal" value="${Number(s.balance)}"></div>
+        <div class="field" style="margin-bottom:10px;"><label>How was it paid?</label><select id="mp-method">${methods.map(m=>`<option>${m}</option>`).join('')}</select></div>
+        <p class="hint" style="margin-bottom:10px;">⚠️ Check your bank or UPI app first.</p>
+        <button class="btn btn-primary btn-block btn-sm" id="mp-btn" onclick="markPaid()">✅ Mark as paid</button>
+      </div>`
+    + (!(Number(s.paid)>0)&&REQUEST_MODES.includes(s.pay_mode)?`<button class="btn btn-danger btn-block" id="cancel-req-btn" onclick="cancelRequest()">✕ Cancel request</button>`:'');
+}
+// Writes only if the row still matches `filter`, and reports success only when
+// the database hands back exactly the one changed sale.
+async function patchSaleIf(filter,data){
+  try{
+    const r=await fetch(`${SB}/rest/v1/sales${filter}`,{method:'PATCH',headers:AHDR(),body:JSON.stringify(data)});
+    if(!r.ok)return null;
+    const rows=await r.json();
+    return rows.length===1?rows[0]:null;
+  }catch{ return null; }
+}
+const paidFilter=paid=>paid==null?'paid=is.null':`paid=eq.${paid}`;
+async function markPaid(){
+  const shown=HIST.current;
+  const amt=round2(parseFloat(document.getElementById('mp-amount').value));
+  const method=document.getElementById('mp-method').value;
+  if(!(amt>0)){ toast('Enter the amount received.'); return; }
+  const btn=document.getElementById('mp-btn');
+  btn.disabled=true;
+  const cur=(await sbRows('sales',`?id=eq.${shown.id}&select=total,paid,pay_mode`))?.[0];
+  if(!cur){ btn.disabled=false; toast('Could not read the sale — nothing was recorded.'); return; }
+  const paid=Number(cur.paid)||0, balance=round2(Number(cur.total)-paid);
+  if(paid!==(Number(shown.paid)||0)){ await viewSaleSummary(shown.id); toast('This sale changed meanwhile — check Paid, then try again. Nothing was recorded.'); return; }
+  if(amt>balance){ btn.disabled=false; toast(`Only ${fmtSaleAmount(balance,shown.source)} is due.`); return; }
+  const left=round2(balance-amt);
+  const saved=await patchSaleIf(`?id=eq.${shown.id}&${paidFilter(cur.paid)}`,
+    {paid:round2(paid+amt),balance:left,...(left<=0?{pay_mode:method}:{}),invoice_pdf_path:null});
+  await viewSaleSummary(shown.id);
+  if(!saved){ toast('Payment NOT confirmed as recorded — check Paid below before trying again.'); return; }
+  toast('Payment recorded');
+  if(left<=0){
+    document.getElementById('history-detail-actions').innerHTML=
+      `<p class="hint">✅ Paid in full.</p><button class="btn btn-primary btn-block" onclick="sendHistoryInvoice('${shown.id}')">📎 Send final invoice</button>`;
+  }
+}
+async function cancelRequest(){
+  const s=HIST.current;
+  if(!confirm(`Cancel ${s.inv}? The piece goes back into stock and the invoice number is not used again. A coupon already used on this sale stays used.`))return;
+  const btn=document.getElementById('cancel-req-btn');
+  btn.disabled=true;
+  const cur=(await sbRows('sales',`?id=eq.${s.id}&select=total,paid,pay_mode,notes`))?.[0];
+  if(!cur){ btn.disabled=false; toast('Could not read the sale — nothing was changed.'); return; }
+  if(Number(cur.paid)>0 || !REQUEST_MODES.includes(cur.pay_mode)){ await viewSaleSummary(s.id); toast('This sale changed meanwhile — not cancelled.'); return; }
+  const note=`Cancelled ${todayStr()}: was ${fmtSaleAmount(Number(cur.total),s.source)}`;
+  const saved=await patchSaleIf(`?id=eq.${s.id}&${paidFilter(cur.paid)}&pay_mode=eq.${encodeURIComponent(cur.pay_mode)}`,
+    {total:0,balance:0,pay_mode:'Cancelled',notes:cur.notes?cur.notes+' · '+note:note,invoice_pdf_path:null});
+  if(!saved){ await viewSaleSummary(s.id); toast('Not cancelled — the database did not confirm it. Stock is unchanged.'); return; }
+  const left=await releaseSaleUnits(s.id);
+  await viewSaleSummary(s.id);
+  if(left===0)toast('Cancelled — back in stock. Any coupon used stays used.');
+}
+// Same write Admin uses for a unit's status, limited to pieces still tied to
+// this sale. Returns how many are still tied (null = couldn't check).
+async function releaseSaleUnits(saleId){
+  await sbPatch('inventory_units',`?sold_in_sale_id=eq.${saleId}&status=eq.sold`,
+    {status:'available',sold_in_sale_id:null,reserved_until:null,updated_at:new Date().toISOString()});
+  const rows=await sbRows('inventory_units',`?sold_in_sale_id=eq.${saleId}&status=eq.sold&select=unit_code`);
+  return rows?rows.length:null;
+}
+async function showUnreleased(saleId){
+  const rows=await sbRows('inventory_units',`?sold_in_sale_id=eq.${saleId}&status=eq.sold&select=unit_code`);
+  if(HIST.current?.id!==saleId || (rows&&!rows.length))return;
+  const msg=rows?`Sale cancelled, but NOT back in stock: ${rows.map(r=>r.unit_code).join(', ')}.`:'Sale cancelled, but stock could not be checked.';
+  document.getElementById('history-detail-actions').insertAdjacentHTML('afterbegin',
+    `<div id="release-warn" style="border:1px solid #e74c3c;border-radius:8px;padding:10px;text-align:left;"><p>⚠️ ${esc(msg)}</p><button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="retryRelease('${saleId}')">↻ Put back in stock</button></div>`);
+}
+async function retryRelease(saleId){
+  await releaseSaleUnits(saleId);
+  await viewSaleSummary(saleId);
 }
 
 // ═══════════════════════════════════════════════
@@ -3426,7 +3812,16 @@ function afterSuccess(){
 // ═══════════════════════════════════════════════
 const SD_OWNERS=['Shalini','Meenakshi'];
 const sdCanEdit=()=>CU?.role==='owner'||CU?.role==='super_admin';
-const sdInit=()=>{document.getElementById('sb-stockdel').style.display=sdCanEdit()?'':'none';};
+const SD_ERRORS={owner_only:'only an owner login can do this.',owner_required:'choose who is taking it.',cost_required:'enter the cost.',
+  piece_not_available:'that piece is not available any more.',piece_not_taken:'that piece is not marked as taken.'};
+async function sdInit(){
+  const b=document.getElementById('sb-stockdel');
+  b.style.display=sdCanEdit()?'':'none';
+  b.textContent='🗑️ Delete an item';
+  if(!sdCanEdit())return;
+  const u=(await sdRead('inventory_units?select=*&limit=1').catch(()=>[]))[0];
+  if(u&&'taken_by' in u)b.textContent='🗑️ Delete or take for self';
+}
 function sdEl(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
 function sdBtn(text,fn,cls){
   const b=sdEl('button',text,'btn btn-block '+(cls||'btn-outline'));
@@ -3463,7 +3858,7 @@ async function sdRpc(name,body){
   try{
     const r=await fetch(`${SB}/rest/v1/rpc/${name}`,{method:'POST',headers:AHDR(),body:JSON.stringify(body)});
     const j=await r.json().catch(()=>null);
-    return r.ok?{data:j}:{error:j?.message||'error '+r.status};
+    return r.ok?{data:j}:{error:SD_ERRORS[j?.message]||j?.message||'error '+r.status};
   }catch{return {error:'no reply — check the item before trying again'};}
 }
 
@@ -3508,13 +3903,13 @@ async function sdItem(skuId){
     const line=sdEl('div',null,'cart-line');
     line.append(sdEl('div',u.unit_code,'cl-name'),
       sdEl('div',u.status==='taken'?'taken by '+(u.taken_by==='shalini'?'Shalini':'Meenakshi'):u.status,'cl-sub'));
-    if(u.status==='available')line.appendChild(sdBtn('🗑️ Delete',()=>sdChoose(sku,units,u),'btn-danger btn-sm'));
-    if(u.status==='taken'&&'taken_by' in u)line.appendChild(sdBtn('↩ Put back in stock',()=>sdPutBack(sku,u),'btn-outline btn-sm'));
+    if(sdCanEdit()&&u.status==='available')line.appendChild(sdBtn('🗑️ Delete',()=>sdChoose(sku,units,u),'btn-danger btn-sm'));
+    if(sdCanEdit()&&u.status==='taken'&&'taken_by' in u)line.appendChild(sdBtn('↩ Put back in stock',()=>sdPutBack(sku,u),'btn-outline btn-sm'));
     return line;
   });
   sdShow(`${sku.name} (${sku.sku_code})`,
     ...(rows.length?rows:[sdEl('p','No pieces.')]),
-    sdBtn('🗑️ Delete whole item',()=>sdChoose(sku,units,null),'btn-danger'),
+    ...(sdCanEdit()?[sdBtn('🗑️ Delete whole item',()=>sdChoose(sku,units,null),'btn-danger')]:[]),
     sdBtn('◀ All items',sdOpen,'btn-ghost'));
 }
 
@@ -3719,6 +4114,7 @@ async function sbGetCount(table,q=''){
 
 function openSalesHistory(){
   HIST.offset=0;
+  HIST.unpaid=false;
   showScreen('scr-history-list');
   loadHistoryPage();
 }
@@ -3735,8 +4131,10 @@ async function loadHistoryPage(){
   const offset=HIST.offset;
   const body=document.getElementById('history-list-body');
   body.innerHTML='<div class="center-wait" style="padding:30px 0;"><span class="spin"></span> Loading…</div>';
+  document.getElementById('history-unpaid-btn').textContent=HIST.unpaid?'◀ All sales':'💰 Unpaid';
+  if(HIST.unpaid)return loadUnpaid(body);
   const {rows,total}=await sbGetCount('sales',
-    `?select=id,inv,date,customer,total,source,delivery_mode,shipping_status&order=created_at.desc&limit=${HIST_PAGE_SIZE}&offset=${offset}${salesSourceQueryParam()}`);
+    `?select=id,inv,date,customer,total,pay_mode,source,delivery_mode,shipping_status&order=created_at.desc&limit=${HIST_PAGE_SIZE}&offset=${offset}${salesSourceQueryParam()}`);
   if(!rows.length){
     body.innerHTML=`<div class="empty-state">
       <div class="motif-bg" aria-hidden="true"><svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg"><path d="M40 20c0 60 20 70 20 110s-20 50-20 90M100 10c0 70 25 80 25 120s-25 60-25 100M160 20c0 60-20 70-20 110s20 50 20 90" fill="none" stroke="var(--gold-light)" stroke-width="2"/></svg></div>
@@ -3745,7 +4143,7 @@ async function loadHistoryPage(){
     return;
   }
   const rowsHtml=rows.map(s=>`<button class="hist-row" onclick="viewSaleSummary('${s.id}')">
-      <div><div class="cl-name">${esc(s.inv)}</div><div class="cl-sub">${esc(s.customer?.name||'—')} · ${esc(s.date)}${shipBadgeText(s)?' · '+esc(shipBadgeText(s)):''}</div></div>
+      <div><div class="cl-name">${esc(s.inv)}</div><div class="cl-sub">${esc(s.customer?.name||'—')} · ${esc(s.date)}${shipBadgeText(s)?' · '+esc(shipBadgeText(s)):''}${s.pay_mode==='Cancelled'?' · Cancelled':''}</div></div>
       <div class="cl-amt">${fmtSaleAmount(s.total,s.source)}</div>
     </button>`).join('');
   const navBtns=[];
@@ -3837,7 +4235,7 @@ async function viewSaleSummary(saleId){
   document.getElementById('history-detail-totals').innerHTML='';
   document.getElementById('history-detail-actions').innerHTML='';
   document.getElementById('history-detail-ship').innerHTML='';
-  const rows=await sbGet('sales',`?select=inv,date,customer,items,total,paid,balance,pay_mode,source,delivery_mode,shipping_status,courier,tracking,tracking_url,shipped_at&id=eq.${saleId}`);
+  const rows=await sbGet('sales',`?select=inv,date,customer,items,total,paid,balance,notes,pay_mode,source,delivery_mode,shipping_status,courier,tracking,tracking_url,shipped_at&id=eq.${saleId}`);
   const s=rows && rows[0];
   if(!s){
     document.getElementById('history-detail-inv').textContent='Sale not found';
@@ -3859,7 +4257,12 @@ async function viewSaleSummary(saleId){
     ${s.balance?`<div class="ct-row"><span>Balance</span><span>${fmtSaleAmount(s.balance,s.source)}</span></div>`:''}
     <div class="ct-row"><span>Payment</span><span>${esc(s.pay_mode||'—')}</span></div>`;
   document.getElementById('history-detail-actions').innerHTML=
-    `<button class="btn btn-primary btn-block" onclick="sendHistoryInvoice('${saleId}')">🧾 Send Invoice</button>`;
+    `<button class="btn btn-primary btn-block" onclick="sendHistoryInvoice('${saleId}')">🧾 Send Invoice</button>`
+    + unpaidActionsHtml(HIST.current);
+  if(s.pay_mode==='Cancelled'){
+    document.getElementById('history-detail-sub').textContent+=' · '+(s.notes||'Cancelled');
+    showUnreleased(saleId);
+  }
   renderShipBlock();
 }
 
@@ -3869,11 +4272,13 @@ async function sendHistoryInvoice(saleId){
   const actions=document.getElementById('history-detail-actions');
   actions.innerHTML='<div class="center-wait" style="padding:10px 0;"><span class="spin"></span> Preparing invoice…</div>';
   let pdfUrl=null;
-  try{
-    const pr=await fetch(`${SB}/functions/v1/generate-invoice-pdf`,{method:'POST',headers:FN_HDR(),body:JSON.stringify({sale_id:saleId})});
-    const pj=await pr.json();
-    if(pj?.ok) pdfUrl=pj.url||null;
-  }catch{}
+  if(!(Number(s.balance)>0)){
+    try{
+      const pr=await fetch(`${SB}/functions/v1/generate-invoice-pdf`,{method:'POST',headers:FN_HDR(),body:JSON.stringify({sale_id:saleId})});
+      const pj=await pr.json();
+      if(pj?.ok) pdfUrl=pj.url||null;
+    }catch{}
+  }
   const waDigits=String(s.customer?.wa||'').replace(/\D/g,'');
   const invoiceUrl=`${STOREFRONT_URL}/invoice.html?invoice=${encodeURIComponent(s.inv)}&wa=${waDigits}`;
   const waMsg=encodeURIComponent(invoiceShareMessage(s.customer?.name,s.inv,invoiceUrl,pdfUrl,''));
@@ -4161,22 +4566,26 @@ function goVpAmount(){
 function submitVpAmount(){
   const amt=parseFloat(document.getElementById('vpa-amount').value);
   if(!amt||amt<=0){toast('Enter a valid amount (₹).');return;}
-  VP.paymentAmount=amt;
+  if(!VP && !(amt<SI.adjustedTotal)){toast(`Part paid must be less than ₹${fmt(SI.adjustedTotal)}.`);return;}
+  (VP||SI).paymentAmount=amt;
   showScreen('scr-vp-mode');
 }
 function chooseVpMode(mode){
-  VP.paymentMode=mode;
-  document.getElementById('vpsp-sub').textContent=`Total paid: ₹${fmt(VP.paymentAmount)}. Leave Shalini's share blank for an even 50/50 split.`;
+  const c=VP||SI;
+  c.paymentMode=mode;
+  document.getElementById('vpsp-sub').textContent=`Total paid: ₹${fmt(c.paymentAmount)}. Leave Shalini's share blank for an even 50/50 split.`;
   document.getElementById('vpsp-shalini').value='';
   showScreen('scr-vp-split');
 }
 function submitVpSplit(){
   const raw=document.getElementById('vpsp-shalini').value.trim();
+  const c=VP||SI;
   let shalini,meenakshi;
-  if(!raw){ shalini=VP.paymentAmount/2; meenakshi=VP.paymentAmount/2; }
-  else { shalini=parseFloat(raw)||0; meenakshi=VP.paymentAmount-shalini; }
-  VP.paymentSplit={shalini,meenakshi};
-  showVpConfirm();
+  if(!raw){ shalini=c.paymentAmount/2; meenakshi=c.paymentAmount/2; }
+  else { shalini=parseFloat(raw)||0; meenakshi=c.paymentAmount-shalini; }
+  if(!VP && (shalini<0||meenakshi<0)){toast(`Shalini's share must be between ₹0 and ₹${fmt(c.paymentAmount)}.`);return;}
+  c.paymentSplit={shalini,meenakshi};
+  if(VP) showVpConfirm(); else showSiConfirm();
 }
 function showVpConfirm(){
   const total=VP.items.reduce((a,it)=>a+it.cost*it.qty,0);
@@ -4186,7 +4595,36 @@ function showVpConfirm(){
     `Split: Shalini ₹${fmt(VP.paymentSplit.shalini)} / Meenakshi ₹${fmt(VP.paymentSplit.meenakshi)}`;
   showScreen('scr-vp-confirm');
 }
+// Back from the screens Vendor Purchase and Stock Intake share.
+function payBack(from){
+  let to={amount:'scr-vp-summary',mode:'scr-vp-amount',confirm:'scr-vp-split'}[from];
+  if(!VP && (from==='amount' || (from==='mode'&&SI.paidChoice==='full') || (from==='confirm'&&SI.paidChoice==='none'))) to='scr-si-paid';
+  showScreen(to);
+}
+function goSiPay(){
+  // Only discrepancies: nothing is submitted for approval, so no payment to ask about.
+  if(!(SI.siResults||[]).length) return finalizeSiPurchase();
+  document.getElementById('sip-sub').textContent=`Adjusted total due: ₹${fmt(SI.adjustedTotal)}`;
+  document.getElementById('sip-full').textContent=`Paid in full (₹${fmt(SI.adjustedTotal)})`;
+  showScreen('scr-si-paid');
+}
+function chooseSiPaid(choice){
+  // Credits can cover the whole bill; then there is nothing to pay.
+  if(!(SI.adjustedTotal>0)) choice='none';
+  SI.paidChoice=choice;
+  if(choice==='none'){ SI.paymentMode='unpaid'; SI.paymentAmount=0; SI.paymentSplit={shalini:0,meenakshi:0}; showSiConfirm(); }
+  else if(choice==='full'){ SI.paymentAmount=SI.adjustedTotal; showScreen('scr-vp-mode'); }
+  else { document.getElementById('vpa-amount').value=''; showScreen('scr-vp-amount'); }
+}
+function showSiConfirm(){
+  document.getElementById('vpc-summary').innerHTML=
+    `Vendor: ${esc(SI.vendor_name)}<br>Pieces: ${SI.siResults.length}<br>Adjusted total due: ₹${fmt(SI.adjustedTotal)}<br>`+
+    (SI.paidChoice==='none'?'Not paid yet':`Paid: ₹${fmt(SI.paymentAmount)} (${esc(SI.paymentMode)})<br>`+
+    `Split: Shalini ₹${fmt(SI.paymentSplit.shalini)} / Meenakshi ₹${fmt(SI.paymentSplit.meenakshi)}`);
+  showScreen('scr-vp-confirm');
+}
 async function submitVpPurchase(){
+  if(!VP) return finalizeSiPurchase();
   const btn=document.getElementById('vpc-submit-btn');
   btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
   const items=VP.items.map(it=>({
@@ -4247,6 +4685,7 @@ function startSiManualItemEntry(){
   document.getElementById('simi-err').style.display='none';
   document.getElementById('simi-head').textContent='Add item';
   document.getElementById('simi-name').value='';
+  document.getElementById('simi-material').value='';
   document.getElementById('simi-hsn').value='';
   document.getElementById('simi-rate').value='';
   document.getElementById('simi-qty').value='1';
@@ -4267,7 +4706,7 @@ function saveSiManualItem(){
   const qty=parseInt(document.getElementById('simi-qty').value,10);
   if(!qty||qty<=0) return show('Enter a valid quantity.');
   const hsn=document.getElementById('simi-hsn').value.trim()||null;
-  SI.manualItems.push({description,hsn,qty,rate,amount:rate*qty});
+  SI.manualItems.push({description,material:document.getElementById('simi-material').value.trim()||null,hsn,qty,rate,amount:rate*qty});
   showSiManualSummary();
 }
 function showSiManualSummary(){
@@ -4458,6 +4897,59 @@ function startSiItemLoop(){
 // like = index of the earlier piece it is the same design as, or null.
 // Pieces on one bill line start as one design. bad = missing or faulty.
 let siSlots=[],siPickSlot=null;
+// Website tags for this bill line. Admin puts them on the item when the batch
+// is approved (see approve.js).
+const SI_TAGS=[...SHOP_TAGS,['trending','Trending']];
+let siTags=[];
+function renderSiTags(){
+  document.getElementById('sic-tags').innerHTML=SI_TAGS.map(([k,l])=>`<button class="btn ${siTags.includes(k)?'btn-primary':'btn-ghost'} btn-sm" aria-pressed="${siTags.includes(k)}" onclick="toggleSiTag('${k}')">${l}</button>`).join('');
+  document.getElementById('sic-note-field').style.display=siTags.includes('prebook')?'':'none';
+}
+function toggleSiTag(k){ siTags=siTags.includes(k)?siTags.filter(t=>t!==k):[...siTags,k]; renderSiTags(); }
+const siTagNames=tags=>SI_TAGS.filter(([k])=>tags.includes(k)).map(([,l])=>l).join(', ');
+// Draft notes, one fact per line; draftTags() in approve.js reads Tags and Note.
+function siDraftNotes(it){
+  return [it.hsn&&`HSN ${it.hsn}`,it.tags.length&&`Tags: ${it.tags.join(',')}`,it.note&&`Note: ${it.note}`].filter(Boolean).join('\n')||null;
+}
+// Restock: the existing item this bill line adds to (null = new item).
+let siPick=null,siStock=null;
+function renderSiRestock(){
+  const box=document.getElementById('sic-restock'),p=siPick;
+  document.getElementById('sic-price-field').style.display=p?'none':'';
+  box.innerHTML=p
+    ?`<div class="cart-line"><div class="cl-name">♻️ Already in stock: ${esc(p.name)} (${esc(p.sku_code)})</div>
+      <div class="cl-sub">${hasPrice(p)?fmtMoney(p[priceField()]):'No price'} · ${p.left} left</div>
+      <div class="hint">${hasPrice(p)?"All pieces on this line are added to it. Approval keeps the item's own price.":'This item has no price yet: set it with Edit price.'}</div>
+      <button class="btn btn-ghost btn-sm btn-block" onclick="undoSiPick()">↩ Undo: make it a new item</button></div>`
+    :`<div class="pair-btns"><button class="btn btn-primary btn-flex" onclick="undoSiPick()">New item</button>
+      <button class="btn btn-ghost btn-flex" onclick="openSiStock()">Already in stock: pick it</button></div>`;
+}
+function undoSiPick(){ siPick=null; renderSiRestock(); renderSiSlots(); }
+async function openSiStock(){
+  const slots=siSlots,box=document.getElementById('sic-restock');
+  box.innerHTML='<div class="hint"><span class="spin"></span> Loading items…</div>';
+  let skus,units;
+  try{
+    skus=await sdReadAll('inventory_skus?select=id,name,sku_code,sale_price,sale_price_aud,au_available');
+    units=await sdReadAll('inventory_units?select=id,sku_id&status=eq.available');
+  }catch{ if(slots===siSlots){ renderSiRestock(); toast('Could not load stock. Check the connection and try again.'); } return; }
+  if(slots!==siSlots)return;
+  const left={};
+  units.forEach(u=>{left[u.sku_id]=(left[u.sku_id]||0)+1;});
+  siStock=skus.filter(s=>effRegion()!=='australia'||s.au_available).map(s=>({...s,left:left[s.id]||0}))
+    .sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  box.innerHTML=`<div class="field"><label for="sic-stock-q">Search name or code</label><input type="text" id="sic-stock-q" oninput="drawSiStock()"></div>
+    <div id="sic-stock-list" style="max-height:320px;overflow-y:auto;"></div>
+    <button class="btn btn-ghost btn-sm btn-block" onclick="undoSiPick()">✕ Cancel: new item</button>`;
+  drawSiStock();
+}
+function drawSiStock(){
+  const t=document.getElementById('sic-stock-q').value.trim().toLowerCase();
+  const list=siStock.filter(s=>!t||`${s.name} ${s.sku_code}`.toLowerCase().includes(t));
+  document.getElementById('sic-stock-list').innerHTML=(list.slice(0,30).map(s=>`<button class="disc-opt" onclick="pickSiStock('${s.id}')"><span>${esc(s.name)} (${esc(s.sku_code)})</span><span class="dtag">${hasPrice(s)?fmtMoney(s[priceField()]):'No price'} · ${s.left} left</span></button>`).join('')||'<div class="hint">No items matched.</div>')
+    +(list.length>30?`<div class="hint">${list.length-30} more: type to narrow.</div>`:'');
+}
+function pickSiStock(id){ siPick=siStock.find(s=>s.id===id); renderSiRestock(); renderSiSlots(); }
 function showSiItemPrompt(){
   const item=SI.draft.items[SI.siIdx];
   siSlots=Array.from({length:item.qty},(_,i)=>({photos:[],variety:'',price:'',like:i?0:null,bad:false,code:crypto.randomUUID().slice(0,8)}));
@@ -4466,6 +4958,8 @@ function showSiItemPrompt(){
     ?`${item.qty} pieces, so ${item.qty} slots. Each piece needs its own photo; add more to any piece if you like.`
     :'Add at least one photo; more are welcome.';
   document.getElementById('sic-price').value='';
+  siPick=null; renderSiRestock();
+  siTags=[]; document.getElementById('sic-note').value=PREBOOK_NOTE; renderSiTags();
   document.getElementById('sic-price-lbl').textContent=`Selling price${item.qty>1?' per piece':''} (${curSymbol()}) *`;
   renderSiSlots();
   showScreen('scr-si-item');
@@ -4474,7 +4968,7 @@ function renderSiSlots(){
   const many=siSlots.length>1,ready=siSlots.filter(s=>s.bad||s.photos.length).length;
   document.getElementById('sic-fill-btn').style.display=many?'':'none';
   const all=document.getElementById('sic-allsame-btn');
-  all.style.display=many?'':'none';
+  all.style.display=many&&!siPick?'':'none';
   all.textContent=siSlots.slice(1).every(s=>s.like!==null)?'↩ Keep all pieces separate':'🔗 Map all as the same design';
   document.getElementById('sic-done-btn').textContent=many?`Done ${ready}/${siSlots.length} ▶`:'Done ▶';
   document.getElementById('sic-slots').innerHTML=siSlots.map((s,i)=>`
@@ -4486,9 +4980,9 @@ function renderSiSlots(){
         <button class="btn btn-outline btn-sm btn-flex" onclick="pickSiPhotos(${i},'camera')">📷 ${s.photos.length?'More':'Photo'}</button>
         <button class="btn btn-outline btn-sm btn-flex" onclick="pickSiPhotos(${i},'gallery')">🖼️ Gallery</button>
       </div>
-      <div class="field" style="margin:10px 0 0;"><label for="sic-var-${i}">Variety name (optional)</label><input type="text" id="sic-var-${i}" maxlength="40" value="${esc(s.variety)}" placeholder="e.g. Red border" oninput="siSlots[${i}].variety=this.value"></div>
-      ${many?`<div class="field" style="margin:10px 0 0;"><label for="sic-price-${i}">Selling price, if different (${curSymbol()})</label><input type="number" id="sic-price-${i}" min="0" inputmode="decimal" value="${esc(s.price)}" placeholder="${esc(document.getElementById('sic-price').value)}" oninput="siSlots[${i}].price=this.value"></div>`:''}
-      ${i?`<div class="field" style="margin:10px 0 0;"><label for="sic-like-${i}">More like this</label><select id="sic-like-${i}" onchange="siSlots[${i}].like=this.value===''?null:+this.value;renderSiSlots()"><option value="">Separate item</option>${siSlots.slice(0,i).map((x,j)=>`<option value="${j}"${s.like===j?' selected':''}>Same design as piece ${j+1}${x.variety.trim()?' ('+esc(x.variety.trim())+')':''}</option>`).join('')}</select></div>`:''}`}
+      ${siPick?'':`<div class="field" style="margin:10px 0 0;"><label for="sic-var-${i}">Variety name (optional)</label><input type="text" id="sic-var-${i}" maxlength="40" value="${esc(s.variety)}" placeholder="e.g. Red border" oninput="siSlots[${i}].variety=this.value"></div>`}
+      ${many&&!siPick?`<div class="field" style="margin:10px 0 0;"><label for="sic-price-${i}">Selling price, if different (${curSymbol()})</label><input type="number" id="sic-price-${i}" min="0" inputmode="decimal" value="${esc(s.price)}" placeholder="${esc(document.getElementById('sic-price').value)}" oninput="siSlots[${i}].price=this.value"></div>`:''}
+      ${i&&!siPick?`<div class="field" style="margin:10px 0 0;"><label for="sic-like-${i}">More like this</label><select id="sic-like-${i}" onchange="siSlots[${i}].like=this.value===''?null:+this.value;renderSiSlots()"><option value="">Separate item</option>${siSlots.slice(0,i).map((x,j)=>`<option value="${j}"${s.like===j?' selected':''}>Same design as piece ${j+1}${x.variety.trim()?' ('+esc(x.variety.trim())+')':''}</option>`).join('')}</select></div>`:''}`}
       <div class="cl-actions" style="margin-top:10px;">
         <button class="btn btn-ghost btn-sm btn-flex" aria-pressed="${s.bad}" onclick="toggleSiBad(${i})">${s.bad?'↩ Piece is fine':'⚠️ Missing / faulty'}</button>
       </div>
@@ -4521,8 +5015,8 @@ async function finishSiItemPhotos(){
   }
   // The approval step refuses an item without a selling price.
   const linePrice=document.getElementById('sic-price').value;
-  slots.forEach(s=>{ s.sell=parseFloat(s.price||linePrice)||0; });
-  const noPrice=slots.findIndex(s=>!s.bad&&!(s.sell>0));
+  slots.forEach(s=>{ s.sell=parseFloat(siPick?siPick[priceField()]:s.price||linePrice)||0; });
+  const noPrice=siPick?-1:slots.findIndex(s=>!s.bad&&!(s.sell>0));
   if(noPrice>=0){
     const own=slots[noPrice].price!=='';
     toast(own?`Check the selling price of piece ${noPrice+1}.`:'Enter the selling price.');
@@ -4532,7 +5026,7 @@ async function finishSiItemPhotos(){
   }
   // Pieces of one design share a code in their photo file names; the website
   // reads it (designOf) to stack them as "More like this".
-  slots.forEach((s,i)=>{ s.design=s.like===null?s.code:slots[s.like].design; });
+  slots.forEach((s,i)=>{ s.design=siPick||s.like===null?s.code:slots[s.like].design; });
   const btn=document.getElementById('sic-done-btn');
   btn.disabled=true;
   const good=slots.filter(s=>!s.bad),total=good.reduce((a,s)=>a+s.photos.length,0);
@@ -4558,7 +5052,8 @@ function siDiscNo(){ pushSiGoodPieces(); advanceSiItem(); }
 // Every good piece becomes its own item, with its own photos and variety name.
 function pushSiGoodPieces(){
   const item=SI.draft.items[SI.siIdx];
-  siSlots.filter(s=>!s.bad).forEach(s=>SI.siResults.push({description:item.description,hsn:item.hsn,qty:1,rate:item.rate,photos:s.photos.map(p=>p.url),variety:s.variety.trim(),sell:s.sell}));
+  const note=siTags.includes('prebook')?document.getElementById('sic-note').value.replace(/\s+/g,' ').trim()||PREBOOK_NOTE:'';
+  siSlots.filter(s=>!s.bad).forEach(s=>SI.siResults.push({tags:siTags,note,description:item.description,material:item.material||null,hsn:item.hsn,qty:1,rate:item.rate,photos:s.photos.map(p=>p.url),variety:siPick?'':s.variety.trim(),sell:s.sell,sku:siPick}));
 }
 function advanceSiItem(){
   SI.siIdx+=1;
@@ -4612,7 +5107,7 @@ async function saveSiDisc(){
 }
 
 function showSiSummary(){
-  const goodLines=(SI.siResults||[]).map((it,i)=>`${i+1}. ${esc(it.description)}${it.variety?' ('+esc(it.variety)+')':''} — qty ${it.qty} x ₹${fmt(it.rate)}, sells at ${fmtMoney(it.sell)}, ${it.photos.length} photo${it.photos.length>1?'s':''}`).join('<br>')||'(none)';
+  const goodLines=(SI.siResults||[]).map((it,i)=>`${i+1}. ${esc(it.description)}${it.variety?' ('+esc(it.variety)+')':''}${it.sku?` ♻️ <b>restock: ${esc(it.sku.name)} (${esc(it.sku.sku_code)})</b>`:''} — qty ${it.qty} x ₹${fmt(it.rate)}, ${it.sku&&!(it.sell>0)?'no price yet (set with Edit price)':'sells at '+fmtMoney(it.sell)}, ${it.photos.length} photo${it.photos.length>1?'s':''}${it.tags.length?', tags: '+siTagNames(it.tags):''}`).join('<br>')||'(none)';
   const discLines=(SI.discrepancies||[]).map((dc,i)=>`${i+1}. ${esc(dc.description)} — ${dc.type.replace('_',' ')}, ${dc.affectedQty} affected, credit ₹${fmt(dc.credit)}: ${esc(dc.reason)}`).join('<br>')||'(none)';
   const invoiceTotal=SI.draft.total ?? SI.draft.items.reduce((a,it)=>a+it.amount,0);
   const creditTotal=(SI.discrepancies||[]).reduce((a,dc)=>a+(dc.credit||0),0);
@@ -4638,37 +5133,57 @@ function copySiVendorMsg(){
   catch{ try{document.execCommand('copy');toast('Copied.');}catch{toast('Select and copy manually.');} }
 }
 async function finalizeSiPurchase(){
-  const btn=document.querySelector('#scr-si-summary .btn-primary');
-  btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
-  const goodItems=(SI.siResults||[]).filter(it=>it.qty>0);
+  const si=SI;
+  if(!si||si.sending)return;
+  const goodItems=(si.siResults||[]).filter(it=>it.qty>0);
+  let batchId=null;
+  const btn=goodItems.length?document.getElementById('vpc-submit-btn'):document.querySelector('#scr-si-summary .btn-primary');
+  const label=goodItems.length?'✅ Submit':'✅ Finalize';
+  const stop=msg=>{ si.sending=false; btn.disabled=false; btn.textContent=label; if(msg)toast(msg); };
+  si.sending=true; btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
   if(goodItems.length){
+    // A picked item may have been deleted since; the database would refuse the whole bill.
+    const ids=[...new Set(goodItems.filter(it=>it.sku).map(it=>it.sku.id))];
+    if(ids.length){
+      let found;
+      try{ found=(await sdRead(`inventory_skus?id=in.(${ids.join(',')})&select=id`)).map(r=>r.id); }
+      catch{ stop("Couldn't submit the good items — try again, or check with admin."); return; }
+      for(const id of ids.filter(x=>!found.includes(x))){
+        const lost=goodItems.filter(it=>it.sku?.id===id),{name,sku_code}=lost[0].sku;
+        const price=parseFloat(prompt(`${name} (${sku_code}) was deleted while you were working, so nothing can be added to it.\n\nTo send its ${lost.length} piece(s) as a NEW item instead, enter the selling price:`,lost[0].sell||''));
+        if(!(price>0)){ stop(`Not submitted: ${name} (${sku_code}) was deleted.`); return; }
+        lost.forEach(it=>{ it.description=name; it.sku=null; it.sell=price; });
+      }
+    }
     const items=goodItems.map(it=>({
-      proposed_name:it.description, proposed_material:null,
-      proposed_variant:it.variety||null, notes:it.hsn?`HSN ${it.hsn}`:null, proposed_sale_price:it.sell,
+      sku_id:it.sku?.id||null, proposed_name:it.sku?.name||it.description, proposed_material:it.material||null,
+      proposed_variant:it.variety||null, notes:siDraftNotes(it), proposed_sale_price:it.sell||null,
       purchase_price:it.rate, qty:it.qty, photo_urls:it.photos||[],
       is_defective:false, defect_qty:null, defect_reason:null,
     }));
-    const payment={mode:'vendor_invoice',amount_paid:SI.adjustedTotal,split:null};
+    const payment={mode:si.paymentMode,amount_paid:si.paymentAmount,split:si.paymentSplit};
     const res=await rpcA('submit_purchase_intake_batch',{
-      p_vendor_uuid:SI.vendor_uuid, p_items:items, p_payment:payment,
+      p_vendor_uuid:si.vendor_uuid, p_items:items, p_payment:payment,
       p_submitted_by:`kiosk:${CU?.username||CU?.display_name||'staff'}`, p_region:purchaseRegion(),
     });
-    if(res===null){ btn.disabled=false;btn.textContent='✅ Finalize'; toast("Couldn't submit the good items — try again, or check with admin."); return; }
+    if(res===null){ stop("Couldn't submit the good items — try again, or check with admin."); return; }
+    batchId=res;
   }
   const today=todayStr();
-  for(const dc of (SI.discrepancies||[])){
+  for(const dc of (si.discrepancies||[])){
     await sbInsert('vendor_issues',{
-      vendor_uuid:SI.vendor_uuid, vendor_code:SI.vendor_code, sku_id:null, batch:null, unit_ids:[],
+      vendor_uuid:si.vendor_uuid, vendor_code:si.vendor_code, sku_id:null, batch:null, unit_ids:[],
       issue_date:today, issue_type:dc.type,
-      description:`${dc.description} — ${dc.reason}${dc.photo?`\nPhoto: ${dc.photo}`:''} (from Stock Intake, invoice ${SI.draft.invoice_number||'n/a'})`,
+      description:`${dc.description} — ${dc.reason}${dc.photo?`\nPhoto: ${dc.photo}`:''} (from Stock Intake, invoice ${si.draft.invoice_number||'n/a'})`,
       status:'open', created_by:'kiosk',
     });
   }
-  btn.disabled=false;btn.textContent='✅ Finalize';
-  document.getElementById('sidn-msg').textContent=`✅ ${goodItems.length} item(s) submitted for approval. ${(SI.discrepancies||[]).length} discrepancy item(s) logged to Vendor Issues.`;
+  stop();
+  document.getElementById('sidn-msg').textContent=`✅ ${goodItems.length} item(s) submitted for approval. ${(si.discrepancies||[]).length} discrepancy item(s) logged to Vendor Issues.`;
   const wrap=document.getElementById('sidn-vendormsg-wrap');
-  if((SI.discrepancies||[]).length){ document.getElementById('sidn-vendormsg').value=buildSiVendorMessage(); wrap.style.display='block'; }
+  if((si.discrepancies||[]).length){ document.getElementById('sidn-vendormsg').value=buildSiVendorMessage(); wrap.style.display='block'; }
   else { wrap.style.display='none'; }
+  document.getElementById('sidn-approve').innerHTML=batchId&&canApprove()?`<button class="btn btn-primary btn-block" onclick="addToStock(this,'${esc(batchId)}',${goodItems.length})">✅ Add to stock now</button><p class="hint" style="margin-top:8px;">Or later: Inventory → Approvals.</p>`:'';
   SI=null;
   pollPrepBanner();
   showScreen('scr-si-done');
@@ -4744,17 +5259,17 @@ Here is exactly how the real, finalized kiosk app works today:
 
 CORE SALE FLOW: Tap an item on the Items screen (search box filters by name/material/variant) → pick a quantity on the stepper (+ / −, capped at what's in stock) → pick the exact physical piece(s) one at a time on the unit picker (each saree is a unique numbered "unit", so a qty of 2 means picking 2 specific pieces) → lands on Cart, grouped by item with "Edit qty" and "Remove" per line → "Checkout" asks for the customer's WhatsApp number and name → Discount screen: pick any listed coupon/event offer, type in a code, or enter a custom ₹/A$ amount — each discount applies to the single highest-priced item still undiscounted in the cart; keep applying more or tap "No discount"/"Done" → Confirm order shows the final itemized total → Payment mode: Cash, UPI Direct (shows the saved UPI QR code plus a WhatsApp "send payment request" draft), Razorpay (creates a real payment link sent on WhatsApp; the sale auto-finalizes once Razorpay confirms payment — India/All only, not Australia), or Other (free text for bank transfer/cheque etc) → Amount received: tap "Full amount received" or type a different amount for a partial payment → the sale is saved, an invoice number (MSH-####) is generated, and you get a "Send invoice to customer" WhatsApp link plus a "View/print invoice" link, then it's back to Items for the next sale.
 
-CART & TOP BAR: the topbar basket icon shows how many pieces are in the current cart and opens Cart directly. The topbar also has a 💬 Help icon (this chat) and, for Shalini/Meenakshi logins, the visiting-card icon described below. Sidebar → Sales → New Sale clears the in-progress cart (with a confirm) and starts over; Sidebar → Sales → Current Cart jumps to Cart. Picking a specific piece holds it for 15 minutes (shown on the Cart screen as "Reserved for you · M:SS remaining") so it can't be sold to someone else in the meantime; if the hold lapses before checkout finishes, that one piece is automatically dropped from the cart and released back to stock, with a message to pick it again if it's still wanted.
+CART & TOP BAR: the topbar bag icon shows how many pieces are in the current cart and opens Cart directly. The topbar also has a 💬 Help icon (this chat) and, for Shalini/Meenakshi logins, the visiting-card icon described below. Sidebar → Sales → New Sale clears the in-progress cart (with a confirm) and starts over; Sidebar → Sales → Current Cart jumps to Cart. Picking a specific piece holds it for 15 minutes (shown on the Cart screen as "Reserved for you · M:SS remaining") so it can't be sold to someone else in the meantime; if the hold lapses before checkout finishes, that one piece is automatically dropped from the cart and released back to stock, with a message to pick it again if it's still wanted.
 
 REGION TOGGLE: most owner logins are locked to one region (India ₹ or Australia A$). Only an untied login sees a region toggle at Sidebar → Account → India / Australia / All, which changes which items and prices show and which currency is used; switching regions mid-sale clears the current cart since prices are in a different currency.
 
 SALES HISTORY — Sidebar → Sales → Sales history: read-only, newest first, 5 per page; tap a sale to see its full item/payment breakdown and resend its invoice link on WhatsApp.
 
-VENDOR PURCHASE — Sidebar → Inventory → Vendor Purchase: manually log a purchase from a vendor. Search/pick an existing vendor or add a new one, then add items one at a time — name, material, variant, cost per piece, quantity, an optional AI-suggested sale price (appears once name + cost are filled in), 1-4 required photos, and a yes/no for any defective pieces in that batch (with how many and why). Once all items are added, enter the total amount paid, how it was paid (UPI/Cash/Bank Transfer/Cheque), and the Shalini/Meenakshi split (blank = even 50/50). Submitting sends it for admin approval — it is NOT live stock yet.
+VENDOR PURCHASE — Sidebar → Inventory → Vendor Purchase: opens Stock Intake with the items typed in by hand instead of read from a photo. Enter each item's name, material, HSN code, rate per piece and quantity, tap Done, then carry on exactly as in Stock Intake below (vendor, photos and price for each piece, what was paid, submit for approval).
 
-STOCK INTAKE — Sidebar → Inventory → Stock Intake: the photo-first alternative to Vendor Purchase. Take photo(s) of the vendor's paper invoice, or choose bill images from the phone's gallery, and AI reads the vendor, invoice number, date, line items and total into an editable draft (tap "Fix a field" to correct anything misread, or add/remove lines). Or paste the vendor's WhatsApp bill and tap "Suggest intake from message": AI fills in the same draft for you to edit, and nothing is saved until you finish the flow. Confirm/match the vendor, then go through each invoice line one at a time: there is one slot per piece (11 pieces = 11 slots) and every piece needs at least one photo, more are allowed; enter the selling price once for the line, or a different one on any piece; "Choose several from gallery" fills the empty slots in order. Each piece becomes its own item, with an optional variety name. Pieces on the same bill line start mapped as one design; under "More like this" you can make a piece a separate item or map it to another piece ("Keep all pieces separate" does it for all). The website shows mapped pieces as one card with a "More like this" deck that opens into small photos of each variety. Tap "Missing / faulty" on any piece with a problem (no photo needed there), then pick the type, a required photo of the issue, a reason, and an expected credit amount. At the end you get a summary (good items vs. discrepancies, adjusted total due) and a ready-to-copy WhatsApp message for the vendor about any discrepancy; good items go to admin for approval and discrepancies are logged to Vendor Issues.
+STOCK INTAKE — Sidebar → Inventory → Stock Intake: the photo-first alternative to Vendor Purchase. Take photo(s) of the vendor's paper invoice, or choose bill images from the phone's gallery, and AI reads the vendor, invoice number, date, line items and total into an editable draft (tap "Fix a field" to correct anything misread, or add/remove lines). Or paste the vendor's WhatsApp bill and tap "Suggest intake from message": AI fills in the same draft for you to edit, and nothing is saved until you finish the flow. Confirm/match the vendor, then go through each invoice line one at a time: there is one slot per piece (11 pieces = 11 slots) and every piece needs at least one photo, more are allowed; enter the selling price once for the line, or a different one on any piece; "Choose several from gallery" fills the empty slots in order. Each piece becomes its own item, with an optional variety name. Pieces on the same bill line start mapped as one design; under "More like this" you can make a piece a separate item or map it to another piece ("Keep all pieces separate" does it for all). The website shows mapped pieces as one card with a "More like this" deck that opens into small photos of each variety. Tap "Missing / faulty" on any piece with a problem (no photo needed there), then pick the type, a required photo of the issue, a reason, and an expected credit amount. At the end you get a summary (good items vs. discrepancies, adjusted total due) and a ready-to-copy WhatsApp message for the vendor about any discrepancy; On each line you can tap "Already in stock: pick it" to add the pieces to an existing item (sold-out ones too), which keeps that item's own price. Before submitting good items you say how much of the bill is paid (in full, part or not yet), with mode and Shalini/Meenakshi split if anything was paid; good items go to admin for approval and discrepancies are logged to Vendor Issues.
 
-MAINTENANCE — Sidebar → Maintenance has these items, each reached as Sidebar → Maintenance → <name below>:
+MAINTENANCE — Sidebar → Maintenance has these items, each reached as Sidebar → Maintenance → <name below>. For Shalini and Meenakshi, four of them are in Admin instead (the "open Admin" button in the same menu): Create voucher and Create event/promotion are in Admin's Coupons tab; Pending AU costs and Insta link (the 🔗 button on each item) are in Admin's Inventory tab:
 - Help / Ask me — this chatbot (also reachable from the topbar 💬 icon).
 - Godown check — "End-of-day reconciliation" walks through everything sold today and asks if the remaining physical count in the godown matches; "Spot check an item" does the same for one item you search for. Either way, a mismatch asks for a discrepancy type (missing/damaged/extra), optionally which exact piece(s), and a note/photo — damaged pieces get marked unavailable, and it's logged as a Vendor Issue for follow-up.
 - Add a note — a free-text note saved for the admin dashboard.
@@ -5021,13 +5536,14 @@ async function moveKtplItem(phaseIdx,itemIdx,dir){
 // in this same bar, until every one is approved or rejected.
 let prepOpenEvents=[], pendingInvoices=[], pendingEdits=[];
 async function loadPendingInvoices(){
-  if((CU?.username||'').trim().toLowerCase()!=='shalini'){pendingInvoices=[];pendingEdits=[];return;}
+  if(!canApprove()){pendingInvoices=[];pendingEdits=[];return;}
   pendingEdits=await loadItemEdits()||pendingEdits;
   const rows=await rpcA('admin_list_stock_intake_drafts',{p_status:'pending'});
   if(!Array.isArray(rows))return; // offline: keep what was showing
   const vendors=rows.length?await sbGet('vendors','?select=id,name'):[];
   const batches={}; rows.forEach(d=>(batches[d.batch_id]=batches[d.batch_id]||[]).push(d));
   pendingInvoices=Object.values(batches).map(b=>({
+    id:b[0].batch_id, drafts:b,
     vendor:vendors.find(v=>v.id===b[0].vendor_uuid)?.name||'Vendor',
     items:[...new Set(b.map(d=>d.proposed_name))].join(', '),
     pieces:b.reduce((a,d)=>a+(d.qty||0),0),
@@ -5039,8 +5555,8 @@ async function pollPrepBanner(){
   prepOpenEvents=events||[];
   const banner=document.getElementById('prep-banner');
   const parts=[], n=pendingInvoices.length;
-  if(n) parts.push(`${n} invoice${n===1?'':'s'} taken in, admin approval pending`);
-  if(pendingEdits.length) parts.push(`${pendingEdits.length} item change${pendingEdits.length===1?'':'s'} sent, admin approval pending`);
+  if(n) parts.push(`${n} invoice${n===1?'':'s'} waiting for your approval`);
+  if(pendingEdits.length) parts.push(`${pendingEdits.length} item change${pendingEdits.length===1?'':'s'} waiting for your approval`);
   if(prepOpenEvents.length){
     const totalOpen=prepOpenEvents.reduce((n,e)=>n+e.open_count,0);
     parts.push(prepOpenEvents.length===1
@@ -5054,13 +5570,70 @@ async function pollPrepBanner(){
     banner.classList.remove('show');
   }
 }
+function renderPending(){
+  const btns=(ok,no)=>`<div class="cl-actions" style="margin-top:10px;"><button class="btn btn-primary btn-sm btn-flex" onclick="${ok}">✅ Approve</button><button class="btn btn-danger btn-sm btn-flex" onclick="${no}">✕ Reject</button></div>`;
+  document.getElementById('pending-invoices').innerHTML=pendingInvoices.map((p,i)=>{
+    const pay=p.drafts[0].payment||{};
+    return `<div class="cart-line"><div class="cl-name">🧾 ${esc(p.vendor)} · ${p.pieces} piece${p.pieces===1?'':'s'}</div>
+      <div class="cl-sub">Paid: ${pay.mode==='vendor_invoice'?'not recorded':pay.mode==='unpaid'?'not yet':`₹${fmt(pay.amount_paid||0)} (${esc(pay.mode||'—')})`}</div>
+      ${p.drafts.map(d=>`<div style="display:flex;gap:10px;align-items:center;margin-top:8px;">${/^https:/.test(d.photo_urls?.[0]||'')?`<img src="${esc(d.photo_urls[0])}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px;">`:''}
+        <div class="cl-sub">${esc(d.proposed_name)}${d.proposed_variant?' ('+esc(d.proposed_variant)+')':''} × ${d.qty}${d.is_defective?' · ⚠️ defective':''}<br>Cost ₹${fmt(d.purchase_price||0)}${d.sku_id?' · ♻️ adds to an existing item':` · sells at ${d.region==='australia'?'A$':'₹'}${fmt(d.proposed_sale_price||0)}`}${draftTagNames(d).length?'<br>🏷️ '+draftTagNames(d).join(', '):''}</div></div>`).join('')}
+      ${btns(`approveInvoice(this,'${esc(p.id)}')`,`rejectInvoice(this,'${esc(p.id)}')`)}</div>`;
+  }).join('')+pendingEdits.map((p,i)=>
+    `<div class="cart-line"><div class="cl-name">✏️ Item change sent by ${esc(p.by)}</div><div class="cl-sub" style="white-space:pre-line;">${esc(p.summary)}</div>${btns(`decideEdit(this,${i},true)`,`decideEdit(this,${i},false)`)}</div>`).join('');
+}
+async function openApprovals(){
+  await pollPrepBanner();
+  if(!pendingInvoices.length&&!pendingEdits.length){toast('✅ Nothing is waiting for approval.');return;}
+  openPrepBanner();
+}
+// Reads the list again after a decision, and closes the screen once it is empty.
+async function afterDecision(){
+  await pollPrepBanner();
+  if(document.getElementById('scr-si-done').classList.contains('active')){ document.getElementById('sidn-approve').textContent='✅ In stock now, and on the website.'; return; }
+  if(!pendingInvoices.length&&!pendingEdits.length&&!prepOpenEvents.length){ goItems(); return; }
+  renderPending();
+}
+async function busyRow(btn,work){
+  const row=[...btn.parentElement.children];
+  row.forEach(b=>b.disabled=true);
+  const ok=await work();
+  if(ok) await afterDecision(); else row.forEach(b=>b.disabled=false);
+  return ok;
+}
+function addToStock(btn,id,pieces){
+  if(!confirm(`Are you sure you want to add ${pieces} piece${pieces===1?'':'s'} to stock? They go on the website now.`))return false;
+  return busyRow(btn,async()=>{
+    const res=await approveBatchNow(id,reviewer());
+    if(res.error){toast('Not approved: '+res.error);return false;}
+    toast('✅ Added to stock');
+    if(res.missed.length)alert('Added to stock, but the website tags were not saved for: '+res.missed.join(', ')+'. Set them in Admin, Inventory tab.');
+    return true;
+  });
+}
+function approveInvoice(btn,id){ const p=pendingInvoices.find(x=>x.id===id); if(p)addToStock(btn,id,p.pieces); }
+function rejectInvoice(btn,id){
+  const p=pendingInvoices.find(x=>x.id===id); if(!p)return;
+  const why=prompt(`Reject this bill from ${p.vendor}? Its ${p.pieces} piece${p.pieces===1?'':'s'} will not be added. Reason:`);
+  if(why===null||!confirm('Are you sure you want to reject it? It would have to be entered again.'))return;
+  busyRow(btn,async()=>{
+    const r=await apCall('POST','rpc/admin_reject_purchase_batch',{p_batch_id:id,p_reason:why,p_reviewed_by:reviewer()});
+    toast(r.error?'Not rejected: '+r.error:'Bill rejected');
+    return !r.error;
+  });
+}
+function decideEdit(btn,i,yes){
+  const e=pendingEdits[i];
+  if(!e||!confirm(`${e.summary}\n\nAre you sure you want to ${yes?'make this change? It shows on the website now.':'reject this change?'}`))return;
+  busyRow(btn,async()=>{
+    const problem=yes?await approveEditNow(e,reviewer()):await closeItemEdit(e,'rejected',reviewer())?'':'Could not reject. Try again.';
+    toast(problem||(yes?'✅ Changed':'Change rejected'));
+    return !problem;
+  });
+}
 function openPrepBanner(){
   if(!prepOpenEvents.length && !pendingInvoices.length && !pendingEdits.length)return;
-  document.getElementById('pending-invoices').innerHTML=pendingInvoices.length?pendingInvoices.map(p=>
-    `<div class="cart-line"><div class="cl-name">⏳ ${esc(p.vendor)}</div><div class="cl-sub">${esc(p.items)} · ${p.pieces} piece${p.pieces===1?'':'s'}</div></div>`
-  ).join('')+'<p class="cl-sub" style="margin-bottom:20px;">Taken in and waiting for approval in Admin. They join the stock once approved, so there is no need to enter them again.</p>':'';
-  document.getElementById('pending-invoices').innerHTML+=pendingEdits.map(p=>
-    `<div class="cart-line"><div class="cl-name">✏️ Item change sent by ${esc(p.by)}</div><div class="cl-sub" style="white-space:pre-line;">${esc(p.summary)}</div></div>`).join('');
+  renderPending();
   if(prepOpenEvents.length===1 && !pendingInvoices.length && !pendingEdits.length){ openPrepChecklist(prepOpenEvents[0].popup_id); return; }
   document.getElementById('prep-pick-list').innerHTML=prepOpenEvents.map(e=>
     `<button class="disc-opt" onclick="openPrepChecklist('${e.popup_id}')"><span>${esc(e.title)}</span><span class="dtag">${e.open_count} open</span></button>`
@@ -5308,7 +5881,8 @@ function renderMaintAddPhotoList(){
   const q=(document.getElementById('map-search').value||'').trim().toLowerCase();
   let list=MAP_LIST;
   if(q){ list=list.filter(s=>(s.name||'').toLowerCase().includes(q)||(s.display_variant||'').toLowerCase().includes(q)); }
-  else { list=list.filter(s=>!s.photos||!s.photos.length); }
+  else if(!canApprove()){ list=list.filter(s=>!s.photos||!s.photos.length); }
+  else { list=[...list].sort((a,b)=>(a.photos||[]).length-(b.photos||[]).length); } // no photo yet: first
   const box=document.getElementById('map-list');
   if(!list.length){ box.innerHTML=`<div>${q?`No items matched "${esc(q)}".`:'✅ Every item already has at least one photo.'}</div>`; return; }
   box.innerHTML=list.slice(0,30).map(s=>{
@@ -5320,17 +5894,56 @@ function pickMaintAddPhoto(skuId){
   const s=MAP_LIST.find(x=>x.id===skuId);
   if(!s){toast('Item not found.');openMaintAddPhoto();return;}
   MAP_CUR={skuId,label:`${s.name}${s.display_variant?' ('+s.display_variant+')':''}`,addedCount:0};
-  mapCurPhotos=[];
-  document.getElementById('mapu-head').textContent=`Add photo — ${MAP_CUR.label}`;
-  document.getElementById('mapu-photos').innerHTML='';
+  mapCurPhotos=(s.photos||[]).map(url=>({url}));
+  document.getElementById('mapu-head').textContent=`Photos — ${MAP_CUR.label}`;
+  renderMapThumbs();
   showScreen('scr-maint-addphoto-upload');
 }
-function renderMapThumbs(){ document.getElementById('mapu-photos').innerHTML=mapCurPhotos.map(p=>`<div class="photo-thumb"><img src="${p.url}"></div>`).join(''); }
+async function openItemPhotos(){
+  const id=priceSkuId;
+  await openMaintAddPhoto();
+  pickMaintAddPhoto(id);
+}
+function renderMapThumbs(){
+  document.getElementById('mapu-photos').innerHTML=mapCurPhotos.map((p,i)=>`<div><div class="photo-thumb"><img src="${esc(p.url)}" alt="Photo ${i+1}"></div>${canApprove()?`<button class="btn btn-ghost btn-sm" style="margin-top:6px;" onclick="replacePhoto(${i})">Replace</button>`:''}</div>`).join('');
+}
+// The file name carries the design key that groups pieces under "More like
+// this" on the website, so a later photo of the same item must carry it too.
+function keepDesign(file){
+  const d=(mapCurPhotos.map(p=>p.url).join(' ').match(/design_[0-9a-f]{8}_/)||[])[0];
+  return d&&!file.name.includes(d)?new File([file],d+file.name,{type:file.type}):file;
+}
+let mapReplaceUrl=null;
+function replacePhoto(i){ mapReplaceUrl=mapCurPhotos[i].url; document.getElementById('mapu-replace-input').click(); }
+async function onReplacePhotoChosen(e){
+  const file=e.target.files[0], old=mapReplaceUrl, {skuId,label}=MAP_CUR; e.target.value='';
+  if(!file)return;
+  const n=mapCurPhotos.findIndex(p=>p.url===old)+1;
+  if(!confirm(`Are you sure you want to replace photo ${n} of ${label}?`)||!confirm(`Please confirm once more. The website shows the new photo now, and the old one is taken off.`))return;
+  const btns=[...document.querySelectorAll('#scr-maint-addphoto-upload button')];
+  btns.forEach(b=>b.disabled=true);
+  let msg="Couldn't replace the photo. The old one is still there. Try again.";
+  try{
+    const url=await uploadFile('item-photos',keepDesign(file));
+    // Read again, so photos added elsewhere in the meantime are kept.
+    const live=(await sbGet('inventory_skus',`?select=photos&id=eq.${skuId}`))[0];
+    if(live&&!(live.photos||[]).includes(old)) msg='This photo was already changed somewhere else. Go back and open the item again.';
+    else if(live){
+      const saved=await patchSku(skuId,{photos:live.photos.map(u=>u===old?url:u)});
+      if(saved){
+        MAP_CUR.addedCount+=1; mapCurPhotos=saved.photos.map(u=>({url:u})); renderMapThumbs();
+        msg='✅ Photo replaced';
+      }
+    }
+  }catch{}
+  btns.forEach(b=>b.disabled=false);
+  toast(msg);
+}
 async function onMaintAddPhotoChosen(e){
   const file=e.target.files[0]; e.target.value='';
   if(!file)return;
   try{
-    const url=await uploadFile('item-photos',file);
+    const url=await uploadFile('item-photos',keepDesign(file));
     const updated=await rpcA('append_sku_photo',{p_sku_id:MAP_CUR.skuId,p_url:url});
     if(updated===null)throw new Error();
     MAP_CUR.addedCount+=1;
@@ -5341,7 +5954,7 @@ async function onMaintAddPhotoChosen(e){
 }
 function finishMaintAddPhoto(){
   if(!MAP_CUR.addedCount){ toast('No photos were added.'); }
-  else { toast(`✅ ${MAP_CUR.addedCount} photo(s) added to "${MAP_CUR.label}".`); }
+  else { toast(`✅ ${MAP_CUR.addedCount} photo(s) saved for "${MAP_CUR.label}".`); }
   openMaintAddPhoto();
   if(MAP_CUR.addedCount)setTimeout(()=>checkMissingPhotosPopup(true),1500);
 }

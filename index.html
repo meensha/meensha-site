@@ -23,6 +23,7 @@
   "@context": "https://schema.org",
   "@type": "ClothingStore",
   "name": "Meensha",
+  "alternateName": "Meensha Fabrics",
   "description": "Authentic handloom sarees sourced weaver-direct from artisans across India — Kalamkari, Ikkat, Ajrakh, Kota Doria, Madhubani and more.",
   "url": "https://meensha.in/",
   "logo": "https://meensha.in/meensha_logo_eng.png",
@@ -34,8 +35,8 @@
   "areaServed": [{"@type": "Country", "name": "India"}, {"@type": "Country", "name": "Australia"}]
 }
 </script>
-<link rel="icon" type="image/svg+xml" href="logo.svg">
-<link rel="shortcut icon" href="logo.svg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Meensha", "alternateName": ["Meensha Fabrics", "meensha.in"], "url": "https://meensha.in/"}</script>
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://eglanmhhcccsuhbxywua.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Noto+Sans+Devanagari:wght@300;400;500&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
@@ -626,13 +627,16 @@ footer {
 .sp-noimg { width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;color:rgba(201,168,76,.18); }
 .sp-noimg span { font-size:26px; }
 .sp-noimg p { font-family:'Cinzel',serif;font-size:8px;letter-spacing:.18em;text-transform:uppercase; }
-.sp-badge { position:absolute;left:8px;font-family:'Cinzel',serif;font-size:9px;letter-spacing:.15em;text-transform:uppercase;padding:4px 9px;z-index:2; }
-.sp-badge-new { top:8px;background:var(--gold-light);color:var(--dark); }
-.sp-badge-trend { top:32px;background:#c13584;color:#fff; }
+.sp-badges { position:absolute;top:8px;left:8px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:4px; }
+.sp-badge { font-family:'Cinzel',serif;font-size:9px;letter-spacing:.15em;text-transform:uppercase;padding:4px 9px; }
+.sp-badge-new { background:var(--gold-light);color:var(--dark); }
+.sp-badge-trend { background:#c13584;color:#fff; }
+.sp-badge-prebook { background:#1f5f5b;color:#fff; }
+.sp-badge-limited { background:#9c2f1f;color:#fff; }
 .sp-sold-ov { position:absolute;inset:0;background:rgba(14,10,4,.78);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;text-align:center;padding:14px; }
 .sp-sold-ov p { font-family:'Cinzel',serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(247,243,236,.55); }
-.sp-sold-ov button { font-family:'Cinzel',serif;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-light);background:none;border:1px solid rgba(201,168,76,.3);padding:5px 13px;cursor:pointer;transition:border-color .3s; }
-.sp-sold-ov button:hover { border-color:var(--gold-light); }
+.sp-sold-ov a { text-decoration:none; font-family:'Cinzel',serif;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-light);background:none;border:1px solid rgba(201,168,76,.3);padding:5px 13px;cursor:pointer;transition:border-color .3s; }
+.sp-sold-ov a:hover { border-color:var(--gold-light); }
 .sp-info { padding:13px; }
 .sp-nm { font-size:15px;color:var(--cream);font-weight:400; }
 .sp-sub { font-size:11px;font-style:italic;color:rgba(247,243,236,.4);margin-top:2px; }
@@ -653,6 +657,7 @@ footer {
 .sp-pr-row { display:flex;align-items:baseline;gap:7px;margin-top:7px; }
 .sp-pr { font-size:16px;color:var(--gold-light); }
 .sp-mrp { font-size:11px;color:rgba(247,243,236,.25);text-decoration:line-through; }
+.sp-ainote { font-size:12px;line-height:1.4;color:var(--gold-light);margin-top:6px; }
 .sp-cross { font-size:10px;color:var(--gold-light);opacity:.7;margin-top:5px;font-style:italic; }
 .sp-wa { display:flex;align-items:center;justify-content:center;gap:6px;background:#25D366;color:#fff;border:none;padding:8px 12px;font-family:'Cinzel',serif;font-size:8px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;width:100%;margin-top:9px;text-decoration:none;transition:background .3s; }
 .sp-wa:hover { background:#1da851; }
@@ -798,6 +803,7 @@ footer {
 @media(max-width:700px) and (prefers-reduced-motion:reduce){#shop-page #sp-side,#shop-page #sp-side.open{transition:none;}}
 /* SHOP-DRAWER-CSS-END */
 </style>
+<link rel="stylesheet" href="shop-nav.css">
 </head>
 <body>
 
@@ -813,20 +819,20 @@ footer {
   <a class="nav-logo" href="#heritage" onclick="goHome();return false;" aria-label="Meensha home" style="cursor:pointer;">
     <img src="navbar_80.webp" alt="Meensha · मीनशा">
   </a>
+  <div class="msh-main"><a href="#open-shop">Shop</a><a href="sarees/">All weaves</a><a href="about.html">Our Story</a></div>
   <ul class="nav-links" id="nav-links">
     <li><a href="#heritage" onclick="closeMobileNav()">Heritage</a></li>
     <li><a href="#mission" onclick="closeMobileNav()">Mission</a></li>
     <li><a href="#catalogue" onclick="closeMobileNav()">Collection</a></li>
-    <li><a href="about.html">Our Story</a></li>
     <li><a href="#events" onclick="closeMobileNav()">Pop-Up Store</a></li>
     <li><a href="#weavers" onclick="closeMobileNav()">Artisans</a></li>
     <li><a href="#reviews-section" onclick="closeMobileNav()">Reviews</a></li>
+    <li><a id="contact-link" href="https://wa.me/918709525218" target="_blank">WhatsApp us</a></li>
   </ul>
   <div class="nav-right">
+    <a class="nav-btn-s" id="shop-cart-btn" href="#open-cart" style="position:relative;">🛍️ Cart<span class="msh-count" id="cart-count" style="display:none;position:absolute;top:-7px;right:-7px;background:var(--dark);color:var(--gold-light);border:1px solid var(--gold-light);font-family:'Cinzel',serif;font-size:9px;font-weight:700;border-radius:50%;width:16px;height:16px;align-items:center;justify-content:center;"></span></a>
     <button id="currency-toggle" onclick="toggleCurrency()" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:.1em;background:none;border:1px solid var(--gold-dim);border-radius:20px;color:var(--gold-light);padding:5px 12px;cursor:pointer;margin-right:4px;">🇮🇳 INR</button>
-    <button id="account-toggle" onclick="openAccountModal()" title="Log In" style="background:none;border:1px solid var(--gold-dim);border-radius:20px;color:var(--gold-light);padding:6px 12px;cursor:pointer;margin-right:4px;font-size:14px;display:inline-flex;align-items:center;"><svg viewBox="0 0 24 24" width="19" height="19" xmlns="http://www.w3.org/2000/svg" style="display:block;"><path d="M3 6.5h18M3 6.5v12M21 6.5v12M3 18.5h18" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 6.5v12M16 6.5v12" stroke="currentColor" stroke-width="1.1" fill="none" opacity=".75"/><circle cx="12" cy="3" r="1.9" fill="currentColor"/><path d="M8.3 8.8c0-2.2 1.6-3.8 3.7-3.8s3.7 1.6 3.7 3.8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span id="account-toggle-label" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:.05em;margin-left:5px;display:none;"></span></button>
-    <a class="nav-btn-c" id="contact-link" href="https://wa.me/918709525218" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="nav-btn-c-label">Contact</span></a>
-    <a class="nav-btn-s" id="shop-cart-btn" href="#shop-page" onclick="onShopCartClick();return false;" style="position:relative;">🛍️<span id="cart-count" style="display:none;position:absolute;top:-7px;right:-7px;background:var(--dark);color:var(--gold-light);border:1px solid var(--gold-light);font-family:'Cinzel',serif;font-size:9px;font-weight:700;border-radius:50%;width:16px;height:16px;align-items:center;justify-content:center;">0</span> Shop Now</a>
+    <a id="account-toggle" href="#open-account" title="Log In" aria-label="Account" style="background:none;border:1px solid var(--gold-dim);border-radius:20px;color:var(--gold-light);padding:6px 12px;cursor:pointer;text-decoration:none;margin-right:4px;font-size:14px;display:inline-flex;align-items:center;"><svg viewBox="0 0 24 24" width="19" height="19" xmlns="http://www.w3.org/2000/svg" style="display:block;"><path d="M3 6.5h18M3 6.5v12M21 6.5v12M3 18.5h18" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 6.5v12M16 6.5v12" stroke="currentColor" stroke-width="1.1" fill="none" opacity=".75"/><circle cx="12" cy="3" r="1.9" fill="currentColor"/><path d="M8.3 8.8c0-2.2 1.6-3.8 3.7-3.8s3.7 1.6 3.7 3.8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span id="account-toggle-label" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:.05em;margin-left:5px;display:none;"></span></a>
     <button id="nav-hamburger" onclick="toggleMobileNav()" aria-label="Menu">☰</button>
   </div>
 </nav>
@@ -1012,6 +1018,7 @@ footer {
 <!-- LIVE CATALOGUE SHOP PAGE -->
 <div id="shop-page" style="display:none;background:var(--dark2);padding:80px 0;">
   <div style="max-width:1300px;margin:0 auto;padding:0 24px;">
+    <a href="sarees/" style="float:right;font-family:'Cinzel',serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-light);padding:0 0 12px 12px;">All weaves →</a>
     <button onclick="closeShop()" style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(232,213,163,.45);background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:6px;margin-bottom:24px;transition:color .3s;" onmouseover="this.style.color='#C9A84C'" onmouseout="this.style.color='rgba(232,213,163,.45)'">← Back to Collections</button>
     <div class="xmas xmas-slim" hidden>
       <span class="xmas-label">Christmas at Meensha</span>
@@ -1162,6 +1169,7 @@ footer {
     <h3>Your Selection</h3>
     <button onclick="closeCart()" class="cart-close">✕</button>
   </div>
+  <p id="cart-paid-note" role="status" style="display:none;margin:12px 16px 0;padding:12px;border:1px solid var(--gold-light);border-radius:6px;color:var(--cream);text-align:center;">Payment received? We will confirm on WhatsApp.</p>
   <div id="cart-items"></div>
   <div id="cart-foot">
     <div id="cart-coupon-box" style="margin-bottom:8px;">
@@ -1182,11 +1190,22 @@ footer {
       <textarea id="cart-cust-addr" rows="3" maxlength="400" placeholder="Full delivery address with PIN code" style="width:100%;margin-bottom:6px;padding:8px 10px;font-size:12px;border:1px solid var(--gold-dim);background:rgba(255,255,255,.04);color:var(--cream);border-radius:4px;font-family:inherit;resize:vertical;"></textarea>
       <button onclick="submitCheckoutContact()" class="cart-checkout-btn" style="background:#3395FF;">Continue to Payment</button>
     </div>
+    <p id="cart-block-note" style="display:none;font-size:12px;color:#e08a8a;margin-bottom:8px;"></p>
     <p id="cart-rzp-status" style="display:none;font-size:11px;color:var(--gold-light);text-align:center;margin-bottom:6px;"></p>
     <a id="cart-razorpay" class="cart-checkout-btn" href="#" style="background:#3395FF;display:none;margin-bottom:8px;" onclick="payViaRazorpay(); return false;">💳 Pay online (Razorpay)</a>
     <a id="cart-upi-qr" class="cart-checkout-btn" href="#" style="background:var(--gold-dim);display:none;margin-bottom:8px;" onclick="showUpiQrModal(); return false;">🔳 View UPI QR</a>
-    <a id="cart-checkout" class="cart-checkout-btn" href="#" target="_blank" onclick="onCartCheckout()"><svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> <span id="cart-checkout-label">Confirm Order on WhatsApp</span></a>
+    <a id="cart-checkout" class="cart-checkout-btn" href="#" target="_blank" onclick="return onCartCheckout()"><svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> <span id="cart-checkout-label">Confirm Order on WhatsApp</span></a>
+    <div id="cart-wa-confirm" style="display:none;text-align:center;margin-top:10px;">
+      <p style="font-size:14px;color:var(--cream);margin-bottom:8px;">Did you send the order?</p>
+      <button onclick="confirmWaOrder(true)" class="cart-checkout-btn" style="width:100%;margin-bottom:6px;">Yes, sent</button>
+      <button onclick="confirmWaOrder(false)" class="cart-checkout-btn" style="width:100%;background:var(--gold-dim);">Not yet</button>
+    </div>
   </div>
+</div>
+
+<div id="stock-error" role="alert" style="display:none;position:fixed;top:0;left:0;right:0;z-index:1200;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;background:#5B1D26;color:#F7F3EC;font-size:13px;">
+  <span>Stock could not be loaded. Your cart is saved.</span>
+  <button onclick="location.reload()" class="cen-btn">Retry</button>
 </div>
 
 <!-- ════ UPI QR MODAL — view-only, shown alongside the WhatsApp checkout path ════ -->
@@ -1322,10 +1341,12 @@ footer {
   </div>
 </div>
 
+<script src="saree/pages.js"></script>
+<script src="shop-nav.js"></script>
 <script>
 /* ── SUPABASE ── */
 const _SB='https://eglanmhhcccsuhbxywua.supabase.co',_SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnbGFubWhoY2Njc3VoYnh5d3VhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4Nzc2MDQsImV4cCI6MjA5MDQ1MzYwNH0.0qjzkMVVajqMkx7SM-hhd6J62zVVFduVDbdr6juiNgo';
-async function spFetch(t,q=''){const r=await fetch(`${_SB}/rest/v1/${t}${q}`,{headers:{'apikey':_SK,'Authorization':'Bearer '+_SK}});if(!r.ok)return[];try{return await r.json();}catch{return[];}}
+async function spFetch(t,q='',strict){const r=await fetch(`${_SB}/rest/v1/${t}${q}`,{headers:{'apikey':_SK,'Authorization':'Bearer '+_SK}});if(!r.ok){if(strict)throw new Error('HTTP '+r.status);return[];}try{return await r.json();}catch(e){if(strict)throw e;return[];}}
 async function spPost(t,d){return fetch(`${_SB}/rest/v1/${t}`,{method:'POST',headers:{'apikey':_SK,'Authorization':'Bearer '+_SK,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(d)});}
 async function spPostRPC(fn,args={}){const r=await fetch(`${_SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'apikey':_SK,'Authorization':'Bearer '+_SK,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok)return null;try{return await r.json();}catch{return null;}}
 
@@ -1366,6 +1387,7 @@ setTimeout(() => {
 const WA_I = '<svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
 const fmtR = n => Number(n||0).toLocaleString('en-IN');
 let spSkus = [], spUnits = [], spF = 'all';
+let stockFailed = false, waReceived = false, paidReturn = false;
 let cart = JSON.parse(localStorage.getItem('msh_cart')||'[]');
 let currency = localStorage.getItem('msh_currency') || null;
 let waIn = '918709525218', waAu = '', razorpayEnabled = false, upiQrUrl = null, cartTotalDisplay = '₹0';
@@ -1377,13 +1399,16 @@ let checkoutCustomer = JSON.parse(sessionStorage.getItem('msh_checkout_customer'
 let appliedCoupons = JSON.parse(sessionStorage.getItem('msh_coupons')||'[]');
 let customerSession = JSON.parse(localStorage.getItem('msh_customer_session')||'null'); // {token, wa, name, customer_id}
 
+// Country lookup: capped at 1.2 s so a slow service never holds up prices, cached for the session.
+const lookupCountry = () => Promise.race([(async () => {
+  try { const c = sessionStorage.getItem('msh_geo'); if (c) return c; } catch (e) {}
+  const c = (await (await fetch('https://ipapi.co/json/')).json()).country_code;
+  try { if (c) sessionStorage.setItem('msh_geo', c); } catch (e) {}
+  return c;
+})(), new Promise(done => setTimeout(done, 1200))]).catch(() => null);
 async function detectCurrency() {
   if (currency) return;
-  try {
-    const r = await fetch('https://ipapi.co/json/');
-    const j = await r.json();
-    currency = (j.country_code === 'AU') ? 'AU' : 'IN';
-  } catch(e) { currency = 'IN'; }
+  currency = (await lookupCountry() === 'AU') ? 'AU' : 'IN';
   updateCurrencyBtn();
 }
 
@@ -1428,7 +1453,8 @@ function updateMetaForShopTerm(term) {
   document.title = title;
   const setMeta = (selector, attr, value) => { const el = document.querySelector(selector); if (el) el.setAttribute(attr, value); };
   setMeta('meta[name="description"]', 'content', desc);
-  setMeta('link[rel="canonical"]', 'href', url);
+  const weave = window.MSH_WEAVES?.[term.trim().toLowerCase()];
+  setMeta('link[rel="canonical"]', 'href', weave ? `https://meensha.in/sarees/${weave[0]}/` : url);
   setMeta('meta[property="og:title"]', 'content', title);
   setMeta('meta[property="og:description"]', 'content', desc);
   setMeta('meta[property="og:url"]', 'content', url);
@@ -1441,8 +1467,8 @@ async function loadShop() {
   try { await spPostRPC('release_expired_reservations'); } catch(e) {}
   try {
     const [sk, un, st] = await Promise.all([
-      spFetch('public_skus', '?order=sku_code'),
-      spFetch('public_units', '?select=id,sku_id,status'),
+      spFetch('public_skus', '?order=sku_code', true),
+      spFetch('public_units', '?select=id,sku_id,status', true),
       spFetch('settings', '?key=in.(wa_num_in,wa_num_au,razorpay_enabled,ticker_messages,shipping_tracking_enabled,shipping_tracking_url,upi_qr_code_url)')
     ]);
     const byKey = {}; st.forEach(s => byKey[s.key] = s.value);
@@ -1454,8 +1480,11 @@ async function loadShop() {
     renderTrackOrderCta(byKey.shipping_tracking_enabled === 'true', byKey.shipping_tracking_url);
     spUnits = un;
     spSkus = sk.map(s => ({ ...s, avail: un.filter(u => u.sku_id === s.id && u.status === 'available').length }));
-  } catch(e) { spSkus = []; spUnits = []; }
-  reconcileCart();
+    stockFailed = false;
+  } catch(e) { spSkus = []; spUnits = []; stockFailed = true; }
+  // A failed load says nothing about the cart's holds — only reconcile against real stock.
+  if (!stockFailed) reconcileCart();
+  document.getElementById('stock-error').style.display = stockFailed ? 'flex' : 'none';
   updateCurrencyBtn();
   updateCartBadge();
   renderShopCategories();
@@ -1470,7 +1499,11 @@ async function loadShop() {
   // opens the cart drawer, so a shopper tapping a link from an Instagram
   // caption/bio lands straight in the normal buy flow for that item.
   const buySkuId = new URLSearchParams(location.search).get('buy');
-  if (buySkuId) {
+  if (buySkuId && !stockFailed) {
+    // Drop ?buy= first so neither a refresh nor Back re-adds a removed piece.
+    const u = new URL(location.href);
+    u.searchParams.delete('buy');
+    history.replaceState(history.state, '', u);
     if (cart.some(c => c.skuId === buySkuId)) openCart();
     else {
       const sku = spSkus.find(s => s.id === buySkuId);
@@ -1515,19 +1548,37 @@ async function loadShop() {
   if (couponCode) {
     const ci = document.getElementById('cart-coupon-code');
     if (ci) {
+      // Empty cart: nothing to validate against yet, so keep the code until a saree is added.
+      const have = appliedCoupons.find(c => c.code === couponCode);
+      const waiting = !have && !cart.length;
+      if (waiting) sessionStorage.setItem('msh_pending_coupon', couponCode);
       ci.value = couponCode;
-      applyCoupon().then(res => {
+      (have ? Promise.resolve({ valid: true, code: couponCode }) : waiting ? Promise.resolve(null) : applyCoupon()).then(res => {
         document.getElementById('shop-page').style.display = 'block';
         document.getElementById('shop-cta').style.display = 'none';
         const scrollToResults = () => (document.getElementById('sp-grid') || document.getElementById('shop')).scrollIntoView({behavior:'smooth', block:'start'});
         setTimeout(scrollToResults, 80);
         if (document.readyState === 'complete') setTimeout(scrollToResults, 400);
         else window.addEventListener('load', () => setTimeout(scrollToResults, 200), { once: true });
-        if (res && res.valid) alert(`Coupon ${res.code} applied — add items to cart to use it.`);
+        if (waiting) alert(`Coupon ${couponCode} saved. It will apply when you add a saree to your cart.`);
+        else if (res && res.valid) alert(`Coupon ${res.code} applied — add items to cart to use it.`);
         else alert((res && res.message) || 'Could not validate this coupon code.');
       });
     }
   }
+  await applyPendingCoupon();
+}
+
+// A ?coupon= code kept from an empty-cart visit, validated by the normal
+// applyCoupon() rules once there is something in the cart.
+async function applyPendingCoupon() {
+  const code = sessionStorage.getItem('msh_pending_coupon');
+  if (!code || !cart.length) return;
+  if (!appliedCoupons.some(c => c.code === code)) {
+    document.getElementById('cart-coupon-code').value = code;
+    if (!await applyCoupon()) return; // couldn't check (e.g. network): keep it for next time
+  }
+  sessionStorage.removeItem('msh_pending_coupon');
 }
 
 // Ticker messages come from settings.ticker_messages (admin-managed, see
@@ -1645,7 +1696,7 @@ async function renderEvents() {
   // Event rich results need a real ISO start date — only events with
   // date_from set qualify (the free-text `dates` field can't be parsed).
   const evLd = upcoming.filter(e => e.date_from).map(e => ({
-    '@context': 'https://schema.org', '@type': 'Event', name: e.title || 'Meensha Pop-Up Store',
+    '@context': 'https://schema.org', '@type': 'Event', name: e.title || 'Meensha Pop-Up Store', image: (e.photos || [])[0] || 'https://meensha.in/og-image.jpg',
     startDate: e.date_from, endDate: e.date_to || e.date_from,
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
     location: { '@type': 'Place', name: e.location || 'Bengaluru', address: e.location || 'Bengaluru, India' },
@@ -1893,7 +1944,19 @@ function reconcileCart() {
 // technique/style first, descriptor after, so this tracks actual inventory
 // far better than a hand-maintained keyword list ever did.
 function matchF(it, f) {
+  if (f.startsWith('pattern:')) return patternText(it).includes(f.slice(8));
+  if ((window.MSH_WEAVES || {})[f.toLowerCase()]) return patternText(it).includes(f.toLowerCase());
   return f === 'all' ? true : (it.name||'').trim().split(/\s+/)[0].toLowerCase() === f.toLowerCase();
+}
+
+// Weaves and prints in stock that are not already a first-word category, so
+// "Cotton Kalamkari" is found under both Cotton and Kalamkari.
+const patternText = it => [it.name, it.display_variant, it.display_material, it.pattern].join(' ').toLowerCase();
+function getShopPatterns(cats) {
+  const marketField = currency === 'AU' ? 'au_available' : 'india_available';
+  return Object.entries(window.MSH_WEAVES || {})
+    .filter(([k]) => !cats.some(c => c.label.toLowerCase() === k) && spSkus.some(it => it[marketField] && it.avail > 0 && patternText(it).includes(k)))
+    .map(([k, w]) => ({ key: 'pattern:' + k, label: w[1].replace(/ Sarees$/, '') }));
 }
 
 // Distinct first-words across current in-stock items (this market,
@@ -1921,8 +1984,8 @@ function getShopCategories() {
 function renderShopCategories() {
   const ul = document.getElementById('sp-cats');
   if (!ul) return;
-  const cats = getShopCategories();
-  if (spF !== 'all' && !cats.some(c => c.label.toLowerCase() === spF.toLowerCase())) spF = 'all';
+  const cats = getShopCategories(), patterns = getShopPatterns(cats);
+  if (spF !== 'all' && !cats.some(c => c.label.toLowerCase() === spF.toLowerCase()) && !patterns.some(p => p.key === spF)) spF = 'all';
   // Built with DOM APIs: category labels come from SKU names and must never be parsed as HTML.
   ul.textContent = '';
   const add = (label, cat, on) => {
@@ -1933,6 +1996,7 @@ function renderShopCategories() {
   };
   add('All Collections', 'all', spF === 'all');
   cats.forEach(c => add(c.label, c.label, spF.toLowerCase() === c.label.toLowerCase()));
+  patterns.forEach(p => add(p.label, p.key, spF === p.key));
 }
 
 // Homepage preview grid — top categories by current stock (same dynamic
@@ -2007,9 +2071,13 @@ function renderShopGrid() {
   const showSO = document.getElementById('sp-show-sold')?.checked;
   const g = document.getElementById('sp-grid');
   if (!g) return;
+  if (stockFailed) { g.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px;color:rgba(247,243,236,.6);font-style:italic;font-size:17px;">Stock could not be loaded. Please retry.</div>'; return; }
   const marketField = currency === 'AU' ? 'au_available' : 'india_available';
   const inMarket = spSkus.filter(it => it[marketField] && matchF(it, spF) && matchSearch(it, spSearch));
   const fl = inMarket.filter(it => showSO || it.avail > 0);
+  // New stock that can be bought comes first, newest at the top; the rest keep their order.
+  const newRank = it => it.avail > 0 && isNewStock(it) ? new Date(it.created_at||0).getTime() || 1 : 0;
+  fl.sort((a, b) => newRank(b) - newRank(a));
   const av = fl.filter(it => it.avail > 0).length;
   const cnt = document.getElementById('sp-count');
   if (cnt) cnt.textContent = av + ' available' + (fl.length > av ? ' · ' + (fl.length-av) + ' sold out' : '');
@@ -2023,7 +2091,7 @@ function renderShopGrid() {
     if (design) {
       if (shown.has(design)) return '';
       shown.add(design);
-      it = deck.find(c => c.id === spPick[design]) || deck.find(c => c.avail > 0 && fl.includes(c)) || it;
+      it = deck.find(c => c.id === spPick[design]) || (it.avail > 0 ? it : deck.find(c => c.avail > 0 && fl.includes(c))) || it;
     }
     const sold = it.avail <= 0;
     const ph = it.photos||[];
@@ -2032,8 +2100,10 @@ function renderShopGrid() {
     const mrp2 = isAud ? 0 : it.mrp;
     const sym = isAud ? 'A$' : '₹';
     const fmtP = isAud ? (n => Number(n||0).toLocaleString('en-AU')) : fmtR;
-    const isNew = it.created_at && (Date.now() - new Date(it.created_at).getTime()) < 14*24*60*60*1000;
-    const badgeHtml = (isNew ? '<span class="sp-badge sp-badge-new">New</span>' : '') + (it.trending ? '<span class="sp-badge sp-badge-trend">Trending</span>' : '');
+    const isNew = isNewStock(it);
+    const badgeHtml = (isNew ? '<span class="sp-badge sp-badge-new">New stock</span>' : '') + (it.trending ? '<span class="sp-badge sp-badge-trend">Trending</span>' : '')
+      + ((it.tags||[]).includes('prebook') ? '<span class="sp-badge sp-badge-prebook">Pre-book</span>' : '')
+      + ((it.tags||[]).includes('limited') ? '<span class="sp-badge sp-badge-limited">Limited stock</span>' : '');
     const nm = it.name + (it.display_variant ? ' ('+it.display_variant+')' : '');
     const wam = encodeURIComponent('Hi Meensha! Interested in: '+nm+' — '+it.sku_code+'\nCould you share details? 🙏');
     const som = encodeURIComponent('Hi Meensha! '+nm+' shows as Sold Out — please notify me! 🙏');
@@ -2043,16 +2113,17 @@ function renderShopGrid() {
     if (isAud && it.india_available && it.sale_price) crossNote = `<div class="sp-cross">Also available in India — ₹${fmtR(it.sale_price)}</div>`;
     return `<div class="sp-card${sold?' sp-sold':''}">
       <div class="sp-img">
-        ${ph.length ? `<a href="product.html?id=${it.id}" style="display:block;width:100%;height:100%;"><img src="${ph[0]}" alt="${(nm + (it.display_material ? ' – ' + it.display_material : '')).replace(/"/g,'&quot;')}" loading="lazy" decoding="async"></a>` : `<div class="sp-noimg"><span>🧵</span><p>${it.display_material||'Handloom'}</p></div>`}
-        ${badgeHtml}
-        ${sold ? `<div class="sp-sold-ov"><p>Sold Out</p><button onclick="openRequestModal('${it.id}','${nm.replace(/'/g,"\\'")}')">Notify Me</button></div>` : ''}
+        ${ph.length ? `<a href="${mshItem(it.id)}" style="display:block;width:100%;height:100%;"><img src="${ph[0]}" alt="${(nm + (it.display_material ? ' – ' + it.display_material : '')).replace(/"/g,'&quot;')}" loading="lazy" decoding="async"></a>` : `<div class="sp-noimg"><span>🧵</span><p>${it.display_material||'Handloom'}</p></div>`}
+        ${badgeHtml ? `<div class="sp-badges">${badgeHtml}</div>` : ''}
+        ${sold ? `<div class="sp-sold-ov"><p>Sold Out</p><a href="https://wa.me/${waNum}?text=${som}" target="_blank" rel="noopener">Notify Me</a></div>` : ''}
       </div>
       <div class="sp-info">
-        <div class="sp-nm"><a href="product.html?id=${it.id}" style="color:inherit;text-decoration:none;">${it.name}</a></div>
+        <div class="sp-nm"><a href="${mshItem(it.id)}" style="color:inherit;text-decoration:none;">${it.name}</a></div>
         ${it.display_variant ? `<div class="sp-sub">${it.display_variant}</div>` : ''}
         <div class="sp-fab">${it.display_material||''}</div>
         <div class="sp-pr-row"><span class="sp-pr">${sellPrice(it) ? sym+fmtP(sp2) : 'Price on request'}</span>${mrp2>sp2 ? `<span class="sp-mrp">${sym}${fmtP(mrp2)}</span>` : ''}</div>
         ${crossNote}
+        ${prebookNote(it) ? `<div class="sp-ainote">${prebookNote(it)}</div>` : ''}
         ${deck.length > 1 ? `<div class="sp-more">
           <button class="sp-deck" aria-expanded="${spOpen.has(design)}" onclick="toggleDeck('${design}')"><span class="sp-stack">${[...deck.filter(c => c.id !== it.id).slice(0,2), it].map(c => `<img src="${c.photos[0]}" alt="">`).join('')}</span><span>More like this (${deck.length}) ${spOpen.has(design) ? '▴' : '▾'}</span></button>
           ${spOpen.has(design) ? `<div class="sp-fan">${deck.map((c, i) => { const l = (c.display_variant || 'Variety ' + (i+1)).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); return `<button class="${c.id === it.id ? 'on' : ''}" aria-pressed="${c.id === it.id}" onclick="pickVariety('${design}','${c.id}')"><img src="${c.photos[0]}" alt="" loading="lazy">${l}</button>`; }).join('')}</div>` : ''}
@@ -2067,10 +2138,10 @@ function renderShopGrid() {
 function saveCart(){ localStorage.setItem('msh_cart', JSON.stringify(cart)); updateCartBadge(); }
 function cartHasUnitForSku(skuId){ return cart.some(c => c.skuId === skuId); }
 function updateCartBadge(){
-  const el = document.getElementById('cart-count');
-  if (!el) return;
-  if (cart.length) { el.style.display = 'flex'; el.textContent = cart.length; }
-  else { el.style.display = 'none'; }
+  document.querySelectorAll('.msh-count').forEach(el => {
+    el.textContent = cart.length || '';
+    if (el.id) el.style.display = cart.length ? 'flex' : 'none';
+  });
 }
 // reserve_unit holds a piece for 15 minutes server-side. The cart-expiry
 // notice tracks ONE countdown for the whole selection, tied to whichever
@@ -2168,6 +2239,7 @@ async function addToCart(skuId, btn) {
   btn = btn || event?.target;
   const sku = spSkus.find(s => s.id === skuId);
   if (!sku || sku.avail <= 0) return;
+  if (!(currency === 'AU' ? sku.au_available : sku.india_available)) { alert(`This piece is not available in ${currency === 'AU' ? 'Australia' : 'India'}.`); return; }
   if (!sellPrice(sku)) { alert('Please ask us on WhatsApp for the price of this piece.'); return; }
   const origText = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
@@ -2177,12 +2249,15 @@ async function addToCart(skuId, btn) {
   if (!ok) { if (btn) { btn.disabled = false; btn.textContent = origText; } renderShopGrid(); return; }
   avUnit.status = 'reserved';
   sku.avail -= 1;
-  cart.push({ unitId: avUnit.id, skuId: sku.id, sku_code: sku.sku_code, name: sku.name, variant: sku.display_variant||'', photo: (sku.photos||[])[0]||'', price_inr: sku.sale_price||sku.mrp, price_aud: sku.sale_price_aud||0, reservedAt: Date.now() });
+  cart.push({ unitId: avUnit.id, skuId: sku.id, sku_code: sku.sku_code, name: sku.name, variant: sku.display_variant||'', photo: (sku.photos||[])[0]||'', price_inr: sku.sale_price||0, price_aud: sku.sale_price_aud||0, prebook: prebookNote(sku), reservedAt: Date.now() });
   saveCart();
+  sessionStorage.removeItem('msh_wa_pending');
+  waReceived = false;
   renderShopGrid();
   renderCart();
   updateCategoryAvailability();
   openCart();
+  await applyPendingCoupon();
 }
 async function removeFromCart(unitId) {
   const idx = cart.findIndex(c => c.unitId === unitId);
@@ -2190,6 +2265,7 @@ async function removeFromCart(unitId) {
   const item = cart[idx];
   cart.splice(idx, 1);
   saveCart();
+  sessionStorage.removeItem('msh_wa_pending');
   spPostRPC('unreserve_unit', { p_unit_id: unitId }).catch(()=>{});
   const sku = spSkus.find(s => s.id === item.skuId);
   if (sku) sku.avail += 1;
@@ -2199,14 +2275,30 @@ async function removeFromCart(unitId) {
   renderCart();
   updateCategoryAvailability();
 }
+// Why a held piece can't be part of an order in the current currency ('' if it can).
+function orderBlocked(c) {
+  const isAud = currency === 'AU';
+  const sku = spSkus.find(s => s.id === c.skuId);
+  if (sku && !(isAud ? sku.au_available : sku.india_available)) return isAud ? 'Not available in Australia' : 'Not available in India';
+  return Number(isAud ? c.price_aud : c.price_inr) ? '' : 'Price on request';
+}
+// Shown wherever a Pre-book piece can be ordered (same words in product.html).
+const PREBOOK_NOTE = 'Image generated by AI. Each piece is handmade by craftsmen, so the actual saree will differ.';
+// Empty unless the piece is Pre-book; escaped, because staff can type their own note.
+const prebookNote = it => !(it.tags||[]).includes('prebook') ? '' : (((it.tags.find(t => t.startsWith('note:'))||'').slice(5)) || PREBOOK_NOTE).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// New stock: added in the last 14 days, or tagged by the owners.
+const isNewStock = it => (it.tags||[]).includes('new') || !!it.created_at && Date.now() - new Date(it.created_at).getTime() < 14*24*60*60*1000;
 function renderCart() {
+  // ?paid=1: the shopper is back from paying. Nothing is confirmed here and nothing is cleared.
+  const note = document.getElementById('cart-paid-note');
+  if (note) note.style.display = paidReturn ? 'block' : 'none';
   const el = document.getElementById('cart-items');
   if (!el) return;
   const isAud = currency === 'AU';
   const sym = isAud ? 'A$' : '₹';
   const fmtP = isAud ? (n => Number(n||0).toLocaleString('en-AU')) : fmtR;
   if (!cart.length) {
-    el.innerHTML = '<div class="cart-empty">Your selection is empty.<br>Browse the collection to add pieces.</div>';
+    el.innerHTML = waReceived ? '<div class="cart-empty">Order received on WhatsApp, we will confirm.</div>' : '<div class="cart-empty">Your selection is empty.<br>Browse the collection to add pieces.</div>';
   } else {
     el.innerHTML = cart.map(c => {
       const price = isAud ? (c.price_aud||0) : (c.price_inr||0);
@@ -2215,15 +2307,24 @@ function renderCart() {
         <div class="cart-item-info">
           <div class="cart-item-nm">${c.name}</div>
           ${c.variant ? `<div class="cart-item-sub">${c.variant}</div>` : ''}
-          <div class="cart-item-pr">${sym}${fmtP(price)}</div>
+          <div class="cart-item-pr">${orderBlocked(c) || sym + fmtP(price)}</div>
+          ${c.prebook ? `<div class="sp-ainote">Pre-book. ${c.prebook}</div>` : ''}
         </div>
         <button class="cart-item-rm" onclick="removeFromCart('${c.unitId}')">✕</button>
       </div>`;
     }).join('');
   }
-  const subtotal = cart.reduce((a,c) => a + (isAud ? (c.price_aud||0) : (c.price_inr||0)), 0);
+  const orderable = cart.filter(c => !orderBlocked(c));
+  const blocked = orderable.length < cart.length;
+  const blockNote = document.getElementById('cart-block-note');
+  if (blockNote) {
+    blockNote.style.display = blocked ? 'block' : 'none';
+    blockNote.textContent = `Some pieces can't be ordered in ${isAud ? 'AUD' : 'INR'}. Remove them to check out, or switch to ${isAud ? 'INR' : 'AUD'}.`;
+  }
+  if (blocked || isAud) document.getElementById('cart-contact-form').style.display = 'none';
+  const subtotal = orderable.reduce((a,c) => a + (isAud ? (c.price_aud||0) : (c.price_inr||0)), 0);
   const region = isAud ? 'australia' : 'india';
-  const couponResults = evaluateCoupons(cart, appliedCoupons, isAud, region);
+  const couponResults = evaluateCoupons(orderable, appliedCoupons, isAud, region);
   const discount = couponResults.reduce((a,r) => a + r.discount, 0);
   const total = subtotal - discount;
   const subRow = document.getElementById('cart-subtotal-row');
@@ -2231,7 +2332,7 @@ function renderCart() {
   const subEl = document.getElementById('cart-subtotal');
   if (subEl) subEl.textContent = sym + fmtP(subtotal);
   const totalEl = document.getElementById('cart-total');
-  if (totalEl) totalEl.textContent = sym + fmtP(total);
+  if (totalEl) totalEl.textContent = (blocked && !orderable.length) ? '—' : sym + fmtP(total);
   cartTotalDisplay = sym + fmtP(total); // reused by the UPI QR modal, don't recompute there
   renderCouponUI(couponResults, region);
   const waNum = (isAud && waAu) ? waAu : waIn;
@@ -2241,15 +2342,18 @@ function renderCart() {
   // Razorpay is India-only and only offered when the super admin has it enabled;
   // Australia always falls back to WhatsApp (no payment gateway there).
   const showRzp = !isAud && razorpayEnabled;
-  if (rzpBtn) rzpBtn.style.display = (showRzp && cart.length) ? 'flex' : 'none';
+  if (rzpBtn) rzpBtn.style.display = (showRzp && cart.length && !blocked) ? 'flex' : 'none';
   // Static UPI QR view — only for the WhatsApp checkout path (India), and
   // only once the owner has uploaded one via the bot's Maintenance menu.
   const qrBtn = document.getElementById('cart-upi-qr');
-  if (qrBtn) qrBtn.style.display = (!isAud && upiQrUrl && cart.length) ? 'flex' : 'none';
-  if (cart.length) {
+  if (qrBtn) qrBtn.style.display = (!isAud && upiQrUrl && cart.length && !blocked) ? 'flex' : 'none';
+  const waAsk = document.getElementById('cart-wa-confirm');
+  if (waAsk) waAsk.style.display = (cart.length && sessionStorage.getItem('msh_wa_pending')) ? 'block' : 'none';
+  if (cart.length && !blocked) {
     const lines = cart.map(c => '• ' + c.name + (c.variant ? ' (' + c.variant + ')' : '') + ' — ' + c.sku_code).join('\n');
     const discLine = couponResults.filter(r => r.valid && r.discount > 0)
-      .map(r => `\nCoupon ${r.coupon.code}: -${sym}${fmtP(r.discount)} (applied to ${r.item.name})`).join('');
+      .map(r => `\nCoupon ${r.coupon.code}: -${sym}${fmtP(r.discount)} (applied to ${r.item.name})`).join('')
+      + couponResults.filter(r => r.valid).map(r => `\nCoupon to apply: ${r.coupon.code}`).join('');
     const msg = encodeURIComponent(`Hi Meensha! I'd like to order:\n\n${lines}\n\nSubtotal: ${sym}${fmtP(subtotal)}${discLine}\nTotal: ${sym}${fmtP(total)}\n\nCould you confirm availability and next steps? 🙏`);
     checkoutBtn.href = `https://wa.me/${waNum}?text=${msg}`;
     checkoutBtn.classList.remove('disabled');
@@ -2330,14 +2434,23 @@ function removeCoupon(code) {
   sessionStorage.setItem('msh_coupons', JSON.stringify(appliedCoupons));
   renderCart();
 }
+// Opening WhatsApp doesn't mean the order was sent: ask, and keep the cart
+// until the shopper says so. Coupons are consumed by staff on recording the sale.
 function onCartCheckout() {
-  if (!cart.length) return;
-  appliedCoupons.forEach(c => spPostRPC('consume_coupon', { p_code: c.code, p_wa: c.wa }));
-  // Reservations stay held server-side; just clear the browser-side selection view
-  setTimeout(() => { cart = []; saveCart(); removeCoupon(); renderShopGrid(); closeCart(); }, 400);
+  if (!cart.length || cart.some(orderBlocked)) return false;
+  sessionStorage.setItem('msh_wa_pending', '1');
+  document.getElementById('cart-wa-confirm').style.display = 'block';
 }
+function confirmWaOrder(sent) {
+  sessionStorage.removeItem('msh_wa_pending');
+  // Reservations stay held server-side; just clear the browser-side selection view
+  if (sent) { waReceived = true; cart = []; saveCart(); removeCoupon(); renderShopGrid(); }
+  else renderCart();
+}
+// Online payment and the UPI QR are INR only, and never for a cart with a blocked piece.
+function inrPayable() { return cart.length > 0 && currency !== 'AU' && !cart.some(orderBlocked); }
 function payViaRazorpay() {
-  if (!cart.length) return;
+  if (!inrPayable()) return;
   if (checkoutCustomer && checkoutCustomer.name && checkoutCustomer.wa && checkoutCustomer.address) {
     createRazorpayLink();
     return;
@@ -2366,6 +2479,7 @@ function submitCheckoutContact() {
   createRazorpayLink();
 }
 async function createRazorpayLink() {
+  if (!inrPayable()) return;
   const statusEl = document.getElementById('cart-rzp-status');
   statusEl.style.display = 'block';
   statusEl.textContent = 'Preparing your payment link…';
@@ -2394,16 +2508,24 @@ async function createRazorpayLink() {
   }
 }
 function openCart() {
+  // Back closes the drawer instead of leaving the page.
+  if (history.state?.msh !== 'cart') history.pushState({ msh: 'cart' }, '');
   document.getElementById('cart-overlay').classList.add('on');
   document.getElementById('cart-drawer').classList.add('on');
   renderCart();
 }
-function closeCart() {
+function hideCart() {
+  waReceived = false;
+  paidReturn = false;
   document.getElementById('cart-overlay').classList.remove('on');
   document.getElementById('cart-drawer').classList.remove('on');
 }
+function closeCart() {
+  hideCart();
+  if (history.state?.msh === 'cart') history.back();
+}
 function showUpiQrModal() {
-  if (!upiQrUrl) return;
+  if (!upiQrUrl || !inrPayable()) return;
   document.getElementById('upi-qr-modal-img').src = upiQrUrl;
   document.getElementById('upi-qr-modal-total').textContent = cartTotalDisplay;
   document.getElementById('upi-qr-overlay').style.display = 'block';
@@ -2422,12 +2544,6 @@ function updateAccountBtn() {
   if (customerSession && customerSession.name) { lbl.textContent = customerSession.name.split(' ')[0]; lbl.style.display = 'inline'; btn.title = 'My Account — ' + customerSession.name; }
   else if (customerSession) { lbl.textContent = 'Account'; lbl.style.display = 'inline'; btn.title = 'My Account'; }
   else { lbl.style.display = 'none'; btn.title = 'Log In'; }
-}
-// Shop Now doubles as the cart entry point once something's in it —
-// empty cart still just navigates to the shop grid.
-function onShopCartClick() {
-  if (cart.length) openCart();
-  else openShop('all');
 }
 async function restoreCustomerSession() {
   if (!customerSession || !customerSession.token) return;
@@ -2814,12 +2930,13 @@ function filterShop(f, btn) {
   if (si) si.value = '';
   const titles = {'all':'All Collections'};
   const t = document.getElementById('sp-title');
-  if (t) t.textContent = titles[f] || f;
+  if (t) t.textContent = titles[f] || (f.startsWith('pattern:') ? window.MSH_WEAVES[f.slice(8)][1] : f);
   renderShopGrid();
 }
 
 async function openShop(cat) {
   spDrawer(false);
+  pushShop();
   document.getElementById('shop-page').style.display = 'block';
   document.getElementById('shop-cta').style.display = 'none';
   if (!spSkus.length) await loadShop();
@@ -2835,10 +2952,28 @@ async function openShop(cat) {
   setTimeout(() => document.getElementById('shop').scrollIntoView({behavior:'smooth'}), 80);
 }
 
-function closeShop() {
+// The shop view gets its own history entry, so Back from a product returns to it.
+function pushShop() {
+  if (history.state?.msh === 'shop') return;
+  history.scrollRestoration = 'manual';
+  if (location.hash === '#open-shop') return history.replaceState({ msh: 'shop' }, '');
+  history.replaceState({ msh: 'home' }, '');
+  history.pushState({ msh: 'shop', pushed: true }, '', location.pathname + location.search + '#open-shop');
+}
+function hideShop() {
   spDrawer(false);
   document.getElementById('shop-page').style.display = 'none';
   document.getElementById('shop-cta').style.display = 'block';
+}
+function leaveShop() {
+  hideShop();
+  const s = history.state;
+  if (s?.msh !== 'shop') return;
+  if (s.pushed) history.back(); else history.replaceState(null, '', location.pathname + location.search);
+}
+
+function closeShop() {
+  leaveShop();
   document.getElementById('catalogue').scrollIntoView({behavior:'smooth'});
 }
 
@@ -2865,9 +3000,7 @@ renderXmas();
 // anywhere: closes the shop page if it's open (instead of just scrolling
 // past it) and closes the mobile nav dropdown if that's open too.
 function goHome() {
-  spDrawer(false);
-  document.getElementById('shop-page').style.display = 'none';
-  document.getElementById('shop-cta').style.display = 'block';
+  leaveShop();
   closeMobileNav();
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -2876,16 +3009,36 @@ function goHome() {
 // preview grid in one go, and pre-populates spSkus/spUnits so opening
 // the full shop later feels instant (openShop only re-fetches if empty).
 loadShop().then(() => {
-  // Lets the cart icon on other pages (about.html) deep-link straight into
-  // an open cart here, since the drawer itself only exists on this page.
-  if (location.hash === '#open-cart') openCart();
-  if (location.hash === '#open-account') openAccountModal();
+  if (new URLSearchParams(location.search).get('paid') === '1') {
+    const u = new URL(location.href);
+    u.searchParams.delete('paid');
+    history.replaceState(history.state, '', u);
+    openCart();
+    paidReturn = true;
+    renderCart();
+  }
   spHash();
 });
-// Deep link used by review-share.html ("Shop our sarees"); other hashes are ignored.
+async function openSearch() {
+  await openShop('all');
+  setTimeout(() => {
+    spDrawer(true);
+    setTimeout(() => document.getElementById('sp-search').focus({ preventScroll: true }), 100);
+  }, 150);
+}
+// #open-* links: from other pages, the phone bar and the header.
+const HASH_OPEN = { '#open-shop': () => openShop('all'), '#open-search': openSearch, '#open-cart': openCart, '#open-account': openAccountModal };
 function spHash() {
+  const saved = history.state?.msh === 'shop' ? history.state : null;
+  HASH_OPEN[location.hash]?.();
   if (location.hash !== '#open-shop') return;
-  openShop('all');
+  // Back from a product: same category, search and place.
+  if (saved?.y != null) {
+    if (saved.q) { document.getElementById('sp-search').value = saved.q; onShopSearch(saved.q); }
+    else filterShop(saved.f, [...document.querySelectorAll('.sp-cb')].find(x => x.dataset.cat === saved.f));
+    [200, 900].forEach(t => setTimeout(() => window.scrollTo({ top: saved.y, behavior: 'instant' }), t));
+    return;
+  }
   // openShop's smooth scroll can land short while images above are still loading, so re-align (instantly) once things settle.
   const align = () => { const p = document.getElementById('shop-page'), n = document.querySelector('nav'); window.scrollTo({ top: Math.max(0, p.getBoundingClientRect().top + window.scrollY - n.getBoundingClientRect().bottom), behavior: 'instant' }); };
   // Cancelled as soon as the user takes over, so it never fights them.
@@ -2894,6 +3047,30 @@ function spHash() {
   ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => window.addEventListener(ev, stop, { passive: true }));
 }
 window.addEventListener('hashchange', spHash);
+window.addEventListener('popstate', () => {
+  const v = history.state?.msh, open = document.getElementById('cart-drawer').classList.contains('on');
+  if (open && v !== 'cart') hideCart();
+  else if (!open && v === 'cart') openCart();
+  const shown = document.getElementById('shop-page').style.display === 'block';
+  if (v === 'shop' && !shown) openShop('all');
+  else if (v === 'home' && shown && !/[?&](shop|coupon)=/.test(location.search)) hideShop();
+});
+document.getElementById('sp-grid').addEventListener('click', e => {
+  if (e.target.closest('a[href^="product.html"], a[href^="saree/"]') && history.state?.msh === 'shop')
+    history.replaceState({ ...history.state, y: window.scrollY, f: spF, q: spSearch }, '');
+}, true);
+// On this page the same links act at once, also when the address already ends in that #.
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]');
+  if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const u = new URL(a.href), page = p => p.replace(/index\.html$/, '');
+  if (u.origin !== location.origin || page(u.pathname) !== page(location.pathname)) return;
+  const open = HASH_OPEN[u.hash] || (a.closest('.msh-bar') && !u.hash && goHome);
+  if (!open) return;
+  e.preventDefault();
+  closeMobileNav();
+  open();
+});
 restoreCustomerSession();
 // Minimal internal visitor counter — write-only, no reading back from the
 // browser, reported in the daily MeenshaMonitor digest. Fire-and-forget,
