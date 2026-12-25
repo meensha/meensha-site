@@ -3822,6 +3822,20 @@ function sdBtn(text,fn,cls){
   b.onclick=async()=>{b.disabled=true;try{await fn();}finally{b.disabled=false;}};
   return b;
 }
+function sdImg(url,w,h){
+  const i=sdEl(url?'img':'span',null,'sd-photo');
+  if(url){i.src=url;i.alt='';i.loading='lazy';}
+  i.style.cssText=`width:${w}px;height:${h}px;object-fit:cover;border-radius:8px;flex-shrink:0;background:rgba(247,243,236,.08);`;
+  return i;
+}
+// The item's photos, so the right saree is seen before anything is removed.
+function sdPhotos(sku){
+  if(!sku.photos?.length)return sdEl('p','No photo of this item yet.','hint');
+  const row=sdEl('div');row.id='sd-photos';
+  row.style.cssText='display:flex;gap:10px;overflow-x:auto;margin-bottom:12px;';
+  row.append(...sku.photos.map(u=>sdImg(u,120,160)));
+  return row;
+}
 function sdShow(title,...nodes){
   document.getElementById('sd-title').textContent=title;
   document.getElementById('sd-body').replaceChildren(...nodes);
@@ -3862,7 +3876,7 @@ async function sdOpen(){
   sdShow('Items and pieces',sdEl('p','Loading…'));
   let skus,units;
   try{
-    skus=await sdReadAll('inventory_skus?select=id,name,sku_code');
+    skus=await sdReadAll('inventory_skus?select=id,name,sku_code,photos');
     units=await sdReadAll('inventory_units?select=id,sku_id,status');
   }catch{ sdShow('Items and pieces',sdEl('p','Could not load stock. Check the connection and try again.')); return; }
   skus.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
@@ -3874,7 +3888,9 @@ async function sdOpen(){
     list.replaceChildren(...skus.filter(s=>!t||`${s.name} ${s.sku_code}`.toLowerCase().includes(t)).map(s=>{
       const left=units.filter(u=>u.sku_id===s.id&&u.status==='available').length;
       const b=sdEl('button',null,'disc-opt');
-      b.append(sdEl('span',`${s.name} (${s.sku_code})`),sdEl('span',left+' in stock','dtag'));
+      const what=sdEl('span');what.style.cssText='display:flex;gap:10px;align-items:center;text-align:left;';
+      what.append(sdImg(s.photos?.[0],45,60),sdEl('span',`${s.name} (${s.sku_code})`));
+      b.append(what,sdEl('span',left+' in stock','dtag'));
       b.onclick=()=>sdItem(s.id);
       return b;
     }));
@@ -3900,7 +3916,7 @@ async function sdItem(skuId){
     if(sdCanEdit()&&u.status==='taken'&&'taken_by' in u)line.appendChild(sdBtn('↩ Put back in stock',()=>sdPutBack(sku,u),'btn-outline btn-sm'));
     return line;
   });
-  sdShow(`${sku.name} (${sku.sku_code})`,
+  sdShow(`${sku.name} (${sku.sku_code})`,sdPhotos(sku),
     ...(rows.length?rows:[sdEl('p','No pieces.')]),
     ...(sdCanEdit()?[sdBtn('🗑️ Delete whole item',()=>sdChoose(sku,units,null),'btn-danger')]:[]),
     sdBtn('◀ All items',sdOpen,'btn-ghost'));
@@ -3913,10 +3929,10 @@ function sdChoose(sku,units,u){
     const free=units.filter(x=>x.status==='available');
     if(u||free.length)nodes.push(sdBtn('Taken for self',()=>{
       if(u||free.length===1)sdConfirmTake(sku,units,u||free[0]);
-      else sdShow('Which piece?',...free.map(x=>sdBtn(x.unit_code,()=>sdConfirmTake(sku,units,x))),sdBtn('◀ Back',()=>sdChoose(sku,units,u),'btn-ghost'));
+      else sdShow('Which piece?',sdPhotos(sku),...free.map(x=>sdBtn(x.unit_code,()=>sdConfirmTake(sku,units,x))),sdBtn('◀ Back',()=>sdChoose(sku,units,u),'btn-ghost'));
     }));
   }
-  sdShow('Delete '+(u?u.unit_code:sku.name)+'?',...nodes,sdBtn('◀ Back',()=>sdItem(sku.id),'btn-ghost'));
+  sdShow('Delete '+(u?u.unit_code:sku.name)+'?',sdPhotos(sku),...nodes,sdBtn('◀ Back',()=>sdItem(sku.id),'btn-ghost'));
 }
 
 // Step 2 for "Taken for self": who, then yes. The login's owner is picked already.
@@ -3945,7 +3961,7 @@ function sdConfirmTake(sku,units,u){
     yes.style.display=who?'':'none';
   };
   cost.oninput=draw; draw();
-  sdShow('Taken for self',sdEl('p','By whom?'),...picks,text,...(known?[]:[costBox]),err,yes,sdBtn('◀ Back',()=>sdChoose(sku,units,u),'btn-ghost'));
+  sdShow('Taken for self',sdPhotos(sku),sdEl('p','By whom?'),...picks,text,...(known?[]:[costBox]),err,yes,sdBtn('◀ Back',()=>sdChoose(sku,units,u),'btn-ghost'));
 }
 async function sdPutBack(sku,u){
   if(!confirm(`Put ${u.unit_code} back in stock?`))return;
@@ -4043,7 +4059,7 @@ async function sdConfirmDelete(skuId,unitIds){
   });
   const warn=sdEl('p','This cannot be undone.');warn.style.cssText='color:#f0a99c;font-weight:700;margin-top:12px;';
   nodes.push(warn,sdBtn('Yes, delete completely',()=>sdDoDelete(skuId,unitIds,!!also?.box.checked,ticks.filter(t=>t.box.checked).map(t=>t.id)),'btn-danger'),back);
-  sdShow('Delete completely?',...nodes);
+  sdShow('Delete completely?',sdPhotos(k.sku),...nodes);
 }
 // Order: pieces, then (with the item) batch counters and the item, then purchase.
 async function sdDoDelete(skuId,unitIds,alsoItem,purchaseIds){
