@@ -204,6 +204,11 @@ td input,td select{padding:4px 7px;border:1px solid var(--bd);border-radius:4px;
     <div style="font-size:12px;color:var(--gy);margin-bottom:10px;">Submitted via Telegram (Enter Inventory) — nothing here is live inventory yet. Approving creates the purchase record and sellable stock; defective items go to Returns Pending instead, never into stock.</div>
     <div id="APPR-LIST"></div>
   </div>
+  <div class="card">
+    <div class="ct">✏️ Item Changes Awaiting Approval</div>
+    <div style="font-size:12px;color:var(--gy);margin-bottom:10px;">Name, category, material and SKU code changes sent from the kiosk. Nothing changes in stock or on the website until approved.</div>
+    <div id="APPR-EDITS"></div>
+  </div>
 </div>
 
 <!-- ═══ SAREE REQUESTS ═══ -->
@@ -2594,7 +2599,61 @@ function renderIssueCard(i,showActions){
 }
 
 // ────── Purchase Approvals (Telegram Enter Inventory drafts) ──────────
+// ────── Item changes sent from the kiosk ──────────
+// One settings row per request (key item_edit:<id>); see kiosk.html fileItemEdit().
+let itemEdits=[];
+async function renderItemEdits(){
+  const el=document.getElementById('APPR-EDITS');if(!el)return;
+  const r=await fetch(`${SB}/rest/v1/settings?key=like.item_edit:*&select=key,value&order=key`,{headers:AHDR()}).catch(()=>null);
+  if(!r||!r.ok){el.innerHTML='<p style="color:var(--red);">Could not load item changes. Refresh to try again.</p>';return;}
+  itemEdits=(await r.json()).map(x=>{try{return{key:x.key,...JSON.parse(x.value)};}catch{return null;}}).filter(x=>x&&x.status==='pending');
+  el.innerHTML=itemEdits.length?itemEdits.map((e,i)=>`<div style="border:1px solid var(--bd);border-radius:8px;padding:12px;margin-bottom:12px;">
+      <div style="white-space:pre-line;">${sanitise(e.summary)}</div>
+      ${e.changes.length>1?`<div style="font-size:12px;color:var(--gy);margin-top:6px;">${e.changes.map(c=>`${sanitise(c.from.name)} → ${sanitise(c.to.name)}`).join('<br>')}</div>`:''}
+      <div style="font-size:11px;color:var(--gy);margin-top:6px;">Sent by ${sanitise(e.by)} · ${sanitise(new Date(e.at).toLocaleString('en-IN'))}</div>
+      <div style="margin-top:8px;display:flex;gap:8px;">
+        <button class="btn bgn sm" onclick="approveItemEdit(${i},this)">✅ Approve change</button>
+        <button class="btn br sm" onclick="rejectItemEdit(${i})">✕ Reject change</button>
+      </div>
+    </div>`).join(''):'<p style="color:var(--gy);font-style:italic;">No item changes pending ✅</p>';
+}
+async function closeItemEdit(e,status){
+  const {key,...rest}=e;
+  return sbUpd('settings','?key=eq.'+encodeURIComponent(key),{value:JSON.stringify({...rest,status,reviewed_by:CU?.display_name||CU?.username||'',reviewed_at:new Date().toISOString()})});
+}
+async function approveItemEdit(i,btn){
+  const e=itemEdits[i];if(!e||!confirm(`Approve this change? It applies to stock and the website at once.\n\n${e.summary}`))return;
+  btn.disabled=true;
+  const stop=m=>{btn.disabled=false;toast(m,'var(--red)');};
+  // Compare with live rows first. A field already at its new value is fine: that is a retry.
+  const live=await sbQ('inventory_skus',`?id=in.(${e.changes.map(c=>c.id).join(',')})`)||[];
+  for(const c of e.changes){
+    const now=live.find(s=>s.id===c.id);
+    if(!now)return stop('An item in this request no longer exists. Reject it and send a new one.');
+    const moved=Object.keys(c.from).find(k=>(now[k]||'')!==(c.from[k]||'')&&(now[k]||'')!==(c.to[k]||''));
+    if(moved)return stop(`${now.name} was changed after this was sent. Reject it and send a new one.`);
+    if(c.to.sku_code&&(await sbQ('inventory_skus',`?select=id&sku_code=eq.${encodeURIComponent(c.to.sku_code)}`)||[]).some(s=>s.id!==c.id))return stop(`SKU code ${c.to.sku_code} is already used by another item.`);
+  }
+  let failed=0;
+  for(const c of e.changes){
+    let rows=[];
+    try{const r=await fetch(`${SB}/rest/v1/inventory_skus?id=eq.${c.id}`,{method:'PATCH',headers:AHDR(),body:JSON.stringify({...c.to,updated_at:new Date().toISOString()})});if(r.ok)rows=await r.json();}catch{}
+    if(!rows.length)failed++;
+  }
+  skus=await sbQ('inventory_skus','?order=sku_code');
+  if(failed)return stop(`${failed} of ${e.changes.length} items did not save. Tap Approve again to finish.`);
+  if(!await closeItemEdit(e,'approved'))return stop('Items changed, but the request is still listed. Tap Approve again to clear it.');
+  toast('✅ Item change approved and live','#27ae60');
+  renderItemEdits();
+}
+async function rejectItemEdit(i){
+  const e=itemEdits[i];if(!e||!confirm(`Reject this change?\n\n${e.summary}`))return;
+  if(!await closeItemEdit(e,'rejected')){toast('Could not reject. Try again.','var(--red)');return;}
+  toast('Change rejected','var(--orn)');
+  renderItemEdits();
+}
 async function renderApprovals(){
+  renderItemEdits();
   const el=document.getElementById('APPR-LIST');if(!el)return;
   el.innerHTML='<p style="color:var(--gy);font-style:italic;">Loading…</p>';
   const r=await fetch(`${SB}/rest/v1/rpc/admin_list_stock_intake_drafts`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_status:'pending'})});

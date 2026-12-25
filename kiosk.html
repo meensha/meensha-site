@@ -711,17 +711,36 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
       </div>
     </section>
 
-    <!-- EDIT PRICE -->
+    <!-- EDIT ITEM: name, material, SKU code, price -->
     <section class="screen" id="scr-price">
       <div class="scr-body">
         <div class="scr-head"><h1 id="price-head"></h1><p id="price-sub"></p></div>
         <div class="err-box" id="price-err"></div>
+        <div class="field hint" style="font-size:14px;">Price is saved at once. Name, material and SKU code go to Admin for approval.</div>
+        <div class="field"><label for="price-name">Name</label><input type="text" id="price-name" oninput="showNameCategory()"><div class="hint" id="price-cat-hint"></div></div>
+        <div class="field"><label for="price-material">Material</label><input type="text" id="price-material" list="price-materials" autocomplete="off"><datalist id="price-materials"></datalist></div>
+        <div class="field"><label for="price-code">SKU code</label><input type="text" id="price-code" autocapitalize="characters" autocomplete="off"></div>
         <div class="field"><label id="price-sale-label" for="price-sale"></label><input type="number" id="price-sale" min="0" inputmode="decimal"></div>
         <div class="field" id="price-mrp-field"><label for="price-mrp">MRP (₹)</label><input type="number" id="price-mrp" min="0" inputmode="decimal"><div class="hint">Leave blank if there is no discount.</div></div>
+        <button class="btn btn-outline btn-block" id="price-cat-btn" onclick="openCategoryRename()"></button>
       </div>
       <div class="bottombar">
         <button class="btn btn-ghost btn-flex" onclick="goItems()">◀ Back</button>
-        <button class="btn btn-primary btn-flex" id="price-save-btn" onclick="savePrice()">Save price ▶</button>
+        <button class="btn btn-primary btn-flex" id="price-save-btn" onclick="savePrice()">Save ▶</button>
+      </div>
+    </section>
+
+    <!-- RENAME CATEGORY (first word of the item name, on every item that has it) -->
+    <section class="screen" id="scr-cat">
+      <div class="scr-body">
+        <div class="scr-head"><h1 id="cat-head"></h1><p>Once approved in Admin, this changes every item listed below, here and on the website.</p></div>
+        <div class="err-box" id="cat-err"></div>
+        <div class="field"><label for="cat-new">New category name (one word)</label><input type="text" id="cat-new" autocomplete="off"></div>
+        <div id="cat-items"></div>
+      </div>
+      <div class="bottombar">
+        <button class="btn btn-ghost btn-flex" onclick="openPriceEdit(priceSkuId)">◀ Back</button>
+        <button class="btn btn-primary btn-flex" id="cat-save-btn" onclick="saveCategoryRename()">Send for approval ▶</button>
       </div>
     </section>
 
@@ -2383,7 +2402,7 @@ async function loadItemPicker(){
   const wrap=document.getElementById('item-grid-wrap');
   wrap.innerHTML='<div class="center-wait" style="padding:40px 0;"><span class="spin"></span> Loading items…</div>';
   const [skus,units]=await Promise.all([
-    sbGet('inventory_skus','?select=id,name,mrp,sale_price,sale_price_aud,display_variant,display_material,au_available,photos'),
+    sbGet('inventory_skus','?select=id,sku_code,name,mrp,sale_price,sale_price_aud,display_variant,display_material,au_available,photos'),
     sbGet('inventory_units','?select=id,sku_id,status&status=eq.available'),
   ]);
   skuCache={};(skus||[]).forEach(s=>skuCache[s.id]=s);
@@ -2584,13 +2603,98 @@ function toggleSidebarGroup(id){
 let qtyState=null;
 let priceSkuId=null;
 function hasPrice(sku){ return Number(sku[priceField()])>0; }
-// Any logged-in owner can set a price. Edits the active region's price only.
+// The website groups the shop by the first word of the item name (index.html matchF).
+function categoryOf(name){ return (name||'').trim().split(/\s+/)[0]||''; }
+function sameText(a,b){ return a.toLowerCase()===b.toLowerCase(); }
+// Name, category, material and SKU code changes are asked twice, then wait for
+// approval in Admin. Nothing in stock changes until then.
+function confirmTwice(changes){
+  return confirm(`${changes}\n\nSend this to Admin for approval?`) && confirm(`Please confirm once more. Once approved, this changes stock and the website.\n\n${changes}`);
+}
+// One settings row per request, key item_edit:<id>, value JSON:
+// {status, by, at, summary, changes:[{id, from:{field:old}, to:{field:new}}]}.
+// Admin (Approvals tab) reads, applies and marks them. Null if not readable.
+async function loadItemEdits(){
+  try{
+    const r=await fetch(`${SB}/rest/v1/settings?key=like.item_edit:*&select=key,value`,{headers:AHDR()});
+    if(!r.ok)return null;
+    return (await r.json()).map(x=>{try{return JSON.parse(x.value);}catch{return null;}}).filter(x=>x&&x.status==='pending');
+  }catch{ return null; }
+}
+// Returns '' when filed, else the reason it was not.
+async function fileItemEdit(summary,changes){
+  const pending=await loadItemEdits();
+  if(!pending) return "Couldn't reach the approval list. Check the connection, or log out and in again.";
+  const ids=new Set(changes.map(c=>c.id));
+  const clash=pending.find(p=>p.changes.some(c=>ids.has(c.id)));
+  if(clash) return `Already waiting for approval in Admin: ${clash.summary.replace(/\n/g,', ')}. Send this one after that is decided.`;
+  const value=JSON.stringify({status:'pending',by:CU?.display_name||CU?.username||'staff',at:new Date().toISOString(),summary,changes});
+  const saved=await sbInsert('settings',{key:`item_edit:${Date.now()}-${Math.random().toString(36).slice(2,8)}`,value});
+  if(!saved||!saved.length) return "Couldn't send the request. Try again.";
+  pollPrepBanner();
+  return '';
+}
+// Updates one item and returns the saved row, or null. Reads the row back
+// because a PATCH the database filters out still returns HTTP ok.
+async function patchSku(id,data){
+  try{
+    const r=await fetch(`${SB}/rest/v1/inventory_skus?id=eq.${id}`,{method:'PATCH',headers:AHDR(),body:JSON.stringify({...data,updated_at:new Date().toISOString()})});
+    return r.ok?((await r.json())[0]||null):null;
+  }catch{ return null; }
+}
+function showNameCategory(){
+  document.getElementById('price-cat-hint').textContent=`Website category: ${categoryOf(document.getElementById('price-name').value)||'none'} (the first word of the name)`;
+}
+let catRename=null;
+async function openCategoryRename(){
+  const from=categoryOf(skuCache[priceSkuId]?.name); if(!from)return;
+  const btn=document.getElementById('price-cat-btn');
+  btn.disabled=true;
+  const [all,coupons]=await Promise.all([sbGet('inventory_skus','?select=id,name,display_variant'),rpcA('admin_list_coupons',{})]);
+  btn.disabled=false;
+  if(!all.length){toast("Couldn't load the items. Try again.");return;}
+  const items=all.filter(s=>sameText(categoryOf(s.name),from));
+  catRename={from,items,all,coupons:(coupons||[]).filter(c=>c.active!==false&&c.category_filter&&from.toLowerCase().includes(c.category_filter.toLowerCase())).map(c=>c.code)};
+  document.getElementById('cat-head').textContent=`Rename category "${from}"`;
+  document.getElementById('cat-new').value=from;
+  document.getElementById('cat-err').style.display='none';
+  document.getElementById('cat-items').innerHTML=items.map(s=>`<div class="cl-sub">${esc([s.name,s.display_variant].filter(Boolean).join(' · '))}</div>`).join('');
+  showScreen('scr-cat');
+}
+async function saveCategoryRename(){
+  const err=document.getElementById('cat-err');
+  const show=m=>{err.textContent=m;err.style.display='block';};
+  err.style.display='none';
+  const {from,items,all,coupons}=catRename, to=document.getElementById('cat-new').value.trim();
+  if(!to||/\s/.test(to)) return show('Enter one word, without spaces.');
+  if(to===from) return show('That is the current name.');
+  const merges=!sameText(to,from)&&all.some(s=>sameText(categoryOf(s.name),to));
+  const summary=`Rename category "${from}" to "${to}" on ${items.length} item${items.length===1?'':'s'}.`
+    +(merges?`\n"${to}" already exists, so the two will become one category.`:'')
+    +(coupons.length?`\nThese coupons work only on "${from}" items and may stop working: ${coupons.join(', ')}.`:'');
+  if(!confirmTwice(summary)) return;
+  const btn=document.getElementById('cat-save-btn');
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
+  const problem=await fileItemEdit(summary,items.map(s=>({id:s.id,from:{name:s.name},to:{name:s.name.trim().replace(/^\S+/,()=>to)}})));
+  btn.disabled=false;btn.textContent='Send for approval ▶';
+  if(problem) return show(problem);
+  toast('✅ Sent to Admin for approval');
+  goItems();
+}
+// Any login can edit an item. Price is saved at once, for the active region
+// only; the other fields are sent to Admin for approval.
 function openPriceEdit(skuId){
   const s=skuCache[skuId]; if(!s)return;
   priceSkuId=skuId;
   const au=priceField()==='sale_price_aud';
   document.getElementById('price-head').textContent=s.name;
   document.getElementById('price-sub').textContent=hasPrice(s)?'Applies to every piece of this item, here and on the website.':'This item has no price yet. Set one before selling it.';
+  document.getElementById('price-name').value=s.name||'';
+  document.getElementById('price-material').value=s.display_material||'';
+  document.getElementById('price-code').value=s.sku_code||'';
+  document.getElementById('price-materials').innerHTML=[...new Set(Object.values(skuCache).map(x=>x.display_material).filter(Boolean))].sort().map(m=>`<option value="${esc(m)}">`).join('');
+  document.getElementById('price-cat-btn').textContent=`✏️ Rename category "${categoryOf(s.name)}" on all its items`;
+  showNameCategory();
   document.getElementById('price-sale-label').textContent=`Sale price (${curSymbol()})`;
   document.getElementById('price-sale').value=hasPrice(s)?s[priceField()]:'';
   document.getElementById('price-mrp').value=s.mrp>0?s.mrp:'';
@@ -2602,30 +2706,59 @@ async function savePrice(){
   const err=document.getElementById('price-err');
   const show=m=>{err.textContent=m;err.style.display='block';};
   err.style.display='none';
-  const pf=priceField(), sale=parseFloat(document.getElementById('price-sale').value);
-  if(!(sale>0)) return show('Enter a sale price above 0.');
-  const data={[pf]:sale,updated_at:new Date().toISOString()};
-  if(pf==='sale_price'){
-    const mrp=parseFloat(document.getElementById('price-mrp').value)||sale;
-    if(mrp<sale) return show('MRP cannot be lower than the sale price.');
-    data.mrp=mrp; data.disc=Math.round((1-sale/mrp)*100);
+  const s=skuCache[priceSkuId], pf=priceField(), data={}, to={}, ask=[];
+  const val=id=>document.getElementById(id).value.trim();
+  const name=val('price-name'), material=val('price-material'), code=val('price-code').toUpperCase();
+  if(!name) return show('Enter a name.');
+  if(name!==s.name){ to.name=name; ask.push(`Name: ${s.name} → ${name}`); }
+  if(!sameText(categoryOf(name),categoryOf(s.name))) ask.push(`Category: ${categoryOf(s.name)} → ${categoryOf(name)}`);
+  if(material!==(s.display_material||'')){ to.display_material=material; ask.push(`Material: ${s.display_material||'blank'} → ${material||'blank'}`); }
+  if(code!==s.sku_code){
+    if(!/^[A-Z0-9]+(-[A-Z0-9]+)+$/.test(code)) return show('SKU code: use letters and numbers joined by dashes, like LINEN-SLK-PL.');
+    // Same split as Admin's Stock Intake: pattern-material-variant.
+    const [pattern,mat,variant='PL']=code.split('-');
+    Object.assign(to,{sku_code:code,pattern,material:mat,variant});
+    ask.push(`SKU code: ${s.sku_code} → ${code}`);
   }
+  // An item without a price can have its other details sent first.
+  if(val('price-sale')!=='' || hasPrice(s)){
+    const sale=parseFloat(val('price-sale'));
+    if(!(sale>0)) return show('Enter a sale price above 0.');
+    if(sale!==s[pf]) data[pf]=sale;
+    if(pf==='sale_price'){
+      const mrp=parseFloat(val('price-mrp'))||sale;
+      if(mrp<sale) return show('MRP cannot be lower than the sale price.');
+      if(sale!==s[pf]||mrp!==s.mrp) Object.assign(data,{mrp,disc:Math.round((1-sale/mrp)*100)});
+    }
+  }
+  if(!Object.keys(data).length && !ask.length) return show('Nothing has changed.');
   const btn=document.getElementById('price-save-btn');
   btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
-  // Read the row back: a PATCH the database filters out still returns HTTP ok.
-  let saved=null;
-  try{
-    const r=await fetch(`${SB}/rest/v1/inventory_skus?id=eq.${priceSkuId}`,{method:'PATCH',headers:AHDR(),body:JSON.stringify(data)});
-    if(r.ok) saved=(await r.json())[0];
-  }catch{}
-  btn.disabled=false;btn.textContent='Save price ▶';
-  if(!saved) return show("Couldn't save the price. Check the connection, or log out and in again.");
-  // Pieces already in this cart take the new price; a discount on them is redone.
-  if(S.cart.some(c=>c.sku_id===saved.id)){
-    clearDiscountIfUnitRemoved(saved.id);
-    S.cart.forEach(c=>{ if(c.sku_id===saved.id) c.price=saved[pf]; });
+  const done=msg=>{ btn.disabled=false;btn.textContent='Save ▶'; if(msg)show(msg); };
+  const summary=`${s.name} (${s.sku_code})\n${ask.join('\n')}`;
+  if(ask.length){
+    if(to.sku_code && (await sbGet('inventory_skus',`?select=id&sku_code=eq.${encodeURIComponent(code)}`)).length) return done(`SKU code ${code} is already used by another item.`);
+    if(!confirmTwice(summary)) return done();
   }
-  toast(`✅ ${saved.name}: ${fmtMoney(saved[pf])}`);
+  let priceMsg='';
+  if(Object.keys(data).length){
+    const saved=await patchSku(priceSkuId,data);
+    if(!saved) return done(`Couldn't save the price${ask.length?', and nothing was sent for approval':''}. Check the connection, or log out and in again.`);
+    // Pieces already in this cart take the new price; if it changed, a discount
+    // on them is redone.
+    if(data[pf]) clearDiscountIfUnitRemoved(saved.id);
+    S.cart.forEach(c=>{ if(c.sku_id===saved.id) c.price=saved[pf]; });
+    Object.assign(s,data); // a retry below must not save the price again
+    priceMsg=`Price saved: ${fmtMoney(saved[pf])}. `;
+  }
+  if(ask.length){
+    // The short code parts follow the SKU code, so only visible fields need an old value.
+    const from={}; ['name','display_material','sku_code'].forEach(k=>{ if(k in to) from[k]=s[k]??null; });
+    const problem=await fileItemEdit(summary,[{id:s.id,from,to}]);
+    if(problem) return done(priceMsg+problem);
+  }
+  done();
+  toast(`✅ ${priceMsg}${ask.length?'Other changes sent to Admin for approval.':''}`);
   goItems();
 }
 function selectItem(skuId){
@@ -2638,7 +2771,7 @@ function selectItem(skuId){
   qtyState={skuId,skuName:sku.name,avail,qty:1};
   document.getElementById('qty-item-name').textContent=sku.name;
   document.getElementById('qty-num').textContent='1';
-  document.getElementById('qty-price-btn').textContent=`${fmtMoney(sku[priceField()])} · ✏️ Edit price`;
+  document.getElementById('qty-price-btn').textContent=`${fmtMoney(sku[priceField()])} · ✏️ Edit item`;
   document.getElementById('qty-avail').textContent=`${avail} available`;
   document.getElementById('qty-minus').disabled=true;
   document.getElementById('qty-plus').disabled=avail<=1;
@@ -2859,7 +2992,7 @@ function editCartGroup(skuId){
   qtyState={skuId,skuName:sku.name,avail,qty:1};
   document.getElementById('qty-item-name').textContent='New quantity of "'+sku.name+'"';
   document.getElementById('qty-num').textContent='1';
-  document.getElementById('qty-price-btn').textContent=`${fmtMoney(sku[priceField()])} · ✏️ Edit price`;
+  document.getElementById('qty-price-btn').textContent=`${fmtMoney(sku[priceField()])} · ✏️ Edit item`;
   document.getElementById('qty-avail').textContent=`${avail} available`;
   document.getElementById('qty-minus').disabled=true;
   document.getElementById('qty-plus').disabled=avail<=1;
@@ -5343,9 +5476,10 @@ async function moveKtplItem(phaseIdx,itemIdx,dir){
 // after every checklist toggle, and periodically while logged in.
 // Shalini's login also gets purchases taken in but not yet approved in Admin,
 // in this same bar, until every one is approved or rejected.
-let prepOpenEvents=[], pendingInvoices=[];
+let prepOpenEvents=[], pendingInvoices=[], pendingEdits=[];
 async function loadPendingInvoices(){
-  if((CU?.username||'').trim().toLowerCase()!=='shalini'){pendingInvoices=[];return;}
+  if((CU?.username||'').trim().toLowerCase()!=='shalini'){pendingInvoices=[];pendingEdits=[];return;}
+  pendingEdits=await loadItemEdits()||pendingEdits;
   const rows=await rpcA('admin_list_stock_intake_drafts',{p_status:'pending'});
   if(!Array.isArray(rows))return; // offline: keep what was showing
   const vendors=rows.length?await sbGet('vendors','?select=id,name'):[];
@@ -5363,6 +5497,7 @@ async function pollPrepBanner(){
   const banner=document.getElementById('prep-banner');
   const parts=[], n=pendingInvoices.length;
   if(n) parts.push(`${n} invoice${n===1?'':'s'} taken in, admin approval pending`);
+  if(pendingEdits.length) parts.push(`${pendingEdits.length} item change${pendingEdits.length===1?'':'s'} sent, admin approval pending`);
   if(prepOpenEvents.length){
     const totalOpen=prepOpenEvents.reduce((n,e)=>n+e.open_count,0);
     parts.push(prepOpenEvents.length===1
@@ -5377,11 +5512,13 @@ async function pollPrepBanner(){
   }
 }
 function openPrepBanner(){
-  if(!prepOpenEvents.length && !pendingInvoices.length)return;
+  if(!prepOpenEvents.length && !pendingInvoices.length && !pendingEdits.length)return;
   document.getElementById('pending-invoices').innerHTML=pendingInvoices.length?pendingInvoices.map(p=>
     `<div class="cart-line"><div class="cl-name">⏳ ${esc(p.vendor)}</div><div class="cl-sub">${esc(p.items)} · ${p.pieces} piece${p.pieces===1?'':'s'}</div></div>`
   ).join('')+'<p class="cl-sub" style="margin-bottom:20px;">Taken in and waiting for approval in Admin. They join the stock once approved, so there is no need to enter them again.</p>':'';
-  if(prepOpenEvents.length===1 && !pendingInvoices.length){ openPrepChecklist(prepOpenEvents[0].popup_id); return; }
+  document.getElementById('pending-invoices').innerHTML+=pendingEdits.map(p=>
+    `<div class="cart-line"><div class="cl-name">✏️ Item change sent by ${esc(p.by)}</div><div class="cl-sub" style="white-space:pre-line;">${esc(p.summary)}</div></div>`).join('');
+  if(prepOpenEvents.length===1 && !pendingInvoices.length && !pendingEdits.length){ openPrepChecklist(prepOpenEvents[0].popup_id); return; }
   document.getElementById('prep-pick-list').innerHTML=prepOpenEvents.map(e=>
     `<button class="disc-opt" onclick="openPrepChecklist('${e.popup_id}')"><span>${esc(e.title)}</span><span class="dtag">${e.open_count} open</span></button>`
   ).join('');
