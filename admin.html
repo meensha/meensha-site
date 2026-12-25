@@ -228,6 +228,9 @@ td input,td select{padding:4px 7px;border:1px solid var(--bd);border-radius:4px;
 <!-- ═══ CONNECTIONS ═══ -->
 <div id="tp-conn" class="tp">
   <div class="sa" id="SA-SECTION">
+    <div class="sa-title">🤖 AI connections</div>
+    <p style="font-size:12px;color:var(--gy);margin-bottom:8px;">Used for reading addresses and slips, the Help chat, captions and invoice scans. The kiosk reads with Claude first, then Gemini, then OpenRouter. Invoice scans use Gemini only. Each list shows the models the provider offers now. Bigger models read better and cost more.</p>
+    <div id="AI-CONN" style="margin-bottom:20px;"></div>
     <!-- Tech Stack — read-only, informational. Not settings-table backed;
          these are facts about how the site is built/hosted, not something
          to toggle from here. Fill in the real "Configured from" account
@@ -452,24 +455,6 @@ td input,td select{padding:4px 7px;border:1px solid var(--bd);border-radius:4px;
       <div class="fi" style="display:flex;align-items:flex-end;"><button class="btn bgn sm" onclick="openVendorModal()">➕ New Vendor</button></div>
     </div>
     <div id="SI-VINFO" style="font-size:11px;color:var(--gy);"></div>
-  </div>
-  <div class="card" style="padding:10px 14px;">
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <label style="font-size:11px;font-weight:700;color:var(--gdk);white-space:nowrap;">🔑 Gemini API Key</label>
-      <input type="password" id="SI-GEMKEY" placeholder="Paste key for AI price suggestions..." style="flex:1;min-width:200px;padding:5px 8px;border:1px solid var(--bd);border-radius:4px;font-size:11px;">
-      <button class="btn bgy xs" onclick="saveGeminiKey()">Save</button>
-      <a href="https://aistudio.google.com/apikey" target="_blank" style="font-size:10px;color:var(--gy);">Get a free key →</a>
-      <label for="SI-GEMMODEL" style="font-size:11px;font-weight:700;color:var(--gdk);">Model</label>
-      <select id="SI-GEMMODEL" onchange="saveGeminiModel()" style="padding:5px 8px;border:1px solid var(--bd);border-radius:4px;font-size:11px;"><option value="gemini-3.5-flash-lite">3.5 Flash-Lite (cheapest)</option><option value="gemini-3.8-flash">3.8 Flash (better, costs more)</option></select>
-    </div>
-  </div>
-  <div class="card" style="padding:10px 14px;">
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <label style="font-size:11px;font-weight:700;color:var(--gdk);white-space:nowrap;">🔑 OpenRouter Key <span style="font-weight:400;color:var(--gy);">(bot Q&A only — tried first, Gemini above is the fallback)</span></label>
-      <input type="password" id="SI-ORKEY" placeholder="Paste key to use OpenRouter for bot Q&A..." style="flex:1;min-width:200px;padding:5px 8px;border:1px solid var(--bd);border-radius:4px;font-size:11px;">
-      <button class="btn bgy xs" onclick="saveOpenrouterKey()">Save</button>
-      <a href="https://openrouter.ai/keys" target="_blank" style="font-size:10px;color:var(--gy);">Get a key →</a>
-    </div>
   </div>
   <div class="card">
     <div class="ct">📸 Scan Invoice <span style="font-size:10px;color:var(--gy);font-weight:400;margin-left:6px;">Optional — upload a photo, review the AI's guesses, then add rows below. Nothing is saved until you click Save Purchase.</span></div>
@@ -1704,6 +1689,7 @@ async function saveShipTracking(){
   toast('✅ Shipping tracking saved','#27ae60');
 }
 function renderConnections(){
+  renderAiConn();
   loadShipTracking();
   loadGeneralSettings();
   loadPendingSetupBadges();
@@ -2240,11 +2226,6 @@ async function loadAll(){
     const fxSet=await sbQ('settings','?key=eq.aud_to_inr_rate');
     if(fxSet&&fxSet.length)audToInrRate=parseFloat(fxSet[0].value)||55;
     populateSIVendors();
-    const gk=await getGeminiKey();
-    const gkEl=document.getElementById('SI-GEMKEY');if(gkEl&&gk)gkEl.placeholder='Key saved ✓ (paste to replace)';
-    const gmEl=document.getElementById('SI-GEMMODEL');if(gmEl)gmEl.value=await getGeminiModel();
-    const orRows=await sbQ('settings','?key=eq.openrouter_key');
-    const orEl=document.getElementById('SI-ORKEY');if(orEl&&orRows&&orRows.length)orEl.placeholder='Key saved ✓ (paste to replace)';
     // Load Edge Function URL for email sender (used by rachnakar password reset + suspicious activity alerts)
     try{
       const ef=await sbQ('settings','?key=eq.edge_email_url');
@@ -4202,10 +4183,17 @@ async function hideMat(i){
   if(matEdit?.id===m.id)resetMatForm();
   renderMats();
 }
-// Same provider order as callGeminiText in kiosk.html: OpenRouter if set, else Gemini.
+// Same provider order as callGeminiText in kiosk.html: Claude if set, then OpenRouter, else Gemini.
 async function callAiText(prompt){
   const byKey={};
-  (await sbQ('settings','?key=in.(openrouter_key,openrouter_model,gemini_key)&select=key,value')).forEach(r=>{byKey[r.key]=r.value;});
+  (await sbQ('settings','?key=in.(anthropic_key,anthropic_model,openrouter_key,openrouter_model,gemini_key)&select=key,value')).forEach(r=>{byKey[r.key]=r.value;});
+  if(byKey.anthropic_key){
+    try{
+      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':byKey.anthropic_key.trim(),'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:byKey.anthropic_model||'claude-opus-5-6',max_tokens:16000,output_config:{effort:'low'},messages:[{role:'user',content:prompt}]})});
+      const j=r.ok?await r.json():{},text=j.stop_reason==='refusal'?'':(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+      if(text)return text;
+    }catch{ /* fall through to the other keys */ }
+  }
   if(byKey.openrouter_key){
     try{
       const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${byKey.openrouter_key}`},body:JSON.stringify({model:byKey.openrouter_model||'openai/gpt-4o-mini',messages:[{role:'user',content:prompt}]})});
@@ -4403,27 +4391,69 @@ async function getGeminiKey(){
 // Google retired gemini-2.5-flash on 1 Dec 2026.
 async function getGeminiModel(){return (await sbQ('settings','?key=eq.gemini_model'))?.[0]?.value||'gemini-3.5-flash-lite';}
 async function geminiUrl(key){return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(await getGeminiModel())}:generateContent?key=${key}`;}
-async function saveGeminiModel(){
-  const el=document.getElementById('SI-GEMMODEL'),val=el.value,ex=await sbQ('settings','?key=eq.gemini_model');
-  if(ex&&ex.length)await sbUpd('settings','?key=eq.gemini_model',{value:val});else await sbIns('settings',{key:'gemini_model',value:val});
-  el.value=await getGeminiModel();
-  toast(el.value===val?'✅ Gemini model saved':'Not saved. Please try again.',el.value===val?'#27ae60':'var(--red)');
+// AI connections: one line per provider. Opening the tab tests each saved key and loads the models offered now.
+const AI_CONN={
+  claude:{name:'Claude (Anthropic)',key:'anthropic_key',model:'anthropic_model',first:'claude-opus-5-6',get:'https://platform.claude.com/keys/api-keys',hint:'Paste a key made for one workspace',ok:/^sk-ant-(?!admin)\S{20,}$/,
+    list:async k=>(await aiGet('https://api.anthropic.com/v1/models?limit=1000',{'x-api-key':k,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'})).data.map(m=>[m.id,m.display_name||m.id])},
+  gemini:{name:'Gemini (Google)',key:'gemini_key',model:'gemini_model',first:'gemini-3.5-flash-lite',get:'https://aistudio.google.com/apikey',hint:'Paste a paid key: free keys may be used to improve Google products',ok:/^\S{20,}$/,
+    list:async k=>(await aiGet('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key='+encodeURIComponent(k))).models
+      .filter(m=>/^models\/gemini/.test(m.name)&&(m.supportedGenerationMethods||[]).includes('generateContent')&&!/tts|image|audio|live|embedding|robotics|computer/.test(m.name)).map(m=>[m.name.slice(7),m.displayName||m.name.slice(7)])},
+  openrouter:{name:'OpenRouter',key:'openrouter_key',model:'openrouter_model',first:'openai/gpt-4o-mini',get:'https://openrouter.ai/keys',hint:'Paste a key',ok:/^sk-or-\S{20,}$/,
+    list:async k=>{
+      await aiGet('https://openrouter.ai/api/v1/key',{Authorization:'Bearer '+k}); // the list itself is public, so test the key first
+      const usd=x=>'$'+Number((x*1e6).toFixed(2));
+      return (await aiGet('https://openrouter.ai/api/v1/models')).data.filter(m=>m.architecture?.input_modalities?.includes('image')&&String(m.architecture.output_modalities)==='text')
+        .map(m=>[m.id,`${m.name} (${usd(m.pricing.prompt)} in, ${usd(m.pricing.completion)} out per 1M)`]).sort((a,b)=>a[1].localeCompare(b[1]));
+    }},
+};
+async function aiGet(url,headers){
+  const r=await fetch(url,{headers}).catch(()=>{throw new Error('Could not reach the provider. Check the connection.');}),j=await r.json().catch(()=>({}));
+  if(r.ok)return j;
+  const m=String(j.error?.message||'');
+  throw new Error(/workspace/i.test(m)?'This key is not tied to one workspace. Make a new key and choose one workspace for it.':r.status===429?'The key\'s limit is used up. Try again later.':r.status<500?`The provider refused this key (${r.status}). Paste a new one.`:`The provider is not answering now (${r.status}).`);
 }
-async function saveGeminiKey(){
-  const val=document.getElementById('SI-GEMKEY').value.trim();if(!val)return;
-  const ex=await sbQ('settings','?key=eq.gemini_key');
-  if(ex&&ex.length)await sbUpd('settings','?key=eq.gemini_key',{value:val});else await sbIns('settings',{key:'gemini_key',value:val});
-  geminiKeyCache=val;toast('✅ Gemini key saved','#27ae60');
+function renderAiConn(){
+  document.getElementById('AI-CONN').innerHTML=Object.entries(AI_CONN).map(([id,c])=>`<div class="card" style="padding:10px 14px;margin-bottom:8px;"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;">
+    <label for="AI-K-${id}" style="font-weight:700;color:var(--gdk);min-width:130px;">🔑 ${c.name}</label>
+    <input type="password" id="AI-K-${id}" autocomplete="off" placeholder="${c.hint}" style="flex:1;min-width:200px;padding:5px 8px;border:1px solid var(--bd);border-radius:4px;font-size:12px;">
+    <button class="btn bgy xs" onclick="saveAiKey('${id}')">Save key</button><a href="${c.get}" target="_blank" rel="noopener" style="font-size:11px;color:var(--gy);">Get a key →</a></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;margin-top:8px;"><label for="AI-M-${id}" style="font-weight:700;color:var(--gdk);min-width:130px;">Model</label>
+    <select id="AI-M-${id}" onchange="saveAiModel('${id}')" disabled style="flex:1;min-width:200px;max-width:100%;padding:5px 8px;border:1px solid var(--bd);border-radius:4px;font-size:12px;"></select></div>
+    <div id="AI-S-${id}" role="status" style="font-size:11px;color:var(--gy);margin-top:6px;">Checking…</div></div>`).join('');
+  return Promise.all(Object.keys(AI_CONN).map(showAiConn));
 }
-async function saveOpenrouterKey(){
-  const val=document.getElementById('SI-ORKEY').value.trim();if(!val)return;
-  const ex=await sbQ('settings','?key=eq.openrouter_key');
-  if(ex&&ex.length)await sbUpd('settings','?key=eq.openrouter_key',{value:val});else await sbIns('settings',{key:'openrouter_key',value:val});
-  toast('✅ OpenRouter key saved — bot Q&A will use it first, Gemini as fallback','#27ae60');
+const aiSaved=async c=>{const by={};((await sbQ('settings',`?key=in.(${c.key},${c.model})`))||[]).forEach(r=>{by[r.key]=r.value;});return by;};
+async function showAiConn(id){
+  const c=AI_CONN[id],el=x=>document.getElementById(`AI-${x}-${id}`),by=await aiSaved(c),now=by[c.model]||c.first,key=by[c.key]?.trim();
+  const say=(t,bad)=>{el('S').textContent=t;el('S').style.color=bad?'var(--red)':'var(--gy)';};
+  const fill=list=>{el('M').replaceChildren(...list.map(([v,t])=>new Option(t,v)));el('M').value=now;};
+  fill([[now,now]]);el('M').disabled=!key;
+  if(!key){say('No key saved.');return;}
+  el('K').placeholder='Key saved ✓ (paste to replace)';say('Testing the key and loading its models…');
+  try{
+    const list=await c.list(key),gone=!list.some(m=>m[0]===now);
+    fill(gone?[[now,now+' (not offered now)'],...list]:list);
+    say(gone?'The key works, but the chosen model is not offered any more. Choose another.':`✅ The key works. ${list.length} models, loaded ${new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}.`,gone);
+  }catch(e){say(e.message,true);}
+}
+async function saveAi(id,what,val){
+  const c=AI_CONN[id],k=c[what],ex=await sbQ('settings','?key=eq.'+k);
+  if(ex&&ex.length)await sbUpd('settings','?key=eq.'+k,{value:val});else await sbIns('settings',{key:k,value:val});
+  const ok=(await aiSaved(c))[k]===val;
+  toast(ok?`✅ ${c.name}: ${what} saved`:'Not saved. Please try again.',ok?'#27ae60':'var(--red)');
+  return ok;
+}
+async function saveAiModel(id){await saveAi(id,'model',document.getElementById('AI-M-'+id).value);await showAiConn(id);}
+async function saveAiKey(id){
+  const el=document.getElementById('AI-K-'+id),val=el.value.trim();if(!val)return;
+  if(!AI_CONN[id].ok.test(val)){toast(`That does not look like a full ${AI_CONN[id].name} key.`,'var(--red)');return;}
+  if(!await saveAi(id,'key',val))return;
+  el.value='';if(id==='gemini')geminiKeyCache=val;
+  await showAiConn(id);
 }
 async function callGeminiSearch(query){
   const key=await getGeminiKey();
-  if(!key){toast('Add your Gemini API key above first','var(--red)');return null;}
+  if(!key){toast('Add a Gemini key in the Connections tab first','var(--red)');return null;}
   try{
     const url=await geminiUrl(key);
     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:query}]}],tools:[{google_search:{}}]})});
@@ -4437,7 +4467,7 @@ async function handleInvoiceScan(e){
   const f=e.target.files[0];if(!f){return;}
   const status=document.getElementById('INVSCAN-STATUS');
   const key=await getGeminiKey();
-  if(!key){toast('Add your Gemini API key above first','var(--red)');e.target.value='';return;}
+  if(!key){toast('Add a Gemini key in the Connections tab first','var(--red)');e.target.value='';return;}
   status.textContent='⏳ Reading invoice...';
   try{
     const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f);});
