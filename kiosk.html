@@ -1018,7 +1018,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <div class="field"><label>Amount paid (₹) *</label><input type="number" id="vpa-amount" min="0" inputmode="decimal"></div>
       </div>
       <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="showScreen('scr-vp-summary')">◀ Back</button>
+        <button class="btn btn-ghost btn-flex" onclick="payBack('amount')">◀ Back</button>
         <button class="btn btn-primary btn-flex" onclick="submitVpAmount()">Continue ▶</button>
       </div>
     </section>
@@ -1034,7 +1034,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         </div>
       </div>
       <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="showScreen('scr-vp-amount')">◀ Back</button>
+        <button class="btn btn-ghost btn-flex" onclick="payBack('mode')">◀ Back</button>
       </div>
     </section>
 
@@ -1056,7 +1056,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <div class="confirm-customer" id="vpc-summary"></div>
       </div>
       <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="showScreen('scr-vp-split')">◀ Back</button>
+        <button class="btn btn-ghost btn-flex" onclick="payBack('confirm')">◀ Back</button>
         <button class="btn btn-primary btn-flex" id="vpc-submit-btn" onclick="submitVpPurchase()">✅ Submit</button>
       </div>
     </section>
@@ -1165,7 +1165,8 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <div class="scr-head"><h1 id="sic-head"></h1><p id="sic-sub"></p></div>
         <input type="file" accept="image/*" capture="environment" id="sic-camera" style="display:none;" onchange="onSiSlotPhotos(event)">
         <input type="file" accept="image/*" multiple id="sic-gallery" style="display:none;" onchange="onSiSlotPhotos(event)">
-        <div class="field"><label for="sic-price" id="sic-price-lbl"></label><input type="number" id="sic-price" min="0" inputmode="decimal" onchange="renderSiSlots()"></div>
+        <div id="sic-restock" style="margin-bottom:14px;"></div>
+        <div class="field" id="sic-price-field"><label for="sic-price" id="sic-price-lbl"></label><input type="number" id="sic-price" min="0" inputmode="decimal" onchange="renderSiSlots()"></div>
         <button class="btn btn-outline btn-block" id="sic-fill-btn" onclick="pickSiPhotos(null,'gallery')">🖼️ Choose several from gallery</button>
         <button class="btn btn-outline btn-block" id="sic-allsame-btn" style="margin-top:8px;" onclick="toggleSiAllSame()"></button>
         <div id="sic-slots" style="margin-top:14px;"></div>
@@ -1228,7 +1229,20 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
       </div>
       <div class="bottombar">
         <button class="btn btn-ghost btn-flex" onclick="exitInventoryFlow()">✕ Exit</button>
-        <button class="btn btn-primary btn-flex" onclick="finalizeSiPurchase()">✅ Finalize</button>
+        <button class="btn btn-primary btn-flex" onclick="goSiPay()">✅ Finalize</button>
+      </div>
+    </section>
+
+    <!-- STOCK INTAKE: HOW MUCH IS PAID (then the Vendor Purchase amount/mode/split/confirm screens) -->
+    <section class="screen" id="scr-si-paid">
+      <div class="scr-body">
+        <div class="scr-head"><h1>How much of this bill is paid?</h1><p id="sip-sub"></p></div>
+        <button class="disc-opt" id="sip-full" onclick="chooseSiPaid('full')"></button>
+        <button class="disc-opt" onclick="chooseSiPaid('part')">Part paid (enter the amount)</button>
+        <button class="disc-opt" onclick="chooseSiPaid('none')">Not paid yet</button>
+      </div>
+      <div class="bottombar">
+        <button class="btn btn-ghost btn-flex" onclick="showScreen('scr-si-summary')">◀ Back</button>
       </div>
     </section>
 
@@ -4359,22 +4373,26 @@ function goVpAmount(){
 function submitVpAmount(){
   const amt=parseFloat(document.getElementById('vpa-amount').value);
   if(!amt||amt<=0){toast('Enter a valid amount (₹).');return;}
-  VP.paymentAmount=amt;
+  if(!VP && !(amt<SI.adjustedTotal)){toast(`Part paid must be less than ₹${fmt(SI.adjustedTotal)}.`);return;}
+  (VP||SI).paymentAmount=amt;
   showScreen('scr-vp-mode');
 }
 function chooseVpMode(mode){
-  VP.paymentMode=mode;
-  document.getElementById('vpsp-sub').textContent=`Total paid: ₹${fmt(VP.paymentAmount)}. Leave Shalini's share blank for an even 50/50 split.`;
+  const c=VP||SI;
+  c.paymentMode=mode;
+  document.getElementById('vpsp-sub').textContent=`Total paid: ₹${fmt(c.paymentAmount)}. Leave Shalini's share blank for an even 50/50 split.`;
   document.getElementById('vpsp-shalini').value='';
   showScreen('scr-vp-split');
 }
 function submitVpSplit(){
   const raw=document.getElementById('vpsp-shalini').value.trim();
+  const c=VP||SI;
   let shalini,meenakshi;
-  if(!raw){ shalini=VP.paymentAmount/2; meenakshi=VP.paymentAmount/2; }
-  else { shalini=parseFloat(raw)||0; meenakshi=VP.paymentAmount-shalini; }
-  VP.paymentSplit={shalini,meenakshi};
-  showVpConfirm();
+  if(!raw){ shalini=c.paymentAmount/2; meenakshi=c.paymentAmount/2; }
+  else { shalini=parseFloat(raw)||0; meenakshi=c.paymentAmount-shalini; }
+  if(!VP && (shalini<0||meenakshi<0)){toast(`Shalini's share must be between ₹0 and ₹${fmt(c.paymentAmount)}.`);return;}
+  c.paymentSplit={shalini,meenakshi};
+  if(VP) showVpConfirm(); else showSiConfirm();
 }
 function showVpConfirm(){
   const total=VP.items.reduce((a,it)=>a+it.cost*it.qty,0);
@@ -4384,7 +4402,36 @@ function showVpConfirm(){
     `Split: Shalini ₹${fmt(VP.paymentSplit.shalini)} / Meenakshi ₹${fmt(VP.paymentSplit.meenakshi)}`;
   showScreen('scr-vp-confirm');
 }
+// Back from the screens Vendor Purchase and Stock Intake share.
+function payBack(from){
+  let to={amount:'scr-vp-summary',mode:'scr-vp-amount',confirm:'scr-vp-split'}[from];
+  if(!VP && (from==='amount' || (from==='mode'&&SI.paidChoice==='full') || (from==='confirm'&&SI.paidChoice==='none'))) to='scr-si-paid';
+  showScreen(to);
+}
+function goSiPay(){
+  // Only discrepancies: nothing is submitted for approval, so no payment to ask about.
+  if(!(SI.siResults||[]).length) return finalizeSiPurchase();
+  document.getElementById('sip-sub').textContent=`Adjusted total due: ₹${fmt(SI.adjustedTotal)}`;
+  document.getElementById('sip-full').textContent=`Paid in full (₹${fmt(SI.adjustedTotal)})`;
+  showScreen('scr-si-paid');
+}
+function chooseSiPaid(choice){
+  // Credits can cover the whole bill; then there is nothing to pay.
+  if(!(SI.adjustedTotal>0)) choice='none';
+  SI.paidChoice=choice;
+  if(choice==='none'){ SI.paymentMode='unpaid'; SI.paymentAmount=0; SI.paymentSplit={shalini:0,meenakshi:0}; showSiConfirm(); }
+  else if(choice==='full'){ SI.paymentAmount=SI.adjustedTotal; showScreen('scr-vp-mode'); }
+  else { document.getElementById('vpa-amount').value=''; showScreen('scr-vp-amount'); }
+}
+function showSiConfirm(){
+  document.getElementById('vpc-summary').innerHTML=
+    `Vendor: ${esc(SI.vendor_name)}<br>Pieces: ${SI.siResults.length}<br>Adjusted total due: ₹${fmt(SI.adjustedTotal)}<br>`+
+    (SI.paidChoice==='none'?'Not paid yet':`Paid: ₹${fmt(SI.paymentAmount)} (${esc(SI.paymentMode)})<br>`+
+    `Split: Shalini ₹${fmt(SI.paymentSplit.shalini)} / Meenakshi ₹${fmt(SI.paymentSplit.meenakshi)}`);
+  showScreen('scr-vp-confirm');
+}
 async function submitVpPurchase(){
+  if(!VP) return finalizeSiPurchase();
   const btn=document.getElementById('vpc-submit-btn');
   btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
   const items=VP.items.map(it=>({
@@ -4656,6 +4703,45 @@ function startSiItemLoop(){
 // like = index of the earlier piece it is the same design as, or null.
 // Pieces on one bill line start as one design. bad = missing or faulty.
 let siSlots=[],siPickSlot=null;
+// Restock: the existing item this bill line adds to (null = new item).
+let siPick=null,siStock=null;
+function renderSiRestock(){
+  const box=document.getElementById('sic-restock'),p=siPick;
+  document.getElementById('sic-price-field').style.display=p?'none':'';
+  box.innerHTML=p
+    ?`<div class="cart-line"><div class="cl-name">♻️ Already in stock: ${esc(p.name)} (${esc(p.sku_code)})</div>
+      <div class="cl-sub">${hasPrice(p)?fmtMoney(p[priceField()]):'No price'} · ${p.left} left</div>
+      <div class="hint">${hasPrice(p)?"All pieces on this line are added to it. Approval keeps the item's own price.":'This item has no price yet: set it with Edit price.'}</div>
+      <button class="btn btn-ghost btn-sm btn-block" onclick="undoSiPick()">↩ Undo: make it a new item</button></div>`
+    :`<div class="pair-btns"><button class="btn btn-primary btn-flex" onclick="undoSiPick()">New item</button>
+      <button class="btn btn-ghost btn-flex" onclick="openSiStock()">Already in stock: pick it</button></div>`;
+}
+function undoSiPick(){ siPick=null; renderSiRestock(); renderSiSlots(); }
+async function openSiStock(){
+  const slots=siSlots,box=document.getElementById('sic-restock');
+  box.innerHTML='<div class="hint"><span class="spin"></span> Loading items…</div>';
+  let skus,units;
+  try{
+    skus=await sdReadAll('inventory_skus?select=id,name,sku_code,sale_price,sale_price_aud,au_available');
+    units=await sdReadAll('inventory_units?select=id,sku_id&status=eq.available');
+  }catch{ if(slots===siSlots){ renderSiRestock(); toast('Could not load stock. Check the connection and try again.'); } return; }
+  if(slots!==siSlots)return;
+  const left={};
+  units.forEach(u=>{left[u.sku_id]=(left[u.sku_id]||0)+1;});
+  siStock=skus.filter(s=>effRegion()!=='australia'||s.au_available).map(s=>({...s,left:left[s.id]||0}))
+    .sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  box.innerHTML=`<div class="field"><label for="sic-stock-q">Search name or code</label><input type="text" id="sic-stock-q" oninput="drawSiStock()"></div>
+    <div id="sic-stock-list" style="max-height:320px;overflow-y:auto;"></div>
+    <button class="btn btn-ghost btn-sm btn-block" onclick="undoSiPick()">✕ Cancel: new item</button>`;
+  drawSiStock();
+}
+function drawSiStock(){
+  const t=document.getElementById('sic-stock-q').value.trim().toLowerCase();
+  const list=siStock.filter(s=>!t||`${s.name} ${s.sku_code}`.toLowerCase().includes(t));
+  document.getElementById('sic-stock-list').innerHTML=(list.slice(0,30).map(s=>`<button class="disc-opt" onclick="pickSiStock('${s.id}')"><span>${esc(s.name)} (${esc(s.sku_code)})</span><span class="dtag">${hasPrice(s)?fmtMoney(s[priceField()]):'No price'} · ${s.left} left</span></button>`).join('')||'<div class="hint">No items matched.</div>')
+    +(list.length>30?`<div class="hint">${list.length-30} more: type to narrow.</div>`:'');
+}
+function pickSiStock(id){ siPick=siStock.find(s=>s.id===id); renderSiRestock(); renderSiSlots(); }
 function showSiItemPrompt(){
   const item=SI.draft.items[SI.siIdx];
   siSlots=Array.from({length:item.qty},(_,i)=>({photos:[],variety:'',price:'',like:i?0:null,bad:false,code:crypto.randomUUID().slice(0,8)}));
@@ -4664,6 +4750,7 @@ function showSiItemPrompt(){
     ?`${item.qty} pieces, so ${item.qty} slots. Each piece needs its own photo; add more to any piece if you like.`
     :'Add at least one photo; more are welcome.';
   document.getElementById('sic-price').value='';
+  siPick=null; renderSiRestock();
   document.getElementById('sic-price-lbl').textContent=`Selling price${item.qty>1?' per piece':''} (${curSymbol()}) *`;
   renderSiSlots();
   showScreen('scr-si-item');
@@ -4672,7 +4759,7 @@ function renderSiSlots(){
   const many=siSlots.length>1,ready=siSlots.filter(s=>s.bad||s.photos.length).length;
   document.getElementById('sic-fill-btn').style.display=many?'':'none';
   const all=document.getElementById('sic-allsame-btn');
-  all.style.display=many?'':'none';
+  all.style.display=many&&!siPick?'':'none';
   all.textContent=siSlots.slice(1).every(s=>s.like!==null)?'↩ Keep all pieces separate':'🔗 Map all as the same design';
   document.getElementById('sic-done-btn').textContent=many?`Done ${ready}/${siSlots.length} ▶`:'Done ▶';
   document.getElementById('sic-slots').innerHTML=siSlots.map((s,i)=>`
@@ -4684,9 +4771,9 @@ function renderSiSlots(){
         <button class="btn btn-outline btn-sm btn-flex" onclick="pickSiPhotos(${i},'camera')">📷 ${s.photos.length?'More':'Photo'}</button>
         <button class="btn btn-outline btn-sm btn-flex" onclick="pickSiPhotos(${i},'gallery')">🖼️ Gallery</button>
       </div>
-      <div class="field" style="margin:10px 0 0;"><label for="sic-var-${i}">Variety name (optional)</label><input type="text" id="sic-var-${i}" maxlength="40" value="${esc(s.variety)}" placeholder="e.g. Red border" oninput="siSlots[${i}].variety=this.value"></div>
-      ${many?`<div class="field" style="margin:10px 0 0;"><label for="sic-price-${i}">Selling price, if different (${curSymbol()})</label><input type="number" id="sic-price-${i}" min="0" inputmode="decimal" value="${esc(s.price)}" placeholder="${esc(document.getElementById('sic-price').value)}" oninput="siSlots[${i}].price=this.value"></div>`:''}
-      ${i?`<div class="field" style="margin:10px 0 0;"><label for="sic-like-${i}">More like this</label><select id="sic-like-${i}" onchange="siSlots[${i}].like=this.value===''?null:+this.value;renderSiSlots()"><option value="">Separate item</option>${siSlots.slice(0,i).map((x,j)=>`<option value="${j}"${s.like===j?' selected':''}>Same design as piece ${j+1}${x.variety.trim()?' ('+esc(x.variety.trim())+')':''}</option>`).join('')}</select></div>`:''}`}
+      ${siPick?'':`<div class="field" style="margin:10px 0 0;"><label for="sic-var-${i}">Variety name (optional)</label><input type="text" id="sic-var-${i}" maxlength="40" value="${esc(s.variety)}" placeholder="e.g. Red border" oninput="siSlots[${i}].variety=this.value"></div>`}
+      ${many&&!siPick?`<div class="field" style="margin:10px 0 0;"><label for="sic-price-${i}">Selling price, if different (${curSymbol()})</label><input type="number" id="sic-price-${i}" min="0" inputmode="decimal" value="${esc(s.price)}" placeholder="${esc(document.getElementById('sic-price').value)}" oninput="siSlots[${i}].price=this.value"></div>`:''}
+      ${i&&!siPick?`<div class="field" style="margin:10px 0 0;"><label for="sic-like-${i}">More like this</label><select id="sic-like-${i}" onchange="siSlots[${i}].like=this.value===''?null:+this.value;renderSiSlots()"><option value="">Separate item</option>${siSlots.slice(0,i).map((x,j)=>`<option value="${j}"${s.like===j?' selected':''}>Same design as piece ${j+1}${x.variety.trim()?' ('+esc(x.variety.trim())+')':''}</option>`).join('')}</select></div>`:''}`}
       <div class="cl-actions" style="margin-top:10px;">
         <button class="btn btn-ghost btn-sm btn-flex" aria-pressed="${s.bad}" onclick="toggleSiBad(${i})">${s.bad?'↩ Piece is fine':'⚠️ Missing / faulty'}</button>
       </div>
@@ -4719,8 +4806,8 @@ async function finishSiItemPhotos(){
   }
   // The approval step refuses an item without a selling price.
   const linePrice=document.getElementById('sic-price').value;
-  slots.forEach(s=>{ s.sell=parseFloat(s.price||linePrice)||0; });
-  const noPrice=slots.findIndex(s=>!s.bad&&!(s.sell>0));
+  slots.forEach(s=>{ s.sell=parseFloat(siPick?siPick[priceField()]:s.price||linePrice)||0; });
+  const noPrice=siPick?-1:slots.findIndex(s=>!s.bad&&!(s.sell>0));
   if(noPrice>=0){
     const own=slots[noPrice].price!=='';
     toast(own?`Check the selling price of piece ${noPrice+1}.`:'Enter the selling price.');
@@ -4730,7 +4817,7 @@ async function finishSiItemPhotos(){
   }
   // Pieces of one design share a code in their photo file names; the website
   // reads it (designOf) to stack them as "More like this".
-  slots.forEach((s,i)=>{ s.design=s.like===null?s.code:slots[s.like].design; });
+  slots.forEach((s,i)=>{ s.design=siPick||s.like===null?s.code:slots[s.like].design; });
   const btn=document.getElementById('sic-done-btn');
   btn.disabled=true;
   const good=slots.filter(s=>!s.bad),total=good.reduce((a,s)=>a+s.photos.length,0);
@@ -4756,7 +4843,7 @@ function siDiscNo(){ pushSiGoodPieces(); advanceSiItem(); }
 // Every good piece becomes its own item, with its own photos and variety name.
 function pushSiGoodPieces(){
   const item=SI.draft.items[SI.siIdx];
-  siSlots.filter(s=>!s.bad).forEach(s=>SI.siResults.push({description:item.description,hsn:item.hsn,qty:1,rate:item.rate,photos:s.photos.map(p=>p.url),variety:s.variety.trim(),sell:s.sell}));
+  siSlots.filter(s=>!s.bad).forEach(s=>SI.siResults.push({description:item.description,hsn:item.hsn,qty:1,rate:item.rate,photos:s.photos.map(p=>p.url),variety:siPick?'':s.variety.trim(),sell:s.sell,sku:siPick}));
 }
 function advanceSiItem(){
   SI.siIdx+=1;
@@ -4810,7 +4897,7 @@ async function saveSiDisc(){
 }
 
 function showSiSummary(){
-  const goodLines=(SI.siResults||[]).map((it,i)=>`${i+1}. ${esc(it.description)}${it.variety?' ('+esc(it.variety)+')':''} — qty ${it.qty} x ₹${fmt(it.rate)}, sells at ${fmtMoney(it.sell)}, ${it.photos.length} photo${it.photos.length>1?'s':''}`).join('<br>')||'(none)';
+  const goodLines=(SI.siResults||[]).map((it,i)=>`${i+1}. ${esc(it.description)}${it.variety?' ('+esc(it.variety)+')':''}${it.sku?` ♻️ <b>restock: ${esc(it.sku.name)} (${esc(it.sku.sku_code)})</b>`:''} — qty ${it.qty} x ₹${fmt(it.rate)}, ${it.sku&&!(it.sell>0)?'no price yet (set with Edit price)':'sells at '+fmtMoney(it.sell)}, ${it.photos.length} photo${it.photos.length>1?'s':''}`).join('<br>')||'(none)';
   const discLines=(SI.discrepancies||[]).map((dc,i)=>`${i+1}. ${esc(dc.description)} — ${dc.type.replace('_',' ')}, ${dc.affectedQty} affected, credit ₹${fmt(dc.credit)}: ${esc(dc.reason)}`).join('<br>')||'(none)';
   const invoiceTotal=SI.draft.total ?? SI.draft.items.reduce((a,it)=>a+it.amount,0);
   const creditTotal=(SI.discrepancies||[]).reduce((a,dc)=>a+(dc.credit||0),0);
@@ -4836,36 +4923,53 @@ function copySiVendorMsg(){
   catch{ try{document.execCommand('copy');toast('Copied.');}catch{toast('Select and copy manually.');} }
 }
 async function finalizeSiPurchase(){
-  const btn=document.querySelector('#scr-si-summary .btn-primary');
-  btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
-  const goodItems=(SI.siResults||[]).filter(it=>it.qty>0);
+  const si=SI;
+  if(!si||si.sending)return;
+  const goodItems=(si.siResults||[]).filter(it=>it.qty>0);
+  const btn=goodItems.length?document.getElementById('vpc-submit-btn'):document.querySelector('#scr-si-summary .btn-primary');
+  const label=goodItems.length?'✅ Submit':'✅ Finalize';
+  const stop=msg=>{ si.sending=false; btn.disabled=false; btn.textContent=label; if(msg)toast(msg); };
+  si.sending=true; btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
   if(goodItems.length){
+    // A picked item may have been deleted since; the database would refuse the whole bill.
+    const ids=[...new Set(goodItems.filter(it=>it.sku).map(it=>it.sku.id))];
+    if(ids.length){
+      let found;
+      try{ found=(await sdRead(`inventory_skus?id=in.(${ids.join(',')})&select=id`)).map(r=>r.id); }
+      catch{ stop("Couldn't submit the good items — try again, or check with admin."); return; }
+      for(const id of ids.filter(x=>!found.includes(x))){
+        const lost=goodItems.filter(it=>it.sku?.id===id),{name,sku_code}=lost[0].sku;
+        const price=parseFloat(prompt(`${name} (${sku_code}) was deleted while you were working, so nothing can be added to it.\n\nTo send its ${lost.length} piece(s) as a NEW item instead, enter the selling price:`,lost[0].sell||''));
+        if(!(price>0)){ stop(`Not submitted: ${name} (${sku_code}) was deleted.`); return; }
+        lost.forEach(it=>{ it.description=name; it.sku=null; it.sell=price; });
+      }
+    }
     const items=goodItems.map(it=>({
-      proposed_name:it.description, proposed_material:null,
-      proposed_variant:it.variety||null, notes:it.hsn?`HSN ${it.hsn}`:null, proposed_sale_price:it.sell,
+      sku_id:it.sku?.id||null, proposed_name:it.sku?.name||it.description, proposed_material:null,
+      proposed_variant:it.variety||null, notes:it.hsn?`HSN ${it.hsn}`:null, proposed_sale_price:it.sell||null,
       purchase_price:it.rate, qty:it.qty, photo_urls:it.photos||[],
       is_defective:false, defect_qty:null, defect_reason:null,
     }));
-    const payment={mode:'vendor_invoice',amount_paid:SI.adjustedTotal,split:null};
+    const payment={mode:si.paymentMode,amount_paid:si.paymentAmount,split:si.paymentSplit};
     const res=await rpcA('submit_purchase_intake_batch',{
-      p_vendor_uuid:SI.vendor_uuid, p_items:items, p_payment:payment,
+      p_vendor_uuid:si.vendor_uuid, p_items:items, p_payment:payment,
       p_submitted_by:`kiosk:${CU?.username||CU?.display_name||'staff'}`, p_region:purchaseRegion(),
     });
-    if(res===null){ btn.disabled=false;btn.textContent='✅ Finalize'; toast("Couldn't submit the good items — try again, or check with admin."); return; }
+    if(res===null){ stop("Couldn't submit the good items — try again, or check with admin."); return; }
   }
   const today=todayStr();
-  for(const dc of (SI.discrepancies||[])){
+  for(const dc of (si.discrepancies||[])){
     await sbInsert('vendor_issues',{
-      vendor_uuid:SI.vendor_uuid, vendor_code:SI.vendor_code, sku_id:null, batch:null, unit_ids:[],
+      vendor_uuid:si.vendor_uuid, vendor_code:si.vendor_code, sku_id:null, batch:null, unit_ids:[],
       issue_date:today, issue_type:dc.type,
-      description:`${dc.description} — ${dc.reason}${dc.photo?`\nPhoto: ${dc.photo}`:''} (from Stock Intake, invoice ${SI.draft.invoice_number||'n/a'})`,
+      description:`${dc.description} — ${dc.reason}${dc.photo?`\nPhoto: ${dc.photo}`:''} (from Stock Intake, invoice ${si.draft.invoice_number||'n/a'})`,
       status:'open', created_by:'kiosk',
     });
   }
-  btn.disabled=false;btn.textContent='✅ Finalize';
-  document.getElementById('sidn-msg').textContent=`✅ ${goodItems.length} item(s) submitted for approval. ${(SI.discrepancies||[]).length} discrepancy item(s) logged to Vendor Issues.`;
+  stop();
+  document.getElementById('sidn-msg').textContent=`✅ ${goodItems.length} item(s) submitted for approval. ${(si.discrepancies||[]).length} discrepancy item(s) logged to Vendor Issues.`;
   const wrap=document.getElementById('sidn-vendormsg-wrap');
-  if((SI.discrepancies||[]).length){ document.getElementById('sidn-vendormsg').value=buildSiVendorMessage(); wrap.style.display='block'; }
+  if((si.discrepancies||[]).length){ document.getElementById('sidn-vendormsg').value=buildSiVendorMessage(); wrap.style.display='block'; }
   else { wrap.style.display='none'; }
   SI=null;
   pollPrepBanner();
@@ -4950,7 +5054,7 @@ SALES HISTORY — Sidebar → Sales → Sales history: read-only, newest first, 
 
 VENDOR PURCHASE — Sidebar → Inventory → Vendor Purchase: manually log a purchase from a vendor. Search/pick an existing vendor or add a new one, then add items one at a time — name, material, variant, cost per piece, quantity, an optional AI-suggested sale price (appears once name + cost are filled in), 1-4 required photos, and a yes/no for any defective pieces in that batch (with how many and why). Once all items are added, enter the total amount paid, how it was paid (UPI/Cash/Bank Transfer/Cheque), and the Shalini/Meenakshi split (blank = even 50/50). Submitting sends it for admin approval — it is NOT live stock yet.
 
-STOCK INTAKE — Sidebar → Inventory → Stock Intake: the photo-first alternative to Vendor Purchase. Take photo(s) of the vendor's paper invoice, or choose bill images from the phone's gallery, and AI reads the vendor, invoice number, date, line items and total into an editable draft (tap "Fix a field" to correct anything misread, or add/remove lines). Or paste the vendor's WhatsApp bill and tap "Suggest intake from message": AI fills in the same draft for you to edit, and nothing is saved until you finish the flow. Confirm/match the vendor, then go through each invoice line one at a time: there is one slot per piece (11 pieces = 11 slots) and every piece needs at least one photo, more are allowed; enter the selling price once for the line, or a different one on any piece; "Choose several from gallery" fills the empty slots in order. Each piece becomes its own item, with an optional variety name. Pieces on the same bill line start mapped as one design; under "More like this" you can make a piece a separate item or map it to another piece ("Keep all pieces separate" does it for all). The website shows mapped pieces as one card with a "More like this" deck that opens into small photos of each variety. Tap "Missing / faulty" on any piece with a problem (no photo needed there), then pick the type, a required photo of the issue, a reason, and an expected credit amount. At the end you get a summary (good items vs. discrepancies, adjusted total due) and a ready-to-copy WhatsApp message for the vendor about any discrepancy; good items go to admin for approval and discrepancies are logged to Vendor Issues.
+STOCK INTAKE — Sidebar → Inventory → Stock Intake: the photo-first alternative to Vendor Purchase. Take photo(s) of the vendor's paper invoice, or choose bill images from the phone's gallery, and AI reads the vendor, invoice number, date, line items and total into an editable draft (tap "Fix a field" to correct anything misread, or add/remove lines). Or paste the vendor's WhatsApp bill and tap "Suggest intake from message": AI fills in the same draft for you to edit, and nothing is saved until you finish the flow. Confirm/match the vendor, then go through each invoice line one at a time: there is one slot per piece (11 pieces = 11 slots) and every piece needs at least one photo, more are allowed; enter the selling price once for the line, or a different one on any piece; "Choose several from gallery" fills the empty slots in order. Each piece becomes its own item, with an optional variety name. Pieces on the same bill line start mapped as one design; under "More like this" you can make a piece a separate item or map it to another piece ("Keep all pieces separate" does it for all). The website shows mapped pieces as one card with a "More like this" deck that opens into small photos of each variety. Tap "Missing / faulty" on any piece with a problem (no photo needed there), then pick the type, a required photo of the issue, a reason, and an expected credit amount. At the end you get a summary (good items vs. discrepancies, adjusted total due) and a ready-to-copy WhatsApp message for the vendor about any discrepancy; On each line you can tap "Already in stock: pick it" to add the pieces to an existing item (sold-out ones too), which keeps that item's own price. Before submitting good items you say how much of the bill is paid (in full, part or not yet), with mode and Shalini/Meenakshi split if anything was paid; good items go to admin for approval and discrepancies are logged to Vendor Issues.
 
 MAINTENANCE — Sidebar → Maintenance has these items, each reached as Sidebar → Maintenance → <name below>:
 - Help / Ask me — this chatbot (also reachable from the topbar 💬 icon).

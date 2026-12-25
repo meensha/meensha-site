@@ -2611,7 +2611,7 @@ async function renderApprovals(){
       <div class="tw"><table><thead><tr><th>Photos</th><th>Item</th><th>Material</th><th>Variant</th><th>Qty</th><th>Cost</th><th>Sale ₹</th><th></th></tr></thead><tbody>
         ${items.map(d=>`<tr${d.is_defective?' style="background:#fff5f0;"':''}>
           <td>${apprPhotos(d.photo_urls)}</td>
-          <td>${sanitise(d.proposed_name||'—')}</td>
+          <td>${sanitise(d.proposed_name||'—')}${d.sku_id?apprRestock(d.sku_id):''}</td>
           <td>${sanitise(d.proposed_material||'—')}</td>
           <td>${sanitise(d.proposed_variant||'—')}</td>
           <td>${d.qty}</td>
@@ -2626,6 +2626,12 @@ async function renderApprovals(){
       </div>
     </div>`;
   }).join('');
+}
+
+// A draft with sku_id only adds pieces: approval ignores its proposed name and price.
+function apprRestock(id){
+  const s=skus.find(x=>x.id===id);
+  return `<div style="font-size:11px;color:var(--grn);">♻️ Adds to existing item: ${s?sanitise(s.name)+' ('+sanitise(s.sku_code)+')':'(not found, reload)'}</div>`;
 }
 
 function apprPhotos(urls){
