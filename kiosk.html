@@ -302,6 +302,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .amount-total .at-amt{font-size:44px;font-weight:700;color:var(--gold-light);margin-top:6px;}
 
 /* ───────────────────────── Success ───────────────────────── */
+#scr-success{overflow-y:auto;}
 .success-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;text-align:center;}
 .success-check{width:72px;height:72px;border-radius:50%;background:rgba(58,139,92,.15);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
 .success-check svg{width:34px;height:34px;color:var(--green);}
@@ -399,6 +400,8 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 #pne-status{color:var(--gold-light);font-size:13px;}
 </style>
 <script src="jsqr.js"></script>
+<script src="qrcode.js"></script>
+<script src="upi.js"></script>
 <script src="vendor/tiptap-notes.js"></script>
 </head>
 <body>
@@ -457,6 +460,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <button class="sidebar-item" onclick="closeSidebar();openItemGuide(false);">📘 How to add items</button>
         <button class="sidebar-item" onclick="closeSidebar();startVendorPurchase();">Vendor Purchase</button>
         <button class="sidebar-item" onclick="closeSidebar();startStockIntake();">Stock Intake</button>
+        <button class="sidebar-item" id="sb-stockdel" style="display:none;" onclick="closeSidebar();sdOpen();">🗑️ Delete an item</button>
         <button class="sidebar-item" onclick="closeSidebar();printKioskStockSheet();">🧾 Stock Sheet (A4)</button>
       </div>
     </div>
@@ -822,6 +826,11 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
           <div class="field" style="margin-bottom:10px;"><label>How was it paid?</label><input type="text" id="pay-other-input" placeholder="e.g. Bank Transfer, Cheque"></div>
           <button class="btn btn-primary btn-block btn-sm" onclick="submitPayOther()">Continue</button>
         </div>
+        <div class="disc-inline" id="pay-request-box">
+          <p class="hint" style="margin-bottom:10px;">Saves the sale as unpaid. The customer gets the draft invoice and the amount.</p>
+          <button class="btn btn-primary btn-block btn-sm" onclick="requestPayment('UPI requested')">📲 UPI</button>
+          <button class="btn btn-outline btn-block btn-sm" style="margin-top:8px;" onclick="requestPayment('Card requested')">💳 Credit card</button>
+        </div>
         <div id="upi-qr-area"></div>
         <div id="rzp-area"></div>
       </div>
@@ -880,6 +889,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
     <section class="screen" id="scr-history-list">
       <div class="scr-body">
         <div class="scr-head"><h1>Sales history</h1></div>
+        <button class="btn btn-outline btn-block btn-sm" id="history-unpaid-btn" style="margin-bottom:12px;" onclick="toggleUnpaid()">💰 Unpaid</button>
         <div id="history-list-body"></div>
       </div>
       <div class="bottombar">
@@ -900,6 +910,19 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <button class="btn btn-ghost btn-flex" onclick="historyBack()">◀ Back to list</button>
       </div>
     </section>
+
+    <!-- STOCK: DELETE / TAKEN FOR SELF (begin) -->
+    <section class="screen" id="scr-stockdel">
+      <style>#sg-inventory.open .sidebar-children{max-height:340px;}</style>
+      <div class="scr-body">
+        <div class="scr-head"><h1 id="sd-title"></h1></div>
+        <div id="sd-body"></div>
+      </div>
+      <div class="bottombar">
+        <button class="btn btn-ghost btn-flex" onclick="goItems()">◀ Close</button>
+      </div>
+    </section>
+    <!-- STOCK: DELETE / TAKEN FOR SELF (end) -->
 
     <!-- VENDOR SEARCH (shared by Vendor Purchase + Stock Intake, same as the
          bot's inv_vendor_search / si_vendor_search states) -->
@@ -1971,6 +1994,7 @@ async function checkIgAlerts(){
 function pollIgAlerts(){ checkIgAlerts(); clearInterval(igAlertTimer); igAlertTimer=setInterval(checkIgAlerts,60*1000); }
 
 function startKiosk(){
+  sdInit();
   initRegionUI();
   resetSale();
   renderSidebarShareCard();
@@ -3080,6 +3104,7 @@ function goPaymentMode(){
   const ovErr=overallDiscountError();
   if(ovErr){ toast(ovErr); return; }
   document.getElementById('pay-other-box').classList.remove('open');
+  document.getElementById('pay-request-box').classList.remove('open');
   document.getElementById('upi-qr-area').innerHTML='';
   document.getElementById('rzp-area').innerHTML='';
   renderPayGrid();
@@ -3099,10 +3124,12 @@ function renderPayGrid(){
       <button class="pay-btn" onclick="choosePayMode('cash')">💵 Cash</button>
       <button class="pay-btn" onclick="choosePayMode('upi')">📲 UPI Direct</button>
       <button class="pay-btn" onclick="choosePayMode('razorpay')">💳 Razorpay</button>
-      <button class="pay-btn" onclick="choosePayMode('other')">🔁 Other</button>`;
+      <button class="pay-btn" onclick="choosePayMode('other')">🔁 Other</button>
+      <button class="pay-btn" onclick="choosePayMode('request')">📨 Request payment</button>`;
 }
 async function choosePayMode(mode){
   if(mode==='other'){ document.getElementById('pay-other-box').classList.add('open'); return; }
+  if(mode==='request'){ document.getElementById('pay-request-box').classList.add('open'); return; }
   if(mode==='cash'){ S.pay_mode='Cash'; goAmount(); return; }
   if(mode==='card'){ S.pay_mode='Card'; goAmount(); return; }
   if(mode==='upi'){ S.pay_mode='UPI Direct'; await showUpiQr(); goAmount(); return; }
@@ -3279,8 +3306,14 @@ async function finalizeSaleInner(){
   for(const st of steps) await runSaleStep(st);
   window._saleSteps=steps.filter(st=>st.problem);
 
+  if(REQUEST_MODES.includes(pending.body.pay_mode)){
+    showRequestScreen({...saleRow,...pending.body,id:saleRow.id});
+    return;
+  }
+
   let pdfUrl=null;
-  {
+  // The PDF can't say "Draft" yet, so unpaid sales only get the invoice link.
+  if(total-paid<=0){
     try{
       const pr=await fetch(`${SB}/functions/v1/generate-invoice-pdf`,{method:'POST',headers:FN_HDR(),body:JSON.stringify({sale_id:saleRow.id})});
       const pj=await pr.json();
@@ -3347,6 +3380,511 @@ function afterSuccess(){
 }
 
 // ═══════════════════════════════════════════════
+// REQUEST PAYMENT — the sale is saved unpaid (paid 0, full balance) through
+// the normal finalize path, then the customer gets the invoice link and the
+// exact balance. UPI helpers live in upi.js. Card links are made by hand in
+// the Razorpay dashboard and pasted back: no API call, nothing stored.
+// ═══════════════════════════════════════════════
+const REQUEST_MODES=['UPI requested','Card requested'];
+const RZP_LINKS_URL='https://dashboard.razorpay.com/app/paymentlinks';
+let REQ=null;
+function requestPayment(mode){
+  S.pay_mode=mode;
+  S.amount=0; // 0, not empty: empty would be read as "paid in full"
+  runFinalizeSale();
+}
+const isAuSource=src=>src==='telegram_au'||src==='kiosk_pwa_au';
+const round2=n=>Math.round(n*100)/100;
+function showRequestScreen(sale,fromHistory){
+  const balance=round2(Number(sale.total)-(Number(sale.paid)||0));
+  REQ={sale,balance,method:sale.pay_mode==='Card requested'?'card':'upi',cardLink:'',qrFile:null,qrSrc:'',qrSaved:false,fromHistory};
+  document.getElementById('success-inv').textContent='📨 Payment requested — '+sale.inv;
+  renderRequest();
+  showScreen('scr-success');
+  document.getElementById('scr-success').scrollTop=0;
+}
+function requestMessage(){
+  const {sale,balance,method,cardLink}=REQ;
+  const wa=String(sale.customer?.wa||'').replace(/\D/g,'');
+  const url=`${STOREFRONT_URL}/invoice.html?invoice=${encodeURIComponent(sale.inv)}&wa=${wa}`;
+  return `Hi ${(sale.customer?.name||'there').trim()} 👋\n`
+    +`Your Meensha invoice ${sale.inv}: please pay ₹${fmt(balance)} by ${method==='card'?'credit card':'UPI'}.\n\n`
+    +(method==='card'&&cardLink?`Pay by card: ${cardLink}\n`:'')
+    +`Invoice (draft, payment awaited): ${url}`;
+}
+function renderRequest(){
+  const {sale,balance,method,fromHistory}=REQ;
+  document.getElementById('success-amt').textContent=`Balance ₹${fmt(balance)} · ${method==='card'?'Credit card':'UPI'} · not paid yet`;
+  const card=method==='card'?`
+    <button class="btn btn-outline btn-block" onclick="window.open(RZP_LINKS_URL,'_blank','noopener')">💳 Open Razorpay payment links</button>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost btn-sm btn-flex" onclick="copyText('${balance.toFixed(2)}')">Copy amount</button>
+      <button class="btn btn-ghost btn-sm btn-flex" onclick="copyText(REQ.sale.inv)">Copy invoice no.</button>
+    </div>
+    <div class="field" style="margin:0;text-align:left;"><label>Paste the Razorpay link</label><input type="url" id="req-card-link" value="${esc(REQ.cardLink)}" placeholder="https://rzp.io/…" oninput="setCardLink(this.value)"></div>
+    <div class="hint" id="req-card-err" style="color:#f0a99c;"></div>`:'';
+  document.getElementById('success-actions').innerHTML=
+    (fromHistory?'':'<div id="sale-warnings"></div>')
+    + card
+    + `<div id="req-msg" style="white-space:pre-wrap;word-break:break-word;text-align:left;font-size:13px;border:1px solid var(--gold-dim);border-radius:10px;padding:10px;"></div>`
+    + `<div id="req-wa"></div>`
+    + (method==='upi'?`<button class="btn btn-outline btn-block" id="req-qr-btn" onclick="shareRequestQr()" disabled>🔳 Share QR picture</button><div id="req-qr"></div>`:'')
+    + `<button class="btn btn-ghost btn-sm btn-block" onclick="switchRequestMethod()">Use ${method==='card'?'UPI':'a credit card link'} instead</button>`
+    + (fromHistory?`<button class="btn btn-primary btn-block" onclick="viewSaleSummary('${sale.id}')">◀ Back to the sale</button>`
+      :`<button class="btn btn-primary btn-block" onclick="afterSuccess()">🛍️ Next sale</button>`);
+  if(!fromHistory)renderSaleWarnings();
+  updateRequestMessage();
+  if(method==='upi')prepareRequestQr();
+}
+function updateRequestMessage(){
+  const text=requestMessage(), raw=REQ.sale.customer?.wa||'';
+  document.getElementById('req-msg').textContent=text;
+  document.getElementById('req-wa').innerHTML=String(raw).replace(/\D/g,'')
+    ? `<a class="btn btn-primary btn-block" href="https://wa.me/${waIntlDigits(raw,'india')}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">💬 Send on WhatsApp</a>`
+    : '<p class="hint">No WhatsApp number on this sale.</p>';
+}
+function switchRequestMethod(){
+  REQ.method=REQ.method==='card'?'upi':'card';
+  renderRequest();
+}
+function cardLinkOk(v){
+  try{
+    const u=new URL(v);
+    return u.protocol==='https:' && !u.username && !u.password && /(^|\.)(rzp\.io|razorpay\.com)$/.test(u.hostname);
+  }catch{ return false; }
+}
+function setCardLink(value){
+  const v=value.trim();
+  REQ.cardLink=cardLinkOk(v)?new URL(v).href:'';
+  document.getElementById('req-card-err').textContent=v&&!REQ.cardLink?'Not added: paste an https link from rzp.io or razorpay.com.':'';
+  updateRequestMessage();
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); toast('Copied '+text); }
+  catch{ toast('Could not copy — type it: '+text); }
+}
+// Prepared before the tap, so the share call still counts as a user gesture.
+async function prepareRequestQr(){
+  const req=REQ;
+  const rows=await sbGet('settings','?key=eq.upi_qr_code_url&select=value');
+  const saved=rows?.[0]?.value;
+  req.qrSrc=saved||'';
+  req.qrSaved=true;
+  try{ // any trouble making the exact-amount QR falls back to the saved picture
+    const who=await upiFromQr(saved);
+    const link=who&&upiLink({...who,am:req.balance,tn:req.sale.inv});
+    if(link){ req.qrSrc=upiQrDataUrl(link); req.qrSaved=false; }
+  }catch{}
+  if(req.qrSrc){
+    try{
+      const b=await (await fetch(req.qrSrc)).blob();
+      req.qrFile=new File([b],`Meensha-UPI-${req.sale.inv}.${(b.type.split('/')[1]||'png')}`,{type:b.type});
+    }catch{}
+  }
+  if(REQ!==req||req.method!=='upi')return;
+  const btn=document.getElementById('req-qr-btn');
+  if(!req.qrSrc){ document.getElementById('req-qr').innerHTML='<p class="hint">No UPI QR code set yet (Maintenance → Set UPI QR code).</p>'; return; }
+  btn.disabled=false;
+  if(req.qrSaved)document.getElementById('req-qr').innerHTML=`<p class="hint">The saved QR has no amount in it — ask for exactly ₹${fmt(req.balance)}.</p>`;
+}
+async function shareRequestQr(){
+  const f=REQ.qrFile;
+  try{
+    if(f && navigator.canShare && navigator.canShare({files:[f]})){
+      await navigator.share({files:[f],text:`${REQ.sale.inv}: ₹${fmt(REQ.balance)}`});
+      return;
+    }
+  }catch(e){ if(e&&e.name==='AbortError')return; }
+  document.getElementById('req-qr').innerHTML=`<div class="qr-box"><img src="${esc(REQ.qrSrc)}" alt="UPI QR"><p class="hint" style="margin-top:8px;">${esc(REQ.sale.inv)} — ₹${fmt(REQ.balance)}</p></div>`;
+}
+
+// ── Unpaid sales: list, mark as paid, cancel ──────────
+function toggleUnpaid(){
+  HIST.unpaid=!HIST.unpaid;
+  HIST.offset=0;
+  loadHistoryPage();
+}
+async function loadUnpaid(body){
+  const rows=await sbRows('sales',`?select=id,inv,date,customer,balance,pay_mode,source&balance=gt.0&order=created_at.desc${salesSourceQueryParam()}`);
+  if(!HIST.unpaid)return;
+  if(!rows){ body.innerHTML='<div class="empty-state"><p>Could not load unpaid sales. Check the connection and try again.</p></div>'; return; }
+  body.innerHTML=rows.length?rows.map(s=>`<button class="hist-row" onclick="viewSaleSummary('${s.id}')">
+      <div><div class="cl-name">${esc(s.inv)}</div><div class="cl-sub">${esc(s.customer?.name||'—')} · ${esc(s.date)} · ${esc(s.pay_mode||'—')}</div></div>
+      <div class="cl-amt">${fmtSaleAmount(Number(s.balance),s.source)} due</div>
+    </button>`).join(''):'<div class="empty-state"><p>No unpaid sales.</p></div>';
+}
+function unpaidActionsHtml(s){
+  if(!(Number(s.balance)>0))return '';
+  const au=isAuSource(s.source);
+  const methods=au?['Cash','Card','Bank Transfer']:['UPI Direct','Cash','Card','Razorpay','Bank Transfer'];
+  return (au?'':`<button class="btn btn-outline btn-block" onclick="showRequestScreen(HIST.current,true)">📨 Request payment again</button>`)
+    + `<div class="disc-inline open" style="text-align:left;">
+        <div class="field" style="margin-bottom:10px;"><label>Amount received</label><input type="number" id="mp-amount" min="0" step="0.01" inputmode="decimal" value="${Number(s.balance)}"></div>
+        <div class="field" style="margin-bottom:10px;"><label>How was it paid?</label><select id="mp-method">${methods.map(m=>`<option>${m}</option>`).join('')}</select></div>
+        <p class="hint" style="margin-bottom:10px;">⚠️ Check your bank or UPI app first.</p>
+        <button class="btn btn-primary btn-block btn-sm" id="mp-btn" onclick="markPaid()">✅ Mark as paid</button>
+      </div>`
+    + (!(Number(s.paid)>0)&&REQUEST_MODES.includes(s.pay_mode)?`<button class="btn btn-danger btn-block" id="cancel-req-btn" onclick="cancelRequest()">✕ Cancel request</button>`:'');
+}
+// Writes only if the row still matches `filter`, and reports success only when
+// the database hands back exactly the one changed sale.
+async function patchSaleIf(filter,data){
+  try{
+    const r=await fetch(`${SB}/rest/v1/sales${filter}`,{method:'PATCH',headers:AHDR(),body:JSON.stringify(data)});
+    if(!r.ok)return null;
+    const rows=await r.json();
+    return rows.length===1?rows[0]:null;
+  }catch{ return null; }
+}
+const paidFilter=paid=>paid==null?'paid=is.null':`paid=eq.${paid}`;
+async function markPaid(){
+  const shown=HIST.current;
+  const amt=round2(parseFloat(document.getElementById('mp-amount').value));
+  const method=document.getElementById('mp-method').value;
+  if(!(amt>0)){ toast('Enter the amount received.'); return; }
+  const btn=document.getElementById('mp-btn');
+  btn.disabled=true;
+  const cur=(await sbRows('sales',`?id=eq.${shown.id}&select=total,paid,pay_mode`))?.[0];
+  if(!cur){ btn.disabled=false; toast('Could not read the sale — nothing was recorded.'); return; }
+  const paid=Number(cur.paid)||0, balance=round2(Number(cur.total)-paid);
+  if(paid!==(Number(shown.paid)||0)){ await viewSaleSummary(shown.id); toast('This sale changed meanwhile — check Paid, then try again. Nothing was recorded.'); return; }
+  if(amt>balance){ btn.disabled=false; toast(`Only ${fmtSaleAmount(balance,shown.source)} is due.`); return; }
+  const left=round2(balance-amt);
+  const saved=await patchSaleIf(`?id=eq.${shown.id}&${paidFilter(cur.paid)}`,
+    {paid:round2(paid+amt),balance:left,...(left<=0?{pay_mode:method}:{}),invoice_pdf_path:null});
+  await viewSaleSummary(shown.id);
+  if(!saved){ toast('Payment NOT confirmed as recorded — check Paid below before trying again.'); return; }
+  toast('Payment recorded');
+  if(left<=0){
+    document.getElementById('history-detail-actions').innerHTML=
+      `<p class="hint">✅ Paid in full.</p><button class="btn btn-primary btn-block" onclick="sendHistoryInvoice('${shown.id}')">📎 Send final invoice</button>`;
+  }
+}
+async function cancelRequest(){
+  const s=HIST.current;
+  if(!confirm(`Cancel ${s.inv}? The piece goes back into stock and the invoice number is not used again. A coupon already used on this sale stays used.`))return;
+  const btn=document.getElementById('cancel-req-btn');
+  btn.disabled=true;
+  const cur=(await sbRows('sales',`?id=eq.${s.id}&select=total,paid,pay_mode,notes`))?.[0];
+  if(!cur){ btn.disabled=false; toast('Could not read the sale — nothing was changed.'); return; }
+  if(Number(cur.paid)>0 || !REQUEST_MODES.includes(cur.pay_mode)){ await viewSaleSummary(s.id); toast('This sale changed meanwhile — not cancelled.'); return; }
+  const note=`Cancelled ${todayStr()}: was ${fmtSaleAmount(Number(cur.total),s.source)}`;
+  const saved=await patchSaleIf(`?id=eq.${s.id}&${paidFilter(cur.paid)}&pay_mode=eq.${encodeURIComponent(cur.pay_mode)}`,
+    {total:0,balance:0,pay_mode:'Cancelled',notes:cur.notes?cur.notes+' · '+note:note,invoice_pdf_path:null});
+  if(!saved){ await viewSaleSummary(s.id); toast('Not cancelled — the database did not confirm it. Stock is unchanged.'); return; }
+  const left=await releaseSaleUnits(s.id);
+  await viewSaleSummary(s.id);
+  if(left===0)toast('Cancelled — back in stock. Any coupon used stays used.');
+}
+// Same write Admin uses for a unit's status, limited to pieces still tied to
+// this sale. Returns how many are still tied (null = couldn't check).
+async function releaseSaleUnits(saleId){
+  await sbPatch('inventory_units',`?sold_in_sale_id=eq.${saleId}&status=eq.sold`,
+    {status:'available',sold_in_sale_id:null,reserved_until:null,updated_at:new Date().toISOString()});
+  const rows=await sbRows('inventory_units',`?sold_in_sale_id=eq.${saleId}&status=eq.sold&select=unit_code`);
+  return rows?rows.length:null;
+}
+async function showUnreleased(saleId){
+  const rows=await sbRows('inventory_units',`?sold_in_sale_id=eq.${saleId}&status=eq.sold&select=unit_code`);
+  if(HIST.current?.id!==saleId || (rows&&!rows.length))return;
+  const msg=rows?`Sale cancelled, but NOT back in stock: ${rows.map(r=>r.unit_code).join(', ')}.`:'Sale cancelled, but stock could not be checked.';
+  document.getElementById('history-detail-actions').insertAdjacentHTML('afterbegin',
+    `<div id="release-warn" style="border:1px solid #e74c3c;border-radius:8px;padding:10px;text-align:left;"><p>⚠️ ${esc(msg)}</p><button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="retryRelease('${saleId}')">↻ Put back in stock</button></div>`);
+}
+async function retryRelease(saleId){
+  await releaseSaleUnits(saleId);
+  await viewSaleSummary(saleId);
+}
+
+// ═══════════════════════════════════════════════
+// STOCK: DELETE COMPLETELY / TAKEN FOR SELF (begin)
+// Self-contained: its own screen (#scr-stockdel) and sd* functions. Uses only
+// SB, AHDR, CU, fmt, showScreen and loadItemPicker from the rest of the page.
+// Delete completely needs only today's tables. Taken for self and Put back
+// appear only once unit rows carry taken_by (new columns and RPCs).
+// ═══════════════════════════════════════════════
+const SD_OWNERS=['Shalini','Meenakshi'];
+const sdCanEdit=()=>CU?.role==='owner'||CU?.role==='super_admin';
+const SD_ERRORS={owner_only:'only an owner login can do this.',owner_required:'choose who is taking it.',cost_required:'enter the cost.',
+  piece_not_available:'that piece is not available any more.',piece_not_taken:'that piece is not marked as taken.'};
+async function sdInit(){
+  const b=document.getElementById('sb-stockdel');
+  b.style.display=sdCanEdit()?'':'none';
+  b.textContent='🗑️ Delete an item';
+  if(!sdCanEdit())return;
+  const u=(await sdRead('inventory_units?select=*&limit=1').catch(()=>[]))[0];
+  if(u&&'taken_by' in u)b.textContent='🗑️ Delete or take for self';
+}
+function sdEl(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
+function sdBtn(text,fn,cls){
+  const b=sdEl('button',text,'btn btn-block '+(cls||'btn-outline'));
+  b.style.marginTop='10px';
+  b.onclick=async()=>{b.disabled=true;try{await fn();}finally{b.disabled=false;}};
+  return b;
+}
+function sdShow(title,...nodes){
+  document.getElementById('sd-title').textContent=title;
+  document.getElementById('sd-body').replaceChildren(...nodes);
+  document.querySelector('#scr-stockdel .scr-body').scrollTop=0;
+}
+async function sdRead(path){
+  const r=await fetch(`${SB}/rest/v1/${path}`,{headers:AHDR()});
+  if(!r.ok)throw new Error('could not read '+path.split('?')[0]);
+  return r.json();
+}
+async function sdReadAll(path){
+  const out=[];
+  for(let off=0;;off+=1000){
+    const rows=await sdRead(`${path}&order=id&limit=1000&offset=${off}`);
+    out.push(...rows);
+    if(rows.length<1000)return out;
+  }
+}
+// Rows actually removed. A delete blocked by row rules says OK with none.
+async function sdDelete(path){
+  try{
+    const r=await fetch(`${SB}/rest/v1/${path}`,{method:'DELETE',headers:{...AHDR(),'Prefer':'return=representation'}});
+    return r.ok?(await r.json()).length:0;
+  }catch{return 0;}
+}
+async function sdRpc(name,body){
+  try{
+    const r=await fetch(`${SB}/rest/v1/rpc/${name}`,{method:'POST',headers:AHDR(),body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>null);
+    return r.ok?{data:j}:{error:SD_ERRORS[j?.message]||j?.message||'error '+r.status};
+  }catch{return {error:'no reply — check the item before trying again'};}
+}
+
+// ── Every item, whether or not it has a price or photo ──
+async function sdOpen(){
+  if(!sdCanEdit())return;
+  showScreen('scr-stockdel');
+  sdShow('Items and pieces',sdEl('p','Loading…'));
+  let skus,units;
+  try{
+    skus=await sdReadAll('inventory_skus?select=id,name,sku_code');
+    units=await sdReadAll('inventory_units?select=id,sku_id,status');
+  }catch{ sdShow('Items and pieces',sdEl('p','Could not load stock. Check the connection and try again.')); return; }
+  skus.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  const row=sdEl('div',null,'search-row'), q=sdEl('input'), list=sdEl('div');
+  q.type='text';q.id='sd-search';q.placeholder='Search name or code…';
+  row.appendChild(q);
+  const draw=()=>{
+    const t=q.value.trim().toLowerCase();
+    list.replaceChildren(...skus.filter(s=>!t||`${s.name} ${s.sku_code}`.toLowerCase().includes(t)).map(s=>{
+      const left=units.filter(u=>u.sku_id===s.id&&u.status==='available').length;
+      const b=sdEl('button',null,'disc-opt');
+      b.append(sdEl('span',`${s.name} (${s.sku_code})`),sdEl('span',left+' in stock','dtag'));
+      b.onclick=()=>sdItem(s.id);
+      return b;
+    }));
+  };
+  q.oninput=draw; draw();
+  sdShow('Items and pieces',row,list);
+}
+
+// ── One item and its pieces ──
+async function sdItem(skuId){
+  sdShow('Loading…');
+  let sku,units;
+  try{
+    sku=(await sdRead(`inventory_skus?id=eq.${skuId}&select=*`))[0];
+    units=await sdRead(`inventory_units?sku_id=eq.${skuId}&select=*&order=unit_code`);
+  }catch{ sdShow('Could not load this item',sdBtn('◀ All items',sdOpen)); return; }
+  if(!sku){ sdShow('This item is no longer there',sdBtn('◀ All items',sdOpen)); return; }
+  const rows=units.map(u=>{
+    const line=sdEl('div',null,'cart-line');
+    line.append(sdEl('div',u.unit_code,'cl-name'),
+      sdEl('div',u.status==='taken'?'taken by '+(u.taken_by==='shalini'?'Shalini':'Meenakshi'):u.status,'cl-sub'));
+    if(sdCanEdit()&&u.status==='available')line.appendChild(sdBtn('🗑️ Delete',()=>sdChoose(sku,units,u),'btn-danger btn-sm'));
+    if(sdCanEdit()&&u.status==='taken'&&'taken_by' in u)line.appendChild(sdBtn('↩ Put back in stock',()=>sdPutBack(sku,u),'btn-outline btn-sm'));
+    return line;
+  });
+  sdShow(`${sku.name} (${sku.sku_code})`,
+    ...(rows.length?rows:[sdEl('p','No pieces.')]),
+    ...(sdCanEdit()?[sdBtn('🗑️ Delete whole item',()=>sdChoose(sku,units,null),'btn-danger')]:[]),
+    sdBtn('◀ All items',sdOpen,'btn-ghost'));
+}
+
+// Step 1: what kind of delete. u is null for the whole item.
+function sdChoose(sku,units,u){
+  const nodes=[sdBtn('Delete completely',()=>sdConfirmDelete(sku.id,u?[u.id]:null),'btn-danger')];
+  if(units.length&&'taken_by' in units[0]){
+    const free=units.filter(x=>x.status==='available');
+    if(u||free.length)nodes.push(sdBtn('Taken for self',()=>{
+      if(u||free.length===1)sdConfirmTake(sku,units,u||free[0]);
+      else sdShow('Which piece?',...free.map(x=>sdBtn(x.unit_code,()=>sdConfirmTake(sku,units,x))),sdBtn('◀ Back',()=>sdChoose(sku,units,u),'btn-ghost'));
+    }));
+  }
+  sdShow('Delete '+(u?u.unit_code:sku.name)+'?',...nodes,sdBtn('◀ Back',()=>sdItem(sku.id),'btn-ghost'));
+}
+
+// Step 2 for "Taken for self": who, then yes. The login's owner is picked already.
+function sdConfirmTake(sku,units,u){
+  const login=((CU?.username||'')+' '+(CU?.display_name||'')).toLowerCase();
+  let who=SD_OWNERS.find(n=>login.includes(n.toLowerCase()))||null;
+  const known=sku.cost!=null;
+  const cost=sdEl('input');cost.type='number';cost.min='0';cost.id='sd-cost';
+  const costBox=sdEl('div',null,'field');costBox.append(sdEl('label','No cost is recorded for this item. Enter it (₹)'),cost);
+  const text=sdEl('p'), err=sdEl('p');
+  text.id='sd-sentence';err.id='sd-err';err.style.color='#f0a99c';
+  const yes=sdBtn('Yes, mark it',async()=>{
+    const c=known?Number(sku.cost):parseFloat(cost.value);
+    if(!(c>=0)){ err.textContent='Enter the cost.'; return; }
+    const res=await sdRpc('take_out_unit',{p_unit_id:u.id,p_owner:who.toLowerCase(),p_cost:c});
+    if(res.error||res.data?.status!=='taken'){ err.textContent='Not marked: '+(res.error||'the database did not confirm it.'); return; }
+    await loadItemPicker();
+    await sdItem(sku.id);
+  },'btn-primary');
+  const picks=SD_OWNERS.map(n=>sdBtn(n,()=>{who=n;draw();}));
+  const draw=()=>{
+    picks.forEach((b,i)=>{const on=SD_OWNERS[i]===who;b.className='btn btn-block '+(on?'btn-primary':'btn-outline');b.textContent=(on?'✓ ':'')+SD_OWNERS[i];});
+    const c=known?Number(sku.cost):parseFloat(cost.value);
+    text.textContent=`${sku.name}, piece ${u.unit_code}${c>=0?', cost ₹'+fmt(c):''}. `
+      +(who?`This will be marked as taken by ${who} and charged to her account at cost. It is not a sale or a business loss.`:'Choose who is taking it.');
+    yes.style.display=who?'':'none';
+  };
+  cost.oninput=draw; draw();
+  sdShow('Taken for self',sdEl('p','By whom?'),...picks,text,...(known?[]:[costBox]),err,yes,sdBtn('◀ Back',()=>sdChoose(sku,units,u),'btn-ghost'));
+}
+async function sdPutBack(sku,u){
+  if(!confirm(`Put ${u.unit_code} back in stock?`))return;
+  const res=await sdRpc('put_back_unit',{p_unit_id:u.id});
+  if(res.error||res.data?.status!=='available'){ sdShow('Not put back',sdEl('p',res.error||'The database did not confirm it.'),sdBtn('◀ Back',()=>sdItem(sku.id),'btn-ghost')); return; }
+  await loadItemPicker();
+  await sdItem(sku.id);
+}
+
+// ── Delete completely ──
+// Everything is read fresh from the server. Any failed read throws, so nothing
+// is deleted unless every check could be made. unitIds null = the whole item.
+async function sdCheck(skuId,unitIds){
+  const sku=(await sdRead(`inventory_skus?id=eq.${skuId}&select=*`))[0];
+  if(!sku)throw new Error('this item is no longer there');
+  const all=await sdReadAll(`inventory_units?sku_id=eq.${skuId}&select=*`);
+  const units=unitIds?all.filter(u=>unitIds.includes(u.id)):all;
+  const whole=!unitIds;
+  const blocks=[];
+  if(unitIds&&units.length!==unitIds.length)blocks.push('That piece is no longer there.');
+  units.forEach(u=>{
+    if(u.status==='sold'||u.sold_in_sale_id)blocks.push(`${u.unit_code} is sold.`);
+    else if(u.status==='reserved')blocks.push(`${u.unit_code} is reserved (in a cart) right now.`);
+    else if(u.status==='taken')blocks.push(`${u.unit_code} was taken for self. Put it back in stock first.`);
+    else if(u.status!=='available')blocks.push(`${u.unit_code} is marked "${u.status}".`);
+  });
+  const sales=await sdReadAll('sales?select=id,inv,items');
+  const codes=new Set(units.map(u=>u.unit_code));
+  if(whole)codes.add(sku.sku_code);
+  sales.forEach(s=>{
+    const hit=(s.items||[]).find(i=>codes.has(i.sku_code)||(whole&&(i.itId===sku.id||i.cat===sku.sku_code)));
+    if(hit)blocks.push(`${hit.sku_code||sku.sku_code} is on invoice ${s.inv}.`);
+  });
+  const returns=await sdReadAll('inventory_returns_pending?select=*');
+  const issues=await sdReadAll('vendor_issues?select=*');
+  const drafts=[];
+  for(const st of ['pending','approved','rejected']){
+    const res=await sdRpc('admin_list_stock_intake_drafts',{p_status:st});
+    if(!Array.isArray(res.data))throw new Error('could not read the stock intake records');
+    drafts.push(...res.data);
+  }
+  const ids=new Set(units.map(u=>u.id));
+  const holds=rows=>rows.some(r=>(r.unit_ids||[]).some(id=>ids.has(id)));
+  if(holds(returns))blocks.push('A piece is listed in a return to the seller.');
+  if(holds(issues))blocks.push('A piece is listed in a seller issue.');
+  // These point at the item itself, so its entry has to stay.
+  const itemHeld=[];
+  if(returns.some(r=>r.sku_id===sku.id))itemHeld.push('a return to the seller');
+  if(issues.some(r=>r.sku_id===sku.id))itemHeld.push('a seller issue');
+  if(drafts.some(r=>r.sku_id===sku.id))itemHeld.push('a stock intake record');
+  if(whole&&itemHeld.length)blocks.push(`The item entry is used by ${itemHeld.join(' and ')}, so it has to stay. Delete single pieces instead.`);
+  // A purchase entry may go only if nothing else uses it.
+  const purchases=[];
+  for(const pid of [...new Set(units.map(u=>u.purchase_id).filter(Boolean))]){
+    const p=(await sdRead(`purchases?id=eq.${pid}&select=*`))[0];
+    if(!p)continue;
+    const linked=await sdRead(`inventory_units?purchase_id=eq.${pid}&select=id`);
+    const mine=units.filter(u=>u.purchase_id===pid).length;
+    const items=p.items||[];
+    const onlyThis=linked.every(u=>ids.has(u.id)) && items.length>0
+      && items.every(i=>i.code===sku.sku_code||i.name===sku.name)
+      && items.reduce((a,i)=>a+(Number(i.qty)||1),0)<=mine
+      && !returns.some(r=>r.purchase_id===pid) && !drafts.some(r=>r.purchase_id===pid);
+    let vendor=p.seller;
+    if(!vendor&&p.vendor_uuid)vendor=(await sdRead(`vendors?id=eq.${p.vendor_uuid}&select=name`))[0]?.name;
+    purchases.push({id:pid,onlyThis,label:`₹${fmt(p.total)}, ${vendor||'unknown seller'}, ${p.date||'no date'}`});
+  }
+  return {sku,all,units,whole,blocks,itemHeld,purchases};
+}
+function sdTick(text,id,on){
+  const l=sdEl('label');l.style.cssText='display:flex;gap:10px;align-items:flex-start;margin-top:12px;';
+  const c=sdEl('input');c.type='checkbox';c.id=id;c.checked=!!on;c.style.marginTop='4px';
+  l.append(c,sdEl('span',text));
+  return {label:l,box:c};
+}
+async function sdConfirmDelete(skuId,unitIds){
+  sdShow('Checking…');
+  const back=sdBtn('◀ Back',()=>sdItem(skuId),'btn-ghost');
+  let k;
+  try{ k=await sdCheck(skuId,unitIds); }
+  catch(e){ sdShow('Not deleted',sdEl('p',`Could not check: ${e.message}. Nothing was removed.`),back); return; }
+  if(k.blocks.length){ sdShow('Cannot delete',...k.blocks.map(b=>sdEl('p','• '+b)),back); return; }
+  const n=k.units.length;
+  const nodes=[sdEl('p',`${k.sku.name} (${k.sku.sku_code}): ${n} piece${n===1?'':'s'}${k.whole?' and the item itself':''} will be removed.`)];
+  if(n)nodes.push(sdEl('p',k.units.map(u=>u.unit_code).join(', ')));
+  const last=!k.whole&&n===k.all.length&&!k.itemHeld.length;
+  const also=last?sdTick('Also remove the item itself (this is its last piece)','sd-also-item',true):null;
+  if(also)nodes.push(also.label);
+  const ticks=[];
+  k.purchases.forEach(p=>{
+    if(!p.onlyThis){ nodes.push(sdEl('p',`The purchase entry (${p.label}) covers more than this, so it stays and its cost stays on the profit page.`)); return; }
+    const t=sdTick(`Also remove the purchase entry (${p.label})`,'sd-purchase');
+    nodes.push(t.label,sdEl('p','If you leave it, the cost stays on the profit page.'));
+    ticks.push({id:p.id,box:t.box});
+  });
+  const warn=sdEl('p','This cannot be undone.');warn.style.cssText='color:#f0a99c;font-weight:700;margin-top:12px;';
+  nodes.push(warn,sdBtn('Yes, delete completely',()=>sdDoDelete(skuId,unitIds,!!also?.box.checked,ticks.filter(t=>t.box.checked).map(t=>t.id)),'btn-danger'),back);
+  sdShow('Delete completely?',...nodes);
+}
+// Order: pieces, then (with the item) batch counters and the item, then purchase.
+async function sdDoDelete(skuId,unitIds,alsoItem,purchaseIds){
+  sdShow('Deleting…');
+  const back=sdBtn('◀ All items',sdOpen,'btn-ghost');
+  let k;
+  try{ k=await sdCheck(skuId,unitIds); }
+  catch(e){ sdShow('Not deleted',sdEl('p',`Could not check: ${e.message}. Nothing was removed.`),back); return; }
+  if(k.blocks.length){ sdShow('Cannot delete',...k.blocks.map(b=>sdEl('p','• '+b)),back); return; }
+  const fail=async(...msg)=>{ await loadItemPicker(); sdShow('Not fully deleted',...msg.map(m=>sdEl('p',m)),back); };
+  const n=k.units.length;
+  const dropItem=k.whole||(alsoItem&&n===k.all.length&&!k.itemHeld.length);
+  if(n){
+    const list=k.units.map(u=>u.id).join(',');
+    const gone=await sdDelete(`inventory_units?id=in.(${list})&status=eq.available`);
+    if(gone!==n){
+      let left='';
+      try{ left=(await sdRead(`inventory_units?id=in.(${list})&select=unit_code`)).map(u=>u.unit_code).join(', '); }catch{}
+      return fail(`Only ${gone} of ${n} piece(s) were removed.`,`Still there: ${left||'could not check'}.`,'The item and the purchase entry were not touched.');
+    }
+  }
+  const done=[`${n} piece(s) removed`];
+  if(dropItem){
+    let batches;
+    try{ batches=await sdRead(`sku_vendor_batches?sku_id=eq.${skuId}&select=sku_id`); }
+    catch{ return fail(done[0]+'.',`The item ${k.sku.sku_code} is still there (its batch records could not be read).`); }
+    if(batches.length&&await sdDelete(`sku_vendor_batches?sku_id=eq.${skuId}`)!==batches.length)return fail(done[0]+'.',`The item ${k.sku.sku_code} and its batch records are still there.`);
+    if(await sdDelete(`inventory_skus?id=eq.${skuId}`)!==1)return fail(done[0]+'.',`The item ${k.sku.sku_code} is still there.`);
+    done.push(`item ${k.sku.sku_code} removed`);
+  }
+  for(const p of k.purchases.filter(p=>p.onlyThis&&purchaseIds.includes(p.id))){
+    if(await sdDelete(`purchases?id=eq.${p.id}`)!==1)return fail(done.join(', ')+'.',`The purchase entry (${p.label}) is still there.`);
+    done.push('purchase entry removed');
+  }
+  await loadItemPicker();
+  sdShow('Deleted',sdEl('p',done.join(', ')+'.'),...(dropItem?[]:[sdBtn('Back to the item',()=>sdItem(skuId))]),back);
+}
+// STOCK: DELETE COMPLETELY / TAKEN FOR SELF (end)
+// ═══════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════
 // SALES HISTORY (read-only) — direct port of the bot's handleSalesHistory /
 // showSalesHistoryPage / showSaleSummary (supabase/functions/telegram-bot/
 // index.ts: same "sales" table, same source!=telegram_au filter, same
@@ -3369,6 +3907,7 @@ async function sbGetCount(table,q=''){
 
 function openSalesHistory(){
   HIST.offset=0;
+  HIST.unpaid=false;
   showScreen('scr-history-list');
   loadHistoryPage();
 }
@@ -3385,8 +3924,10 @@ async function loadHistoryPage(){
   const offset=HIST.offset;
   const body=document.getElementById('history-list-body');
   body.innerHTML='<div class="center-wait" style="padding:30px 0;"><span class="spin"></span> Loading…</div>';
+  document.getElementById('history-unpaid-btn').textContent=HIST.unpaid?'◀ All sales':'💰 Unpaid';
+  if(HIST.unpaid)return loadUnpaid(body);
   const {rows,total}=await sbGetCount('sales',
-    `?select=id,inv,date,customer,total,source,delivery_mode,shipping_status&order=created_at.desc&limit=${HIST_PAGE_SIZE}&offset=${offset}${salesSourceQueryParam()}`);
+    `?select=id,inv,date,customer,total,pay_mode,source,delivery_mode,shipping_status&order=created_at.desc&limit=${HIST_PAGE_SIZE}&offset=${offset}${salesSourceQueryParam()}`);
   if(!rows.length){
     body.innerHTML=`<div class="empty-state">
       <div class="motif-bg" aria-hidden="true"><svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg"><path d="M40 20c0 60 20 70 20 110s-20 50-20 90M100 10c0 70 25 80 25 120s-25 60-25 100M160 20c0 60-20 70-20 110s20 50 20 90" fill="none" stroke="var(--gold-light)" stroke-width="2"/></svg></div>
@@ -3395,7 +3936,7 @@ async function loadHistoryPage(){
     return;
   }
   const rowsHtml=rows.map(s=>`<button class="hist-row" onclick="viewSaleSummary('${s.id}')">
-      <div><div class="cl-name">${esc(s.inv)}</div><div class="cl-sub">${esc(s.customer?.name||'—')} · ${esc(s.date)}${shipBadgeText(s)?' · '+esc(shipBadgeText(s)):''}</div></div>
+      <div><div class="cl-name">${esc(s.inv)}</div><div class="cl-sub">${esc(s.customer?.name||'—')} · ${esc(s.date)}${shipBadgeText(s)?' · '+esc(shipBadgeText(s)):''}${s.pay_mode==='Cancelled'?' · Cancelled':''}</div></div>
       <div class="cl-amt">${fmtSaleAmount(s.total,s.source)}</div>
     </button>`).join('');
   const navBtns=[];
@@ -3487,7 +4028,7 @@ async function viewSaleSummary(saleId){
   document.getElementById('history-detail-totals').innerHTML='';
   document.getElementById('history-detail-actions').innerHTML='';
   document.getElementById('history-detail-ship').innerHTML='';
-  const rows=await sbGet('sales',`?select=inv,date,customer,items,total,paid,balance,pay_mode,source,delivery_mode,shipping_status,courier,tracking,tracking_url,shipped_at&id=eq.${saleId}`);
+  const rows=await sbGet('sales',`?select=inv,date,customer,items,total,paid,balance,notes,pay_mode,source,delivery_mode,shipping_status,courier,tracking,tracking_url,shipped_at&id=eq.${saleId}`);
   const s=rows && rows[0];
   if(!s){
     document.getElementById('history-detail-inv').textContent='Sale not found';
@@ -3509,7 +4050,12 @@ async function viewSaleSummary(saleId){
     ${s.balance?`<div class="ct-row"><span>Balance</span><span>${fmtSaleAmount(s.balance,s.source)}</span></div>`:''}
     <div class="ct-row"><span>Payment</span><span>${esc(s.pay_mode||'—')}</span></div>`;
   document.getElementById('history-detail-actions').innerHTML=
-    `<button class="btn btn-primary btn-block" onclick="sendHistoryInvoice('${saleId}')">🧾 Send Invoice</button>`;
+    `<button class="btn btn-primary btn-block" onclick="sendHistoryInvoice('${saleId}')">🧾 Send Invoice</button>`
+    + unpaidActionsHtml(HIST.current);
+  if(s.pay_mode==='Cancelled'){
+    document.getElementById('history-detail-sub').textContent+=' · '+(s.notes||'Cancelled');
+    showUnreleased(saleId);
+  }
   renderShipBlock();
 }
 
@@ -3519,11 +4065,13 @@ async function sendHistoryInvoice(saleId){
   const actions=document.getElementById('history-detail-actions');
   actions.innerHTML='<div class="center-wait" style="padding:10px 0;"><span class="spin"></span> Preparing invoice…</div>';
   let pdfUrl=null;
-  try{
-    const pr=await fetch(`${SB}/functions/v1/generate-invoice-pdf`,{method:'POST',headers:FN_HDR(),body:JSON.stringify({sale_id:saleId})});
-    const pj=await pr.json();
-    if(pj?.ok) pdfUrl=pj.url||null;
-  }catch{}
+  if(!(Number(s.balance)>0)){
+    try{
+      const pr=await fetch(`${SB}/functions/v1/generate-invoice-pdf`,{method:'POST',headers:FN_HDR(),body:JSON.stringify({sale_id:saleId})});
+      const pj=await pr.json();
+      if(pj?.ok) pdfUrl=pj.url||null;
+    }catch{}
+  }
   const waDigits=String(s.customer?.wa||'').replace(/\D/g,'');
   const invoiceUrl=`${STOREFRONT_URL}/invoice.html?invoice=${encodeURIComponent(s.inv)}&wa=${waDigits}`;
   const waMsg=encodeURIComponent(invoiceShareMessage(s.customer?.name,s.inv,invoiceUrl,pdfUrl,''));

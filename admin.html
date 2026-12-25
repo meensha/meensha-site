@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Meensha · Karigar</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -1139,6 +1140,11 @@ td input,td select{padding:4px 7px;border:1px solid var(--bd);border-radius:4px;
 
 <!-- ═══ MODALS ═══ -->
 <!-- Invoice -->
+<div class="mo hi" id="MO-SD"><div class="md" id="scr-stockdel" style="max-width:480px;">
+  <style>#MO-SD .md{background:#1A1208;color:#F7F3EC;}#MO-SD #sd-title{font-size:17px;margin-bottom:10px;color:#E8D5A3;}#MO-SD p{margin:8px 0;}#MO-SD #sd-body .btn{display:block;width:100%;padding:10px;border:1px solid #C9A84C;border-radius:8px;background:transparent;color:#C9A84C;}#MO-SD #sd-body .btn-primary{background:#C9A84C;color:#1A1208;font-weight:700;}#MO-SD #sd-body .btn-danger{border-color:#e07a6d;color:#e07a6d;}#MO-SD .cart-line{border:1px solid rgba(201,168,76,.3);border-radius:8px;padding:10px;margin-bottom:8px;}#MO-SD .cl-sub{font-size:12px;opacity:.7;}#MO-SD .disc-opt{display:flex;justify-content:space-between;gap:8px;width:100%;padding:10px;margin-bottom:6px;border:1px solid rgba(201,168,76,.3);border-radius:8px;background:transparent;color:#F7F3EC;text-align:left;cursor:pointer;}#MO-SD input[type=text],#MO-SD input[type=number]{width:100%;padding:9px;border-radius:8px;border:1px solid #C9A84C;}</style>
+  <div class="scr-body"><h2 id="sd-title"></h2><div id="sd-body"></div></div>
+  <button class="btn bgy sm" style="margin-top:14px;" onclick="closeMo('MO-SD')">Close</button>
+</div></div>
 <div class="mo hi" id="MO-INV"><div class="md" style="max-width:720px;">
   <div id="INV-CONTENT"></div><div id="INV-STOCK"></div>
   <div class="mf"><button class="btn bwa" onclick="sendInvWA()">💬 WhatsApp</button><button class="btn bb" onclick="viewInvPDF()">🧾 View PDF</button><button class="btn bb" onclick="printInv()">📄 Print/PDF</button><button class="btn bgy" onclick="closeMo('MO-INV')">Close</button></div>
@@ -2521,7 +2527,7 @@ function showVDTab(t,el){
         <td style="font-family:monospace;">${sanitise(p.supplier_inv||'—')}</td>
         <td>${(p.items||[]).length} line${(p.items||[]).length===1?'':'s'}</td>
         <td>₹${fmt(p.total||0)}</td>
-        <td>₹${fmt(payPaid(p))}</td>
+        <td>${payText(p,'₹')}</td>
       </tr>`).join('')}</tbody>
     </table></div>
     <button class="btn bg sm" onclick="exportVendorPurchXL('${v.id}')">📊 Excel</button>
@@ -2539,7 +2545,7 @@ function showVDTab(t,el){
         <div style="margin-top:6px;font-family:monospace;font-size:10px;line-height:1.8;">
           ${arr.map(u=>{
             const col=u.status==='sold'?'#999':u.status==='damaged'||u.status==='pending_return'?'var(--red)':'#2d2d2d';
-            const tag=u.status==='sold'?' ✓':u.status==='pending_return'?' ↩':'';
+            const tag=u.status==='sold'?' ✓':u.status==='pending_return'?' ↩':u.status==='taken'?' (taken)':'';
             return `<span style="display:inline-block;padding:2px 6px;background:#f5f0e8;border-radius:4px;margin:2px;color:${col};">${sanitise(u.unit_code)}${tag}${u.status==='available'?` <a href="javascript:void(0)" onclick="returnUnitToVendor('${u.id}')" style="color:var(--red);text-decoration:none;" title="Return to seller">↩</a>`:''}</span>`;
           }).join('')}
         </div>
@@ -2600,7 +2606,7 @@ async function renderApprovals(){
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
         <div><strong>${sanitise(v?.name||'Unknown vendor')}</strong> <span style="font-size:11px;color:var(--gy);">${sanitise(v?.vendor_id||'')}</span><br>
         <span style="font-size:11px;color:var(--gy);">Submitted by ${sanitise(items[0].submitted_by||'—')} · ${sanitise((items[0].created_at||'').slice(0,16).replace('T',' '))}</span></div>
-        <div style="text-align:right;font-size:12px;">Payment: ${sanitise(pay.mode||'—')} · ₹${fmt(pay.amount_paid||0)}<br>Items total (cost): ₹${fmt(total)}</div>
+        <div style="text-align:right;font-size:12px;">Payment: ${sanitise(pay.mode||'—')} · ${pay.mode==='vendor_invoice'?'Not recorded':'₹'+fmt(pay.amount_paid||0)}<br>Items total (cost): ₹${fmt(total)}</div>
       </div>
       <div class="tw"><table><thead><tr><th>Photos</th><th>Item</th><th>Material</th><th>Variant</th><th>Qty</th><th>Cost</th><th>Sale ₹</th><th></th></tr></thead><tbody>
         ${items.map(d=>`<tr${d.is_defective?' style="background:#fff5f0;"':''}>
@@ -3214,7 +3220,7 @@ function exportVendorPurchXL(vuuid){
     'Subtotal ₹':p.sub||0,
     'GST ₹':p.gst_amt||0,
     'Total ₹':p.total||0,
-    'Paid ₹':payPaid(p),
+    'Paid ₹':p.payment?.mode==='vendor_invoice'?'Not recorded':payPaid(p),
     'Mode':p.payment?.mode||''
   }));
   saveXL(rows,'Purchases','Meensha_Vendor_'+(v?.vendor_id||'?')+'_Purchases');
@@ -3223,7 +3229,7 @@ function exportVendorPurchXL(vuuid){
 function exportVendorPurchPDF(vuuid){
   const v=vendorByUuid(vuuid);const ps=vendorPurchases(vuuid);
   const head=['Date','Invoice#','Items','Subtotal','GST','Total','Paid'];
-  const body=ps.map(p=>[p.date||'',p.supplier_inv||'—',(p.items||[]).length,fmt(p.sub||0),fmt(p.gst_amt||0),fmt(p.total||0),fmt(payPaid(p))]);
+  const body=ps.map(p=>[p.date||'',p.supplier_inv||'—',(p.items||[]).length,fmt(p.sub||0),fmt(p.gst_amt||0),fmt(p.total||0),payText(p)]);
   savePDFTable('Purchases · '+(v?.name||'')+' ('+(v?.vendor_id||'')+')',head,body,'Meensha_Vendor_'+(v?.vendor_id||'?')+'_Purchases');
 }
 
@@ -3265,7 +3271,7 @@ async function exportVendorReportPDF(){
     // Purchases
     const ps=vendorPurchases(v.id);
     doc.setFontSize(12);doc.text('Purchases ('+ps.length+')',14,35);
-    doc.autoTable({startY:38,head:[['Date','Invoice#','Items','Total ₹','Paid ₹']],body:ps.map(p=>[p.date||'',p.supplier_inv||'—',(p.items||[]).length,fmt(p.total||0),fmt(payPaid(p))]),styles:{fontSize:8}});
+    doc.autoTable({startY:38,head:[['Date','Invoice#','Items','Total ₹','Paid ₹']],body:ps.map(p=>[p.date||'',p.supplier_inv||'—',(p.items||[]).length,fmt(p.total||0),payText(p)]),styles:{fontSize:8}});
     // Issues
     let y=doc.lastAutoTable.finalY+6;
     const vi=vendorIssues(v.id);
@@ -3736,6 +3742,304 @@ async function saveTicker(){
 // ═══════════════════════════════════════════════
 // INVENTORY
 // ═══════════════════════════════════════════════
+// ═══════════════════════════════════════════════
+// Admin side of the stock block below, which is kiosk.html's copied unchanged
+// (change both together): its "screen" is the MO-SD modal.
+// ═══════════════════════════════════════════════
+function showScreen(){document.getElementById('MO-SD').classList.remove('hi');}
+// The block calls this after every change.
+async function loadItemPicker(){
+  units=await sbQ('inventory_units','?order=unit_code');skus=await sbQ('inventory_skus','?order=sku_code');purch=await sbQ('purchases','?order=created_at.desc');
+  renderInvStats();renderInv();renderPurch();renderPnL();
+}
+function openPieces(skuId){showScreen();sdItem(skuId);}
+// ═══════════════════════════════════════════════
+// STOCK: DELETE COMPLETELY / TAKEN FOR SELF (begin)
+// Self-contained: its own screen (#scr-stockdel) and sd* functions. Uses only
+// SB, AHDR, CU, fmt, showScreen and loadItemPicker from the rest of the page.
+// Delete completely needs only today's tables. Taken for self and Put back
+// appear only once unit rows carry taken_by (new columns and RPCs).
+// ═══════════════════════════════════════════════
+const SD_OWNERS=['Shalini','Meenakshi'];
+const sdCanEdit=()=>CU?.role==='owner'||CU?.role==='super_admin';
+const SD_ERRORS={owner_only:'only an owner login can do this.',owner_required:'choose who is taking it.',cost_required:'enter the cost.',
+  piece_not_available:'that piece is not available any more.',piece_not_taken:'that piece is not marked as taken.'};
+async function sdInit(){
+  const b=document.getElementById('sb-stockdel');
+  b.style.display=sdCanEdit()?'':'none';
+  b.textContent='🗑️ Delete an item';
+  if(!sdCanEdit())return;
+  const u=(await sdRead('inventory_units?select=*&limit=1').catch(()=>[]))[0];
+  if(u&&'taken_by' in u)b.textContent='🗑️ Delete or take for self';
+}
+function sdEl(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
+function sdBtn(text,fn,cls){
+  const b=sdEl('button',text,'btn btn-block '+(cls||'btn-outline'));
+  b.style.marginTop='10px';
+  b.onclick=async()=>{b.disabled=true;try{await fn();}finally{b.disabled=false;}};
+  return b;
+}
+function sdShow(title,...nodes){
+  document.getElementById('sd-title').textContent=title;
+  document.getElementById('sd-body').replaceChildren(...nodes);
+  document.querySelector('#scr-stockdel .scr-body').scrollTop=0;
+}
+async function sdRead(path){
+  const r=await fetch(`${SB}/rest/v1/${path}`,{headers:AHDR()});
+  if(!r.ok)throw new Error('could not read '+path.split('?')[0]);
+  return r.json();
+}
+async function sdReadAll(path){
+  const out=[];
+  for(let off=0;;off+=1000){
+    const rows=await sdRead(`${path}&order=id&limit=1000&offset=${off}`);
+    out.push(...rows);
+    if(rows.length<1000)return out;
+  }
+}
+// Rows actually removed. A delete blocked by row rules says OK with none.
+async function sdDelete(path){
+  try{
+    const r=await fetch(`${SB}/rest/v1/${path}`,{method:'DELETE',headers:{...AHDR(),'Prefer':'return=representation'}});
+    return r.ok?(await r.json()).length:0;
+  }catch{return 0;}
+}
+async function sdRpc(name,body){
+  try{
+    const r=await fetch(`${SB}/rest/v1/rpc/${name}`,{method:'POST',headers:AHDR(),body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>null);
+    return r.ok?{data:j}:{error:SD_ERRORS[j?.message]||j?.message||'error '+r.status};
+  }catch{return {error:'no reply — check the item before trying again'};}
+}
+
+// ── Every item, whether or not it has a price or photo ──
+async function sdOpen(){
+  if(!sdCanEdit())return;
+  showScreen('scr-stockdel');
+  sdShow('Items and pieces',sdEl('p','Loading…'));
+  let skus,units;
+  try{
+    skus=await sdReadAll('inventory_skus?select=id,name,sku_code');
+    units=await sdReadAll('inventory_units?select=id,sku_id,status');
+  }catch{ sdShow('Items and pieces',sdEl('p','Could not load stock. Check the connection and try again.')); return; }
+  skus.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  const row=sdEl('div',null,'search-row'), q=sdEl('input'), list=sdEl('div');
+  q.type='text';q.id='sd-search';q.placeholder='Search name or code…';
+  row.appendChild(q);
+  const draw=()=>{
+    const t=q.value.trim().toLowerCase();
+    list.replaceChildren(...skus.filter(s=>!t||`${s.name} ${s.sku_code}`.toLowerCase().includes(t)).map(s=>{
+      const left=units.filter(u=>u.sku_id===s.id&&u.status==='available').length;
+      const b=sdEl('button',null,'disc-opt');
+      b.append(sdEl('span',`${s.name} (${s.sku_code})`),sdEl('span',left+' in stock','dtag'));
+      b.onclick=()=>sdItem(s.id);
+      return b;
+    }));
+  };
+  q.oninput=draw; draw();
+  sdShow('Items and pieces',row,list);
+}
+
+// ── One item and its pieces ──
+async function sdItem(skuId){
+  sdShow('Loading…');
+  let sku,units;
+  try{
+    sku=(await sdRead(`inventory_skus?id=eq.${skuId}&select=*`))[0];
+    units=await sdRead(`inventory_units?sku_id=eq.${skuId}&select=*&order=unit_code`);
+  }catch{ sdShow('Could not load this item',sdBtn('◀ All items',sdOpen)); return; }
+  if(!sku){ sdShow('This item is no longer there',sdBtn('◀ All items',sdOpen)); return; }
+  const rows=units.map(u=>{
+    const line=sdEl('div',null,'cart-line');
+    line.append(sdEl('div',u.unit_code,'cl-name'),
+      sdEl('div',u.status==='taken'?'taken by '+(u.taken_by==='shalini'?'Shalini':'Meenakshi'):u.status,'cl-sub'));
+    if(sdCanEdit()&&u.status==='available')line.appendChild(sdBtn('🗑️ Delete',()=>sdChoose(sku,units,u),'btn-danger btn-sm'));
+    if(sdCanEdit()&&u.status==='taken'&&'taken_by' in u)line.appendChild(sdBtn('↩ Put back in stock',()=>sdPutBack(sku,u),'btn-outline btn-sm'));
+    return line;
+  });
+  sdShow(`${sku.name} (${sku.sku_code})`,
+    ...(rows.length?rows:[sdEl('p','No pieces.')]),
+    ...(sdCanEdit()?[sdBtn('🗑️ Delete whole item',()=>sdChoose(sku,units,null),'btn-danger')]:[]),
+    sdBtn('◀ All items',sdOpen,'btn-ghost'));
+}
+
+// Step 1: what kind of delete. u is null for the whole item.
+function sdChoose(sku,units,u){
+  const nodes=[sdBtn('Delete completely',()=>sdConfirmDelete(sku.id,u?[u.id]:null),'btn-danger')];
+  if(units.length&&'taken_by' in units[0]){
+    const free=units.filter(x=>x.status==='available');
+    if(u||free.length)nodes.push(sdBtn('Taken for self',()=>{
+      if(u||free.length===1)sdConfirmTake(sku,units,u||free[0]);
+      else sdShow('Which piece?',...free.map(x=>sdBtn(x.unit_code,()=>sdConfirmTake(sku,units,x))),sdBtn('◀ Back',()=>sdChoose(sku,units,u),'btn-ghost'));
+    }));
+  }
+  sdShow('Delete '+(u?u.unit_code:sku.name)+'?',...nodes,sdBtn('◀ Back',()=>sdItem(sku.id),'btn-ghost'));
+}
+
+// Step 2 for "Taken for self": who, then yes. The login's owner is picked already.
+function sdConfirmTake(sku,units,u){
+  const login=((CU?.username||'')+' '+(CU?.display_name||'')).toLowerCase();
+  let who=SD_OWNERS.find(n=>login.includes(n.toLowerCase()))||null;
+  const known=sku.cost!=null;
+  const cost=sdEl('input');cost.type='number';cost.min='0';cost.id='sd-cost';
+  const costBox=sdEl('div',null,'field');costBox.append(sdEl('label','No cost is recorded for this item. Enter it (₹)'),cost);
+  const text=sdEl('p'), err=sdEl('p');
+  text.id='sd-sentence';err.id='sd-err';err.style.color='#f0a99c';
+  const yes=sdBtn('Yes, mark it',async()=>{
+    const c=known?Number(sku.cost):parseFloat(cost.value);
+    if(!(c>=0)){ err.textContent='Enter the cost.'; return; }
+    const res=await sdRpc('take_out_unit',{p_unit_id:u.id,p_owner:who.toLowerCase(),p_cost:c});
+    if(res.error||res.data?.status!=='taken'){ err.textContent='Not marked: '+(res.error||'the database did not confirm it.'); return; }
+    await loadItemPicker();
+    await sdItem(sku.id);
+  },'btn-primary');
+  const picks=SD_OWNERS.map(n=>sdBtn(n,()=>{who=n;draw();}));
+  const draw=()=>{
+    picks.forEach((b,i)=>{const on=SD_OWNERS[i]===who;b.className='btn btn-block '+(on?'btn-primary':'btn-outline');b.textContent=(on?'✓ ':'')+SD_OWNERS[i];});
+    const c=known?Number(sku.cost):parseFloat(cost.value);
+    text.textContent=`${sku.name}, piece ${u.unit_code}${c>=0?', cost ₹'+fmt(c):''}. `
+      +(who?`This will be marked as taken by ${who} and charged to her account at cost. It is not a sale or a business loss.`:'Choose who is taking it.');
+    yes.style.display=who?'':'none';
+  };
+  cost.oninput=draw; draw();
+  sdShow('Taken for self',sdEl('p','By whom?'),...picks,text,...(known?[]:[costBox]),err,yes,sdBtn('◀ Back',()=>sdChoose(sku,units,u),'btn-ghost'));
+}
+async function sdPutBack(sku,u){
+  if(!confirm(`Put ${u.unit_code} back in stock?`))return;
+  const res=await sdRpc('put_back_unit',{p_unit_id:u.id});
+  if(res.error||res.data?.status!=='available'){ sdShow('Not put back',sdEl('p',res.error||'The database did not confirm it.'),sdBtn('◀ Back',()=>sdItem(sku.id),'btn-ghost')); return; }
+  await loadItemPicker();
+  await sdItem(sku.id);
+}
+
+// ── Delete completely ──
+// Everything is read fresh from the server. Any failed read throws, so nothing
+// is deleted unless every check could be made. unitIds null = the whole item.
+async function sdCheck(skuId,unitIds){
+  const sku=(await sdRead(`inventory_skus?id=eq.${skuId}&select=*`))[0];
+  if(!sku)throw new Error('this item is no longer there');
+  const all=await sdReadAll(`inventory_units?sku_id=eq.${skuId}&select=*`);
+  const units=unitIds?all.filter(u=>unitIds.includes(u.id)):all;
+  const whole=!unitIds;
+  const blocks=[];
+  if(unitIds&&units.length!==unitIds.length)blocks.push('That piece is no longer there.');
+  units.forEach(u=>{
+    if(u.status==='sold'||u.sold_in_sale_id)blocks.push(`${u.unit_code} is sold.`);
+    else if(u.status==='reserved')blocks.push(`${u.unit_code} is reserved (in a cart) right now.`);
+    else if(u.status==='taken')blocks.push(`${u.unit_code} was taken for self. Put it back in stock first.`);
+    else if(u.status!=='available')blocks.push(`${u.unit_code} is marked "${u.status}".`);
+  });
+  const sales=await sdReadAll('sales?select=id,inv,items');
+  const codes=new Set(units.map(u=>u.unit_code));
+  if(whole)codes.add(sku.sku_code);
+  sales.forEach(s=>{
+    const hit=(s.items||[]).find(i=>codes.has(i.sku_code)||(whole&&(i.itId===sku.id||i.cat===sku.sku_code)));
+    if(hit)blocks.push(`${hit.sku_code||sku.sku_code} is on invoice ${s.inv}.`);
+  });
+  const returns=await sdReadAll('inventory_returns_pending?select=*');
+  const issues=await sdReadAll('vendor_issues?select=*');
+  const drafts=[];
+  for(const st of ['pending','approved','rejected']){
+    const res=await sdRpc('admin_list_stock_intake_drafts',{p_status:st});
+    if(!Array.isArray(res.data))throw new Error('could not read the stock intake records');
+    drafts.push(...res.data);
+  }
+  const ids=new Set(units.map(u=>u.id));
+  const holds=rows=>rows.some(r=>(r.unit_ids||[]).some(id=>ids.has(id)));
+  if(holds(returns))blocks.push('A piece is listed in a return to the seller.');
+  if(holds(issues))blocks.push('A piece is listed in a seller issue.');
+  // These point at the item itself, so its entry has to stay.
+  const itemHeld=[];
+  if(returns.some(r=>r.sku_id===sku.id))itemHeld.push('a return to the seller');
+  if(issues.some(r=>r.sku_id===sku.id))itemHeld.push('a seller issue');
+  if(drafts.some(r=>r.sku_id===sku.id))itemHeld.push('a stock intake record');
+  if(whole&&itemHeld.length)blocks.push(`The item entry is used by ${itemHeld.join(' and ')}, so it has to stay. Delete single pieces instead.`);
+  // A purchase entry may go only if nothing else uses it.
+  const purchases=[];
+  for(const pid of [...new Set(units.map(u=>u.purchase_id).filter(Boolean))]){
+    const p=(await sdRead(`purchases?id=eq.${pid}&select=*`))[0];
+    if(!p)continue;
+    const linked=await sdRead(`inventory_units?purchase_id=eq.${pid}&select=id`);
+    const mine=units.filter(u=>u.purchase_id===pid).length;
+    const items=p.items||[];
+    const onlyThis=linked.every(u=>ids.has(u.id)) && items.length>0
+      && items.every(i=>i.code===sku.sku_code||i.name===sku.name)
+      && items.reduce((a,i)=>a+(Number(i.qty)||1),0)<=mine
+      && !returns.some(r=>r.purchase_id===pid) && !drafts.some(r=>r.purchase_id===pid);
+    let vendor=p.seller;
+    if(!vendor&&p.vendor_uuid)vendor=(await sdRead(`vendors?id=eq.${p.vendor_uuid}&select=name`))[0]?.name;
+    purchases.push({id:pid,onlyThis,label:`₹${fmt(p.total)}, ${vendor||'unknown seller'}, ${p.date||'no date'}`});
+  }
+  return {sku,all,units,whole,blocks,itemHeld,purchases};
+}
+function sdTick(text,id,on){
+  const l=sdEl('label');l.style.cssText='display:flex;gap:10px;align-items:flex-start;margin-top:12px;';
+  const c=sdEl('input');c.type='checkbox';c.id=id;c.checked=!!on;c.style.marginTop='4px';
+  l.append(c,sdEl('span',text));
+  return {label:l,box:c};
+}
+async function sdConfirmDelete(skuId,unitIds){
+  sdShow('Checking…');
+  const back=sdBtn('◀ Back',()=>sdItem(skuId),'btn-ghost');
+  let k;
+  try{ k=await sdCheck(skuId,unitIds); }
+  catch(e){ sdShow('Not deleted',sdEl('p',`Could not check: ${e.message}. Nothing was removed.`),back); return; }
+  if(k.blocks.length){ sdShow('Cannot delete',...k.blocks.map(b=>sdEl('p','• '+b)),back); return; }
+  const n=k.units.length;
+  const nodes=[sdEl('p',`${k.sku.name} (${k.sku.sku_code}): ${n} piece${n===1?'':'s'}${k.whole?' and the item itself':''} will be removed.`)];
+  if(n)nodes.push(sdEl('p',k.units.map(u=>u.unit_code).join(', ')));
+  const last=!k.whole&&n===k.all.length&&!k.itemHeld.length;
+  const also=last?sdTick('Also remove the item itself (this is its last piece)','sd-also-item',true):null;
+  if(also)nodes.push(also.label);
+  const ticks=[];
+  k.purchases.forEach(p=>{
+    if(!p.onlyThis){ nodes.push(sdEl('p',`The purchase entry (${p.label}) covers more than this, so it stays and its cost stays on the profit page.`)); return; }
+    const t=sdTick(`Also remove the purchase entry (${p.label})`,'sd-purchase');
+    nodes.push(t.label,sdEl('p','If you leave it, the cost stays on the profit page.'));
+    ticks.push({id:p.id,box:t.box});
+  });
+  const warn=sdEl('p','This cannot be undone.');warn.style.cssText='color:#f0a99c;font-weight:700;margin-top:12px;';
+  nodes.push(warn,sdBtn('Yes, delete completely',()=>sdDoDelete(skuId,unitIds,!!also?.box.checked,ticks.filter(t=>t.box.checked).map(t=>t.id)),'btn-danger'),back);
+  sdShow('Delete completely?',...nodes);
+}
+// Order: pieces, then (with the item) batch counters and the item, then purchase.
+async function sdDoDelete(skuId,unitIds,alsoItem,purchaseIds){
+  sdShow('Deleting…');
+  const back=sdBtn('◀ All items',sdOpen,'btn-ghost');
+  let k;
+  try{ k=await sdCheck(skuId,unitIds); }
+  catch(e){ sdShow('Not deleted',sdEl('p',`Could not check: ${e.message}. Nothing was removed.`),back); return; }
+  if(k.blocks.length){ sdShow('Cannot delete',...k.blocks.map(b=>sdEl('p','• '+b)),back); return; }
+  const fail=async(...msg)=>{ await loadItemPicker(); sdShow('Not fully deleted',...msg.map(m=>sdEl('p',m)),back); };
+  const n=k.units.length;
+  const dropItem=k.whole||(alsoItem&&n===k.all.length&&!k.itemHeld.length);
+  if(n){
+    const list=k.units.map(u=>u.id).join(',');
+    const gone=await sdDelete(`inventory_units?id=in.(${list})&status=eq.available`);
+    if(gone!==n){
+      let left='';
+      try{ left=(await sdRead(`inventory_units?id=in.(${list})&select=unit_code`)).map(u=>u.unit_code).join(', '); }catch{}
+      return fail(`Only ${gone} of ${n} piece(s) were removed.`,`Still there: ${left||'could not check'}.`,'The item and the purchase entry were not touched.');
+    }
+  }
+  const done=[`${n} piece(s) removed`];
+  if(dropItem){
+    let batches;
+    try{ batches=await sdRead(`sku_vendor_batches?sku_id=eq.${skuId}&select=sku_id`); }
+    catch{ return fail(done[0]+'.',`The item ${k.sku.sku_code} is still there (its batch records could not be read).`); }
+    if(batches.length&&await sdDelete(`sku_vendor_batches?sku_id=eq.${skuId}`)!==batches.length)return fail(done[0]+'.',`The item ${k.sku.sku_code} and its batch records are still there.`);
+    if(await sdDelete(`inventory_skus?id=eq.${skuId}`)!==1)return fail(done[0]+'.',`The item ${k.sku.sku_code} is still there.`);
+    done.push(`item ${k.sku.sku_code} removed`);
+  }
+  for(const p of k.purchases.filter(p=>p.onlyThis&&purchaseIds.includes(p.id))){
+    if(await sdDelete(`purchases?id=eq.${p.id}`)!==1)return fail(done.join(', ')+'.',`The purchase entry (${p.label}) is still there.`);
+    done.push('purchase entry removed');
+  }
+  await loadItemPicker();
+  sdShow('Deleted',sdEl('p',done.join(', ')+'.'),...(dropItem?[]:[sdBtn('Back to the item',()=>sdItem(skuId))]),back);
+}
+// STOCK: DELETE COMPLETELY / TAKEN FOR SELF (end)
+
 function skuAvail(skuId){return units.filter(u=>u.sku_id===skuId&&u.status==='available').length;}
 function skuSold(skuId){return units.filter(u=>u.sku_id===skuId&&u.status==='sold').length;}
 function skuTotal(skuId){return units.filter(u=>u.sku_id===skuId).length;}
@@ -3912,7 +4216,7 @@ function renderInv(){
     const trendOn=!!s.trending,recentSold=skuSoldRecent(s.id,14),suggestTrend=!trendOn&&recentSold>=3;
     const trend=`<button class="btn xs ${trendOn?'bg':'bgy'}" style="opacity:${trendOn?1:.4};" onclick="toggleMarket('${s.id}','trending',${!trendOn})" title="Trending on storefront">🔥</button>${suggestTrend?` <button class="btn xs" style="background:#f59e0b;color:#fff;" title="${recentSold} sold in the last 14 days — mark as Trending?" onclick="toggleMarket('${s.id}','trending',true)">💡</button>`:''}`;
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td><input type="checkbox" class="i-sel" value="${s.id}" style="accent-color:var(--gdk);width:15px;height:15px;"></td><td style="font-family:monospace;font-size:11px;"><strong>${sanitise(s.sku_code)}</strong></td><td>${sanitise(s.name)}</td><td><span class="bx bb2">${sanitise(s.display_material||'—')}</span></td><td style="color:var(--gy);">${sanitise(s.display_variant||'—')}</td><td><strong>${av}</strong>/${tot}</td><td>₹${fmt(s.cost)}</td><td>₹${fmt(s.mrp)}</td><td>${s.disc}%</td><td style="font-weight:700;color:var(--gdk);">₹${fmt(s.sale_price)}</td><td>${s.sale_price_aud?'A$'+fmt(s.sale_price_aud):'—'}</td><td>${badge}</td><td>${mkt}</td><td>${trend}</td><td><button class="btn bgy xs" onclick="openSkuPhGallery('${s.id}')">📷 ${(s.photos||[]).length}</button></td><td style="display:flex;gap:3px;">${av>0?`<button class="btn xs" style="background:#c13584;color:#fff;" title="Generate Instagram checkout link" onclick="genInstaLink('${s.id}')">🔗</button>`:''}<button class="btn bb xs" onclick="editItem('${s.id}')">✏️</button>${(CU.role==='owner'||CU.role==='super_admin')?`<button class="btn br xs" onclick="delItem('${s.id}')">🗑️</button>`:''}</td>`;
+    tr.innerHTML=`<td><input type="checkbox" class="i-sel" value="${s.id}" style="accent-color:var(--gdk);width:15px;height:15px;"></td><td style="font-family:monospace;font-size:11px;"><strong>${sanitise(s.sku_code)}</strong></td><td>${sanitise(s.name)}</td><td><span class="bx bb2">${sanitise(s.display_material||'—')}</span></td><td style="color:var(--gy);">${sanitise(s.display_variant||'—')}</td><td><button class="btn bgy xs" title="Pieces" onclick="openPieces('${s.id}')"><span><strong>${av}</strong>/${tot}</span></button></td><td>₹${fmt(s.cost)}</td><td>₹${fmt(s.mrp)}</td><td>${s.disc}%</td><td style="font-weight:700;color:var(--gdk);">₹${fmt(s.sale_price)}</td><td>${s.sale_price_aud?'A$'+fmt(s.sale_price_aud):'—'}</td><td>${badge}</td><td>${mkt}</td><td>${trend}</td><td><button class="btn bgy xs" onclick="openSkuPhGallery('${s.id}')">📷 ${(s.photos||[]).length}</button></td><td style="display:flex;gap:3px;">${av>0?`<button class="btn xs" style="background:#c13584;color:#fff;" title="Generate Instagram checkout link" onclick="genInstaLink('${s.id}')">🔗</button>`:''}<button class="btn bb xs" onclick="editItem('${s.id}')">✏️</button>${(CU.role==='owner'||CU.role==='super_admin')?`${sdCanEdit()?`<button class="btn br xs" onclick="delItem('${s.id}')">🗑️</button>`:''}`:''}</td>`;
     tb.appendChild(tr);
   });
 }
@@ -3973,11 +4277,14 @@ function handleNiPhUp(e){
   });
   e.target.value='';
 }
+// Same guarded two-step flow as the piece list: choose, then confirm.
 async function delItem(id){
-  const s=skus.find(x=>x.id===id);if(!s)return;
-  if(skuTotal(id)>0){toast('Cannot delete — this SKU has units. Set status instead.','var(--red)');return;}
-  if(!confirm('Delete SKU "'+s.name+'"?'))return;
-  await sbDel('inventory_skus',`?id=eq.${id}`);skus=skus.filter(x=>x.id!==id);renderInvStats();renderInv();toast('Deleted','var(--red)');
+  if(!sdCanEdit()){toast('Only owners can delete stock','var(--red)');return;}
+  showScreen();
+  try{
+    const sku=(await sdRead(`inventory_skus?id=eq.${id}&select=*`))[0];
+    sdChoose(sku,await sdRead(`inventory_units?sku_id=eq.${id}&select=*&order=unit_code`),null);
+  }catch{ sdShow('Could not load this item'); }
 }
 function calcNIMRP(){
   const cost=parseFloat(document.getElementById('NI-COST').value)||0,fab=document.getElementById('NI-FAB').value||'default';
@@ -4594,8 +4901,10 @@ function renderSales(){
 }
 // Kiosk/bot purchases store payment as {amount_paid, split:{…}}; admin's own as {amount, shalini, meenakshi}.
 function payPaid(p){return p?.payment?.amount??p?.payment?.amount_paid??0;}
+// The bot/kiosk intake flow saved 'vendor_invoice' without anyone confirming payment.
+function payText(p,pre=''){return p?.payment?.mode==='vendor_invoice'?'Not recorded':pre+fmt(payPaid(p));}
 function payShare(p,who){return p?.payment?.[who]??p?.payment?.split?.[who]??0;}
-function renderPurch(){const tb=document.getElementById('PU-BODY');tb.innerHTML='';purch.forEach(p=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${p.date}</td><td>${p.seller}</td><td>${p.place||'—'}</td><td style="font-size:11px;">${(p.items||[]).map(i=>i.name).join(', ')}</td><td style="font-weight:700;">₹${fmt(p.total)}</td><td style="color:var(--grn);">₹${fmt(payPaid(p))}</td><td>₹${fmt(payShare(p,'shalini'))}</td><td>₹${fmt(payShare(p,'meenakshi'))}</td>`;tb.appendChild(tr);});}
+function renderPurch(){const tb=document.getElementById('PU-BODY');tb.innerHTML='';purch.forEach(p=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${p.date}</td><td>${p.seller}</td><td>${p.place||'—'}</td><td style="font-size:11px;">${(p.items||[]).map(i=>i.name).join(', ')}</td><td style="font-weight:700;">₹${fmt(p.total)}</td><td style="color:var(--grn);">${payText(p,'₹')}</td><td>₹${fmt(payShare(p,'shalini'))}</td><td>₹${fmt(payShare(p,'meenakshi'))}</td>`;tb.appendChild(tr);});}
 function viewSaleInv(id){const s=sales.find(x=>x.id===id);if(s)previewInvData(s);}
 function reWA(id){const s=sales.find(x=>x.id===id);if(s)sendWAFor(s);}
 async function delSale(id){if(!confirm('Delete this sale?'))return;await sbDel('sales',`?id=eq.${id}`);sales=sales.filter(s=>s.id!==id);renderSumStats();renderSales();toast('Deleted','var(--red)');}
@@ -4682,33 +4991,44 @@ async function markDelivered(id){if(!confirm('Mark delivered?'))return;await sbU
 // ═══════════════════════════════════════════════
 // P&L
 // ═══════════════════════════════════════════════
-function renderPnL(){
+// Stock an owner took for self comes out of "Stock Purchased" and out of that
+// owner's share, at cost. So: both shares + both amounts taken = net profit.
+function pnlCalc(){
   // AU sales (source 'telegram_au' or the kiosk PWA's 'kiosk_pwa_au') are
   // recorded in AUD; every other source (storefront/manual/India bot/kiosk)
   // is already INR. Purchases are always INR (vendors are India-based) —
   // convert AU revenue to INR here using the real AUD→INR rate (Settings),
   // NOT the AUD Multiplier (that's a retail pricing markup, not a currency
   // rate — using it here would silently misstate profit).
-  const rev=sales.reduce((a,s)=>a+(isAuSale(s)?(s.total||0)*audToInrRate:(s.total||0)),0);const stockCost=purch.reduce((a,p)=>a+(p.total||0),0);const grossP=rev-stockCost;
+  const rev=sales.reduce((a,s)=>a+(isAuSale(s)?(s.total||0)*audToInrRate:(s.total||0)),0);
+  const takenBy=who=>units.filter(u=>u.status==='taken'&&u.taken_by===who).reduce((a,u)=>a+(Number(u.taken_cost)||0),0);
+  const sTook=takenBy('shalini'),mTook=takenBy('meenakshi'),taken=sTook+mTook;
+  const stockCost=purch.reduce((a,p)=>a+(p.total||0),0)-taken;const grossP=rev-stockCost;
   const ohByCat={};const ohByTag={};ohs.filter(o=>o.cat!=='Stock Purchase').forEach(o=>{ohByCat[o.cat]=(ohByCat[o.cat]||0)+(o.total||0);(o.tags||[]).forEach(tg=>{ohByTag[tg]=(ohByTag[tg]||0)+(o.total||0);});});const totOH=Object.values(ohByCat).reduce((a,v)=>a+v,0);const netP=grossP-totOH;
   // Investment totals from purchases + overheads
   const sPaid=ohs.reduce((a,o)=>a+(o.shalini||0),0)+purch.reduce((a,p)=>a+(payShare(p,'shalini')),0);
   const mPaid=ohs.reduce((a,o)=>a+(o.meenakshi||0),0)+purch.reduce((a,p)=>a+(payShare(p,'meenakshi')),0);
   const totInv=sPaid+mPaid;
   // 50/50 split
-  const sShare5050=netP/2,mShare5050=netP/2;
+  const sShare5050=netP/2-sTook,mShare5050=netP/2-mTook;
   // Proportional split
   const sPct=totInv>0?(sPaid/totInv):0.5,mPct=totInv>0?(mPaid/totInv):0.5;
-  const sShareProp=netP*sPct,mShareProp=netP*mPct;
+  const sShareProp=netP*sPct-sTook,mShareProp=netP*mPct-mTook;
+  return {rev,sTook,mTook,taken,stockCost,grossP,ohByCat,ohByTag,totOH,netP,sPaid,mPaid,sShare5050,mShare5050,sPct,mPct,sShareProp,mShareProp};
+}
+function renderPnL(){
+  const {rev,sTook,mTook,taken,stockCost,grossP,ohByCat,ohByTag,totOH,netP,sPaid,mPaid,sShare5050,mShare5050,sPct,mPct,sShareProp,mShareProp}=pnlCalc();
+  const takenLine=taken?`<div class="pl-r"><span>Taken by owners (not counted in Stock Purchased)</span><span>₹${fmt(taken)}</span></div>`:'';
+  const tookRows=taken?`<div class="pl-r pt2"><span>Already deducted for stock taken: Shalini</span><span>₹${fmt(sTook)}</span></div><div class="pl-r pt2"><span>Already deducted for stock taken: Meenakshi</span><span>₹${fmt(mTook)}</span></div>`:'';
   // Tag breakdown
   const tagHTML=Object.keys(ohByTag).length?`<div style="margin-top:8px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--gdk);margin-bottom:5px;padding-bottom:5px;border-bottom:1px solid var(--bd);">By Tag</div>${Object.entries(ohByTag).map(([k,v])=>`<div class="pl-r"><span>#${k}</span><span>₹${fmt(v)}</span></div>`).join('')}`:'';
   document.getElementById('PNL-DISP').innerHTML=`<div class="ct">📊 Profit & Loss Statement</div>
     <div style="margin-bottom:12px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--gdk);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--bd);">Revenue</div><div class="pl-r"><span>Gross Sales</span><span>₹${fmt(rev)}</span></div><div class="pl-r sub"><span>Net Revenue</span><span>₹${fmt(rev)}</span></div></div>
-    <div style="margin-bottom:12px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--gdk);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--bd);">Cost of Goods</div><div class="pl-r"><span>Stock Purchased</span><span>₹${fmt(stockCost)}</span></div><div class="pl-r sub"><span>Gross Profit</span><span>₹${fmt(grossP)} (${rev?Math.round(grossP/rev*100):0}%)</span></div></div>
+    <div style="margin-bottom:12px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--gdk);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--bd);">Cost of Goods</div><div class="pl-r"><span>Stock Purchased</span><span>₹${fmt(stockCost)}</span></div>${takenLine}<div class="pl-r sub"><span>Gross Profit</span><span>₹${fmt(grossP)} (${rev?Math.round(grossP/rev*100):0}%)</span></div></div>
     <div style="margin-bottom:12px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--gdk);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--bd);">Overheads</div>${Object.entries(ohByCat).map(([k,v])=>`<div class="pl-r"><span>${k}</span><span>₹${fmt(v)}</span></div>`).join('')}<div class="pl-r sub"><span>Total Overheads</span><span>₹${fmt(totOH)}</span></div>${tagHTML}</div>
     <div class="pl-r net"><span>NET ${netP>=0?'PROFIT':'LOSS'}</span><span>₹${fmt(Math.abs(netP))}</span></div>
-    <div style="margin-top:14px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--gdk);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--bd);">Partner Settlement — 50/50</div><div class="pl-r pt2"><span>🌸 Shalini share</span><span>₹${fmt(sShare5050)}</span></div><div class="pl-r pt2"><span>🌺 Meenakshi share</span><span>₹${fmt(mShare5050)}</span></div></div>
-    <div style="margin-top:14px;background:#fdf6eb;padding:10px;border-radius:8px;border:1px dashed var(--gold);"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--gdk);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--bd);">Partner Settlement — Proportional to Investment</div><div class="pl-r pt2"><span>🌸 Shalini invested</span><span>₹${fmt(sPaid)} (${Math.round(sPct*100)}%)</span></div><div class="pl-r pt2"><span>🌺 Meenakshi invested</span><span>₹${fmt(mPaid)} (${Math.round(mPct*100)}%)</span></div><div class="pl-r pt2"><span>🌸 Shalini proportional share</span><span style="font-weight:700;color:var(--grn);">₹${fmt(sShareProp)}</span></div><div class="pl-r pt2"><span>🌺 Meenakshi proportional share</span><span style="font-weight:700;color:var(--blu);">₹${fmt(mShareProp)}</span></div><div class="pl-r pt2"><span>🌸 Shalini net ${sShareProp-sPaid>=0?'receivable':'payable'}</span><span style="font-weight:700;color:${sShareProp-sPaid>=0?'var(--grn)':'var(--red)'};">₹${fmt(Math.abs(sShareProp-sPaid))}</span></div><div class="pl-r pt2"><span>🌺 Meenakshi net ${mShareProp-mPaid>=0?'receivable':'payable'}</span><span style="font-weight:700;color:${mShareProp-mPaid>=0?'var(--grn)':'var(--red)'};">₹${fmt(Math.abs(mShareProp-mPaid))}</span></div></div>`;
+    <div style="margin-top:14px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--gdk);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--bd);">Partner Settlement — 50/50</div><div class="pl-r pt2"><span>🌸 Shalini share</span><span>₹${fmt(sShare5050)}</span></div><div class="pl-r pt2"><span>🌺 Meenakshi share</span><span>₹${fmt(mShare5050)}</span></div>${tookRows}</div>
+    <div style="margin-top:14px;background:#fdf6eb;padding:10px;border-radius:8px;border:1px dashed var(--gold);"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--gdk);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--bd);">Partner Settlement — Proportional to Investment</div><div class="pl-r pt2"><span>🌸 Shalini invested</span><span>₹${fmt(sPaid)} (${Math.round(sPct*100)}%)</span></div><div class="pl-r pt2"><span>🌺 Meenakshi invested</span><span>₹${fmt(mPaid)} (${Math.round(mPct*100)}%)</span></div>${tookRows}<div class="pl-r pt2"><span>🌸 Shalini proportional share</span><span style="font-weight:700;color:var(--grn);">₹${fmt(sShareProp)}</span></div><div class="pl-r pt2"><span>🌺 Meenakshi proportional share</span><span style="font-weight:700;color:var(--blu);">₹${fmt(mShareProp)}</span></div><div class="pl-r pt2"><span>🌸 Shalini net ${sShareProp-sPaid>=0?'receivable':'payable'}</span><span style="font-weight:700;color:${sShareProp-sPaid>=0?'var(--grn)':'var(--red)'};">₹${fmt(Math.abs(sShareProp-sPaid))}</span></div><div class="pl-r pt2"><span>🌺 Meenakshi net ${mShareProp-mPaid>=0?'receivable':'payable'}</span><span style="font-weight:700;color:${mShareProp-mPaid>=0?'var(--grn)':'var(--red)'};">₹${fmt(Math.abs(mShareProp-mPaid))}</span></div></div>`;
 }
 function calcOHTot(){const u=parseFloat(document.getElementById('OH-UNIT').value)||0,q=parseFloat(document.getElementById('OH-QTY').value)||1;const t=Math.round(u*q*100)/100;document.getElementById('OH-TOT').value=t;calcOHSplit();}
 function calcOHSplit(){const t=parseFloat(document.getElementById('OH-TOT').value)||0,by=document.getElementById('OH-BY').value;if(by==='Shalini'){document.getElementById('OH-SH').value=t;document.getElementById('OH-ME').value=0;}else if(by==='Meenakshi'){document.getElementById('OH-SH').value=0;document.getElementById('OH-ME').value=t;}else{const h=Math.round(t/2*100)/100;document.getElementById('OH-SH').value=h;document.getElementById('OH-ME').value=t-h;}}
@@ -5252,7 +5572,7 @@ function printStockSheet(){
 }
 function exportSalesXL(){const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet([['Invoice','Date','Customer','WhatsApp','Items','Total ₹','Paid ₹','Balance ₹','Mode','Ship Status','Courier','Tracking'],...sales.map(s=>[s.inv,s.date,s.customer?.name,s.customer?.wa,(s.items||[]).map(i=>i.name).join(', '),s.total,s.paid,s.balance,s.delivery_mode,s.shipping_status||'—',s.courier||'—',s.tracking||'—'])]);ws['!cols']=[...Array(12)].map(()=>({wch:18}));XLSX.utils.book_append_sheet(wb,ws,'Sales');XLSX.writeFile(wb,'Meensha_Sales_'+new Date().toISOString().split('T')[0]+'.xlsx');}
 function exportSalesPDF(){const w=window.open('','_blank');const rows=sales.map(s=>`<tr><td>${esc(s.inv)}</td><td>${s.date}</td><td>${esc(s.customer?.name||'')}</td><td>₹${fmt(s.total)}</td><td style="color:${(s.balance||0)>0?'red':'green'}">₹${fmt(s.balance||0)}</td><td>${s.delivery_mode==='shipping'?'🚚':'🏪'}</td><td>${s.shipping_status||'—'}</td></tr>`).join('');w.document.write(`<html><head><title>Sales</title><style>body{font-family:Georgia,serif;margin:20px;}table{width:100%;border-collapse:collapse;font-size:12px;}th{background:#1A1208;color:#C9A84C;padding:8px;}td{padding:7px;border-bottom:1px solid #e0d5c0;}h2{color:#8B6914;}</style></head><body><h2>Meensha · Sales Report · ${new Date().toLocaleDateString('en-IN')}</h2><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th><th>Balance</th><th>Mode</th><th>Shipping</th></tr></thead><tbody>${rows}</tbody></table><script>window.print();<\/script></body></html>`);w.document.close();}
-function exportPnLXL(){const wb=XLSX.utils.book_new();const rev=sales.reduce((a,s)=>a+(s.total||0),0),stockCost=purch.reduce((a,p)=>a+(p.total||0),0);const ohByCat={};ohs.filter(o=>o.cat!=='Stock Purchase').forEach(o=>{ohByCat[o.cat]=(ohByCat[o.cat]||0)+(o.total||0);});const totOH=Object.values(ohByCat).reduce((a,v)=>a+v,0),netP=rev-stockCost-totOH;const rows=[['Meensha P&L','',''],['Date',new Date().toLocaleDateString('en-IN'),''],['','',''],['REVENUE','',''],['Gross Sales',rev,''],['','',''],['COST OF GOODS','',''],['Stock Purchased',stockCost,''],['Gross Profit',rev-stockCost,''],['','',''],['OVERHEADS','',''],...Object.entries(ohByCat).map(([k,v])=>[k,v,'']),[`Total Overheads`,totOH,''],['','',''],['NET PROFIT / LOSS',netP,'']];const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:30},{wch:15},{wch:15}];XLSX.utils.book_append_sheet(wb,ws,'P&L');XLSX.writeFile(wb,'Meensha_PnL_'+new Date().toISOString().split('T')[0]+'.xlsx');}
+function exportPnLXL(){const wb=XLSX.utils.book_new();const c=pnlCalc();const rows=[['Meensha P&L','',''],['Date',new Date().toLocaleDateString('en-IN'),''],['','',''],['REVENUE','',''],['Gross Sales',c.rev,''],['','',''],['COST OF GOODS','',''],['Stock Purchased',c.stockCost,''],...(c.taken?[['Taken by owners (not counted in Stock Purchased)',c.taken,'']]:[]),['Gross Profit',c.grossP,''],['','',''],['OVERHEADS','',''],...Object.entries(c.ohByCat).map(([k,v])=>[k,v,'']),[`Total Overheads`,c.totOH,''],['','',''],['NET PROFIT / LOSS',c.netP,''],['','',''],['PARTNER SETTLEMENT','Shalini','Meenakshi'],['Stock taken (already deducted)',c.sTook,c.mTook],['50/50 share',c.sShare5050,c.mShare5050],['Invested',c.sPaid,c.mPaid],['Proportional share',c.sShareProp,c.mShareProp]];const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:44},{wch:15},{wch:15}];XLSX.utils.book_append_sheet(wb,ws,'P&L');XLSX.writeFile(wb,'Meensha_PnL_'+new Date().toISOString().split('T')[0]+'.xlsx');}
 function exportPnLPDF(){const el=document.getElementById('PNL-DISP');const w=window.open('','_blank');w.document.write(`<html><head><title>P&L</title><style>body{font-family:Georgia,serif;margin:20px;max-width:600px;}h2{color:#8B6914;}*{box-sizing:border-box;}</style></head><body><h2>Meensha · P&L · ${new Date().toLocaleDateString('en-IN')}</h2>${el?.innerHTML||''}<script>window.print();<\/script></body></html>`);w.document.close();}
 
 // ═══════════════════════════════════════════════
@@ -5430,7 +5750,7 @@ function renderOVList(){
     const purRows=purch.filter(p=>!fr||p.date>=fr).filter(p=>!to||p.date<=to);
     if(!purRows.length){spDiv.innerHTML='<p style="color:var(--gy);font-style:italic;font-size:12px;">No purchases yet.</p>';return;}
     const totPSh=purRows.reduce((a,p)=>a+(payShare(p,'shalini')),0),totPMe=purRows.reduce((a,p)=>a+(payShare(p,'meenakshi')),0);
-    spDiv.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px;"><div class="sc" style="background:#f8fff8;"><div class="sn" style="color:var(--grn);">₹${fmt(totPSh)}</div><div class="sl">🌸 Shalini Total Invested</div></div><div class="sc" style="background:#f8fff8;"><div class="sn" style="color:var(--blu);">₹${fmt(totPMe)}</div><div class="sl">🌺 Meenakshi Total Invested</div></div></div><div class="tw"><table><thead><tr><th>Date</th><th>Seller</th><th>Items</th><th>Total ₹</th><th>Paid ₹</th><th>🌸 Shalini</th><th>🌺 Meenakshi</th><th>Actions</th></tr></thead><tbody>${purRows.map(p=>`<tr><td>${p.date}</td><td>${p.seller}</td><td style="font-size:11px;">${(p.items||[]).map(i=>i.name).join(', ')}</td><td style="font-weight:700;">₹${fmt(p.total)}</td><td>₹${fmt(payPaid(p))}</td><td style="color:var(--grn);font-weight:700;">₹${fmt(payShare(p,'shalini'))}</td><td style="color:var(--blu);font-weight:700;">₹${fmt(payShare(p,'meenakshi'))}</td><td>${isOwner?`<button class="btn bb xs" onclick="editPurchSplit('${p.id}')">✏️</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+    spDiv.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px;"><div class="sc" style="background:#f8fff8;"><div class="sn" style="color:var(--grn);">₹${fmt(totPSh)}</div><div class="sl">🌸 Shalini Total Invested</div></div><div class="sc" style="background:#f8fff8;"><div class="sn" style="color:var(--blu);">₹${fmt(totPMe)}</div><div class="sl">🌺 Meenakshi Total Invested</div></div></div><div class="tw"><table><thead><tr><th>Date</th><th>Seller</th><th>Items</th><th>Total ₹</th><th>Paid ₹</th><th>🌸 Shalini</th><th>🌺 Meenakshi</th><th>Actions</th></tr></thead><tbody>${purRows.map(p=>`<tr><td>${p.date}</td><td>${p.seller}</td><td style="font-size:11px;">${(p.items||[]).map(i=>i.name).join(', ')}</td><td style="font-weight:700;">₹${fmt(p.total)}</td><td>${payText(p,'₹')}</td><td style="color:var(--grn);font-weight:700;">₹${fmt(payShare(p,'shalini'))}</td><td style="color:var(--blu);font-weight:700;">₹${fmt(payShare(p,'meenakshi'))}</td><td>${isOwner?`<button class="btn bb xs" onclick="editPurchSplit('${p.id}')">✏️</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
   }
 }
 
