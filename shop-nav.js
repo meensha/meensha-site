@@ -24,7 +24,7 @@ window.mshWeave = text => { const t = String(text || '').toLowerCase(), k = Obje
 
   const el = id => document.getElementById(id);
   const mark = () => {
-    let on = /product\.html|\/sarees\//.test(location.pathname) ? 'Shop' : '';
+    let on = /product\.html|\/sarees?\//.test(location.pathname) ? 'Shop' : '';
     if (index) on = el('cart-drawer').classList.contains('on') ? 'Cart'
       : el('account-modal').style.display === 'block' ? 'Account'
       : index.style.display !== 'block' ? 'Home'

@@ -4870,6 +4870,8 @@ function printTags(){
     });
   });
   if(!tags.length){toast('No available units for the selected items','var(--red)');return;}
+  const noPrice=tags.filter(t=>!(Number(t.price)>0)).length;
+  if(noPrice)toast(`${noPrice} label${noPrice>1?'s have':' has'} no price: set a sale price first`,'var(--red)');
   const logoUrl=new URL('logo.svg',location.href).href;
   const corner=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M100,0 C70,5 40,20 25,45 C15,62 12,80 20,100" fill="none" stroke="#C9A84C" stroke-width="3" stroke-linecap="round"/><path d="M100,15 C75,20 50,32 38,55 C30,70 28,85 35,100" fill="none" stroke="#C9A84C" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/><path d="M100,30 C82,34 62,45 52,63 C46,74 45,87 50,100" fill="none" stroke="#C9A84C" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/><circle cx="22" cy="48" r="2.6" fill="#C9A84C"/><circle cx="38" cy="58" r="1.8" fill="#C9A84C" opacity="0.7"/></svg>`;
   const tagHtml=tags.map(t=>{
@@ -4893,7 +4895,7 @@ function printTags(){
       }
     }
     const qrImg=`<img class="tqr" src="${qrCanvas.toDataURL('image/png')}" width="${qrSize}" height="${qrSize}">`;
-    return `<div class="tag"><div class="tframe"><div class="tcorner tl">${corner}</div><div class="tcorner br">${corner}</div><img class="tlogo" src="${logoUrl}"><div class="tdiv"></div><div class="tbody"><div class="tcode">${sanitise(t.code)}</div><div class="trule"></div><div class="tname">${sanitise(t.name)}</div><div class="tprice">₹${fmt(t.price)}</div></div>${qrImg}</div></div>`;
+    return `<div class="tag"><div class="tframe"><div class="tcorner tl">${corner}</div><div class="tcorner br">${corner}</div><img class="tlogo" src="${logoUrl}"><div class="tdiv"></div><div class="tbody"><div class="tcode">${sanitise(t.code)}</div><div class="trule"></div><div class="tname">${sanitise(t.name)}</div>${Number(t.price)>0?`<div class="tprice">₹${fmt(t.price)}</div>`:''}</div>${qrImg}</div></div>`;
   });
   // Chrome's print pagination doesn't reliably honor page-break-inside/
   // break-inside:avoid on the children of a CSS Grid container (a known
@@ -4923,7 +4925,7 @@ function printTags(){
     .tqr{position:relative;z-index:1;width:19mm;height:19mm;flex-shrink:0;image-rendering:pixelated;}
     .tcode{font-family:monospace;font-size:11px;color:#8B6914;letter-spacing:0.3px;}
     .trule{width:14mm;height:0.75pt;background:#C9A84C;margin:1.2mm 0;}
-    .tname{font-size:13px;font-weight:600;color:#222;line-height:1.25;overflow:hidden;}
+    .tname{font-size:13px;font-weight:600;color:#222;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;flex-shrink:0;}
     .tprice{font-size:20px;font-weight:800;color:#000;margin-top:1.5mm;}
   </style></head><body><div class="sheet">${rowsHtml}</div><script>window.onload=()=>{window.print();window.onafterprint=()=>window.close();}<\/script></body></html>`);
   w.document.close();

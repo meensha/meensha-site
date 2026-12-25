@@ -53,11 +53,12 @@
       const btn = !n ? `<a class="wv-btn" href="https://wa.me/${waNum}?text=${encodeURIComponent('Hi Meensha! Interested in: ' + nm + ' — ' + it.sku_code + '\nCould you share details? 🙏')}" target="_blank" rel="noopener">Ask on WhatsApp</a>`
         : cart.some(c => c.skuId === it.id) ? '<a class="wv-btn" href="../../#open-cart">In Cart</a>'
         : `<a class="wv-btn" href="../../?buy=${encodeURIComponent(it.id)}" rel="nofollow">🛍️ Add to Cart</a>`;
-      return `<div class="wv-item"><a href="../../product.html?id=${encodeURIComponent(it.id)}">
+      return `<div class="wv-item"><a href="../../${window.mshItem(it.id)}">
         <div class="wv-img">${ph ? `<img src="${esc(ph)}" alt="${esc(alt)}" loading="lazy" decoding="async">` : '<span>🧵</span>'}</div>
         <div class="wv-nm">${esc(nm)}</div><div class="wv-fab">${esc(it.display_material || '')}</div><div class="wv-pr">${price}${mrp}</div></a>${btn}</div>`;
     }).join('');
   } catch (e) {
+    if (g.querySelector('.wv-item')) return; // keep the pieces already in the page
     g.innerHTML = '<p class="wv-empty">Couldn\'t load pieces right now. <button class="pd-btn" onclick="location.reload()">Retry</button></p>';
   }
 })();

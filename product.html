@@ -10,7 +10,7 @@
 <meta property="og:title" content="Saree — Meensha">
 <meta property="og:image" content="https://meensha.in/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://eglanmhhcccsuhbxywua.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
@@ -28,18 +28,22 @@
   <div id="pd-root"><p class="wv-empty">Loading…</p></div>
 </main>
 <footer class="wv-foot">Meensha · करघों की विरासत · <a href="https://wa.me/918709525218">WhatsApp</a> · <a href="mailto:meensha.fabrics@gmail.com">Email</a></footer>
+<script src="saree/pages.js"></script>
 <script src="shop-nav.js"></script>
 <script>
-// One page for every SKU (?id=<inventory_skus.id>) so each product has a
-// stable URL and Product/Offer structured data. Buying hands off to the
-// homepage's existing ?buy=<sku_id> flow (reserve + cart), unchanged.
+// Shows any SKU (?id=<inventory_skus.id>). tools/build_pages.py also makes a
+// ready-filled copy per item (saree/<name>/, id in <body data-id>), which this
+// script then refreshes with live price and stock. Each product has a stable
+// URL and Product/Offer structured data. Buying hands off to the homepage's
+// existing ?buy=<sku_id> flow (reserve + cart), unchanged.
 (async function () {
   const SB = 'https://eglanmhhcccsuhbxywua.supabase.co';
   const SK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnbGFubWhoY2Njc3VoYnh5d3VhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4Nzc2MDQsImV4cCI6MjA5MDQ1MzYwNH0.0qjzkMVVajqMkx7SM-hhd6J62zVVFduVDbdr6juiNgo';
   // Minimal internal visitor counter — same as index.html/about.html, write-only, reported in the daily digest.
   fetch(`${SB}/rest/v1/page_views`, { method: 'POST', headers: { 'apikey': SK, 'Authorization': 'Bearer ' + SK, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ page: 'product' }) }).catch(() => {});
   const root = document.getElementById('pd-root');
-  const id = new URLSearchParams(location.search).get('id');
+  const made = document.body.dataset.id; // set on a ready-filled page
+  const id = made || new URLSearchParams(location.search).get('id');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const get = t => fetch(`${SB}/rest/v1/${t}`, { headers: { apikey: SK, Authorization: 'Bearer ' + SK } }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   const notFound = () => {
@@ -81,28 +85,30 @@
     const mrp = au ? 0 : Number(it.mrp || 0);
     const cur = au ? 'AUD' : 'INR', sym = au ? 'A$' : '₹', loc = au ? 'en-AU' : 'en-IN';
     const photos = it.photos || [];
-    const url = `https://meensha.in/product.html?id=${it.id}`;
+    const url = `https://meensha.in/${window.mshItem(it.id)}`;
     const desc = `${nm}${it.display_material ? ' in ' + it.display_material : ''} from Meensha — heritage Indian weaves sourced weaver-direct.`;
 
-    document.title = `${nm} — Meensha`;
-    document.querySelector('meta[name="description"]').content = desc;
-    const canon = document.createElement('link'); canon.rel = 'canonical'; canon.href = url; document.head.appendChild(canon);
-    document.querySelector('meta[property="og:title"]').content = `${nm} — Meensha`;
-    if (photos[0]) document.querySelector('meta[property="og:image"]').content = photos[0];
+    if (!made) {
+      document.title = `${nm} — Meensha`;
+      document.querySelector('meta[name="description"]').content = desc;
+      const canon = document.createElement('link'); canon.rel = 'canonical'; canon.href = url; document.head.appendChild(canon);
+      document.querySelector('meta[property="og:title"]').content = `${nm} — Meensha`;
+      if (photos[0]) document.querySelector('meta[property="og:image"]').content = photos[0];
+    }
     const crumb = document.getElementById('pd-crumb'), weave = window.mshWeave([it.name, it.display_variant, it.display_material, it.pattern].join(' '));
     crumb.textContent = nm;
-    if (weave) crumb.insertAdjacentHTML('beforebegin', `<a href="sarees/${weave[0]}/">${weave[1]}</a> › `);
-    const trail = [['Home', ''], ['Sarees', 'sarees/'], ...(weave ? [[weave[1], `sarees/${weave[0]}/`]] : []), [nm, `product.html?id=${it.id}`]];
+    if (weave && !made) crumb.insertAdjacentHTML('beforebegin', `<a href="sarees/${weave[0]}/">${weave[1]}</a> › `);
+    const trail = [['Home', ''], ['Sarees', 'sarees/'], ...(weave ? [[weave[1], `sarees/${weave[0]}/`]] : []), [nm, window.mshItem(it.id)]];
 
     const ld = {
       '@context': 'https://schema.org', '@type': 'Product', name: nm, sku: it.sku_code,
-      description: desc, image: photos.length ? photos : ['https://meensha.in/og-image.jpg'], brand: { '@type': 'Brand', name: 'Meensha' },
+      description: document.querySelector('meta[name="description"]').content, image: photos.length ? photos : ['https://meensha.in/og-image.jpg'], brand: { '@type': 'Brand', name: 'Meensha' },
       material: it.display_material || undefined,
       offers: !price ? undefined : { '@type': 'Offer', url, priceCurrency: cur, price: price.toFixed(2),
         availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'Meensha' } },
     };
-    const s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify([ld, {
+    const s = document.getElementById('pd-ld') || document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify([ld, {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: trail.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: 'https://meensha.in/' + path })),
     }]);
@@ -143,7 +149,7 @@
         const btn = held ? '<a class="wv-btn" href="./#open-cart">In Cart</a>'
           : n && au === shopperAu ? `<a class="wv-btn" href="./?buy=${x.id}" rel="nofollow">🛍️ Add to Cart</a>`
           : `<a class="wv-btn" href="https://wa.me/${waNum}?text=${encodeURIComponent('Hi Meensha! Interested in: ' + name + ' — ' + x.sku_code + '\nCould you share details? 🙏')}" target="_blank" rel="noopener">Ask on WhatsApp</a>`;
-        return `<div class="wv-item"><a href="product.html?id=${x.id}"><div class="wv-img"><img src="${esc(x.photos[0])}" alt="${esc(name)}" loading="lazy"></div>
+        return `<div class="wv-item"><a href="${window.mshItem(x.id)}"><div class="wv-img"><img src="${esc(x.photos[0])}" alt="${esc(name)}" loading="lazy"></div>
           <div class="wv-nm">${esc(name)}</div><div class="wv-fab">${esc(x.display_material || '')}</div>
           <div class="wv-pr">${n ? sym + n.toLocaleString(loc) : 'Price on request'}${n && m > n ? `<s class="wv-mrp">${sym}${m.toLocaleString(loc)}</s>` : ''}</div></a>${btn}</div>`;
       };
@@ -151,6 +157,7 @@
     }).catch(() => {});
     root.querySelectorAll('.pd-thumbs img[data-src]').forEach(t => t.addEventListener('click', () => { document.getElementById('pd-img').src = t.dataset.src; }));
   } catch (e) {
+    if (made) return; // keep the ready-filled page; the cart checks price and stock again
     root.innerHTML = '<p class="wv-empty">Couldn\'t load this piece right now. Please try again shortly.</p><button class="pd-btn" onclick="location.reload()">Retry</button>';
   }
 })();
