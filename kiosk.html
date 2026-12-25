@@ -854,6 +854,18 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
       <div class="center-wait"><span class="spin"></span> Recording sale…</div>
     </section>
 
+    <!-- SALE NOT SAVED -->
+    <section class="screen" id="scr-save-fail">
+      <div class="success-wrap">
+        <div class="success-inv">⚠️ Sale not saved</div>
+        <div class="success-amt" id="save-fail-msg" role="alert"></div>
+        <div class="success-actions">
+          <button class="btn btn-primary btn-block" onclick="runFinalizeSale()">↻ Try again</button>
+          <button class="btn btn-ghost btn-block" onclick="goCart()">🧺 Back to cart</button>
+        </div>
+      </div>
+    </section>
+
     <!-- SUCCESS -->
     <section class="screen" id="scr-success">
       <div class="success-wrap">
@@ -3190,51 +3202,85 @@ function submitAmountCustom(){
 // admin.html table write does; consume_coupon/generate-invoice-pdf use the
 // anon key alone, matching their exact call sites in admin.html/the bot.
 // ═══════════════════════════════════════════════
+// Set when a sale's insert failed or its reply was lost: lives on S so a retry
+// reuses the same invoice number and looks for the row before inserting again.
+let finalizing=false;
 async function runFinalizeSale(){
+  if(finalizing)return;
+  finalizing=true;
+  try{ await finalizeSaleInner(); }finally{ finalizing=false; }
+}
+// null = the read itself failed (sbGet can't tell that apart from "no rows").
+async function sbRows(table,q){try{const r=await fetch(`${SB}/rest/v1/${table}${q}`,{headers:AHDR()});return r.ok?(await r.json()):null;}catch{return null;}}
+const saleUnits=items=>(items||[]).map(i=>i.sku_code).join();
+function saleSaveFailed(msg){
+  document.getElementById('save-fail-msg').textContent=msg;
+  showScreen('scr-save-fail');
+}
+async function finalizeSaleInner(){
   showScreen('scr-wait');
-  const total=orderTotal();
-  const paid=S.amount??total;
+  const S_=S; // this sale, even if a new one is started while we wait
+  let pending=S_.pending, saleRow=null, inv=pending?.body.inv;
 
-  const ctrRows=await sbGet('settings','?key=eq.inv_counter&select=value');
-  const nextCtr=(parseInt(ctrRows?.[0]?.value??'1000')||1000)+1;
-  await sbPatch('settings','?key=eq.inv_counter',{value:String(nextCtr)});
-  const inv='MSH-'+nextCtr;
+  if(pending){
+    const rows=await sbRows('sales',`?inv=eq.${encodeURIComponent(inv)}&select=*`);
+    if(!rows)return saleSaveFailed(`Can't check whether ${inv} was saved. Check the connection and try again.`);
+    saleRow=rows.find(r=>r.customer?.wa===pending.body.customer.wa && Number(r.total)===pending.body.total && saleUnits(r.items)===saleUnits(pending.body.items))||null;
+    if(!saleRow && rows.length)inv=null; // that number went to another sale
+  }
 
-  const saleBody={
-    inv, date:new Date().toISOString().slice(0,10),
-    customer:{name:S.customer_name,wa:S.customer_wa},
-    items:S.cart.map(c=>({
-      name:c.name, variant:c.variant||'', sku_code:c.unit_code, price:c.price,
-      discount:(S.appliedDiscounts||[]).find(d=>d.unit_id===c.unit_id)?.discount??0,
-      ...((S.appliedDiscounts||[]).find(d=>d.unit_id===c.unit_id&&d.auto)?{auto_applied_coupon:(S.appliedDiscounts||[]).find(d=>d.unit_id===c.unit_id).code}:{}),
-    })),
-    total, paid, balance:total-paid,
-    ...(overallDiscountApplied()>0?{overall_discount:overallDiscountApplied(),subtotal:S.cart.reduce((a,c)=>a+c.price,0)-(S.appliedDiscounts||[]).reduce((a,d)=>a+d.discount,0)}:{}),
-    pay_mode:S.pay_mode, delivery_mode:'offline', shipping_status:'na', taxes:[],
-    created_by: CU?.display_name || CU?.username || 'kiosk',
-    // 'kiosk_pwa_au' is new (mirrors telegram_au vs telegram): AU-mode kiosk
-    // sales are AUD-denominated like telegram_au, not INR like plain
-    // kiosk_pwa, so reporting that branches on source (e.g. admin.html's
-    // P&L currency conversion at source==='telegram_au') needs to treat the
-    // two the same way. Flagged in the handback report — admin.html itself
-    // is out of scope here.
-    source: effRegion()==='australia' ? 'kiosk_pwa_au' : 'kiosk_pwa',
-  };
-  const saved=await sbInsert('sales',saleBody);
-  const saleRow=saved && saved[0];
-
-  if(saleRow){
-    for(const item of S.cart){
-      await rpcA('claim_unit',{p_unit_id:item.unit_id,p_sale_id:saleRow.id});
+  if(!saleRow){
+    if(!S_.cart.length){ toast('The cart is empty — add the pieces again.'); goItems(); return; }
+    if(!inv){
+      const ctrRows=await sbRows('settings','?key=eq.inv_counter&select=value');
+      const nextCtr=(parseInt(ctrRows?.[0]?.value??'1000')||1000)+1;
+      if(!ctrRows || !(await sbPatch('settings','?key=eq.inv_counter',{value:String(nextCtr)})))return saleSaveFailed('Could not get an invoice number. Nothing was saved.');
+      inv='MSH-'+nextCtr;
     }
+    const total=orderTotal();
+    const paid=S_.amount??total;
+    const saleBody={
+      inv, date:new Date().toISOString().slice(0,10),
+      customer:{name:S_.customer_name,wa:S_.customer_wa},
+      items:S_.cart.map(c=>({
+        name:c.name, variant:c.variant||'', sku_code:c.unit_code, price:c.price,
+        discount:(S_.appliedDiscounts||[]).find(d=>d.unit_id===c.unit_id)?.discount??0,
+        ...((S_.appliedDiscounts||[]).find(d=>d.unit_id===c.unit_id&&d.auto)?{auto_applied_coupon:(S_.appliedDiscounts||[]).find(d=>d.unit_id===c.unit_id).code}:{}),
+      })),
+      total, paid, balance:total-paid,
+      ...(overallDiscountApplied()>0?{overall_discount:overallDiscountApplied(),subtotal:S_.cart.reduce((a,c)=>a+c.price,0)-(S_.appliedDiscounts||[]).reduce((a,d)=>a+d.discount,0)}:{}),
+      pay_mode:S_.pay_mode, delivery_mode:'offline', shipping_status:'na', taxes:[],
+      created_by: CU?.display_name || CU?.username || 'kiosk',
+      // 'kiosk_pwa_au' is new (mirrors telegram_au vs telegram): AU-mode kiosk
+      // sales are AUD-denominated like telegram_au, not INR like plain
+      // kiosk_pwa, so reporting that branches on source (e.g. admin.html's
+      // P&L currency conversion at source==='telegram_au') needs to treat the
+      // two the same way. Flagged in the handback report — admin.html itself
+      // is out of scope here.
+      source: effRegion()==='australia' ? 'kiosk_pwa_au' : 'kiosk_pwa',
+    };
+    pending=S_.pending={body:saleBody, cart:S_.cart.slice(), discounts:(S_.appliedDiscounts||[]).slice()};
+    const saved=await sbInsert('sales',saleBody);
+    saleRow=saved && saved[0];
+    if(!saleRow)return saleSaveFailed(`The sale was not confirmed as saved (${inv}). Your cart and customer are kept. Try again — it will not be recorded twice. If you give up, check Sales history for ${inv} first.`);
   }
-  for(const d of (S.appliedDiscounts||[])){
-    if(d.isCustom)continue;
-    await rpcP('consume_coupon',{p_code:d.code,p_wa:d.wa});
-  }
+
+  const total=pending.body.total, paid=pending.body.paid;
+  // The sale exists now: take its pieces out of the cart so it can't be billed again.
+  const sold=pending.cart.map(c=>c.unit_id);
+  S_.cart=S_.cart.filter(c=>!sold.includes(c.unit_id));
+  S_.pending=null;
+  renderCartBadge();
+
+  const steps=[
+    ...pending.cart.map(c=>({item:c,saleId:saleRow.id})),
+    ...pending.discounts.filter(d=>!d.isCustom).map(d=>({coupon:d})),
+  ];
+  for(const st of steps) await runSaleStep(st);
+  window._saleSteps=steps.filter(st=>st.problem);
 
   let pdfUrl=null;
-  if(saleRow){
+  {
     try{
       const pr=await fetch(`${SB}/functions/v1/generate-invoice-pdf`,{method:'POST',headers:FN_HDR(),body:JSON.stringify({sale_id:saleRow.id})});
       const pj=await pr.json();
@@ -3242,27 +3288,58 @@ async function runFinalizeSale(){
     }catch{}
   }
 
-  const waDigits=(S.customer_wa||'').replace(/\D/g,'');
+  const waDigits=(S_.customer_wa||'').replace(/\D/g,'');
   const invoiceUrl=`${STOREFRONT_URL}/invoice.html?invoice=${encodeURIComponent(inv)}&wa=${waDigits}`;
-  // "Add to invoice" from the Share my Visiting Card popup (S.attachCard,
+  // "Add to invoice" from the Share my Visiting Card popup (S_.attachCard,
   // set in attachCardToInvoice()) just appends an extra line to this same
   // WhatsApp message — doesn't touch the invoice/sales record itself.
   const cardKey=vcPersonKey();
-  const cardLine=(S.attachCard && cardKey)?`\n\nMy Meensha visiting card: ${STOREFRONT_URL}/visiting-card.html?person=${cardKey}`:'';
-  const waMsg=encodeURIComponent(invoiceShareMessage(S.customer_name,inv,invoiceUrl,pdfUrl,cardLine));
+  const cardLine=(S_.attachCard && cardKey)?`\n\nMy Meensha visiting card: ${STOREFRONT_URL}/visiting-card.html?person=${cardKey}`:'';
+  const waMsg=encodeURIComponent(invoiceShareMessage(S_.customer_name,inv,invoiceUrl,pdfUrl,cardLine));
   const waLink=waDigits?`https://wa.me/${waDigits}?text=${waMsg}`:null;
-  const pdfText=invoiceShareMessage(S.customer_name,inv,invoiceUrl,pdfUrl,cardLine,true);
+  const pdfText=invoiceShareMessage(S_.customer_name,inv,invoiceUrl,pdfUrl,cardLine,true);
   window._pdfShare={pdfUrl,text:pdfText,link:waLink};
   prefetchInvoicePdf(pdfUrl,inv);
 
   document.getElementById('success-inv').textContent='✅ Sale recorded — '+inv;
   document.getElementById('success-amt').textContent=`Total ${fmtMoney(total)} · Paid ${fmtMoney(paid)}`+(total-paid>0?` · Balance ${fmtMoney(total-paid)}`:'');
   document.getElementById('success-actions').innerHTML=
-    (pdfUrl?`<button class="btn btn-primary btn-block" onclick="shareInvoicePdf(_pdfShare.pdfUrl,_pdfShare.text,_pdfShare.link)">📎 Send invoice PDF</button>`:'')
+    `<div id="sale-warnings"></div>`
+    + (pdfUrl?`<button class="btn btn-primary btn-block" onclick="shareInvoicePdf(_pdfShare.pdfUrl,_pdfShare.text,_pdfShare.link)">📎 Send invoice PDF</button>`:'')
     + (waLink?`<a class="btn btn-outline btn-block" href="${waLink}" target="_blank" rel="noopener">💬 Send invoice link on WhatsApp</a>`:'')
     + `<a class="btn btn-ghost btn-block" href="${invoiceUrl}" target="_blank" rel="noopener">🧾 View / print invoice</a>`
     + `<button class="btn btn-primary btn-block" onclick="afterSuccess()">🛍️ Next sale</button>`;
+  renderSaleWarnings();
   showScreen('scr-success');
+}
+// One follow-up write after a saved sale. Sets st.problem if it didn't take.
+async function runSaleStep(st){
+  if(st.item){
+    const c=st.item;
+    if(await rpcA('claim_unit',{p_unit_id:c.unit_id,p_sale_id:st.saleId})===true){ st.problem=null; return; }
+    // false/no reply: an earlier try may already have worked, so look at the piece.
+    const u=(await sbRows('inventory_units',`?id=eq.${c.unit_id}&select=status,sold_in_sale_id`))?.[0];
+    if(u?.sold_in_sale_id===st.saleId){ st.problem=null; return; }
+    st.problem=u?.status==='sold'
+      ? `Piece ${c.unit_code} (${c.name}) is already marked sold on another sale. Tell admin.`
+      : `Piece ${c.unit_code} (${c.name}) was not marked sold — it still shows as in stock. Retry, or tell admin.`;
+  }else{
+    const d=st.coupon;
+    const ok=await rpcP('consume_coupon',{p_code:d.code,p_wa:d.wa});
+    st.problem=ok===true ? null : ok===false
+      ? `Coupon ${d.code} could not be marked used (it may already be used or switched off). Tell admin to check it.`
+      : `Coupon ${d.code} was not marked used. Retry, or tell admin.`;
+  }
+}
+function renderSaleWarnings(){
+  document.getElementById('sale-warnings').innerHTML=(window._saleSteps||[]).map((st,i)=>st.problem
+    ? `<div style="border:1px solid #e74c3c;border-radius:8px;padding:10px;margin-bottom:10px;text-align:left;"><p>⚠️ ${esc(st.problem)}</p><button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="retrySaleStep(${i},this)">↻ Retry ${esc(st.item?st.item.unit_code:st.coupon.code)}</button></div>`
+    : `<p class="hint">✅ ${esc(st.item?st.item.unit_code:st.coupon.code)} done</p>`).join('');
+}
+async function retrySaleStep(i,btn){
+  btn.disabled=true;
+  await runSaleStep(window._saleSteps[i]);
+  renderSaleWarnings();
 }
 function afterSuccess(){
   resetSale();

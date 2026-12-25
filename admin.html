@@ -2521,7 +2521,7 @@ function showVDTab(t,el){
         <td style="font-family:monospace;">${sanitise(p.supplier_inv||'—')}</td>
         <td>${(p.items||[]).length} line${(p.items||[]).length===1?'':'s'}</td>
         <td>₹${fmt(p.total||0)}</td>
-        <td>₹${fmt(p.payment?.amount||0)}</td>
+        <td>₹${fmt(payPaid(p))}</td>
       </tr>`).join('')}</tbody>
     </table></div>
     <button class="btn bg sm" onclick="exportVendorPurchXL('${v.id}')">📊 Excel</button>
@@ -2602,8 +2602,9 @@ async function renderApprovals(){
         <span style="font-size:11px;color:var(--gy);">Submitted by ${sanitise(items[0].submitted_by||'—')} · ${sanitise((items[0].created_at||'').slice(0,16).replace('T',' '))}</span></div>
         <div style="text-align:right;font-size:12px;">Payment: ${sanitise(pay.mode||'—')} · ₹${fmt(pay.amount_paid||0)}<br>Items total (cost): ₹${fmt(total)}</div>
       </div>
-      <div class="tw"><table><thead><tr><th>Item</th><th>Material</th><th>Variant</th><th>Qty</th><th>Cost</th><th>Sale ₹</th><th></th></tr></thead><tbody>
+      <div class="tw"><table><thead><tr><th>Photos</th><th>Item</th><th>Material</th><th>Variant</th><th>Qty</th><th>Cost</th><th>Sale ₹</th><th></th></tr></thead><tbody>
         ${items.map(d=>`<tr${d.is_defective?' style="background:#fff5f0;"':''}>
+          <td>${apprPhotos(d.photo_urls)}</td>
           <td>${sanitise(d.proposed_name||'—')}</td>
           <td>${sanitise(d.proposed_material||'—')}</td>
           <td>${sanitise(d.proposed_variant||'—')}</td>
@@ -2619,6 +2620,16 @@ async function renderApprovals(){
       </div>
     </div>`;
   }).join('');
+}
+
+function apprPhotos(urls){
+  const list=(Array.isArray(urls)?urls:[]).filter(u=>typeof u==='string'&&/^https?:\/\//i.test(u));
+  return list.map(u=>`<img src="${esc(u)}" alt="Draft photo" loading="lazy" onclick="zoomApprPhoto(this)" onerror="this.outerHTML='<span title=&quot;Photo could not be loaded&quot; style=&quot;font-size:10px;color:var(--red);&quot;>⚠️ no photo</span>'" style="width:44px;height:44px;object-fit:cover;border-radius:4px;margin:1px;cursor:zoom-in;">`).join('')||'—';
+}
+function zoomApprPhoto(img){
+  const o=document.createElement('div');o.className='mo';o.id='APPR-ZOOM';o.style.cursor='zoom-out';
+  const big=document.createElement('img');big.src=img.src;big.alt=img.alt;big.style.cssText='max-width:100%;max-height:100%;object-fit:contain;';
+  o.appendChild(big);o.onclick=()=>o.remove();document.body.appendChild(o);
 }
 
 async function approvePurchaseBatch(batchId){
@@ -3203,7 +3214,7 @@ function exportVendorPurchXL(vuuid){
     'Subtotal ₹':p.sub||0,
     'GST ₹':p.gst_amt||0,
     'Total ₹':p.total||0,
-    'Paid ₹':p.payment?.amount||0,
+    'Paid ₹':payPaid(p),
     'Mode':p.payment?.mode||''
   }));
   saveXL(rows,'Purchases','Meensha_Vendor_'+(v?.vendor_id||'?')+'_Purchases');
@@ -3212,7 +3223,7 @@ function exportVendorPurchXL(vuuid){
 function exportVendorPurchPDF(vuuid){
   const v=vendorByUuid(vuuid);const ps=vendorPurchases(vuuid);
   const head=['Date','Invoice#','Items','Subtotal','GST','Total','Paid'];
-  const body=ps.map(p=>[p.date||'',p.supplier_inv||'—',(p.items||[]).length,fmt(p.sub||0),fmt(p.gst_amt||0),fmt(p.total||0),fmt(p.payment?.amount||0)]);
+  const body=ps.map(p=>[p.date||'',p.supplier_inv||'—',(p.items||[]).length,fmt(p.sub||0),fmt(p.gst_amt||0),fmt(p.total||0),fmt(payPaid(p))]);
   savePDFTable('Purchases · '+(v?.name||'')+' ('+(v?.vendor_id||'')+')',head,body,'Meensha_Vendor_'+(v?.vendor_id||'?')+'_Purchases');
 }
 
@@ -3254,7 +3265,7 @@ async function exportVendorReportPDF(){
     // Purchases
     const ps=vendorPurchases(v.id);
     doc.setFontSize(12);doc.text('Purchases ('+ps.length+')',14,35);
-    doc.autoTable({startY:38,head:[['Date','Invoice#','Items','Total ₹','Paid ₹']],body:ps.map(p=>[p.date||'',p.supplier_inv||'—',(p.items||[]).length,fmt(p.total||0),fmt(p.payment?.amount||0)]),styles:{fontSize:8}});
+    doc.autoTable({startY:38,head:[['Date','Invoice#','Items','Total ₹','Paid ₹']],body:ps.map(p=>[p.date||'',p.supplier_inv||'—',(p.items||[]).length,fmt(p.total||0),fmt(payPaid(p))]),styles:{fontSize:8}});
     // Issues
     let y=doc.lastAutoTable.finalY+6;
     const vi=vendorIssues(v.id);
@@ -4239,16 +4250,13 @@ async function saveSIEntryInner(){
     try{
       const photos=await uploadTmpPhs('item-photos',rd.rawPh.slice(0,4));
       let skuRec=skus.find(s=>s.sku_code===rd.code);
-      if(skuRec){
-        // Already exists in this session's local cache — don't re-create a
-        // fresh batch of units on a retry for a row already processed.
-        toast(`⚠️ ${rd.code} already added this session — skipping units (edit existing SKU in Inventory if this is wrong)`,'var(--orn)');
-        continue;
+      // An existing SKU is a restock: same new batch of units, no new SKU row.
+      if(!skuRec){
+        const parts=rd.code.split('-');
+        const skuIns=await sbIns('inventory_skus',{sku_code:rd.code,pattern:parts[0]||'',material:parts[1]||'',variant:parts[2]||'PL',name:rd.name,display_material:rd.material,display_variant:rd.variant,tags:[],cost:rd.cost,mrp:rd.mrp,disc:rd.disc,sale_price:rd.salePrice,sale_price_aud:rd.salePriceAud,photos,hero_photo:photos[0]||null});
+        if(!skuIns||!skuIns.length){toast('SKU insert failed for '+rd.code,'var(--red)');failedRows.push(rd.code);continue;}
+        skuRec=skuIns[0];skus.push(skuRec);skuCount++;
       }
-      const parts=rd.code.split('-');
-      const skuIns=await sbIns('inventory_skus',{sku_code:rd.code,pattern:parts[0]||'',material:parts[1]||'',variant:parts[2]||'PL',name:rd.name,display_material:rd.material,display_variant:rd.variant,tags:[],cost:rd.cost,mrp:rd.mrp,disc:rd.disc,sale_price:rd.salePrice,sale_price_aud:rd.salePriceAud,photos,hero_photo:photos[0]||null});
-      if(!skuIns||!skuIns.length){toast('SKU insert failed for '+rd.code,'var(--red)');failedRows.push(rd.code);continue;}
-      skuRec=skuIns[0];skus.push(skuRec);skuCount++;
       const rpcR=await fetch(`${SB}/rest/v1/rpc/create_batch_units`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_sku_id:skuRec.id,p_vendor_code:vendor.vendor_id,p_purchase_id:purchRec.id,p_qty:rd.qty,p_photo_urls:[]})});
       if(!rpcR.ok){const t=await rpcR.text();toast('Units failed for '+rd.code+': '+t.slice(0,60),'var(--red)');failedRows.push(rd.code);continue;}
       const created=await rpcR.json();unitCount+=created.length;
@@ -4260,7 +4268,9 @@ async function saveSIEntryInner(){
   purch=await sbQ('purchases','?order=created_at.desc');skus=await sbQ('inventory_skus','?order=sku_code');units=await sbQ('inventory_units','?order=unit_code');vendors=await sbQ('vendors','?order=vendor_id');
   if(failedRows.length){toast(`⚠️ ${failedRows.length} row(s) need attention: ${failedRows.join(', ')} — check Inventory tab`,'var(--red)');}
   renderInvStats();renderInv();populateFabFilter();renderVendors();renderVendorStats();
-  toast(`✅ Purchase saved! ${rowData.length} rows, ${unitCount} units added.`,'#27ae60');
+  // A toast would be gone before it is read: say what is missing and stop re-entry.
+  if(failedRows.length)alert(`Purchase saved, but stock was NOT confirmed for: ${failedRows.join(', ')} (${unitCount} units added).\n\nDo not save this purchase again. Check these SKUs in Inventory and tell the admin.`);
+  else toast(`✅ Purchase saved! ${rowData.length} rows, ${unitCount} units added.`,'#27ae60');
   clearSI();
 }
 function clearSI(){['SI-DT','SI-SUPINV','SI-PDT','SI-PAM','SI-SH','SI-ME','SI-NOT'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('SI-VID').value='';onSIVendorChange();document.getElementById('SI-BODY').innerHTML='';siRC=0;document.getElementById('SI-GST').checked=false;document.getElementById('SI-GSTB').classList.remove('on');calcSITot();addSIRow();}
@@ -4582,7 +4592,10 @@ function renderSales(){
     tb.appendChild(tr);
   });
 }
-function renderPurch(){const tb=document.getElementById('PU-BODY');tb.innerHTML='';purch.forEach(p=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${p.date}</td><td>${p.seller}</td><td>${p.place||'—'}</td><td style="font-size:11px;">${(p.items||[]).map(i=>i.name).join(', ')}</td><td style="font-weight:700;">₹${fmt(p.total)}</td><td style="color:var(--grn);">₹${fmt(p.payment?.amount||0)}</td><td>₹${fmt(p.payment?.shalini||0)}</td><td>₹${fmt(p.payment?.meenakshi||0)}</td>`;tb.appendChild(tr);});}
+// Kiosk/bot purchases store payment as {amount_paid, split:{…}}; admin's own as {amount, shalini, meenakshi}.
+function payPaid(p){return p?.payment?.amount??p?.payment?.amount_paid??0;}
+function payShare(p,who){return p?.payment?.[who]??p?.payment?.split?.[who]??0;}
+function renderPurch(){const tb=document.getElementById('PU-BODY');tb.innerHTML='';purch.forEach(p=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${p.date}</td><td>${p.seller}</td><td>${p.place||'—'}</td><td style="font-size:11px;">${(p.items||[]).map(i=>i.name).join(', ')}</td><td style="font-weight:700;">₹${fmt(p.total)}</td><td style="color:var(--grn);">₹${fmt(payPaid(p))}</td><td>₹${fmt(payShare(p,'shalini'))}</td><td>₹${fmt(payShare(p,'meenakshi'))}</td>`;tb.appendChild(tr);});}
 function viewSaleInv(id){const s=sales.find(x=>x.id===id);if(s)previewInvData(s);}
 function reWA(id){const s=sales.find(x=>x.id===id);if(s)sendWAFor(s);}
 async function delSale(id){if(!confirm('Delete this sale?'))return;await sbDel('sales',`?id=eq.${id}`);sales=sales.filter(s=>s.id!==id);renderSumStats();renderSales();toast('Deleted','var(--red)');}
@@ -4679,8 +4692,8 @@ function renderPnL(){
   const rev=sales.reduce((a,s)=>a+(isAuSale(s)?(s.total||0)*audToInrRate:(s.total||0)),0);const stockCost=purch.reduce((a,p)=>a+(p.total||0),0);const grossP=rev-stockCost;
   const ohByCat={};const ohByTag={};ohs.filter(o=>o.cat!=='Stock Purchase').forEach(o=>{ohByCat[o.cat]=(ohByCat[o.cat]||0)+(o.total||0);(o.tags||[]).forEach(tg=>{ohByTag[tg]=(ohByTag[tg]||0)+(o.total||0);});});const totOH=Object.values(ohByCat).reduce((a,v)=>a+v,0);const netP=grossP-totOH;
   // Investment totals from purchases + overheads
-  const sPaid=ohs.reduce((a,o)=>a+(o.shalini||0),0)+purch.reduce((a,p)=>a+(p.payment?.shalini||0),0);
-  const mPaid=ohs.reduce((a,o)=>a+(o.meenakshi||0),0)+purch.reduce((a,p)=>a+(p.payment?.meenakshi||0),0);
+  const sPaid=ohs.reduce((a,o)=>a+(o.shalini||0),0)+purch.reduce((a,p)=>a+(payShare(p,'shalini')),0);
+  const mPaid=ohs.reduce((a,o)=>a+(o.meenakshi||0),0)+purch.reduce((a,p)=>a+(payShare(p,'meenakshi')),0);
   const totInv=sPaid+mPaid;
   // 50/50 split
   const sShare5050=netP/2,mShare5050=netP/2;
@@ -5416,8 +5429,8 @@ function renderOVList(){
   if(spDiv){
     const purRows=purch.filter(p=>!fr||p.date>=fr).filter(p=>!to||p.date<=to);
     if(!purRows.length){spDiv.innerHTML='<p style="color:var(--gy);font-style:italic;font-size:12px;">No purchases yet.</p>';return;}
-    const totPSh=purRows.reduce((a,p)=>a+(p.payment?.shalini||0),0),totPMe=purRows.reduce((a,p)=>a+(p.payment?.meenakshi||0),0);
-    spDiv.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px;"><div class="sc" style="background:#f8fff8;"><div class="sn" style="color:var(--grn);">₹${fmt(totPSh)}</div><div class="sl">🌸 Shalini Total Invested</div></div><div class="sc" style="background:#f8fff8;"><div class="sn" style="color:var(--blu);">₹${fmt(totPMe)}</div><div class="sl">🌺 Meenakshi Total Invested</div></div></div><div class="tw"><table><thead><tr><th>Date</th><th>Seller</th><th>Items</th><th>Total ₹</th><th>Paid ₹</th><th>🌸 Shalini</th><th>🌺 Meenakshi</th><th>Actions</th></tr></thead><tbody>${purRows.map(p=>`<tr><td>${p.date}</td><td>${p.seller}</td><td style="font-size:11px;">${(p.items||[]).map(i=>i.name).join(', ')}</td><td style="font-weight:700;">₹${fmt(p.total)}</td><td>₹${fmt(p.payment?.amount||0)}</td><td style="color:var(--grn);font-weight:700;">₹${fmt(p.payment?.shalini||0)}</td><td style="color:var(--blu);font-weight:700;">₹${fmt(p.payment?.meenakshi||0)}</td><td>${isOwner?`<button class="btn bb xs" onclick="editPurchSplit('${p.id}')">✏️</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+    const totPSh=purRows.reduce((a,p)=>a+(payShare(p,'shalini')),0),totPMe=purRows.reduce((a,p)=>a+(payShare(p,'meenakshi')),0);
+    spDiv.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px;"><div class="sc" style="background:#f8fff8;"><div class="sn" style="color:var(--grn);">₹${fmt(totPSh)}</div><div class="sl">🌸 Shalini Total Invested</div></div><div class="sc" style="background:#f8fff8;"><div class="sn" style="color:var(--blu);">₹${fmt(totPMe)}</div><div class="sl">🌺 Meenakshi Total Invested</div></div></div><div class="tw"><table><thead><tr><th>Date</th><th>Seller</th><th>Items</th><th>Total ₹</th><th>Paid ₹</th><th>🌸 Shalini</th><th>🌺 Meenakshi</th><th>Actions</th></tr></thead><tbody>${purRows.map(p=>`<tr><td>${p.date}</td><td>${p.seller}</td><td style="font-size:11px;">${(p.items||[]).map(i=>i.name).join(', ')}</td><td style="font-weight:700;">₹${fmt(p.total)}</td><td>₹${fmt(payPaid(p))}</td><td style="color:var(--grn);font-weight:700;">₹${fmt(payShare(p,'shalini'))}</td><td style="color:var(--blu);font-weight:700;">₹${fmt(payShare(p,'meenakshi'))}</td><td>${isOwner?`<button class="btn bb xs" onclick="editPurchSplit('${p.id}')">✏️</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
   }
 }
 
@@ -5427,8 +5440,8 @@ function renderOVList(){
 async function editPurchSplit(id){
   if(CU.role!=='super_admin'){toast('Only Rachnakar can edit','var(--red)');return;}
   const p=purch.find(x=>x.id===id);if(!p)return;
-  const newSh=parseFloat(prompt('🌸 Shalini contribution (₹):',p.payment?.shalini||0));
-  const newMe=parseFloat(prompt('🌺 Meenakshi contribution (₹):',p.payment?.meenakshi||0));
+  const newSh=parseFloat(prompt('🌸 Shalini contribution (₹):',payShare(p,'shalini')));
+  const newMe=parseFloat(prompt('🌺 Meenakshi contribution (₹):',payShare(p,'meenakshi')));
   if(isNaN(newSh)||isNaN(newMe))return;
   const pay={...p.payment,shalini:newSh,meenakshi:newMe};
   await sbUpd('purchases',`?id=eq.${id}`,{payment:pay});
