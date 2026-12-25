@@ -2059,7 +2059,7 @@ function renderShopGrid() {
     const sym = isAud ? 'A$' : '₹';
     const fmtP = isAud ? (n => Number(n||0).toLocaleString('en-AU')) : fmtR;
     const isNew = isNewStock(it);
-    const badgeHtml = (isNew ? '<span class="sp-badge sp-badge-new">New</span>' : '') + (it.trending ? '<span class="sp-badge sp-badge-trend">Trending</span>' : '')
+    const badgeHtml = (isNew ? '<span class="sp-badge sp-badge-new">New stock</span>' : '') + (it.trending ? '<span class="sp-badge sp-badge-trend">Trending</span>' : '')
       + ((it.tags||[]).includes('prebook') ? '<span class="sp-badge sp-badge-prebook">Pre-book</span>' : '')
       + ((it.tags||[]).includes('limited') ? '<span class="sp-badge sp-badge-limited">Limited stock</span>' : '');
     const nm = it.name + (it.display_variant ? ' ('+it.display_variant+')' : '');

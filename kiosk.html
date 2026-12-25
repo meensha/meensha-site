@@ -45,7 +45,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .label-sm{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-light);opacity:.85;}
 
 /* ───────────────────────── App shell ───────────────────────── */
-#app{display:flex;flex-direction:column;min-height:100dvh;}
+#app{display:flex;flex-direction:column;min-height:100dvh;overflow-x:clip;}
 .topbar{
   position:sticky;top:0;z-index:50;
   display:flex;align-items:center;gap:10px;
@@ -76,6 +76,8 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
   padding:7px 13px;font-size:14px;cursor:pointer;white-space:nowrap;
 }
 .tb-cart{position:relative;}
+/* Shalini's login has five buttons here; they must fit a phone's width. */
+@media(max-width:430px){ .topbar{gap:5px;padding-left:10px;padding-right:10px;} .topbar .tb-btn{padding:7px 7px;} }
 .tb-cart .badge{
   position:absolute;top:-6px;right:-6px;background:var(--gold);color:var(--dark);
   font-family:'Cinzel',serif;font-size:10px;font-weight:600;border-radius:10px;
@@ -325,6 +327,10 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .center-wait{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;color:rgba(247,243,236,.6);}
 
 /* ───────────────────────── Vendor Purchase / Stock Intake ───────────────────────── */
+.item-badges{position:absolute;left:6px;bottom:6px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;}
+.item-badges span{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;color:#fff;}
+.item-badges .ib-new{background:var(--gold-light);color:var(--dark);}
+.ib-trend{background:#c13584;} .ib-prebook{background:#1f5f5b;} .ib-limited{background:#9c2f1f;}
 .photo-thumb-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
 .photo-thumb{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--gold-dim);background:var(--dark2);}
 .photo-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -402,6 +408,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 <script src="jsqr.js"></script>
 <script src="qrcode.js"></script>
 <script src="upi.js"></script>
+<script src="approve.js"></script>
 <script src="vendor/tiptap-notes.js"></script>
 </head>
 <body>
@@ -415,7 +422,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <div class="tb-menu-hint" aria-hidden="true">☰</div>
       </div>
     </button>
-    <button class="tb-btn tb-cart" id="tb-cart-btn" onclick="goCart()">🧺 <span id="tb-cart-count">0</span><span class="badge" id="tb-cart-badge" style="display:none;"></span></button>
+    <button class="tb-btn tb-cart" id="tb-cart-btn" onclick="goCart()">🛍️ <span id="tb-cart-count">0</span><span class="badge" id="tb-cart-badge" style="display:none;"></span></button>
     <button class="tb-btn" id="tb-help-btn" onclick="openMaintHowWorks()" aria-label="Help / Ask me">💬</button>
     <button class="tb-btn" id="tb-notes-btn" onclick="openPopupNotes()" aria-label="Post-event notes">📝</button>
     <button class="tb-btn tb-sharecard" id="tb-sharecard-btn" style="display:none;" onclick="openShareCardModal();" aria-label="Share my Visiting Card">
@@ -460,6 +467,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <button class="sidebar-item" onclick="closeSidebar();openItemGuide(false);">📘 How to add items</button>
         <button class="sidebar-item" onclick="closeSidebar();startSiManualEntry();">Vendor Purchase</button>
         <button class="sidebar-item" onclick="closeSidebar();startStockIntake();">Stock Intake</button>
+        <button class="sidebar-item" id="sb-approve" style="display:none;" onclick="closeSidebar();openApprovals();">✅ Approvals</button>
         <button class="sidebar-item" id="sb-stockdel" style="display:none;" onclick="closeSidebar();sdOpen();">🗑️ Delete an item</button>
         <button class="sidebar-item" onclick="closeSidebar();printKioskStockSheet();">🧾 Stock Sheet (A4)</button>
       </div>
@@ -474,7 +482,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <button class="sidebar-item" onclick="closeSidebar();openMaintGodown();">📦 Godown check</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintNote();">📝 Add a note</button>
         <button class="sidebar-item" data-admin-tab="inv" onclick="closeSidebar();openMaintAucost();">💰 Pending AU costs</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintAddPhoto();">📷 Add photo to item</button>
+        <button class="sidebar-item" onclick="closeSidebar();openMaintAddPhoto();"><span id="sb-photo-label">📷 Add photo to item</span></button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintPostSuggest();">📣 Suggest a post</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintSetQr();">🔳 Set UPI QR code</button>
         <button class="sidebar-item" data-admin-tab="inv" onclick="closeSidebar();openMaintIglink();">🔗 Insta link</button>
@@ -575,7 +583,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <li>For each piece, add <b>photos</b> and the <b>selling price</b>. If the saree is already in stock, tap <b>Already in stock: pick it</b>.</li>
         <li>If a piece is damaged or missing, mark the problem on that piece.</li>
         <li>Tap <b>Finalize</b> and say <b>how much of the bill is paid</b>, how, and the Shalini/Meenakshi split (blank = 50/50).</li>
-        <li>Tap <b>✅ Submit</b>. It goes to admin for approval and is <b>not live</b> until approved.</li>
+        <li>Tap <b>✅ Submit</b>. It is <b>not live</b> until approved. Shalini can approve it in the kiosk (<b>Inventory → Approvals</b>); it can also be approved in Admin.</li>
       </ol>
       <p class="hint" style="margin-bottom:14px;">Got a vendor's invoice instead? Use <b>Stock Intake</b> — photograph the invoice and the items are read from it. Stuck? Tap the 💬 Help icon and ask.</p>
       <button class="btn btn-primary btn-block" onclick="closeItemGuide();startSiManualEntry();">Start adding an item ▶</button>
@@ -716,12 +724,13 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
       <div class="scr-body">
         <div class="scr-head"><h1 id="price-head"></h1><p id="price-sub"></p></div>
         <div class="err-box" id="price-err"></div>
-        <div class="field hint" style="font-size:14px;">Price is saved at once. Name, material and SKU code go to Admin for approval.</div>
+        <div class="field hint" data-staff-only style="font-size:14px;">Price is saved at once. Name, material and SKU code go for approval.</div>
         <div class="field"><label for="price-name">Name</label><input type="text" id="price-name" oninput="showNameCategory()"><div class="hint" id="price-cat-hint"></div></div>
         <div class="field"><label for="price-material">Material</label><input type="text" id="price-material" list="price-materials" autocomplete="off"><datalist id="price-materials"></datalist></div>
         <div class="field"><label for="price-code">SKU code</label><input type="text" id="price-code" autocapitalize="characters" autocomplete="off"></div>
         <div class="field"><label id="price-sale-label" for="price-sale"></label><input type="number" id="price-sale" min="0" inputmode="decimal"></div>
         <div class="field" id="price-mrp-field"><label for="price-mrp">MRP (₹)</label><input type="number" id="price-mrp" min="0" inputmode="decimal"><div class="hint">Leave blank if there is no discount.</div></div>
+        <button class="btn btn-outline btn-block" id="price-photo-btn" style="margin-bottom:10px;display:none;" onclick="openItemPhotos()">📷 Add or replace photos</button>
         <button class="btn btn-outline btn-block" id="price-cat-btn" onclick="openCategoryRename()"></button>
       </div>
       <div class="bottombar">
@@ -733,7 +742,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
     <!-- RENAME CATEGORY (first word of the item name, on every item that has it) -->
     <section class="screen" id="scr-cat">
       <div class="scr-body">
-        <div class="scr-head"><h1 id="cat-head"></h1><p>Once approved in Admin, this changes every item listed below, here and on the website.</p></div>
+        <div class="scr-head"><h1 id="cat-head"></h1><p>This changes every item listed below, here and on the website<span data-staff-only>, once approved</span>.</p></div>
         <div class="err-box" id="cat-err"></div>
         <div class="field"><label for="cat-new">New category name (one word)</label><input type="text" id="cat-new" autocomplete="off"></div>
         <div id="cat-items"></div>
@@ -889,7 +898,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <div class="success-amt" id="save-fail-msg" role="alert"></div>
         <div class="success-actions">
           <button class="btn btn-primary btn-block" onclick="runFinalizeSale()">↻ Try again</button>
-          <button class="btn btn-ghost btn-block" onclick="goCart()">🧺 Back to cart</button>
+          <button class="btn btn-ghost btn-block" onclick="goCart()">🛍️ Back to cart</button>
         </div>
       </div>
     </section>
@@ -1281,6 +1290,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
           <textarea id="sidn-vendormsg" class="vendor-msg-box" rows="6" readonly></textarea>
           <button class="btn btn-outline btn-block" style="margin-top:10px;" onclick="copySiVendorMsg()">📋 Copy message</button>
         </div>
+        <div id="sidn-approve" style="margin-top:14px;"></div>
       </div>
       <div class="bottombar">
         <button class="btn btn-ghost btn-flex" onclick="closeSidebar();goItems();">◀ Back to kiosk</button>
@@ -1451,7 +1461,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
     <!-- ADD PHOTO TO ITEM (mirrors showAddPhotoPicker / startAddPhoto / handleAddPhotoUpload) -->
     <section class="screen" id="scr-maint-addphoto-list">
       <div class="scr-body">
-        <div class="scr-head"><h1>📷 Add photo to item</h1></div>
+        <div class="scr-head"><h1>📷 Item photos</h1></div>
         <div class="search-row"><input type="text" id="map-search" placeholder="Search by name…" oninput="renderMaintAddPhotoList()"></div>
         <div id="map-list"></div>
       </div>
@@ -1463,7 +1473,12 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
       <div class="scr-body">
         <div class="scr-head"><h1 id="mapu-head"></h1><p>Add as many photos as you like</p></div>
         <input type="file" accept="image/*" capture="environment" id="mapu-photo-input" style="display:none;" onchange="onMaintAddPhotoChosen(event)">
-        <button class="btn btn-outline btn-block" onclick="document.getElementById('mapu-photo-input').click()">📷 Add photo</button>
+        <input type="file" accept="image/*" id="mapu-gallery-input" style="display:none;" onchange="onMaintAddPhotoChosen(event)">
+        <input type="file" accept="image/*" id="mapu-replace-input" style="display:none;" onchange="onReplacePhotoChosen(event)">
+        <div style="display:flex;gap:10px;margin-bottom:14px;">
+          <button class="btn btn-outline btn-flex" onclick="document.getElementById('mapu-photo-input').click()">📷 Camera</button>
+          <button class="btn btn-outline btn-flex" onclick="document.getElementById('mapu-gallery-input').click()">🖼️ Gallery</button>
+        </div>
         <div class="photo-thumb-row" id="mapu-photos"></div>
       </div>
       <div class="bottombar">
@@ -1822,17 +1837,17 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 // ═══════════════════════════════════════════════
 let ACTIVE_REGION='india';
 function effRegion(){ return (CU && CU.region) ? CU.region : ACTIVE_REGION; }
-// AU currency/format matches telegram-bot-au/index.ts's fmtAud() exactly
-// (A$ + 2 decimals, no thousands grouping) — not kiosk's own en-IN fmt().
+// A$ amounts read as on the website: A$1,200, with cents only when there are any.
+function fmtAud(n){ n=Number(n)||0; return 'A$'+n.toLocaleString('en-AU',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}); }
 // 'All' (shameen, untoggled catalog-wide view) has no single currency of its
 // own; judgment call: default to ₹/INR, same as the pre-region-split kiosk.
-function fmtMoney(n){ return effRegion()==='australia' ? 'A$'+(n??0).toFixed(2) : '₹'+fmt(n); }
+function fmtMoney(n){ return effRegion()==='australia' ? fmtAud(n) : '₹'+fmt(n); }
 function curSymbol(){ return effRegion()==='australia' ? 'A$' : '₹'; }
 function priceField(){ return effRegion()==='australia' ? 'sale_price_aud' : 'sale_price'; }
 // A sale row's OWN currency (for Sales History/Godown, which can show sales
 // recorded under a different active region than the one currently selected,
 // e.g. shameen on 'All') is read from its source, not the live toggle.
-function fmtSaleAmount(n,source){ return (source==='telegram_au'||source==='kiosk_pwa_au') ? 'A$'+(n??0).toFixed(2) : '₹'+fmt(n); }
+function fmtSaleAmount(n,source){ return (source==='telegram_au'||source==='kiosk_pwa_au') ? fmtAud(n) : '₹'+fmt(n); }
 // Coupons/events region filter — mirrors the India bot's own local filter
 // (['india','all'].includes(region)) extended with an 'australia' case and
 // an unrestricted case for the 'All' toggle, since there's no "any region"
@@ -2054,6 +2069,11 @@ async function updateAdminOnlyItems(){
 function startKiosk(){
   sdInit();
   updateAdminOnlyItems();
+  document.getElementById('sb-photo-label').textContent=canApprove()?'📷 Add or replace photos':'📷 Add photo to item';
+  document.getElementById('price-photo-btn').style.display=canApprove()?'':'none';
+  document.getElementById('sb-approve').style.display=canApprove()?'':'none';
+  document.querySelectorAll('[data-staff-only]').forEach(e=>e.style.display=canApprove()?'none':'');
+  document.getElementById('cat-save-btn').textContent=canApprove()?'Save ▶':'Send for approval ▶';
   initRegionUI();
   resetSale();
   renderSidebarShareCard();
@@ -2407,12 +2427,18 @@ async function loadItemPicker(){
   const wrap=document.getElementById('item-grid-wrap');
   wrap.innerHTML='<div class="center-wait" style="padding:40px 0;"><span class="spin"></span> Loading items…</div>';
   const [skus,units]=await Promise.all([
-    sbGet('inventory_skus','?select=id,sku_code,name,mrp,sale_price,sale_price_aud,display_variant,display_material,au_available,photos'),
+    sbGet('inventory_skus','?select=id,sku_code,name,mrp,sale_price,sale_price_aud,display_variant,display_material,au_available,photos,tags,trending,created_at'),
     sbGet('inventory_units','?select=id,sku_id,status&status=eq.available'),
   ]);
   skuCache={};(skus||[]).forEach(s=>skuCache[s.id]=s);
   itemPickerData={skus:skus||[],units:units||[]};
   renderItemPicker();
+}
+// The same shop tags customers see on the website (index.html .sp-badge).
+function itemBadges(s){
+  const isNew=(s.tags||[]).includes('new')||!!s.created_at&&Date.now()-new Date(s.created_at).getTime()<14*24*60*60*1000;
+  const on=[...(isNew?[['new','New stock']]:[]),...(s.trending?[['trend','Trending']]:[]),...SHOP_TAGS.filter(([k])=>k!=='new'&&(s.tags||[]).includes(k))];
+  return on.length?`<div class="item-badges">${on.map(([k,l])=>`<span class="ib-${k}">${l}</span>`).join('')}</div>`:'';
 }
 function renderItemPicker(){
   if(!itemPickerData)return;
@@ -2442,7 +2468,7 @@ function renderItemPicker(){
   if(S.cart.length){
     const sub=S.cart.reduce((a,c)=>a+c.price,0);
     stripEl.style.display='block';
-    stripEl.textContent=`🧺 ${S.cart.length} in cart — ${fmtMoney(sub)} so far`;
+    stripEl.textContent=`🛍️ ${S.cart.length} in cart — ${fmtMoney(sub)} so far`;
   } else {
     stripEl.style.display='none';
   }
@@ -2464,7 +2490,7 @@ function renderItemPicker(){
     const photo=(s.photos&&s.photos[0])?`<img src="${esc(s.photos[0])}" loading="lazy" alt="">`:`<svg class="ph-fallback" viewBox="0 0 24 24" fill="none" stroke="var(--gold-dim)" stroke-width="1.3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`;
     const sub=[s.display_material,s.display_variant].filter(Boolean).join(' · ');
     return `<div class="item-card" onclick="selectItem('${s.id}')">
-      <div class="item-thumb">${photo}${au}<div class="item-avail">${availCount[s.id]} left</div></div>
+      <div class="item-thumb">${photo}${au}<div class="item-avail">${availCount[s.id]} left</div>${itemBadges(s)}</div>
       <div class="item-info">
         <div class="nm">${esc(s.name)}</div>
         ${sub?`<div class="sub">${esc(sub)}</div>`:''}
@@ -2613,7 +2639,12 @@ function categoryOf(name){ return (name||'').trim().split(/\s+/)[0]||''; }
 function sameText(a,b){ return a.toLowerCase()===b.toLowerCase(); }
 // Name, category, material and SKU code changes are asked twice, then wait for
 // approval in Admin. Nothing in stock changes until then.
+// Shalini decides these herself in the kiosk; so does super_admin. Everyone
+// else's still wait for her, or for Admin.
+const canApprove=()=>(CU?.username||'').trim().toLowerCase()==='shalini'||CU?.role==='super_admin';
+const reviewer=()=>CU?.display_name||CU?.username||'';
 function confirmTwice(changes){
+  if(canApprove())return confirm(`${changes}\n\nAre you sure you want to change this?`) && confirm(`Please confirm once more. This changes stock and the website now.\n\n${changes}`);
   return confirm(`${changes}\n\nSend this to Admin for approval?`) && confirm(`Please confirm once more. Once approved, this changes stock and the website.\n\n${changes}`);
 }
 // One settings row per request, key item_edit:<id>, value JSON:
@@ -2623,7 +2654,7 @@ async function loadItemEdits(){
   try{
     const r=await fetch(`${SB}/rest/v1/settings?key=like.item_edit:*&select=key,value`,{headers:AHDR()});
     if(!r.ok)return null;
-    return (await r.json()).map(x=>{try{return JSON.parse(x.value);}catch{return null;}}).filter(x=>x&&x.status==='pending');
+    return (await r.json()).map(x=>{try{return {key:x.key,...JSON.parse(x.value)};}catch{return null;}}).filter(x=>x&&x.status==='pending');
   }catch{ return null; }
 }
 // Returns '' when filed, else the reason it was not.
@@ -2632,12 +2663,15 @@ async function fileItemEdit(summary,changes){
   if(!pending) return "Couldn't reach the approval list. Check the connection, or log out and in again.";
   const ids=new Set(changes.map(c=>c.id));
   const clash=pending.find(p=>p.changes.some(c=>ids.has(c.id)));
-  if(clash) return `Already waiting for approval in Admin: ${clash.summary.replace(/\n/g,', ')}. Send this one after that is decided.`;
+  if(clash) return `Already waiting for approval: ${clash.summary.replace(/\n/g,', ')}. Send this one after that is decided.`;
   const value=JSON.stringify({status:'pending',by:CU?.display_name||CU?.username||'staff',at:new Date().toISOString(),summary,changes});
-  const saved=await sbInsert('settings',{key:`item_edit:${Date.now()}-${Math.random().toString(36).slice(2,8)}`,value});
+  const key=`item_edit:${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+  const saved=await sbInsert('settings',{key,value});
   if(!saved||!saved.length) return "Couldn't send the request. Try again.";
+  // The approver's own change is applied at once; the request stays as the record.
+  const problem=canApprove()?await approveEditNow({key,...JSON.parse(value)},reviewer()):'';
   pollPrepBanner();
-  return '';
+  return problem&&`${problem} It is waiting under Inventory → Approvals.`;
 }
 // Updates one item and returns the saved row, or null. Reads the row back
 // because a PATCH the database filters out still returns HTTP ok.
@@ -2681,9 +2715,9 @@ async function saveCategoryRename(){
   const btn=document.getElementById('cat-save-btn');
   btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
   const problem=await fileItemEdit(summary,items.map(s=>({id:s.id,from:{name:s.name},to:{name:s.name.trim().replace(/^\S+/,()=>to)}})));
-  btn.disabled=false;btn.textContent='Send for approval ▶';
+  btn.disabled=false;btn.textContent=canApprove()?'Save ▶':'Send for approval ▶';
   if(problem) return show(problem);
-  toast('✅ Sent to Admin for approval');
+  toast(canApprove()?'✅ Category renamed':'✅ Sent for approval');
   goItems();
 }
 // Any login can edit an item. Price is saved at once, for the active region
@@ -2763,7 +2797,7 @@ async function savePrice(){
     if(problem) return done(priceMsg+problem);
   }
   done();
-  toast(`✅ ${priceMsg}${ask.length?'Other changes sent to Admin for approval.':''}`);
+  toast(`✅ ${priceMsg}${ask.length?(canApprove()?'Changes saved.':'Other changes sent for approval.'):''}`);
   goItems();
 }
 function selectItem(skuId){
@@ -4864,9 +4898,8 @@ function startSiItemLoop(){
 // Pieces on one bill line start as one design. bad = missing or faulty.
 let siSlots=[],siPickSlot=null;
 // Website tags for this bill line. Admin puts them on the item when the batch
-// is approved (same keys as SHOP_TAGS in admin.html).
-const SI_TAGS=[['prebook','Pre-book'],['limited','Limited stock'],['new','New stock'],['trending','Trending']];
-const PREBOOK_NOTE='Image generated by AI. Each piece is handmade by craftsmen, so the actual saree will differ.';
+// is approved (see approve.js).
+const SI_TAGS=[...SHOP_TAGS,['trending','Trending']];
 let siTags=[];
 function renderSiTags(){
   document.getElementById('sic-tags').innerHTML=SI_TAGS.map(([k,l])=>`<button class="btn ${siTags.includes(k)?'btn-primary':'btn-ghost'} btn-sm" aria-pressed="${siTags.includes(k)}" onclick="toggleSiTag('${k}')">${l}</button>`).join('');
@@ -4874,7 +4907,7 @@ function renderSiTags(){
 }
 function toggleSiTag(k){ siTags=siTags.includes(k)?siTags.filter(t=>t!==k):[...siTags,k]; renderSiTags(); }
 const siTagNames=tags=>SI_TAGS.filter(([k])=>tags.includes(k)).map(([,l])=>l).join(', ');
-// Draft notes, one fact per line; approvePurchaseBatch() in admin.html reads Tags and Note.
+// Draft notes, one fact per line; draftTags() in approve.js reads Tags and Note.
 function siDraftNotes(it){
   return [it.hsn&&`HSN ${it.hsn}`,it.tags.length&&`Tags: ${it.tags.join(',')}`,it.note&&`Note: ${it.note}`].filter(Boolean).join('\n')||null;
 }
@@ -5103,6 +5136,7 @@ async function finalizeSiPurchase(){
   const si=SI;
   if(!si||si.sending)return;
   const goodItems=(si.siResults||[]).filter(it=>it.qty>0);
+  let batchId=null;
   const btn=goodItems.length?document.getElementById('vpc-submit-btn'):document.querySelector('#scr-si-summary .btn-primary');
   const label=goodItems.length?'✅ Submit':'✅ Finalize';
   const stop=msg=>{ si.sending=false; btn.disabled=false; btn.textContent=label; if(msg)toast(msg); };
@@ -5133,6 +5167,7 @@ async function finalizeSiPurchase(){
       p_submitted_by:`kiosk:${CU?.username||CU?.display_name||'staff'}`, p_region:purchaseRegion(),
     });
     if(res===null){ stop("Couldn't submit the good items — try again, or check with admin."); return; }
+    batchId=res;
   }
   const today=todayStr();
   for(const dc of (si.discrepancies||[])){
@@ -5148,6 +5183,7 @@ async function finalizeSiPurchase(){
   const wrap=document.getElementById('sidn-vendormsg-wrap');
   if((si.discrepancies||[]).length){ document.getElementById('sidn-vendormsg').value=buildSiVendorMessage(); wrap.style.display='block'; }
   else { wrap.style.display='none'; }
+  document.getElementById('sidn-approve').innerHTML=batchId&&canApprove()?`<button class="btn btn-primary btn-block" onclick="addToStock(this,'${esc(batchId)}',${goodItems.length})">✅ Add to stock now</button><p class="hint" style="margin-top:8px;">Or later: Inventory → Approvals.</p>`:'';
   SI=null;
   pollPrepBanner();
   showScreen('scr-si-done');
@@ -5223,7 +5259,7 @@ Here is exactly how the real, finalized kiosk app works today:
 
 CORE SALE FLOW: Tap an item on the Items screen (search box filters by name/material/variant) → pick a quantity on the stepper (+ / −, capped at what's in stock) → pick the exact physical piece(s) one at a time on the unit picker (each saree is a unique numbered "unit", so a qty of 2 means picking 2 specific pieces) → lands on Cart, grouped by item with "Edit qty" and "Remove" per line → "Checkout" asks for the customer's WhatsApp number and name → Discount screen: pick any listed coupon/event offer, type in a code, or enter a custom ₹/A$ amount — each discount applies to the single highest-priced item still undiscounted in the cart; keep applying more or tap "No discount"/"Done" → Confirm order shows the final itemized total → Payment mode: Cash, UPI Direct (shows the saved UPI QR code plus a WhatsApp "send payment request" draft), Razorpay (creates a real payment link sent on WhatsApp; the sale auto-finalizes once Razorpay confirms payment — India/All only, not Australia), or Other (free text for bank transfer/cheque etc) → Amount received: tap "Full amount received" or type a different amount for a partial payment → the sale is saved, an invoice number (MSH-####) is generated, and you get a "Send invoice to customer" WhatsApp link plus a "View/print invoice" link, then it's back to Items for the next sale.
 
-CART & TOP BAR: the topbar basket icon shows how many pieces are in the current cart and opens Cart directly. The topbar also has a 💬 Help icon (this chat) and, for Shalini/Meenakshi logins, the visiting-card icon described below. Sidebar → Sales → New Sale clears the in-progress cart (with a confirm) and starts over; Sidebar → Sales → Current Cart jumps to Cart. Picking a specific piece holds it for 15 minutes (shown on the Cart screen as "Reserved for you · M:SS remaining") so it can't be sold to someone else in the meantime; if the hold lapses before checkout finishes, that one piece is automatically dropped from the cart and released back to stock, with a message to pick it again if it's still wanted.
+CART & TOP BAR: the topbar bag icon shows how many pieces are in the current cart and opens Cart directly. The topbar also has a 💬 Help icon (this chat) and, for Shalini/Meenakshi logins, the visiting-card icon described below. Sidebar → Sales → New Sale clears the in-progress cart (with a confirm) and starts over; Sidebar → Sales → Current Cart jumps to Cart. Picking a specific piece holds it for 15 minutes (shown on the Cart screen as "Reserved for you · M:SS remaining") so it can't be sold to someone else in the meantime; if the hold lapses before checkout finishes, that one piece is automatically dropped from the cart and released back to stock, with a message to pick it again if it's still wanted.
 
 REGION TOGGLE: most owner logins are locked to one region (India ₹ or Australia A$). Only an untied login sees a region toggle at Sidebar → Account → India / Australia / All, which changes which items and prices show and which currency is used; switching regions mid-sale clears the current cart since prices are in a different currency.
 
@@ -5500,13 +5536,14 @@ async function moveKtplItem(phaseIdx,itemIdx,dir){
 // in this same bar, until every one is approved or rejected.
 let prepOpenEvents=[], pendingInvoices=[], pendingEdits=[];
 async function loadPendingInvoices(){
-  if((CU?.username||'').trim().toLowerCase()!=='shalini'){pendingInvoices=[];pendingEdits=[];return;}
+  if(!canApprove()){pendingInvoices=[];pendingEdits=[];return;}
   pendingEdits=await loadItemEdits()||pendingEdits;
   const rows=await rpcA('admin_list_stock_intake_drafts',{p_status:'pending'});
   if(!Array.isArray(rows))return; // offline: keep what was showing
   const vendors=rows.length?await sbGet('vendors','?select=id,name'):[];
   const batches={}; rows.forEach(d=>(batches[d.batch_id]=batches[d.batch_id]||[]).push(d));
   pendingInvoices=Object.values(batches).map(b=>({
+    id:b[0].batch_id, drafts:b,
     vendor:vendors.find(v=>v.id===b[0].vendor_uuid)?.name||'Vendor',
     items:[...new Set(b.map(d=>d.proposed_name))].join(', '),
     pieces:b.reduce((a,d)=>a+(d.qty||0),0),
@@ -5518,8 +5555,8 @@ async function pollPrepBanner(){
   prepOpenEvents=events||[];
   const banner=document.getElementById('prep-banner');
   const parts=[], n=pendingInvoices.length;
-  if(n) parts.push(`${n} invoice${n===1?'':'s'} taken in, admin approval pending`);
-  if(pendingEdits.length) parts.push(`${pendingEdits.length} item change${pendingEdits.length===1?'':'s'} sent, admin approval pending`);
+  if(n) parts.push(`${n} invoice${n===1?'':'s'} waiting for your approval`);
+  if(pendingEdits.length) parts.push(`${pendingEdits.length} item change${pendingEdits.length===1?'':'s'} waiting for your approval`);
   if(prepOpenEvents.length){
     const totalOpen=prepOpenEvents.reduce((n,e)=>n+e.open_count,0);
     parts.push(prepOpenEvents.length===1
@@ -5533,13 +5570,70 @@ async function pollPrepBanner(){
     banner.classList.remove('show');
   }
 }
+function renderPending(){
+  const btns=(ok,no)=>`<div class="cl-actions" style="margin-top:10px;"><button class="btn btn-primary btn-sm btn-flex" onclick="${ok}">✅ Approve</button><button class="btn btn-danger btn-sm btn-flex" onclick="${no}">✕ Reject</button></div>`;
+  document.getElementById('pending-invoices').innerHTML=pendingInvoices.map((p,i)=>{
+    const pay=p.drafts[0].payment||{};
+    return `<div class="cart-line"><div class="cl-name">🧾 ${esc(p.vendor)} · ${p.pieces} piece${p.pieces===1?'':'s'}</div>
+      <div class="cl-sub">Paid: ${pay.mode==='vendor_invoice'?'not recorded':pay.mode==='unpaid'?'not yet':`₹${fmt(pay.amount_paid||0)} (${esc(pay.mode||'—')})`}</div>
+      ${p.drafts.map(d=>`<div style="display:flex;gap:10px;align-items:center;margin-top:8px;">${/^https:/.test(d.photo_urls?.[0]||'')?`<img src="${esc(d.photo_urls[0])}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:6px;">`:''}
+        <div class="cl-sub">${esc(d.proposed_name)}${d.proposed_variant?' ('+esc(d.proposed_variant)+')':''} × ${d.qty}${d.is_defective?' · ⚠️ defective':''}<br>Cost ₹${fmt(d.purchase_price||0)}${d.sku_id?' · ♻️ adds to an existing item':` · sells at ${d.region==='australia'?'A$':'₹'}${fmt(d.proposed_sale_price||0)}`}${draftTagNames(d).length?'<br>🏷️ '+draftTagNames(d).join(', '):''}</div></div>`).join('')}
+      ${btns(`approveInvoice(this,'${esc(p.id)}')`,`rejectInvoice(this,'${esc(p.id)}')`)}</div>`;
+  }).join('')+pendingEdits.map((p,i)=>
+    `<div class="cart-line"><div class="cl-name">✏️ Item change sent by ${esc(p.by)}</div><div class="cl-sub" style="white-space:pre-line;">${esc(p.summary)}</div>${btns(`decideEdit(this,${i},true)`,`decideEdit(this,${i},false)`)}</div>`).join('');
+}
+async function openApprovals(){
+  await pollPrepBanner();
+  if(!pendingInvoices.length&&!pendingEdits.length){toast('✅ Nothing is waiting for approval.');return;}
+  openPrepBanner();
+}
+// Reads the list again after a decision, and closes the screen once it is empty.
+async function afterDecision(){
+  await pollPrepBanner();
+  if(document.getElementById('scr-si-done').classList.contains('active')){ document.getElementById('sidn-approve').textContent='✅ In stock now, and on the website.'; return; }
+  if(!pendingInvoices.length&&!pendingEdits.length&&!prepOpenEvents.length){ goItems(); return; }
+  renderPending();
+}
+async function busyRow(btn,work){
+  const row=[...btn.parentElement.children];
+  row.forEach(b=>b.disabled=true);
+  const ok=await work();
+  if(ok) await afterDecision(); else row.forEach(b=>b.disabled=false);
+  return ok;
+}
+function addToStock(btn,id,pieces){
+  if(!confirm(`Are you sure you want to add ${pieces} piece${pieces===1?'':'s'} to stock? They go on the website now.`))return false;
+  return busyRow(btn,async()=>{
+    const res=await approveBatchNow(id,reviewer());
+    if(res.error){toast('Not approved: '+res.error);return false;}
+    toast('✅ Added to stock');
+    if(res.missed.length)alert('Added to stock, but the website tags were not saved for: '+res.missed.join(', ')+'. Set them in Admin, Inventory tab.');
+    return true;
+  });
+}
+function approveInvoice(btn,id){ const p=pendingInvoices.find(x=>x.id===id); if(p)addToStock(btn,id,p.pieces); }
+function rejectInvoice(btn,id){
+  const p=pendingInvoices.find(x=>x.id===id); if(!p)return;
+  const why=prompt(`Reject this bill from ${p.vendor}? Its ${p.pieces} piece${p.pieces===1?'':'s'} will not be added. Reason:`);
+  if(why===null||!confirm('Are you sure you want to reject it? It would have to be entered again.'))return;
+  busyRow(btn,async()=>{
+    const r=await apCall('POST','rpc/admin_reject_purchase_batch',{p_batch_id:id,p_reason:why,p_reviewed_by:reviewer()});
+    toast(r.error?'Not rejected: '+r.error:'Bill rejected');
+    return !r.error;
+  });
+}
+function decideEdit(btn,i,yes){
+  const e=pendingEdits[i];
+  if(!e||!confirm(`${e.summary}\n\nAre you sure you want to ${yes?'make this change? It shows on the website now.':'reject this change?'}`))return;
+  busyRow(btn,async()=>{
+    const problem=yes?await approveEditNow(e,reviewer()):await closeItemEdit(e,'rejected',reviewer())?'':'Could not reject. Try again.';
+    toast(problem||(yes?'✅ Changed':'Change rejected'));
+    return !problem;
+  });
+}
 function openPrepBanner(){
   if(!prepOpenEvents.length && !pendingInvoices.length && !pendingEdits.length)return;
-  document.getElementById('pending-invoices').innerHTML=pendingInvoices.length?pendingInvoices.map(p=>
-    `<div class="cart-line"><div class="cl-name">⏳ ${esc(p.vendor)}</div><div class="cl-sub">${esc(p.items)} · ${p.pieces} piece${p.pieces===1?'':'s'}</div></div>`
-  ).join('')+'<p class="cl-sub" style="margin-bottom:20px;">Taken in and waiting for approval in Admin. They join the stock once approved, so there is no need to enter them again.</p>':'';
-  document.getElementById('pending-invoices').innerHTML+=pendingEdits.map(p=>
-    `<div class="cart-line"><div class="cl-name">✏️ Item change sent by ${esc(p.by)}</div><div class="cl-sub" style="white-space:pre-line;">${esc(p.summary)}</div></div>`).join('');
+  renderPending();
   if(prepOpenEvents.length===1 && !pendingInvoices.length && !pendingEdits.length){ openPrepChecklist(prepOpenEvents[0].popup_id); return; }
   document.getElementById('prep-pick-list').innerHTML=prepOpenEvents.map(e=>
     `<button class="disc-opt" onclick="openPrepChecklist('${e.popup_id}')"><span>${esc(e.title)}</span><span class="dtag">${e.open_count} open</span></button>`
@@ -5787,7 +5881,8 @@ function renderMaintAddPhotoList(){
   const q=(document.getElementById('map-search').value||'').trim().toLowerCase();
   let list=MAP_LIST;
   if(q){ list=list.filter(s=>(s.name||'').toLowerCase().includes(q)||(s.display_variant||'').toLowerCase().includes(q)); }
-  else { list=list.filter(s=>!s.photos||!s.photos.length); }
+  else if(!canApprove()){ list=list.filter(s=>!s.photos||!s.photos.length); }
+  else { list=[...list].sort((a,b)=>(a.photos||[]).length-(b.photos||[]).length); } // no photo yet: first
   const box=document.getElementById('map-list');
   if(!list.length){ box.innerHTML=`<div>${q?`No items matched "${esc(q)}".`:'✅ Every item already has at least one photo.'}</div>`; return; }
   box.innerHTML=list.slice(0,30).map(s=>{
@@ -5799,17 +5894,56 @@ function pickMaintAddPhoto(skuId){
   const s=MAP_LIST.find(x=>x.id===skuId);
   if(!s){toast('Item not found.');openMaintAddPhoto();return;}
   MAP_CUR={skuId,label:`${s.name}${s.display_variant?' ('+s.display_variant+')':''}`,addedCount:0};
-  mapCurPhotos=[];
-  document.getElementById('mapu-head').textContent=`Add photo — ${MAP_CUR.label}`;
-  document.getElementById('mapu-photos').innerHTML='';
+  mapCurPhotos=(s.photos||[]).map(url=>({url}));
+  document.getElementById('mapu-head').textContent=`Photos — ${MAP_CUR.label}`;
+  renderMapThumbs();
   showScreen('scr-maint-addphoto-upload');
 }
-function renderMapThumbs(){ document.getElementById('mapu-photos').innerHTML=mapCurPhotos.map(p=>`<div class="photo-thumb"><img src="${p.url}"></div>`).join(''); }
+async function openItemPhotos(){
+  const id=priceSkuId;
+  await openMaintAddPhoto();
+  pickMaintAddPhoto(id);
+}
+function renderMapThumbs(){
+  document.getElementById('mapu-photos').innerHTML=mapCurPhotos.map((p,i)=>`<div><div class="photo-thumb"><img src="${esc(p.url)}" alt="Photo ${i+1}"></div>${canApprove()?`<button class="btn btn-ghost btn-sm" style="margin-top:6px;" onclick="replacePhoto(${i})">Replace</button>`:''}</div>`).join('');
+}
+// The file name carries the design key that groups pieces under "More like
+// this" on the website, so a later photo of the same item must carry it too.
+function keepDesign(file){
+  const d=(mapCurPhotos.map(p=>p.url).join(' ').match(/design_[0-9a-f]{8}_/)||[])[0];
+  return d&&!file.name.includes(d)?new File([file],d+file.name,{type:file.type}):file;
+}
+let mapReplaceUrl=null;
+function replacePhoto(i){ mapReplaceUrl=mapCurPhotos[i].url; document.getElementById('mapu-replace-input').click(); }
+async function onReplacePhotoChosen(e){
+  const file=e.target.files[0], old=mapReplaceUrl, {skuId,label}=MAP_CUR; e.target.value='';
+  if(!file)return;
+  const n=mapCurPhotos.findIndex(p=>p.url===old)+1;
+  if(!confirm(`Are you sure you want to replace photo ${n} of ${label}?`)||!confirm(`Please confirm once more. The website shows the new photo now, and the old one is taken off.`))return;
+  const btns=[...document.querySelectorAll('#scr-maint-addphoto-upload button')];
+  btns.forEach(b=>b.disabled=true);
+  let msg="Couldn't replace the photo. The old one is still there. Try again.";
+  try{
+    const url=await uploadFile('item-photos',keepDesign(file));
+    // Read again, so photos added elsewhere in the meantime are kept.
+    const live=(await sbGet('inventory_skus',`?select=photos&id=eq.${skuId}`))[0];
+    if(live&&!(live.photos||[]).includes(old)) msg='This photo was already changed somewhere else. Go back and open the item again.';
+    else if(live){
+      const saved=await patchSku(skuId,{photos:live.photos.map(u=>u===old?url:u)});
+      if(saved){
+        MAP_CUR.addedCount+=1; mapCurPhotos=saved.photos.map(u=>({url:u})); renderMapThumbs();
+        msg='✅ Photo replaced';
+      }
+    }
+  }catch{}
+  btns.forEach(b=>b.disabled=false);
+  toast(msg);
+}
 async function onMaintAddPhotoChosen(e){
   const file=e.target.files[0]; e.target.value='';
   if(!file)return;
   try{
-    const url=await uploadFile('item-photos',file);
+    const url=await uploadFile('item-photos',keepDesign(file));
     const updated=await rpcA('append_sku_photo',{p_sku_id:MAP_CUR.skuId,p_url:url});
     if(updated===null)throw new Error();
     MAP_CUR.addedCount+=1;
@@ -5820,7 +5954,7 @@ async function onMaintAddPhotoChosen(e){
 }
 function finishMaintAddPhoto(){
   if(!MAP_CUR.addedCount){ toast('No photos were added.'); }
-  else { toast(`✅ ${MAP_CUR.addedCount} photo(s) added to "${MAP_CUR.label}".`); }
+  else { toast(`✅ ${MAP_CUR.addedCount} photo(s) saved for "${MAP_CUR.label}".`); }
   openMaintAddPhoto();
   if(MAP_CUR.addedCount)setTimeout(()=>checkMissingPhotosPopup(true),1500);
 }

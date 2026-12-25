@@ -8,6 +8,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="qrcode.js"></script>
 <script src="fabric.min.js"></script>
+<script src="approve.js"></script>
 <style>
 :root{--gold:#C9A84C;--gdk:#8B6914;--dark:#1A1208;--d2:#2A1F0E;--cream:#F7F3EC;--bd:#e0d5c0;--bg:#fdfaf4;--wh:#fff;--red:#e74c3c;--grn:#27ae60;--blu:#2980b9;--orn:#e67e22;--gy:#95a5a6;--sh:0 2px 12px rgba(139,105,20,.1);}
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -2617,38 +2618,20 @@ async function renderItemEdits(){
       </div>
     </div>`).join(''):'<p style="color:var(--gy);font-style:italic;">No item changes pending ✅</p>';
 }
-async function closeItemEdit(e,status){
-  const {key,...rest}=e;
-  return sbUpd('settings','?key=eq.'+encodeURIComponent(key),{value:JSON.stringify({...rest,status,reviewed_by:CU?.display_name||CU?.username||'',reviewed_at:new Date().toISOString()})});
-}
+const reviewer=()=>CU?.display_name||CU?.username||'';
 async function approveItemEdit(i,btn){
   const e=itemEdits[i];if(!e||!confirm(`Approve this change? It applies to stock and the website at once.\n\n${e.summary}`))return;
   btn.disabled=true;
   const stop=m=>{btn.disabled=false;toast(m,'var(--red)');};
-  // Compare with live rows first. A field already at its new value is fine: that is a retry.
-  const live=await sbQ('inventory_skus',`?id=in.(${e.changes.map(c=>c.id).join(',')})`)||[];
-  for(const c of e.changes){
-    const now=live.find(s=>s.id===c.id);
-    if(!now)return stop('An item in this request no longer exists. Reject it and send a new one.');
-    const moved=Object.keys(c.from).find(k=>(now[k]||'')!==(c.from[k]||'')&&(now[k]||'')!==(c.to[k]||''));
-    if(moved)return stop(`${now.name} was changed after this was sent. Reject it and send a new one.`);
-    if(c.to.sku_code&&(await sbQ('inventory_skus',`?select=id&sku_code=eq.${encodeURIComponent(c.to.sku_code)}`)||[]).some(s=>s.id!==c.id))return stop(`SKU code ${c.to.sku_code} is already used by another item.`);
-  }
-  let failed=0;
-  for(const c of e.changes){
-    let rows=[];
-    try{const r=await fetch(`${SB}/rest/v1/inventory_skus?id=eq.${c.id}`,{method:'PATCH',headers:AHDR(),body:JSON.stringify({...c.to,updated_at:new Date().toISOString()})});if(r.ok)rows=await r.json();}catch{}
-    if(!rows.length)failed++;
-  }
+  const problem=await approveEditNow(e,reviewer());
   skus=await sbQ('inventory_skus','?order=sku_code');
-  if(failed)return stop(`${failed} of ${e.changes.length} items did not save. Tap Approve again to finish.`);
-  if(!await closeItemEdit(e,'approved'))return stop('Items changed, but the request is still listed. Tap Approve again to clear it.');
+  if(problem)return stop(problem);
   toast('✅ Item change approved and live','#27ae60');
   renderItemEdits();
 }
 async function rejectItemEdit(i){
   const e=itemEdits[i];if(!e||!confirm(`Reject this change?\n\n${e.summary}`))return;
-  if(!await closeItemEdit(e,'rejected')){toast('Could not reject. Try again.','var(--red)');return;}
+  if(!await closeItemEdit(e,'rejected',reviewer())){toast('Could not reject. Try again.','var(--red)');return;}
   toast('Change rejected','var(--orn)');
   renderItemEdits();
 }
@@ -2708,15 +2691,11 @@ function zoomApprPhoto(img){
 
 async function approvePurchaseBatch(batchId){
   if(!confirm('Approve this batch? This creates the purchase and live inventory (defective lines go to Returns Pending, not stock).'))return;
-  const lr=await fetch(`${SB}/rest/v1/rpc/admin_list_stock_intake_drafts`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_status:'pending'})});
-  if(!lr.ok){toast('Could not read the batch. Nothing was approved, try again.','var(--red)');return;}
-  const drafts=(await lr.json()).filter(d=>d.batch_id===batchId);
-  const r=await fetch(`${SB}/rest/v1/rpc/admin_approve_purchase_batch`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_batch_id:batchId,p_reviewed_by:CU.display_name||'admin'})});
-  if(!r.ok){toast('Approve failed: '+(await r.text()).slice(0,100),'var(--red)');return;}
+  const res=await approveBatchNow(batchId,CU.display_name||'admin');
+  if(res.error){toast('Approve failed: '+res.error.slice(0,100),'var(--red)');return;}
   toast('✅ Purchase approved — inventory is live','#27ae60');
   purch=await sbQ('purchases','?order=created_at.desc');skus=await sbQ('inventory_skus','?order=sku_code');units=await sbQ('inventory_units','?order=unit_code');
-  const missed=await applyDraftTags(drafts);
-  if(missed.length)alert('Approved, but the website tags were not saved for: '+missed.join(', ')+'. Set them in the Inventory tab.');
+  if(res.missed.length)alert('Approved, but the website tags were not saved for: '+res.missed.join(', ')+'. Set them in the Inventory tab.');
   renderApprovals();
 }
 
@@ -4310,40 +4289,9 @@ async function genInstaLink(skuId){
   );
 }
 // Tags the owners switch on per item; index.html shows them on the shop cards.
-// 'Trending' has its own column and 🔥 button. A Pre-book note that differs from
-// the standard one is kept in the same list as 'note:…' (no database change needed).
-const SHOP_TAGS=[['prebook','Pre-book'],['limited','Limited stock'],['new','New stock']];
-const PREBOOK_NOTE='Image generated by AI. Each piece is handmade by craftsmen, so the actual saree will differ.';
-const noteOf=tags=>((tags||[]).find(t=>t.startsWith('note:'))||'').slice(5)||PREBOOK_NOTE;
-function withNote(tags,note){
-  const n=(note||'').replace(/\s+/g,' ').trim().slice(0,200),rest=tags.filter(t=>!t.startsWith('note:'));
-  return n&&n!==PREBOOK_NOTE?[...rest,'note:'+n]:rest;
-}
-// Tags and note chosen in the kiosk's Stock Intake travel in the draft's notes.
-function draftTags(d){
-  const line=k=>(new RegExp('^'+k+': (.*)$','m').exec(d.notes||'')||[])[1]||'';
-  const keys=line('Tags').split(',');
-  return {tags:SHOP_TAGS.map(t=>t[0]).filter(k=>keys.includes(k)),trending:keys.includes('trending'),note:line('Note')};
-}
 function apprTags(d){
-  const t=draftTags(d),names=[...SHOP_TAGS.filter(([k])=>t.tags.includes(k)).map(([,l])=>l),...(t.trending?['Trending']:[])];
-  return names.length?`<div style="font-size:11px;color:var(--gdk);">🏷️ ${names.join(', ')}${t.note?'<br>'+sanitise(t.note):''}</div>`:'';
-}
-// Approval creates the items without tags, so add them now. A new item is found
-// by the draft's own photo, which only it has. Returns the names it couldn't tag.
-async function applyDraftTags(drafts){
-  const missed=[];
-  for(const d of drafts){
-    const t=draftTags(d);
-    if(d.is_defective||!(t.tags.length||t.trending))continue;
-    const s=d.sku_id?skus.find(x=>x.id===d.sku_id):skus.find(x=>d.photo_urls?.[0]&&(x.photos||[]).includes(d.photo_urls[0]));
-    let tags=[...new Set([...(s?.tags||[]),...t.tags])];
-    if(t.tags.includes('prebook'))tags=withNote(tags,t.note);
-    const data={tags,...(t.trending?{trending:true}:{})};
-    if(s&&await sbUpd('inventory_skus','?id=eq.'+s.id,{...data,updated_at:new Date().toISOString()}))Object.assign(s,data);
-    else missed.push(d.proposed_name);
-  }
-  return missed;
+  const names=draftTagNames(d),note=draftTags(d).note;
+  return names.length?`<div style="font-size:11px;color:var(--gdk);">🏷️ ${names.join(', ')}${note?'<br>'+sanitise(note):''}</div>`:'';
 }
 async function toggleTag(btn,skuId,key){
   const s=skus.find(x=>x.id===skuId);if(!s)return;
