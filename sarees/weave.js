@@ -9,15 +9,25 @@
   const g = document.getElementById('wv-grid');
   if (!g) return;
   const term = (g.dataset.term || '').toLowerCase();
-  const get = t => fetch(`${SB}/rest/v1/${t}`, { headers: { apikey: SK, Authorization: 'Bearer ' + SK } }).then(r => r.ok ? r.json() : []);
-  let au = false;
-  try { au = localStorage.getItem('msh_currency') === 'AU'; } catch (e) {}
+  const get = t => fetch(`${SB}/rest/v1/${t}`, { headers: { apikey: SK, Authorization: 'Bearer ' + SK } }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  // Country lookup: capped at 1.2 s so a slow service never holds up prices, cached for the session.
+  const lookupCountry = () => Promise.race([(async () => {
+    try { const c = sessionStorage.getItem('msh_geo'); if (c) return c; } catch (e) {}
+    const c = (await (await fetch('https://ipapi.co/json/')).json()).country_code;
+    try { if (c) sessionStorage.setItem('msh_geo', c); } catch (e) {}
+    return c;
+  })(), new Promise(done => setTimeout(done, 1200))]).catch(() => null);
+  // Same currency as index.html: the shopper's choice, else detected from country.
+  let chosen = null;
+  try { chosen = localStorage.getItem('msh_currency'); } catch (e) {}
+  const country = chosen ? null : lookupCountry();
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   try {
     const [skus, units] = await Promise.all([
       get('public_skus?select=id,name,display_material,display_variant,pattern,photos,sale_price,mrp,sale_price_aud,india_available,au_available&order=sku_code'),
       get('public_units?select=sku_id,status&status=eq.available'),
     ]);
+    const au = chosen ? chosen === 'AU' : await country === 'AU';
     const avail = {};
     units.forEach(u => { avail[u.sku_id] = (avail[u.sku_id] || 0) + 1; });
     const items = skus.filter(it => avail[it.id] > 0 &&
@@ -38,6 +48,6 @@
         <div class="wv-nm">${esc(nm)}</div><div class="wv-fab">${esc(it.display_material || '')}</div><div class="wv-pr">${price}</div></a>`;
     }).join('');
   } catch (e) {
-    g.innerHTML = '<p class="wv-empty">Couldn\'t load pieces right now. Please try again shortly.</p>';
+    g.innerHTML = '<p class="wv-empty">Couldn\'t load pieces right now. <button class="pd-btn" onclick="location.reload()">Retry</button></p>';
   }
 })();

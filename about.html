@@ -799,12 +799,22 @@
   // so toggling currency here just flips the stored preference for when
   // the visitor lands back on index.html, and the cart badge is read-only
   // (clicking it deep-links into index.html's actual cart via #open-cart).
+  // Country lookup: capped at 1.2 s so a slow service never holds up prices, cached for the session.
+  const lookupCountry = () => Promise.race([(async () => {
+    try { const c = sessionStorage.getItem('msh_geo'); if (c) return c; } catch (e) {}
+    const c = (await (await fetch('https://ipapi.co/json/')).json()).country_code;
+    try { if (c) sessionStorage.setItem('msh_geo', c); } catch (e) {}
+    return c;
+  })(), new Promise(done => setTimeout(done, 1200))]).catch(() => null);
+  let detectedCurrency = 'IN'; // until the shopper chooses, same detection as index.html
+  if (!localStorage.getItem('msh_currency')) lookupCountry().then(c => { if (c === 'AU') { detectedCurrency = 'AU'; updateCurrencyBtn(); } });
+  function shownCurrency() { return localStorage.getItem('msh_currency') || detectedCurrency; }
   function updateCurrencyBtn() {
     const b = document.getElementById('currency-toggle');
-    if (b) b.textContent = (localStorage.getItem('msh_currency') === 'AU') ? '🇦🇺 AUD' : '🇮🇳 INR';
+    if (b) b.textContent = (shownCurrency() === 'AU') ? '🇦🇺 AUD' : '🇮🇳 INR';
   }
   function toggleCurrency() {
-    const cur = localStorage.getItem('msh_currency') === 'AU' ? 'IN' : 'AU';
+    const cur = shownCurrency() === 'AU' ? 'IN' : 'AU';
     localStorage.setItem('msh_currency', cur);
     updateCurrencyBtn();
   }
