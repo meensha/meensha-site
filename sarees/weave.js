@@ -30,7 +30,8 @@
     g.innerHTML = items.map(it => {
       const nm = it.name + (it.display_variant && it.display_variant !== '-' ? ' (' + it.display_variant + ')' : '');
       const alt = nm + (it.display_material ? ' – ' + it.display_material : '');
-      const price = au ? 'A$' + Number(it.sale_price_aud || 0).toLocaleString('en-AU') : '₹' + Number(it.sale_price || it.mrp || 0).toLocaleString('en-IN');
+      const n = Number((au ? it.sale_price_aud : it.sale_price) || 0);
+      const price = !n ? 'Price on request' : au ? 'A$' + n.toLocaleString('en-AU') : '₹' + n.toLocaleString('en-IN');
       const ph = (it.photos || [])[0];
       return `<a class="wv-item" href="../../product.html?id=${encodeURIComponent(it.id)}">
         <div class="wv-img">${ph ? `<img src="${esc(ph)}" alt="${esc(alt)}" loading="lazy" decoding="async">` : '<span>🧵</span>'}</div>

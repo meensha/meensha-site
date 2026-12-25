@@ -920,7 +920,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <div class="field"><label>Cost per piece (₹) *</label><input type="number" id="vpi-cost" min="0" inputmode="decimal" onblur="suggestVpMrp()"></div>
         <div class="field"><label>Quantity *</label><input type="number" id="vpi-qty" min="1" inputmode="numeric" value="1" onblur="suggestVpMrp()"></div>
         <div class="field">
-          <label>Sale price (₹)</label>
+          <label>Sale price (₹) *</label>
           <input type="number" id="vpi-mrp" min="0" inputmode="decimal">
           <div class="hint" id="vpi-suggest"></div>
         </div>
@@ -1115,6 +1115,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <div class="scr-head"><h1 id="sic-head"></h1><p id="sic-sub"></p></div>
         <input type="file" accept="image/*" capture="environment" id="sic-camera" style="display:none;" onchange="onSiSlotPhotos(event)">
         <input type="file" accept="image/*" multiple id="sic-gallery" style="display:none;" onchange="onSiSlotPhotos(event)">
+        <div class="field"><label for="sic-price" id="sic-price-lbl"></label><input type="number" id="sic-price" min="0" inputmode="decimal" onchange="renderSiSlots()"></div>
         <button class="btn btn-outline btn-block" id="sic-fill-btn" onclick="pickSiPhotos(null,'gallery')">🖼️ Choose several from gallery</button>
         <button class="btn btn-outline btn-block" id="sic-allsame-btn" style="margin-top:8px;" onclick="toggleSiAllSame()"></button>
         <div id="sic-slots" style="margin-top:14px;"></div>
@@ -3611,7 +3612,8 @@ async function saveVpItem(){
   }
   const material=document.getElementById('vpi-material').value.trim()||null;
   const variant=document.getElementById('vpi-variant').value.trim()||null;
-  const mrp=parseFloat(document.getElementById('vpi-mrp').value)||null;
+  const mrp=parseFloat(document.getElementById('vpi-mrp').value);
+  if(!(mrp>0)) return show('Enter the sale price.');
 
   const btn=document.getElementById('vpi-save-btn');
   btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
@@ -3956,17 +3958,20 @@ function startSiItemLoop(){
   SI.siIdx=0; SI.siResults=[]; SI.discrepancies=[];
   showSiItemPrompt();
 }
-// One slot per piece on the bill: {photos:[{file,dataUrl,url,name}],variety,like,bad,code}.
+// One slot per piece on the bill: {photos:[{file,dataUrl,url,name}],variety,price,like,bad,code}.
+// price = blank to use the line's selling price (#sic-price).
 // like = index of the earlier piece it is the same design as, or null.
 // Pieces on one bill line start as one design. bad = missing or faulty.
 let siSlots=[],siPickSlot=null;
 function showSiItemPrompt(){
   const item=SI.draft.items[SI.siIdx];
-  siSlots=Array.from({length:item.qty},(_,i)=>({photos:[],variety:'',like:i?0:null,bad:false,code:crypto.randomUUID().slice(0,8)}));
+  siSlots=Array.from({length:item.qty},(_,i)=>({photos:[],variety:'',price:'',like:i?0:null,bad:false,code:crypto.randomUUID().slice(0,8)}));
   document.getElementById('sic-head').textContent=`Item ${SI.siIdx+1}/${SI.draft.items.length}: ${item.description}`;
   document.getElementById('sic-sub').textContent=item.qty>1
     ?`${item.qty} pieces, so ${item.qty} slots. Each piece needs its own photo; add more to any piece if you like.`
     :'Add at least one photo; more are welcome.';
+  document.getElementById('sic-price').value='';
+  document.getElementById('sic-price-lbl').textContent=`Selling price${item.qty>1?' per piece':''} (${curSymbol()}) *`;
   renderSiSlots();
   showScreen('scr-si-item');
 }
@@ -3987,6 +3992,7 @@ function renderSiSlots(){
         <button class="btn btn-outline btn-sm btn-flex" onclick="pickSiPhotos(${i},'gallery')">🖼️ Gallery</button>
       </div>
       <div class="field" style="margin:10px 0 0;"><label for="sic-var-${i}">Variety name (optional)</label><input type="text" id="sic-var-${i}" maxlength="40" value="${esc(s.variety)}" placeholder="e.g. Red border" oninput="siSlots[${i}].variety=this.value"></div>
+      ${many?`<div class="field" style="margin:10px 0 0;"><label for="sic-price-${i}">Selling price, if different (${curSymbol()})</label><input type="number" id="sic-price-${i}" min="0" inputmode="decimal" value="${esc(s.price)}" placeholder="${esc(document.getElementById('sic-price').value)}" oninput="siSlots[${i}].price=this.value"></div>`:''}
       ${i?`<div class="field" style="margin:10px 0 0;"><label for="sic-like-${i}">More like this</label><select id="sic-like-${i}" onchange="siSlots[${i}].like=this.value===''?null:+this.value;renderSiSlots()"><option value="">Separate item</option>${siSlots.slice(0,i).map((x,j)=>`<option value="${j}"${s.like===j?' selected':''}>Same design as piece ${j+1}${x.variety.trim()?' ('+esc(x.variety.trim())+')':''}</option>`).join('')}</select></div>`:''}`}
       <div class="cl-actions" style="margin-top:10px;">
         <button class="btn btn-ghost btn-sm btn-flex" aria-pressed="${s.bad}" onclick="toggleSiBad(${i})">${s.bad?'↩ Piece is fine':'⚠️ Missing / faulty'}</button>
@@ -4018,6 +4024,17 @@ async function finishSiItemPhotos(){
     document.getElementById('sic-slot-'+empty).scrollIntoView({behavior:'smooth',block:'center'});
     return;
   }
+  // The approval step refuses an item without a selling price.
+  const linePrice=document.getElementById('sic-price').value;
+  slots.forEach(s=>{ s.sell=parseFloat(s.price||linePrice)||0; });
+  const noPrice=slots.findIndex(s=>!s.bad&&!(s.sell>0));
+  if(noPrice>=0){
+    const own=slots[noPrice].price!=='';
+    toast(own?`Check the selling price of piece ${noPrice+1}.`:'Enter the selling price.');
+    const box=document.getElementById(own?'sic-price-'+noPrice:'sic-price');
+    box.scrollIntoView({behavior:'smooth',block:'center'});box.focus({preventScroll:true});
+    return;
+  }
   // Pieces of one design share a code in their photo file names; the website
   // reads it (designOf) to stack them as "More like this".
   slots.forEach((s,i)=>{ s.design=s.like===null?s.code:slots[s.like].design; });
@@ -4046,7 +4063,7 @@ function siDiscNo(){ pushSiGoodPieces(); advanceSiItem(); }
 // Every good piece becomes its own item, with its own photos and variety name.
 function pushSiGoodPieces(){
   const item=SI.draft.items[SI.siIdx];
-  siSlots.filter(s=>!s.bad).forEach(s=>SI.siResults.push({description:item.description,hsn:item.hsn,qty:1,rate:item.rate,photos:s.photos.map(p=>p.url),variety:s.variety.trim()}));
+  siSlots.filter(s=>!s.bad).forEach(s=>SI.siResults.push({description:item.description,hsn:item.hsn,qty:1,rate:item.rate,photos:s.photos.map(p=>p.url),variety:s.variety.trim(),sell:s.sell}));
 }
 function advanceSiItem(){
   SI.siIdx+=1;
@@ -4100,7 +4117,7 @@ async function saveSiDisc(){
 }
 
 function showSiSummary(){
-  const goodLines=(SI.siResults||[]).map((it,i)=>`${i+1}. ${esc(it.description)}${it.variety?' ('+esc(it.variety)+')':''} — qty ${it.qty} x ₹${fmt(it.rate)}, ${it.photos.length} photo${it.photos.length>1?'s':''}`).join('<br>')||'(none)';
+  const goodLines=(SI.siResults||[]).map((it,i)=>`${i+1}. ${esc(it.description)}${it.variety?' ('+esc(it.variety)+')':''} — qty ${it.qty} x ₹${fmt(it.rate)}, sells at ${fmtMoney(it.sell)}, ${it.photos.length} photo${it.photos.length>1?'s':''}`).join('<br>')||'(none)';
   const discLines=(SI.discrepancies||[]).map((dc,i)=>`${i+1}. ${esc(dc.description)} — ${dc.type.replace('_',' ')}, ${dc.affectedQty} affected, credit ₹${fmt(dc.credit)}: ${esc(dc.reason)}`).join('<br>')||'(none)';
   const invoiceTotal=SI.draft.total ?? SI.draft.items.reduce((a,it)=>a+it.amount,0);
   const creditTotal=(SI.discrepancies||[]).reduce((a,dc)=>a+(dc.credit||0),0);
@@ -4132,7 +4149,7 @@ async function finalizeSiPurchase(){
   if(goodItems.length){
     const items=goodItems.map(it=>({
       proposed_name:it.description, proposed_material:null,
-      proposed_variant:it.variety||null, notes:it.hsn?`HSN ${it.hsn}`:null, proposed_sale_price:null,
+      proposed_variant:it.variety||null, notes:it.hsn?`HSN ${it.hsn}`:null, proposed_sale_price:it.sell,
       purchase_price:it.rate, qty:it.qty, photo_urls:it.photos||[],
       is_defective:false, defect_qty:null, defect_reason:null,
     }));
@@ -4239,7 +4256,7 @@ SALES HISTORY — Sidebar → Sales → Sales history: read-only, newest first, 
 
 VENDOR PURCHASE — Sidebar → Inventory → Vendor Purchase: manually log a purchase from a vendor. Search/pick an existing vendor or add a new one, then add items one at a time — name, material, variant, cost per piece, quantity, an optional AI-suggested sale price (appears once name + cost are filled in), 1-4 required photos, and a yes/no for any defective pieces in that batch (with how many and why). Once all items are added, enter the total amount paid, how it was paid (UPI/Cash/Bank Transfer/Cheque), and the Shalini/Meenakshi split (blank = even 50/50). Submitting sends it for admin approval — it is NOT live stock yet.
 
-STOCK INTAKE — Sidebar → Inventory → Stock Intake: the photo-first alternative to Vendor Purchase. Take photo(s) of the vendor's paper invoice, or choose bill images from the phone's gallery, and AI reads the vendor, invoice number, date, line items and total into an editable draft (tap "Fix a field" to correct anything misread, or add/remove lines). Or paste the vendor's WhatsApp bill and tap "Suggest intake from message": AI fills in the same draft for you to edit, and nothing is saved until you finish the flow. Confirm/match the vendor, then go through each invoice line one at a time: there is one slot per piece (11 pieces = 11 slots) and every piece needs at least one photo, more are allowed; "Choose several from gallery" fills the empty slots in order. Each piece becomes its own item, with an optional variety name. Pieces on the same bill line start mapped as one design; under "More like this" you can make a piece a separate item or map it to another piece ("Keep all pieces separate" does it for all). The website shows mapped pieces as one card with a "More like this" deck that opens into small photos of each variety. Tap "Missing / faulty" on any piece with a problem (no photo needed there), then pick the type, a required photo of the issue, a reason, and an expected credit amount. At the end you get a summary (good items vs. discrepancies, adjusted total due) and a ready-to-copy WhatsApp message for the vendor about any discrepancy; good items go to admin for approval and discrepancies are logged to Vendor Issues.
+STOCK INTAKE — Sidebar → Inventory → Stock Intake: the photo-first alternative to Vendor Purchase. Take photo(s) of the vendor's paper invoice, or choose bill images from the phone's gallery, and AI reads the vendor, invoice number, date, line items and total into an editable draft (tap "Fix a field" to correct anything misread, or add/remove lines). Or paste the vendor's WhatsApp bill and tap "Suggest intake from message": AI fills in the same draft for you to edit, and nothing is saved until you finish the flow. Confirm/match the vendor, then go through each invoice line one at a time: there is one slot per piece (11 pieces = 11 slots) and every piece needs at least one photo, more are allowed; enter the selling price once for the line, or a different one on any piece; "Choose several from gallery" fills the empty slots in order. Each piece becomes its own item, with an optional variety name. Pieces on the same bill line start mapped as one design; under "More like this" you can make a piece a separate item or map it to another piece ("Keep all pieces separate" does it for all). The website shows mapped pieces as one card with a "More like this" deck that opens into small photos of each variety. Tap "Missing / faulty" on any piece with a problem (no photo needed there), then pick the type, a required photo of the issue, a reason, and an expected credit amount. At the end you get a summary (good items vs. discrepancies, adjusted total due) and a ready-to-copy WhatsApp message for the vendor about any discrepancy; good items go to admin for approval and discrepancies are logged to Vendor Issues.
 
 MAINTENANCE — Sidebar → Maintenance has these items, each reached as Sidebar → Maintenance → <name below>:
 - Help / Ask me — this chatbot (also reachable from the topbar 💬 icon).
