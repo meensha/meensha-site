@@ -231,6 +231,9 @@ td input,td select{padding:4px 7px;border:1px solid var(--bd);border-radius:4px;
     <div class="sa-title">🤖 AI connections</div>
     <p style="font-size:12px;color:var(--gy);margin-bottom:8px;">Used for reading addresses and slips, the Help chat, captions and invoice scans. The kiosk reads with Claude first, then Gemini, then OpenRouter. Invoice scans use Gemini only. Each list shows the models the provider offers now. Bigger models read better and cost more.</p>
     <div id="AI-CONN" style="margin-bottom:20px;"></div>
+    <div class="sa-title">🏠 Home printing</div>
+    <p style="font-size:12px;color:var(--gy);margin-bottom:8px;">Address of the print page on the home network. When it is filled in, the kiosk shows "Print at home" under Print address. It works only on the home Wi-Fi.</p>
+    <div style="display:flex;gap:8px;margin-bottom:20px;"><input id="SET-HOMEPRINT" type="url" placeholder="https://…" style="flex:1;"><button class="btn bgy xs" onclick="saveHomePrint()">Save</button></div>
     <!-- Tech Stack — read-only, informational. Not settings-table backed;
          these are facts about how the site is built/hosted, not something
          to toggle from here. Fill in the real "Configured from" account
@@ -1638,6 +1641,13 @@ async function saveSetting(key,value){
   const ex=await sbQ('settings','?key=eq.'+key);
   if(ex&&ex.length)await sbUpd('settings','?key=eq.'+key,{value});else await sbIns('settings',{key,value});
 }
+async function saveHomePrint(){
+  const v=document.getElementById('SET-HOMEPRINT').value.trim();
+  if(v&&!/^https:\/\/[^\s"'<>]+$/.test(v)){toast('The address must start with https://','var(--red)');return;}
+  await saveSetting('home_print_url',v);
+  const ok=((await sbQ('settings','?key=eq.home_print_url'))?.[0]?.value||'')===v;
+  toast(ok?'✅ Home printing saved':'Not saved. Please try again.',ok?'#27ae60':'var(--red)');
+}
 async function loadGeneralSettings(){
   const rows=await sbQ('settings','?key=in.(wa_num_in,wa_num_au,aud_multiplier,aud_to_inr_rate)');
   const byKey={};(rows||[]).forEach(r=>byKey[r.key]=r.value);
@@ -1690,6 +1700,7 @@ async function saveShipTracking(){
 }
 function renderConnections(){
   renderAiConn();
+  sbQ('settings','?key=eq.home_print_url').then(r=>{document.getElementById('SET-HOMEPRINT').value=r?.[0]?.value||'';});
   loadShipTracking();
   loadGeneralSettings();
   loadPendingSetupBadges();
