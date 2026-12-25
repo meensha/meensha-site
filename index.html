@@ -661,6 +661,19 @@ footer {
 .sp-cart-btn:disabled { opacity:.4;cursor:not-allowed; }
 @media(max-width:700px){#shop-page>div>div:last-child{display:block!important;} #shop-page>div>div:last-child>div:first-child{position:static!important;height:auto!important;margin-bottom:24px;} #sp-grid{grid-template-columns:1fr 1fr!important;}}
 
+/* ── CHRISTMAS BANNERS (shown by renderXmas() until XMAS_END) ── */
+.xmas { position:relative;overflow:hidden;background:linear-gradient(120deg,#0C2418,#17402B 55%,#0C2418);color:var(--cream);text-align:center;padding:64px 24px 56px;border-top:1px solid var(--gold-light);border-bottom:1px solid var(--gold-light); }
+.xmas[hidden] { display:none; }
+.xmas::before { content:'';position:absolute;top:0;left:0;right:0;height:46px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='46'%3E%3Cg stroke='%23C9A84C' stroke-width='1'%3E%3Cpath d='M20 0v18M60 0v8M100 0v22M140 0v10'/%3E%3C/g%3E%3Ccircle cx='20' cy='25' r='7' fill='%23A3262A'/%3E%3Ccircle cx='60' cy='15' r='7' fill='%23C9A84C'/%3E%3Ccircle cx='100' cy='29' r='7' fill='%23E8D5A3'/%3E%3Ccircle cx='140' cy='17' r='7' fill='%23A3262A'/%3E%3C/svg%3E") repeat-x center top; }
+.xmas-label { font-family:'Cinzel',serif;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-pale); }
+.xmas h2 { font-size:clamp(30px,4.6vw,52px);font-weight:300;font-style:italic;line-height:1.15;margin:10px 0 8px; }
+.xmas p { font-size:19px;line-height:1.5;max-width:620px;margin:0 auto; }
+.xmas .xmas-offer { margin-top:16px;color:var(--gold-pale); }
+.xmas-offer b { font-family:'Cinzel',serif;font-size:16px;letter-spacing:.1em;border:1px dashed var(--gold-light);padding:3px 10px;white-space:nowrap; }
+.xmas-btn { display:inline-block;margin-top:22px;background:var(--gold-light);color:var(--dark);font-family:'Cinzel',serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;padding:14px 30px; }
+.xmas-slim { padding:54px 20px 24px;margin-bottom:28px;border:1px solid var(--gold-light); }
+.xmas-slim h2 { font-size:clamp(24px,3vw,34px); }
+
 /* ── CART DRAWER ── */
 /* ── Cart expiry notice: heritage-luxury reservation reminder, not a discount banner ── */
 #cart-expiry-notice {
@@ -882,6 +895,15 @@ footer {
   <div class="scroll-cue">Scroll</div>
 </section>
 
+<!-- ════ CHRISTMAS BANNER ════ -->
+<section class="xmas" hidden>
+  <span class="xmas-label">Christmas at Meensha</span>
+  <h2>Give a gift made by hand</h2>
+  <p>Handloom and heritage sarees, chosen piece by piece from weavers across India.</p>
+  <p class="xmas-offer" hidden></p>
+  <a class="xmas-btn" href="#shop-page" onclick="openShop('all');return false;">Shop Christmas gifts</a>
+</section>
+
 <!-- ════ MISSION ════ -->
 <section id="mission">
   <div class="mission-loom-bg"></div>
@@ -991,6 +1013,11 @@ footer {
 <div id="shop-page" style="display:none;background:var(--dark2);padding:80px 0;">
   <div style="max-width:1300px;margin:0 auto;padding:0 24px;">
     <button onclick="closeShop()" style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(232,213,163,.45);background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:6px;margin-bottom:24px;transition:color .3s;" onmouseover="this.style.color='#C9A84C'" onmouseout="this.style.color='rgba(232,213,163,.45)'">← Back to Collections</button>
+    <div class="xmas xmas-slim" hidden>
+      <span class="xmas-label">Christmas at Meensha</span>
+      <h2>Give a gift made by hand</h2>
+      <p class="xmas-offer" hidden></p>
+    </div>
     <h2 id="sp-title" style="font-size:clamp(24px,3.5vw,42px);font-weight:300;font-style:italic;color:var(--cream);margin-bottom:6px;"></h2>
     <p id="sp-count" style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:.2em;color:var(--gold-light);opacity:.55;text-transform:uppercase;margin-bottom:20px;"></p>
     <div id="sp-bar"><button type="button" id="sp-filter-btn" aria-expanded="false" aria-controls="sp-side" onclick="spDrawer(true)">☰ Filters · <span id="sp-bar-label">All Collections</span></button><button type="button" id="sp-bar-clear" hidden aria-label="Show all collections" onclick="spBarClear()">✕</button></div>
@@ -2814,6 +2841,25 @@ function closeShop() {
   document.getElementById('shop-cta').style.display = 'block';
   document.getElementById('catalogue').scrollIntoView({behavior:'smooth'});
 }
+
+// Christmas banners: visible until XMAS_END. The offer line shows only while
+// XMAS_CODE is a live coupon, with the discount read from the coupon itself,
+// so the banner never advertises a code that checkout would reject.
+const XMAS_END = new Date('2027-01-02T00:00:00+05:30');
+const XMAS_CODE = 'CHRISTMAS10';
+async function renderXmas() {
+  if (new Date() >= XMAS_END) return;
+  document.querySelectorAll('.xmas').forEach(b => b.hidden = false);
+  let c;
+  try { c = await spPostRPC('validate_coupon', { p_code: XMAS_CODE, p_wa: '', p_region: 'india' }); } catch(e) { return; }
+  if (!c || !c.valid) return;
+  const off = c.discount_type === 'percent' ? `${c.discount_value}% off` : `₹${c.discount_value} off`;
+  document.querySelectorAll('.xmas-offer').forEach(o => {
+    o.innerHTML = `${off} one piece per order in India. Use code <b>${XMAS_CODE}</b> in your cart.`;
+    o.hidden = false;
+  });
+}
+renderXmas();
 
 // Logo, top-left — always returns to the very top of the homepage, from
 // anywhere: closes the shop page if it's open (instead of just scrolling
