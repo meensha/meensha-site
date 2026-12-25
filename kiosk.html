@@ -485,7 +485,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
       </button>
       <div class="sidebar-children">
         <button class="sidebar-item" onclick="closeSidebar();openPotentialCustomers();">View list</button>
-        <button class="sidebar-item" id="pc-new-btn" style="display:none;" onclick="closeSidebar();openPcNew();">➕ New</button>
+        <button class="sidebar-item" id="pc-new-btn" style="display:none;" onclick="closeSidebar();openPcNew();">➕ New requests</button>
       </div>
     </div>
 
@@ -1542,10 +1542,24 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
          submitShareCard() already uses. -->
     <section class="screen" id="scr-pc-new">
       <div class="scr-body">
-        <div class="scr-head"><h1>➕ New potential customer</h1><p>Paste their WhatsApp query, then send a link</p></div>
+        <div class="scr-head"><h1>➕ New requests</h1><p>Save what they want, or reply to their WhatsApp query</p></div>
+        <div class="field">
+          <label>Pick a saved customer</label>
+          <input type="text" id="rq-search" placeholder="Search name or number" autocomplete="off" oninput="renderRqMatches()">
+          <div id="rq-matches" style="margin-top:8px;"></div>
+        </div>
+        <button class="btn btn-outline btn-block" id="rq-phonebook" style="display:none;margin-bottom:16px;" onclick="pickRqPhoneContact()">📇 Pick from phone contacts</button>
         <div class="field"><label>Customer name</label><input type="text" id="pcn-name" placeholder="Full name"></div>
         <div class="field"><label>WhatsApp number</label><input type="tel" id="pcn-wa" placeholder="98765 43210" inputmode="numeric"></div>
-        <div class="field"><label>Pasted query</label><textarea id="pcn-query" class="vendor-msg-box" rows="4" placeholder="Paste their WhatsApp message…" oninput="onPcnQueryInput()"></textarea></div>
+        <div class="field">
+          <label>Request photo</label>
+          <input type="file" accept="image/*" capture="environment" id="rq-photo-input" style="display:none;" onchange="onRqPhotoChosen(event)">
+          <button class="btn btn-outline btn-block" onclick="document.getElementById('rq-photo-input').click()">📷 Take photo</button>
+          <div class="photo-thumb-row" id="rq-photo"></div>
+        </div>
+        <div class="field"><label>Comments</label><textarea id="rq-notes" class="vendor-msg-box" rows="3" maxlength="1000" placeholder="Colour, fabric, budget, needed by…"></textarea></div>
+        <button class="btn btn-primary btn-block" id="rq-save" style="margin-bottom:28px;" onclick="savePcnRequest()">💾 Save request</button>
+        <div class="field"><label>Or reply to a pasted WhatsApp query</label><textarea id="pcn-query" class="vendor-msg-box" rows="4" placeholder="Paste their WhatsApp message…" oninput="onPcnQueryInput()"></textarea></div>
         <div id="pcn-match"></div>
         <div class="field"><label>Search term (edit to broaden, e.g. just the category)</label><input type="text" id="pcn-term" placeholder="e.g. Kalamkari" oninput="renderPcnActions()"></div>
         <div id="pcn-actions"></div>
@@ -3983,7 +3997,7 @@ MAINTENANCE — Sidebar → Maintenance has these items, each reached as Sidebar
 
 SHARE MY VISITING CARD (the small stacked-card icon in the topbar, only shown for Shalini's/Meenakshi's own logins — not a sidebar item): opens that owner's own digital visiting card. "Share" is always offered — it asks for a customer's name, WhatsApp number and optional comments, saves them as a Potential Customer, and opens a prefilled WhatsApp message with the card. If there's an active cart, "Add to invoice" is ALSO offered alongside Share (the card link gets appended to that sale's WhatsApp invoice message) — the two aren't exclusive when a cart is active.
 
-POTENTIAL CUSTOMERS — Sidebar → Potential Customers → View list: everyone whose visiting card has been shared with them (from the kiosk or the Telegram bot), showing their name, WhatsApp number, total purchases so far, whether their card is marked shared, any logged customer "requests" (tap "Requests: N" to expand), and an editable follow-up note per person.
+POTENTIAL CUSTOMERS — Sidebar → Potential Customers → View list: everyone whose visiting card has been shared with them (from the kiosk or the Telegram bot), showing their name, WhatsApp number, total purchases so far, whether their card is marked shared, any logged customer "requests" (tap "Requests: N" to expand), and an editable follow-up note per person. Potential Customers → ➕ New requests (India login) saves a request: pick a saved customer, a phone contact (Android Chrome only) or type their details, take a photo and/or add comments, then Save request.
 
 If a question doesn't match anything above, say you're not sure and suggest asking Shalini, Meenakshi, or checking with admin.`;
 
@@ -5156,7 +5170,7 @@ async function loadPotentialCustomers(){
   const regionQ=r==='all' ? '' : `&region=eq.${r}`;
   const [pc,reqs,cps,evs]=await Promise.all([
     sbGet('potential_customers',`?select=*${regionQ}&order=created_at.desc`),
-    sbGet('requests','?select=customer_name,item_name,notes,status,created_at,wa'),
+    sbGet('requests','?select=customer_name,item_name,notes,status,created_at,wa,photo_url&order=created_at.desc'),
     rpcA('admin_list_coupons',{}),
     rpcA('admin_list_voucher_events',{}),
   ]);
@@ -5201,7 +5215,7 @@ function renderPcList(){
   body.innerHTML=PC_DATA.map(p=>{
     const reqs=pcRequestsFor(p.wa);
     const reqDetail=PC_EXPANDED===p.id?`<div class="pc-req-detail">${
-      reqs.length ? reqs.map(r=>`<div class="pc-req-row"><div class="cl-name">${esc(r.item_name||'—')}</div><div class="cl-sub">${esc(r.customer_name||'')} · ${esc(r.status||'')} · ${esc((r.created_at||'').slice(0,10))}</div>${r.notes?`<div class="cl-sub">${esc(r.notes)}</div>`:''}</div>`).join('')
+      reqs.length ? reqs.map(r=>`<div class="pc-req-row"><div class="cl-name">${esc(r.item_name||'—')}</div><div class="cl-sub">${esc(r.customer_name||'')} · ${esc(r.status||'')} · ${esc((r.created_at||'').slice(0,10))}</div>${r.notes?`<div class="cl-sub">${esc(r.notes)}</div>`:''}${r.photo_url?`<a href="${esc(r.photo_url)}" target="_blank" rel="noopener"><img src="${esc(r.photo_url)}" alt="Request photo" loading="lazy" style="max-width:110px;border-radius:8px;margin-top:6px;"></a>`:''}</div>`).join('')
         : '<div class="cl-sub">No matching requests.</div>'
     }</div>`:'';
     const regionTag=effRegion()==='all' ? (p.region==='australia'?'🇦🇺 ':'🇮🇳 ') : '';
@@ -5313,6 +5327,87 @@ async function deletePotentialCustomer(){
 }
 
 // ═══════════════════════════════════════════════
+// CUSTOMER REQUEST on the ➕ New requests screen — photo + comments, for a customer
+// picked from Potential Customers, from the phone's contacts, or typed in.
+// Saves to the same `requests` table as the website's request form, so it
+// shows in admin's Requests tab and on the customer's tile here.
+// ═══════════════════════════════════════════════
+let RQ_PHOTO=null;
+let RQ_CONTACTS=[];
+async function resetPcnRequest(){
+  RQ_PHOTO=null;
+  RQ_CONTACTS=[];
+  document.getElementById('rq-notes').value='';
+  document.getElementById('rq-search').value='';
+  renderRqPhoto();
+  renderRqMatches();
+  // Contact Picker API: Chrome on Android only, so hidden elsewhere (iPhone, desktop).
+  document.getElementById('rq-phonebook').style.display=('contacts' in navigator && 'ContactsManager' in window)?'block':'none';
+  RQ_CONTACTS=await sbGet('potential_customers',`?select=id,name,wa,region&region=eq.${purchaseRegion()}&order=created_at.desc`);
+  renderRqMatches();
+}
+async function onRqPhotoChosen(e){
+  const file=e.target.files[0]; e.target.value='';
+  if(!file)return;
+  RQ_PHOTO={file,dataUrl:await readFileAsDataUrl(file)};
+  renderRqPhoto();
+}
+function removeRqPhoto(){ RQ_PHOTO=null; renderRqPhoto(); }
+function renderRqPhoto(){ renderPhotoThumbs('rq-photo',RQ_PHOTO?[RQ_PHOTO]:[],'removeRqPhoto'); }
+function renderRqMatches(){
+  const q=document.getElementById('rq-search').value.trim().toLowerCase();
+  const qd=q.replace(/\D/g,'');
+  const box=document.getElementById('rq-matches');
+  if(!q){box.innerHTML='';return;}
+  const hits=RQ_CONTACTS.filter(c=>(c.name||'').toLowerCase().includes(q)||(qd&&(c.wa||'').replace(/\D/g,'').includes(qd))).slice(0,6);
+  box.innerHTML=hits.map(c=>`<button class="pn-row" onclick="pickRqCustomer('${c.id}')"><span class="pn-note-title">${esc(c.name||'—')}</span><span class="pn-note-prev">${esc(c.wa||'')}</span></button>`).join('')
+    ||'<div class="hint">No saved customer matches. Enter their details below.</div>';
+}
+function pickRqCustomer(id){
+  const c=RQ_CONTACTS.find(x=>x.id===id);
+  if(!c)return;
+  document.getElementById('pcn-name').value=c.name||'';
+  document.getElementById('pcn-wa').value=c.wa||'';
+  document.getElementById('rq-search').value='';
+  renderRqMatches();
+}
+async function pickRqPhoneContact(){
+  let picked;
+  try{ picked=await navigator.contacts.select(['name','tel'],{multiple:false}); }
+  catch{ toast("Couldn't open phone contacts."); return; }
+  if(!picked.length)return;
+  document.getElementById('pcn-name').value=picked[0].name?.[0]||'';
+  // Phone books often store Indian numbers with a leading 0.
+  document.getElementById('pcn-wa').value=(picked[0].tel?.[0]||'').replace(/[^\d+]/g,'').replace(/^0(?=\d{10}$)/,'');
+  if((picked[0].tel||[]).length>1)toast('This contact has several numbers — check the one filled in.');
+}
+async function savePcnRequest(){
+  const name=document.getElementById('pcn-name').value.trim();
+  const rawWa=document.getElementById('pcn-wa').value;
+  const notes=document.getElementById('rq-notes').value.trim();
+  const region=purchaseRegion();
+  if(!RQ_PHOTO && !notes){toast('Add a photo or a comment.');return;}
+  if(!name){toast('Enter a name.');return;}
+  if(!waValidForRegion(rawWa,region)){toast(region==='australia'?'Enter the WhatsApp number (at least 8 digits).':'Enter a valid 10-digit WhatsApp number.');return;}
+  const btn=document.getElementById('rq-save');
+  btn.disabled=true;
+  try{
+    if(RQ_PHOTO && !RQ_PHOTO.url){
+      try{ RQ_PHOTO.url=await uploadFile('request-photos',RQ_PHOTO.file); }
+      catch{ toast("Couldn't upload the photo — try again."); return; }
+    }
+    // item_name is dropped into admin's reply: "Thanks for your interest in …"
+    const saved=await sbInsert('requests',{customer_name:name,wa:waIntlDigits(rawWa,region),item_name:RQ_PHOTO?'a saree like your photo':'the saree you asked about',notes:notes||null,photo_url:RQ_PHOTO?.url||null,region,status:'new'});
+    if(!saved){toast("Couldn't save — try again.");return;}
+    // New people join Potential Customers, so the request has a tile to show on.
+    let listed=RQ_CONTACTS.some(c=>waMatches(c.wa,rawWa));
+    if(!listed)listed=!!(await sbInsert('potential_customers',{name,wa:waDigitsForRegion(rawWa,region),shared_by:CU?.username||'',card_shared:false,region}));
+    toast(listed?'✅ Request saved.':"Request saved, but the customer wasn't added to this list.");
+    openPotentialCustomers();
+  }finally{ btn.disabled=false; }
+}
+
+// ═══════════════════════════════════════════════
 // POTENTIAL CUSTOMERS — NEW ENTRY (➕ New, india-only / Shalini's login
 // specifically — gated on CU.region, same locked-account pattern
 // effRegion()/priceField() use elsewhere, not the shameen toggle). Parses a
@@ -5342,6 +5437,7 @@ function openPcNew(){
   document.getElementById('pcn-actions').innerHTML='';
   document.getElementById('pcn-message').value='';
   document.getElementById('pcn-send-box').style.display='none';
+  resetPcnRequest();
   PCN_SKU=null;
   PCN_FORCE_SEARCH=false;
   showScreen('scr-pc-new');
