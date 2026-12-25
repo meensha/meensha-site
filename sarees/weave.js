@@ -29,6 +29,7 @@
       get('settings?key=in.(wa_num_in,wa_num_au)&select=key,value').catch(() => []),
     ]);
     const au = chosen ? chosen === 'AU' : await country === 'AU';
+    skus.forEach(it => { if (it.display_material === '-') it.display_material = ''; });
     const avail = {};
     units.forEach(u => { avail[u.sku_id] = (avail[u.sku_id] || 0) + 1; });
     const items = skus.filter(it => avail[it.id] > 0 &&

@@ -92,6 +92,7 @@
       get('settings?key=in.(wa_num_in,wa_num_au)&select=key,value').catch(() => []),
     ]);
     const it = skus[0];
+    if (it?.display_material === '-') it.display_material = '';
     if (!it) return notFound();
     const shopperAu = chosen ? chosen === 'AU' : await country === 'AU';
     // An Australia-only piece still shows its AUD price to someone who hasn't chosen.

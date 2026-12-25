@@ -102,7 +102,8 @@ was = read("llms.txt").count("](" + SITE + "saree/") if have else 0  # in stock 
 ids = {u["sku_id"] for u in units}
 now = sum(1 for it in skus if it["id"] in ids and it["india_available"])
 if not skus or not units or "--allow-drop" not in sys.argv and (len(skus) < len(have) * .9 - 1 or now < was * .75 - 1):
-    sys.exit(f"Stopped, nothing written: {len(skus)} items ({len(have)} pages now), {now} in stock ({was} last time). If that is right, add --allow-drop.")
+    sys.exit(f"Stopped, nothing written: {len(skus)} items ({len(have)} pages now), {now} in stock ({was} last time)."
+             + (" If that is right, add --allow-drop." if skus and units else ""))
 free = {}
 for u in units:
     free[u["sku_id"]] = free.get(u["sku_id"], 0) + 1
