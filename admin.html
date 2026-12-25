@@ -412,7 +412,7 @@ td input,td select{padding:4px 7px;border:1px solid var(--bd);border-radius:4px;
     <button class="btn bo sm" onclick="printStockSheet()">🧾 Stock Sheet (A4)</button>
     <button class="btn bgn sm" onclick="showTab('stock',document.getElementById('tb-stock'))">➕ Add Stock</button>
   </div>
-  <div class="tw"><table><thead><tr><th><input type="checkbox" id="I-SELALL" onchange="toggleAllInvSel(this)" style="accent-color:var(--gdk);width:15px;height:15px;"></th><th>SKU Code</th><th>Name</th><th>Material</th><th>Variant</th><th>Stock</th><th>Cost ₹</th><th>MRP ₹</th><th>Disc%</th><th>Sale ₹ (INR)</th><th>Sale ₹ (AUD)</th><th>Status</th><th>Market</th><th>Trending</th><th>Photos</th><th>Actions</th></tr></thead><tbody id="I-BODY"></tbody></table></div>
+  <div class="tw"><table><thead><tr><th><input type="checkbox" id="I-SELALL" onchange="toggleAllInvSel(this)" style="accent-color:var(--gdk);width:15px;height:15px;"></th><th>SKU Code</th><th>Name</th><th>Material</th><th>Variant</th><th>Stock</th><th>Cost ₹</th><th>MRP ₹</th><th>Disc%</th><th>Sale ₹ (INR)</th><th>Sale ₹ (AUD)</th><th>Status</th><th>Market</th><th>Tags</th><th>Photos</th><th>Actions</th></tr></thead><tbody id="I-BODY"></tbody></table></div>
   <div class="card" style="margin-top:16px;">
     <div class="ct">🧶 Materials &amp; HSN</div>
     <div id="MAT-LIST"></div>
@@ -2673,7 +2673,7 @@ async function renderApprovals(){
       <div class="tw"><table><thead><tr><th>Photos</th><th>Item</th><th>Material</th><th>Variant</th><th>Qty</th><th>Cost</th><th>Sale ₹</th><th></th></tr></thead><tbody>
         ${items.map(d=>`<tr${d.is_defective?' style="background:#fff5f0;"':''}>
           <td>${apprPhotos(d.photo_urls)}</td>
-          <td>${sanitise(d.proposed_name||'—')}${d.sku_id?apprRestock(d.sku_id):''}</td>
+          <td>${sanitise(d.proposed_name||'—')}${d.sku_id?apprRestock(d.sku_id):''}${apprTags(d)}</td>
           <td>${sanitise(d.proposed_material||'—')}</td>
           <td>${sanitise(d.proposed_variant||'—')}</td>
           <td>${d.qty}</td>
@@ -2708,10 +2708,15 @@ function zoomApprPhoto(img){
 
 async function approvePurchaseBatch(batchId){
   if(!confirm('Approve this batch? This creates the purchase and live inventory (defective lines go to Returns Pending, not stock).'))return;
+  const lr=await fetch(`${SB}/rest/v1/rpc/admin_list_stock_intake_drafts`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_status:'pending'})});
+  if(!lr.ok){toast('Could not read the batch. Nothing was approved, try again.','var(--red)');return;}
+  const drafts=(await lr.json()).filter(d=>d.batch_id===batchId);
   const r=await fetch(`${SB}/rest/v1/rpc/admin_approve_purchase_batch`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_batch_id:batchId,p_reviewed_by:CU.display_name||'admin'})});
   if(!r.ok){toast('Approve failed: '+(await r.text()).slice(0,100),'var(--red)');return;}
   toast('✅ Purchase approved — inventory is live','#27ae60');
   purch=await sbQ('purchases','?order=created_at.desc');skus=await sbQ('inventory_skus','?order=sku_code');units=await sbQ('inventory_units','?order=unit_code');
+  const missed=await applyDraftTags(drafts);
+  if(missed.length)alert('Approved, but the website tags were not saved for: '+missed.join(', ')+'. Set them in the Inventory tab.');
   renderApprovals();
 }
 
@@ -4282,7 +4287,7 @@ function renderInv(){
     const inOn=s.india_available!==false,auOn=!!s.au_available;
     const mkt=`<button class="btn xs ${inOn?'bg':'bgy'}" style="opacity:${inOn?1:.4};" onclick="toggleMarket('${s.id}','india_available',${!inOn})" title="India catalogue">🇮🇳</button> <button class="btn xs ${auOn?'bg':'bgy'}" style="opacity:${auOn?1:.4};" onclick="toggleMarket('${s.id}','au_available',${!auOn})" title="Australia catalogue">🇦🇺</button>`;
     const trendOn=!!s.trending,recentSold=skuSoldRecent(s.id,14),suggestTrend=!trendOn&&recentSold>=3;
-    const trend=`<button class="btn xs ${trendOn?'bg':'bgy'}" style="opacity:${trendOn?1:.4};" onclick="toggleMarket('${s.id}','trending',${!trendOn})" title="Trending on storefront">🔥</button>${suggestTrend?` <button class="btn xs" style="background:#f59e0b;color:#fff;" title="${recentSold} sold in the last 14 days — mark as Trending?" onclick="toggleMarket('${s.id}','trending',true)">💡</button>`:''}`;
+    const trend=`<button class="btn xs ${trendOn?'bg':'bgy'}" style="opacity:${trendOn?1:.4};" onclick="toggleMarket('${s.id}','trending',${!trendOn})" title="Trending on storefront">🔥</button>${suggestTrend?` <button class="btn xs" style="background:#f59e0b;color:#fff;" title="${recentSold} sold in the last 14 days — mark as Trending?" onclick="toggleMarket('${s.id}','trending',true)">💡</button>`:''} ${SHOP_TAGS.map(([key,label])=>{const on=(s.tags||[]).includes(key);return `<button class="btn xs ${on?'bg':'bgy'}" style="opacity:${on?1:.4};" aria-pressed="${on}" onclick="toggleTag(this,'${s.id}','${key}')" title="${label} tag on storefront">${label}</button>`;}).join(' ')}`;
     const tr=document.createElement('tr');
     tr.innerHTML=`<td><input type="checkbox" class="i-sel" value="${s.id}" style="accent-color:var(--gdk);width:15px;height:15px;"></td><td style="font-family:monospace;font-size:11px;"><strong>${sanitise(s.sku_code)}</strong></td><td>${sanitise(s.name)}</td><td><span class="bx bb2">${sanitise(s.display_material||'—')}</span></td><td style="color:var(--gy);">${sanitise(s.display_variant||'—')}</td><td><button class="btn bgy xs" title="Pieces" onclick="openPieces('${s.id}')"><span><strong>${av}</strong>/${tot}</span></button></td><td>₹${fmt(s.cost)}</td><td>₹${fmt(s.mrp)}</td><td>${s.disc}%</td><td style="font-weight:700;color:var(--gdk);">₹${fmt(s.sale_price)}</td><td>${s.sale_price_aud?'A$'+fmt(s.sale_price_aud):'—'}</td><td>${badge}</td><td>${mkt}</td><td>${trend}</td><td><button class="btn bgy xs" onclick="openSkuPhGallery('${s.id}')">📷 ${(s.photos||[]).length}</button></td><td style="display:flex;gap:3px;">${av>0?`<button class="btn xs" style="background:#c13584;color:#fff;" title="Generate Instagram checkout link" onclick="genInstaLink('${s.id}')">🔗</button>`:''}<button class="btn bb xs" onclick="editItem('${s.id}')">✏️</button>${(CU.role==='owner'||CU.role==='super_admin')?`${sdCanEdit()?`<button class="btn br xs" onclick="delItem('${s.id}')">🗑️</button>`:''}`:''}</td>`;
     tb.appendChild(tr);
@@ -4303,6 +4308,56 @@ async function genInstaLink(skuId){
     ()=>toast('✅ Copied to clipboard: '+link,'#27ae60'),
     ()=>toast('Link: '+link,'#27ae60')
   );
+}
+// Tags the owners switch on per item; index.html shows them on the shop cards.
+// 'Trending' has its own column and 🔥 button. A Pre-book note that differs from
+// the standard one is kept in the same list as 'note:…' (no database change needed).
+const SHOP_TAGS=[['prebook','Pre-book'],['limited','Limited stock'],['new','New stock']];
+const PREBOOK_NOTE='Image generated by AI. Each piece is handmade by craftsmen, so the actual saree will differ.';
+const noteOf=tags=>((tags||[]).find(t=>t.startsWith('note:'))||'').slice(5)||PREBOOK_NOTE;
+function withNote(tags,note){
+  const n=(note||'').replace(/\s+/g,' ').trim().slice(0,200),rest=tags.filter(t=>!t.startsWith('note:'));
+  return n&&n!==PREBOOK_NOTE?[...rest,'note:'+n]:rest;
+}
+// Tags and note chosen in the kiosk's Stock Intake travel in the draft's notes.
+function draftTags(d){
+  const line=k=>(new RegExp('^'+k+': (.*)$','m').exec(d.notes||'')||[])[1]||'';
+  const keys=line('Tags').split(',');
+  return {tags:SHOP_TAGS.map(t=>t[0]).filter(k=>keys.includes(k)),trending:keys.includes('trending'),note:line('Note')};
+}
+function apprTags(d){
+  const t=draftTags(d),names=[...SHOP_TAGS.filter(([k])=>t.tags.includes(k)).map(([,l])=>l),...(t.trending?['Trending']:[])];
+  return names.length?`<div style="font-size:11px;color:var(--gdk);">🏷️ ${names.join(', ')}${t.note?'<br>'+sanitise(t.note):''}</div>`:'';
+}
+// Approval creates the items without tags, so add them now. A new item is found
+// by the draft's own photo, which only it has. Returns the names it couldn't tag.
+async function applyDraftTags(drafts){
+  const missed=[];
+  for(const d of drafts){
+    const t=draftTags(d);
+    if(d.is_defective||!(t.tags.length||t.trending))continue;
+    const s=d.sku_id?skus.find(x=>x.id===d.sku_id):skus.find(x=>d.photo_urls?.[0]&&(x.photos||[]).includes(d.photo_urls[0]));
+    let tags=[...new Set([...(s?.tags||[]),...t.tags])];
+    if(t.tags.includes('prebook'))tags=withNote(tags,t.note);
+    const data={tags,...(t.trending?{trending:true}:{})};
+    if(s&&await sbUpd('inventory_skus','?id=eq.'+s.id,{...data,updated_at:new Date().toISOString()}))Object.assign(s,data);
+    else missed.push(d.proposed_name);
+  }
+  return missed;
+}
+async function toggleTag(btn,skuId,key){
+  const s=skus.find(x=>x.id===skuId);if(!s)return;
+  let note=null;
+  if(key==='prebook'&&!(s.tags||[]).includes(key)){
+    note=prompt('Pre-book note for customers (you can change it):',noteOf(s.tags));
+    if(note===null)return;
+  }
+  btn.closest('td').querySelectorAll('button').forEach(b=>b.disabled=true); // two quick taps would overwrite each other
+  const old=s.tags||[];let tags=old.includes(key)?old.filter(t=>t!==key):[...old,key];
+  if(note!==null)tags=withNote(tags,note);
+  if(await sbUpd('inventory_skus','?id=eq.'+skuId,{tags,updated_at:new Date().toISOString()}))s.tags=tags;
+  else toast('Tag not saved. Try again.','var(--red)');
+  renderInv();
 }
 async function toggleMarket(skuId,field,val){
   await sbUpd('inventory_skus','?id=eq.'+skuId,{[field]:val,updated_at:new Date().toISOString()});

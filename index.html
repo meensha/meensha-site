@@ -626,9 +626,12 @@ footer {
 .sp-noimg { width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;color:rgba(201,168,76,.18); }
 .sp-noimg span { font-size:26px; }
 .sp-noimg p { font-family:'Cinzel',serif;font-size:8px;letter-spacing:.18em;text-transform:uppercase; }
-.sp-badge { position:absolute;left:8px;font-family:'Cinzel',serif;font-size:9px;letter-spacing:.15em;text-transform:uppercase;padding:4px 9px;z-index:2; }
-.sp-badge-new { top:8px;background:var(--gold-light);color:var(--dark); }
-.sp-badge-trend { top:32px;background:#c13584;color:#fff; }
+.sp-badges { position:absolute;top:8px;left:8px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:4px; }
+.sp-badge { font-family:'Cinzel',serif;font-size:9px;letter-spacing:.15em;text-transform:uppercase;padding:4px 9px; }
+.sp-badge-new { background:var(--gold-light);color:var(--dark); }
+.sp-badge-trend { background:#c13584;color:#fff; }
+.sp-badge-prebook { background:#1f5f5b;color:#fff; }
+.sp-badge-limited { background:#9c2f1f;color:#fff; }
 .sp-sold-ov { position:absolute;inset:0;background:rgba(14,10,4,.78);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;text-align:center;padding:14px; }
 .sp-sold-ov p { font-family:'Cinzel',serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(247,243,236,.55); }
 .sp-sold-ov a { text-decoration:none; font-family:'Cinzel',serif;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-light);background:none;border:1px solid rgba(201,168,76,.3);padding:5px 13px;cursor:pointer;transition:border-color .3s; }
@@ -653,6 +656,7 @@ footer {
 .sp-pr-row { display:flex;align-items:baseline;gap:7px;margin-top:7px; }
 .sp-pr { font-size:16px;color:var(--gold-light); }
 .sp-mrp { font-size:11px;color:rgba(247,243,236,.25);text-decoration:line-through; }
+.sp-ainote { font-size:12px;line-height:1.4;color:var(--gold-light);margin-top:6px; }
 .sp-cross { font-size:10px;color:var(--gold-light);opacity:.7;margin-top:5px;font-style:italic; }
 .sp-wa { display:flex;align-items:center;justify-content:center;gap:6px;background:#25D366;color:#fff;border:none;padding:8px 12px;font-family:'Cinzel',serif;font-size:8px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;width:100%;margin-top:9px;text-decoration:none;transition:background .3s; }
 .sp-wa:hover { background:#1da851; }
@@ -2029,6 +2033,9 @@ function renderShopGrid() {
   const marketField = currency === 'AU' ? 'au_available' : 'india_available';
   const inMarket = spSkus.filter(it => it[marketField] && matchF(it, spF) && matchSearch(it, spSearch));
   const fl = inMarket.filter(it => showSO || it.avail > 0);
+  // New stock that can be bought comes first, newest at the top; the rest keep their order.
+  const newRank = it => it.avail > 0 && isNewStock(it) ? new Date(it.created_at||0).getTime() || 1 : 0;
+  fl.sort((a, b) => newRank(b) - newRank(a));
   const av = fl.filter(it => it.avail > 0).length;
   const cnt = document.getElementById('sp-count');
   if (cnt) cnt.textContent = av + ' available' + (fl.length > av ? ' · ' + (fl.length-av) + ' sold out' : '');
@@ -2042,7 +2049,7 @@ function renderShopGrid() {
     if (design) {
       if (shown.has(design)) return '';
       shown.add(design);
-      it = deck.find(c => c.id === spPick[design]) || deck.find(c => c.avail > 0 && fl.includes(c)) || it;
+      it = deck.find(c => c.id === spPick[design]) || (it.avail > 0 ? it : deck.find(c => c.avail > 0 && fl.includes(c))) || it;
     }
     const sold = it.avail <= 0;
     const ph = it.photos||[];
@@ -2051,8 +2058,10 @@ function renderShopGrid() {
     const mrp2 = isAud ? 0 : it.mrp;
     const sym = isAud ? 'A$' : '₹';
     const fmtP = isAud ? (n => Number(n||0).toLocaleString('en-AU')) : fmtR;
-    const isNew = it.created_at && (Date.now() - new Date(it.created_at).getTime()) < 14*24*60*60*1000;
-    const badgeHtml = (isNew ? '<span class="sp-badge sp-badge-new">New</span>' : '') + (it.trending ? '<span class="sp-badge sp-badge-trend">Trending</span>' : '');
+    const isNew = isNewStock(it);
+    const badgeHtml = (isNew ? '<span class="sp-badge sp-badge-new">New</span>' : '') + (it.trending ? '<span class="sp-badge sp-badge-trend">Trending</span>' : '')
+      + ((it.tags||[]).includes('prebook') ? '<span class="sp-badge sp-badge-prebook">Pre-book</span>' : '')
+      + ((it.tags||[]).includes('limited') ? '<span class="sp-badge sp-badge-limited">Limited stock</span>' : '');
     const nm = it.name + (it.display_variant ? ' ('+it.display_variant+')' : '');
     const wam = encodeURIComponent('Hi Meensha! Interested in: '+nm+' — '+it.sku_code+'\nCould you share details? 🙏');
     const som = encodeURIComponent('Hi Meensha! '+nm+' shows as Sold Out — please notify me! 🙏');
@@ -2063,7 +2072,7 @@ function renderShopGrid() {
     return `<div class="sp-card${sold?' sp-sold':''}">
       <div class="sp-img">
         ${ph.length ? `<a href="product.html?id=${it.id}" style="display:block;width:100%;height:100%;"><img src="${ph[0]}" alt="${(nm + (it.display_material ? ' – ' + it.display_material : '')).replace(/"/g,'&quot;')}" loading="lazy" decoding="async"></a>` : `<div class="sp-noimg"><span>🧵</span><p>${it.display_material||'Handloom'}</p></div>`}
-        ${badgeHtml}
+        ${badgeHtml ? `<div class="sp-badges">${badgeHtml}</div>` : ''}
         ${sold ? `<div class="sp-sold-ov"><p>Sold Out</p><a href="https://wa.me/${waNum}?text=${som}" target="_blank" rel="noopener">Notify Me</a></div>` : ''}
       </div>
       <div class="sp-info">
@@ -2072,6 +2081,7 @@ function renderShopGrid() {
         <div class="sp-fab">${it.display_material||''}</div>
         <div class="sp-pr-row"><span class="sp-pr">${sellPrice(it) ? sym+fmtP(sp2) : 'Price on request'}</span>${mrp2>sp2 ? `<span class="sp-mrp">${sym}${fmtP(mrp2)}</span>` : ''}</div>
         ${crossNote}
+        ${prebookNote(it) ? `<div class="sp-ainote">${prebookNote(it)}</div>` : ''}
         ${deck.length > 1 ? `<div class="sp-more">
           <button class="sp-deck" aria-expanded="${spOpen.has(design)}" onclick="toggleDeck('${design}')"><span class="sp-stack">${[...deck.filter(c => c.id !== it.id).slice(0,2), it].map(c => `<img src="${c.photos[0]}" alt="">`).join('')}</span><span>More like this (${deck.length}) ${spOpen.has(design) ? '▴' : '▾'}</span></button>
           ${spOpen.has(design) ? `<div class="sp-fan">${deck.map((c, i) => { const l = (c.display_variant || 'Variety ' + (i+1)).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); return `<button class="${c.id === it.id ? 'on' : ''}" aria-pressed="${c.id === it.id}" onclick="pickVariety('${design}','${c.id}')"><img src="${c.photos[0]}" alt="" loading="lazy">${l}</button>`; }).join('')}</div>` : ''}
@@ -2197,7 +2207,7 @@ async function addToCart(skuId, btn) {
   if (!ok) { if (btn) { btn.disabled = false; btn.textContent = origText; } renderShopGrid(); return; }
   avUnit.status = 'reserved';
   sku.avail -= 1;
-  cart.push({ unitId: avUnit.id, skuId: sku.id, sku_code: sku.sku_code, name: sku.name, variant: sku.display_variant||'', photo: (sku.photos||[])[0]||'', price_inr: sku.sale_price||0, price_aud: sku.sale_price_aud||0, reservedAt: Date.now() });
+  cart.push({ unitId: avUnit.id, skuId: sku.id, sku_code: sku.sku_code, name: sku.name, variant: sku.display_variant||'', photo: (sku.photos||[])[0]||'', price_inr: sku.sale_price||0, price_aud: sku.sale_price_aud||0, prebook: prebookNote(sku), reservedAt: Date.now() });
   saveCart();
   sessionStorage.removeItem('msh_wa_pending');
   waReceived = false;
@@ -2230,6 +2240,12 @@ function orderBlocked(c) {
   if (sku && !(isAud ? sku.au_available : sku.india_available)) return isAud ? 'Not available in Australia' : 'Not available in India';
   return Number(isAud ? c.price_aud : c.price_inr) ? '' : 'Price on request';
 }
+// Shown wherever a Pre-book piece can be ordered (same words in product.html).
+const PREBOOK_NOTE = 'Image generated by AI. Each piece is handmade by craftsmen, so the actual saree will differ.';
+// Empty unless the piece is Pre-book; escaped, because staff can type their own note.
+const prebookNote = it => !(it.tags||[]).includes('prebook') ? '' : (((it.tags.find(t => t.startsWith('note:'))||'').slice(5)) || PREBOOK_NOTE).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// New stock: added in the last 14 days, or tagged by the owners.
+const isNewStock = it => (it.tags||[]).includes('new') || !!it.created_at && Date.now() - new Date(it.created_at).getTime() < 14*24*60*60*1000;
 function renderCart() {
   // ?paid=1: the shopper is back from paying. Nothing is confirmed here and nothing is cleared.
   const note = document.getElementById('cart-paid-note');
@@ -2250,6 +2266,7 @@ function renderCart() {
           <div class="cart-item-nm">${c.name}</div>
           ${c.variant ? `<div class="cart-item-sub">${c.variant}</div>` : ''}
           <div class="cart-item-pr">${orderBlocked(c) || sym + fmtP(price)}</div>
+          ${c.prebook ? `<div class="sp-ainote">Pre-book. ${c.prebook}</div>` : ''}
         </div>
         <button class="cart-item-rm" onclick="removeFromCart('${c.unitId}')">✕</button>
       </div>`;
