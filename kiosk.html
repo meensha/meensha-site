@@ -59,6 +59,8 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
    logged in, visible whenever any upcoming/live event has an unchecked
    checklist item. Red version of index.html's .new-badge pulse +
    .live-now-badge liveBreathe (see index.html lines ~347-363). */
+.update-bar{display:none;position:sticky;top:54px;z-index:48;width:100%;padding:11px 16px;border:0;background:var(--gold-light);color:#0d0a05;font:600 15px 'Cormorant Garamond',serif;cursor:pointer;}
+.update-bar.show{display:block;}
 .prep-banner{
   display:none; align-items:center; gap:8px; cursor:pointer;
   position:sticky; top:54px; z-index:49;
@@ -418,6 +420,8 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
     </button>
     <button class="tb-btn" onclick="confirmLogout()">Logout</button>
   </div>
+
+  <button class="update-bar" id="update-bar" onclick="refreshKiosk()">🔄 New version available. Tap to refresh</button>
 
   <!-- Pop-up prep nag banner — see pollPrepBanner()/openPrepBanner(). Pinned
        under the topbar; tapping opens the relevant checklist (a pick-list
@@ -893,7 +897,9 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
         <div class="err-box" id="vn-err"></div>
         <div class="field"><label>Name *</label><input type="text" id="vn-name"></div>
         <div class="field"><label>Company name</label><input type="text" id="vn-company"></div>
-        <div class="field"><label>WhatsApp number</label><input type="tel" id="vn-wa" inputmode="numeric"></div>
+        <div class="field"><label>WhatsApp number (10 digits)</label>
+          <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:17px;">+91</span><input type="tel" id="vn-wa" inputmode="numeric" placeholder="98765 43210" style="flex:1;min-width:0;" oninput="this.value=vendorWaDigits(this.value)"></div>
+        </div>
         <div class="field"><label>Place</label><input type="text" id="vn-place"></div>
       </div>
       <div class="bottombar">
@@ -3433,20 +3439,46 @@ function goVendorNew(){
   document.getElementById('vn-place').value='';
   showScreen('scr-vendor-new');
 }
+// All vendors are in India. Accepts a pasted +91 / 091 / 0 prefix, keeps 10 digits.
+function vendorWaDigits(raw){
+  let d=(raw||'').replace(/\D/g,'');
+  if(d.length>10) d=d.replace(/^0+/,'');
+  if(d.length>10 && d.startsWith('91')) d=d.slice(2);
+  return d.slice(0,10);
+}
+// Next free 3-digit vendor ID. Not the next_vendor_id RPC: with a vendor 999
+// on file (Migration Seed) that returns "100" every time, even when taken.
+async function nextVendorId(){
+  const used=new Set((await sbGet('vendors','?select=vendor_id')).map(v=>parseInt(v.vendor_id,10)).filter(n=>n>0));
+  let n=Math.max(0,...[...used].filter(x=>x<999))+1;
+  while(used.has(n)) n++;
+  return String(n).padStart(3,'0');
+}
 async function saveNewVendor(){
   const name=document.getElementById('vn-name').value.trim();
   const err=document.getElementById('vn-err');
-  if(!name){err.textContent="Name can't be empty — vendor name?";err.style.display='block';return;}
+  const showErr=m=>{err.textContent=m;err.style.display='block';err.scrollIntoView({block:'center'});};
+  if(!name) return showErr("Name can't be empty — vendor name?");
+  const waDigits=document.getElementById('vn-wa').value;
+  if(waDigits && waDigits.length!==10) return showErr(`WhatsApp number needs 10 digits after +91 (you entered ${waDigits.length}).`);
   err.style.display='none';
   const company=document.getElementById('vn-company').value.trim()||null;
-  const wa=document.getElementById('vn-wa').value.trim()||null;
+  const wa=waDigits?'+91'+waDigits:null;
   const place=document.getElementById('vn-place').value.trim()||null;
   const btn=document.getElementById('vn-save-btn');
   btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
-  const vid=await rpcA('next_vendor_id',{});
-  const created=vid?await sbInsert('vendors',{vendor_id:vid,name,company_name:company,wa_number:wa,place,status:'active'}):null;
+  let vid,created,reason='';
+  try{
+    if(await rpcA('has_admin_session',{})===false) reason='your login has expired. Please log out and log in again.';
+    else{
+      vid=await nextVendorId();
+      const r=await fetch(`${SB}/rest/v1/vendors`,{method:'POST',headers:AHDR(),body:JSON.stringify({vendor_id:vid,name,company_name:company,wa_number:wa,place,status:'active'})});
+      const body=await r.json();
+      if(r.ok) created=body; else reason=body.message||`error ${r.status}`;
+    }
+  }catch{ reason='no internet connection. Your details are still here.'; }
   btn.disabled=false;btn.textContent='Save & Continue ▶';
-  if(!created||!created.length){toast("Couldn't save that vendor — try again.");return;}
+  if(!created||!created.length) return showErr(`Couldn't save this vendor: ${reason||'please try again.'}`);
   const v=created[0];
   toast(`✅ Vendor added: ${v.name} (${vid})`);
   if(VENDOR_TARGET==='vp'){ VP.vendor_uuid=v.id; VP.vendor_name=v.name; startVpItemEntry(); }
@@ -5720,6 +5752,27 @@ async function sendPcnSelected(){
   showScreen('scr-pc-list');
   loadPotentialCustomers();
 }
+
+// An installed kiosk can stay open for days on an old page. document.lastModified
+// is the date of the copy that is running; compare it with the live file.
+let updateCheckedAt=0;
+async function checkForUpdate(){
+  if(document.hidden || Date.now()-updateCheckedAt<60000)return;
+  updateCheckedAt=Date.now();
+  try{
+    const r=await fetch('kiosk.html',{method:'HEAD',cache:'no-store'});
+    const live=Date.parse(r.headers.get('last-modified'));
+    if(r.ok && live>Date.parse(document.lastModified)) document.getElementById('update-bar').classList.add('show');
+  }catch{ /* offline: try again next time */ }
+}
+function refreshKiosk(){
+  const idle=!S.cart?.length && ['scr-items','scr-login'].includes(document.querySelector('.screen.active')?.id);
+  if(!idle && !confirm('Refresh now? The current cart and anything not saved will be lost.'))return;
+  location.reload();
+}
+document.addEventListener('visibilitychange',checkForUpdate);
+setInterval(checkForUpdate,10*60*1000);
+checkForUpdate();
 
 boot();
 
