@@ -1842,7 +1842,7 @@ async function compressImage(file,maxDim=1200,quality=0.8){
 async function uploadFile(bucket,file){
   const compressed=await compressImage(file);
   const nm=Date.now()+'-'+compressed.name.replace(/[^a-zA-Z0-9.]/g,'_');
-  const r=await fetch(`${SB}/storage/v1/object/${bucket}/${nm}`,{method:'POST',headers:{'apikey':SK,'Authorization':'Bearer '+SK,'Content-Type':compressed.type,'x-upsert':'true'},body:compressed});
+  const r=await fetch(`${SB}/storage/v1/object/${bucket}/${nm}`,{method:'POST',headers:{'apikey':SK,'Authorization':'Bearer '+SK,'Content-Type':compressed.type},body:compressed});
   if(!r.ok)throw new Error('Upload failed');
   return `${SB}/storage/v1/object/public/${bucket}/${nm}`;
 }
@@ -4587,9 +4587,11 @@ async function shParcel(kind,id){
     shBox(...(p.items||[]).map(i=>sdEl('div',`${i.name}${i.variant?' ('+i.variant+')':''} · ${i.sku_code||''}`,'cl-sub'))),
     shBox(addr,sdBtn('✏️ Edit address',()=>shEditAddress(p,again),'btn-ghost btn-sm')),
   ];
+  const via=sdEl('a','Open ViaSetu ↗','btn btn-outline btn-block');
+  via.href='https://www.viasetu.com/booking';via.target='_blank';via.rel='noopener noreferrer';via.id='sh-viasetu';via.style.marginTop='10px';
   if(address)nodes.push(sdEl('h3','Send it','sh-h'),
-    sdBtn('🚚 ViaSetu: copy the address',()=>copyText(address),'btn-primary'),
-    sdEl('p','Paste it in ViaSetu, book it, then add the tracking number below.','hint'),
+    sdBtn('🚚 ViaSetu: copy the address',()=>copyText(address),'btn-primary'),via,
+    sdEl('p','Copy, open ViaSetu, paste and book, then add the tracking number below.','hint'),
     sdBtn('🖨️ Ship on our own: print the address',()=>shLabel({to:[shShipTo(p)],note:p.ship_to?.gift_note,gift:kind==='gift'||!!p.ship_to?.gift,region:p.region||(isAuSource(p.source)?'australia':'india'),back:again})));
   if(p.tracking){
     const line=sdEl('div'),no=sdEl('span',p.tracking,'sh-no'),copy=sdBtn('📋',()=>copyText(p.tracking),'btn-ghost btn-sm'),link=sdEl('a',`Track on ${p.courier||'the courier'}'s website ↗`,'btn btn-outline btn-block');
@@ -5885,7 +5887,7 @@ SALES HISTORY — Sidebar → Sales → Sales history: read-only, newest first, 
 
 GIFT / SHIP — Sidebar → Shipping → 🎁 Gift / Ship: for anything sent by courier. Pick the piece(s), tap Checkout, then choose who is paying. "Customer pays": enter where it is going (type it, use a saved address, or paste text / add a picture and tap "Read with AI"), then carry on as a normal sale; when it is saved, tap "Print the address and ship". "Our gift" (owner logins only): choose Shalini or Meenakshi, enter the address, confirm; no invoice, charged to that owner at cost. "Taken for self" (owner logins only): an owner keeps the piece, no address needed, charged to her at cost.
 
-TO SHIP — Sidebar → Shipping → 📦 To ship: every parcel, including website orders, under To send, On the way and Received. Open one to copy its address for ViaSetu, print the address sheet (From and To are filled in and can be corrected), correct the address, or add the tracking number: paste the courier's message or add a photo or screenshot, tap "Read with AI", check the boxes, tap Save. Come back and add updates the same way. The parcel stays open until the status "Received by the receiver" is saved. The tracking number has a copy button and a link to the courier's website. Tracking does not update by itself. To undo one of our gifts, open its parcel and tap "Cancel this gift". Pieces taken for self are listed at the bottom, with "Put back in stock" (owner logins only).
+TO SHIP — Sidebar → Shipping → 📦 To ship: every parcel, including website orders, under To send, On the way and Received. Open one to copy its address and open ViaSetu to book it, print the address sheet (From and To are filled in and can be corrected), correct the address, or add the tracking number: paste the courier's message or add a photo or screenshot, tap "Read with AI", check the boxes, tap Save. Come back and add updates the same way. The parcel stays open until the status "Received by the receiver" is saved. The tracking number has a copy button and a link to the courier's website. Tracking does not update by itself. To undo one of our gifts, open its parcel and tap "Cancel this gift". Pieces taken for self are listed at the bottom, with "Put back in stock" (owner logins only).
 
 SAVED ADDRESSES — Sidebar → Shipping → 📇 Saved addresses: keep addresses for later with a name and the action required. Tap "Save new addresses", paste text or add one or more pictures, tap "Read with AI", check each address and save it. "Send something here" starts Gift / Ship with that address.
 
