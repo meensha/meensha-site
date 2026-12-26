@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Meensha · Karigar</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==" crossorigin="anonymous"></script>
 <script src="qrcode.js"></script>
 <script src="fabric.min.js"></script>
 <script src="approve.js"></script>
@@ -1789,7 +1789,7 @@ async function renderRequestsTab(){
         <span class="bx ${r.status==='done'?'ba':r.status==='not_done'?'br2':r.status==='contacted'?'bgy2':'ba'}" style="margin-left:6px;">${sanitise(r.status)}</span>
         <br><span style="color:var(--gy);">${sanitise(r.wa||'')}${r.instagram_handle?' · @'+sanitise(r.instagram_handle):''}</span>
         ${r.notes?`<br><em style="color:var(--gy);">"${sanitise(r.notes)}"</em>`:''}
-        ${r.photo_url?`<br><img src="${r.photo_url}" style="max-width:80px;border-radius:4px;margin-top:4px;">`:''}
+        ${r.photo_url?`<br><img src="${esc(r.photo_url)}" style="max-width:80px;border-radius:4px;margin-top:4px;">`:''}
         ${r.contacted_by?`<br><span style="color:var(--gy);font-size:11px;">Contacted by ${sanitise(r.contacted_by)}</span>`:''}
         ${r.dismissed_by?`<br><span style="color:var(--gy);font-size:11px;">${r.status==='done'?'Done':'Closed'} by ${sanitise(r.dismissed_by)}</span>`:''}
       </div>
@@ -2006,7 +2006,7 @@ async function exportEventRegistrants(id){
   const rows=r.ok?(await r.json()):[];
   if(!rows.length){toast('No registrants yet','var(--red)');return;}
   const head=['name','wa','email','code','used','used_at','created_at'];
-  const csvCell=v=>{if(v==null)return'';const s=String(v);return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  const csvCell=v=>{if(v==null)return'';const s=String(v).replace(/^[=+\-@\t\r](?![\d ]+$)/,"'$&");return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
   const lines=[head.join(',')].concat(rows.map(row=>[row.customer_name,row.customer_wa,row.customer_email,row.code,row.used,row.used_at,row.created_at].map(csvCell).join(',')));
   const blob=new Blob([lines.join('\n')],{type:'text/csv'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Meensha_${(ev?.title||'Event').replace(/[^a-z0-9]+/gi,'_')}_Registrants.csv`;a.click();
@@ -5349,8 +5349,8 @@ async function delUsr(id){if(!confirm('Delete user?'))return;await sbDel('users'
 // EVENTS
 // ═══════════════════════════════════════════════
 function openEvModal(){editEvId=null;document.getElementById('EV-TITLE').textContent='📅 Add Event';['EV-NM','EV-DT','EV-FROM','EV-TO','EV-TM','EV-LOC','EV-LOCURL','EV-WU'].forEach(id=>document.getElementById(id).value='');document.getElementById('EV-ST').value='upcoming';document.getElementById('EV-PHS').innerHTML='';evTmpPh=[];document.getElementById('MO-EV').classList.remove('hi');}
-async function editEv(id){const ev=popups.find(x=>x.id===id);if(!ev)return;editEvId=id;document.getElementById('EV-TITLE').textContent='✏️ Edit Event';document.getElementById('EV-NM').value=ev.title||'';document.getElementById('EV-DT').value=ev.dates||'';document.getElementById('EV-FROM').value=ev.date_from||'';document.getElementById('EV-TO').value=ev.date_to||'';document.getElementById('EV-TM').value=ev.timings||'';document.getElementById('EV-LOC').value=ev.location||'';document.getElementById('EV-LOCURL').value=ev.location_url||'';document.getElementById('EV-WU').value=ev.writeup||'';document.getElementById('EV-ST').value=ev.status||'upcoming';evTmpPh=[...(ev.photos||[])];document.getElementById('EV-PHS').innerHTML=evTmpPh.map((s,i)=>`<div class="pt"><img src="${s}"><button class="dph" onclick="evTmpPh.splice(${i},1);this.closest('.pt').remove()">✕</button></div>`).join('');document.getElementById('MO-EV').classList.remove('hi');}
-function handleEvPh(e){Array.from(e.target.files).forEach(f=>{const r=new FileReader();r.onload=ev=>{evTmpPh.push(ev.target.result);document.getElementById('EV-PHS').innerHTML=evTmpPh.map((s,i)=>`<div class="pt"><img src="${s}"><button class="dph" onclick="evTmpPh.splice(${i},1);this.closest('.pt').remove()">✕</button></div>`).join('');};r.readAsDataURL(f);});}
+async function editEv(id){const ev=popups.find(x=>x.id===id);if(!ev)return;editEvId=id;document.getElementById('EV-TITLE').textContent='✏️ Edit Event';document.getElementById('EV-NM').value=ev.title||'';document.getElementById('EV-DT').value=ev.dates||'';document.getElementById('EV-FROM').value=ev.date_from||'';document.getElementById('EV-TO').value=ev.date_to||'';document.getElementById('EV-TM').value=ev.timings||'';document.getElementById('EV-LOC').value=ev.location||'';document.getElementById('EV-LOCURL').value=ev.location_url||'';document.getElementById('EV-WU').value=ev.writeup||'';document.getElementById('EV-ST').value=ev.status||'upcoming';evTmpPh=[...(ev.photos||[])];document.getElementById('EV-PHS').innerHTML=evTmpPh.map((s,i)=>`<div class="pt"><img src="${esc(s)}"><button class="dph" onclick="evTmpPh.splice(${i},1);this.closest('.pt').remove()">✕</button></div>`).join('');document.getElementById('MO-EV').classList.remove('hi');}
+function handleEvPh(e){Array.from(e.target.files).forEach(f=>{const r=new FileReader();r.onload=ev=>{evTmpPh.push(ev.target.result);document.getElementById('EV-PHS').innerHTML=evTmpPh.map((s,i)=>`<div class="pt"><img src="${esc(s)}"><button class="dph" onclick="evTmpPh.splice(${i},1);this.closest('.pt').remove()">✕</button></div>`).join('');};r.readAsDataURL(f);});}
 async function saveEv(){
   const nm=document.getElementById('EV-NM').value.trim(),loc=document.getElementById('EV-LOC').value.trim();
   const dateFrom=document.getElementById('EV-FROM').value,dateTo=document.getElementById('EV-TO').value;

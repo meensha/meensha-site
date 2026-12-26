@@ -1633,7 +1633,7 @@ function eventRowHtml(ev, today) {
   const live = isEventLive(ev, today);
   const photos = ev.photos || [];
   const hasPhotos = photos.length > 0;
-  return `<div class="event-row${isUpcomingBucket(ev) ? ' featured' : ''}${hasPhotos ? ' event-row-clickable' : ''}"${hasPhotos ? ` onclick="openEventGallery(${JSON.stringify(photos).replace(/"/g, '&quot;')}, ${JSON.stringify(ev.title || '').replace(/"/g, '&quot;')})"` : ''}>
+  return `<div class="event-row${isUpcomingBucket(ev) ? ' featured' : ''}${hasPhotos ? ' event-row-clickable' : ''}"${hasPhotos ? ` onclick="openEventGallery(${JSON.stringify(photos).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}, ${JSON.stringify(ev.title || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')})"` : ''}>
     ${live ? '<span class="live-now-badge">● Live Now</span>' : ''}
     <div class="event-date-block">
       <div class="event-day${dayPart.length > 2 ? ' event-day-range' : ''}">${dayPart}</div>
@@ -2707,7 +2707,7 @@ async function loadMyAccount() {
   const res = await spPostRPC('get_my_orders', { p_token: customerSession.token });
   if (!res) { el.innerHTML = '<p style="font-size:12px;opacity:.6;">Could not load orders.</p>'; return; }
   const rows = [...(res.pending||[]), ...(res.completed||[])];
-  if (!rows.length) { el.innerHTML = '<p style="font-size:12px;opacity:.6;">No orders yet.</p>'; return; }
+  if (!rows.length) { el.innerHTML = '<p style="font-size:12px;opacity:.6;">To see your orders, please message us on WhatsApp.</p>'; return; }
   el.innerHTML = rows.map(o => `<div style="border:1px solid var(--gold-dim);border-radius:6px;padding:10px;margin-bottom:8px;font-size:12px;">
     <div style="font-weight:700;color:var(--gold-light);">${o.inv || o.id.slice(0,8)}</div>
     <div style="opacity:.7;">${(o.items||[]).map(i=>i.name).join(', ')}</div>
@@ -2724,7 +2724,7 @@ async function openReviewForm() {
   box.innerHTML = '<p style="font-size:12px;opacity:.6;">Loading your delivered orders…</p>';
   const res = await spPostRPC('get_my_orders', { p_token: customerSession.token });
   const delivered = (res && res.completed || []).filter(s => s.shipping_status === 'delivered' || s.delivery_mode !== 'shipping');
-  if (!delivered.length) { box.innerHTML = '<p style="font-size:12px;opacity:.6;">Reviews can be written once an order has been delivered to you.</p>'; return; }
+  if (!delivered.length) { box.innerHTML = '<p style="font-size:12px;opacity:.6;">To review a saree you bought, please message us on WhatsApp.</p>'; return; }
   const opts = delivered.map(s => `<option value="${s.id}">${s.inv || s.id.slice(0,8)} — ${(s.items||[]).map(i=>i.name).join(', ')}</option>`).join('');
   box.innerHTML = `
     <select id="rev-sale-id" style="width:100%;margin-bottom:8px;padding:8px 10px;font-size:12px;border:1px solid var(--gold-dim);background:rgba(255,255,255,.04);color:var(--cream);border-radius:4px;">${opts}</select>

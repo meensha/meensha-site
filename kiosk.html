@@ -2893,7 +2893,7 @@ async function pickUnit(unitId, unitCodeOverride){
   // Hold the physical piece server-side for CART_HOLD_MS before adding it to
   // the cart — same reserve_unit() gate index.html's addToCart() uses, so a
   // kiosk sale and a storefront customer can't both walk off with it.
-  const ok=await rpcP('reserve_unit',{p_unit_id:unitId});
+  const ok=await rpcA('reserve_unit',{p_unit_id:unitId});
   if(!ok){ toast('That piece was just taken — pick another.'); renderUnitPicker(); return; }
   S.cart.push({unit_id:unitId,unit_code:unitCode,sku_id:sku.id,name:sku.name,variant:sku.display_variant,price:sku[priceField()]??0,reservedAt:Date.now()});
   S.qtyRemaining=(S.qtyRemaining||1)-1;
