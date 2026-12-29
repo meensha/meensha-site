@@ -28,21 +28,21 @@
   sheet('https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap', 'link[href*="Anek+Latin"]');
   const css = document.createElement('style');
   css.textContent = `
-.msh-find{box-sizing:border-box;margin:auto;padding:0;border:0;width:min(1080px,100%);max-width:100%;height:min(760px,100%);max-height:100%;background:var(--msh-paper,#fff);color:var(--msh-ink,#17131a);font:400 17px/1.4 var(--msh-font,system-ui,sans-serif);text-align:left}
+.msh-find{box-sizing:border-box;margin:auto;padding:0;border:0;width:min(1080px,100%);max-width:100%;height:min(760px,100%);max-height:100%;background:var(--msh-paper,#fff);color:var(--msh-ink,#1a1208);font:400 17px/1.4 var(--msh-font,system-ui,sans-serif);text-align:left}
 .msh-find[open]{display:flex;flex-direction:column;animation:msh-findin var(--msh-fast,160ms) var(--msh-ease,ease)}
 .msh-find::backdrop{background:rgba(0,0,0,.6)}
 @keyframes msh-findin{from{opacity:0;transform:translateY(-12px)}}
 .msh-find *{box-sizing:border-box;margin:0;padding:0}
 .msh-find form{display:flex;gap:8px;padding:16px 16px 12px}
-.msh-find input{flex:1;min-width:0;height:52px;padding:0 16px;border:2px solid var(--msh-ink,#17131a);border-radius:2px;font:400 18px var(--msh-font,system-ui,sans-serif);background:#fff;color:inherit}
+.msh-find input{flex:1;min-width:0;height:52px;padding:0 16px;border:2px solid var(--msh-ink,#1a1208);border-radius:var(--msh-r,14px);font:400 18px var(--msh-font,system-ui,sans-serif);background:var(--msh-paper,#fffdf8);color:inherit}
 .msh-find form .msh-btn{padding:0 16px}
-.msh-find .msh-chips{display:flex;gap:8px;overflow-x:auto;flex:none;padding:3px 16px 12px;border-bottom:1px solid var(--msh-line,#d9d5dc)}
-.msh-find .msh-chips button{flex:none;min-height:48px;padding:0 16px;border:1px solid var(--msh-line,#d9d5dc);border-radius:2px;background:#fff;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
-.msh-find .msh-chips button[aria-pressed=true]{background:var(--msh-home,#3a0f28);color:var(--msh-home-t,#fbeee4);border-color:var(--msh-home,#3a0f28)}
-.msh-find .msh-said{padding:12px 16px;font-size:14px;color:var(--msh-ink-2,#4a444f)}
+.msh-find .msh-chips{display:flex;gap:8px;overflow-x:auto;flex:none;padding:3px 16px 12px;border-bottom:1px solid var(--msh-line,#e0d5c0)}
+.msh-find .msh-chips button{flex:none;min-height:48px;padding:0 16px;border:1px solid var(--msh-line,#e0d5c0);border-radius:var(--msh-r,14px);background:var(--msh-paper,#fffdf8);color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
+.msh-find .msh-chips button[aria-pressed=true]{background:var(--msh-home,#2a1f0e);color:var(--msh-home-t,#f7f3ec);border-color:var(--msh-home,#2a1f0e)}
+.msh-find .msh-said{padding:12px 16px;font-size:14px;color:var(--msh-ink-2,#665a45)}
 .msh-find .msh-hits{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;gap:20px 16px;align-content:start;padding:3px 16px 24px}
 .msh-find .msh-hits a{display:block;color:inherit;text-decoration:none;font-size:16px}
-.msh-find .msh-hits img,.msh-find .msh-hits i{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;background:#eee8e3}
+.msh-find .msh-hits img,.msh-find .msh-hits i{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;background:#efe6d6}
 .msh-find .msh-hits b{display:block;margin-top:8px;font:400 17px/1.3 var(--msh-font-name,Georgia,serif);overflow-wrap:anywhere}
 .msh-find .msh-none{grid-column:1/-1;padding:16px 0}
 .msh-find .msh-none p{margin-bottom:16px}

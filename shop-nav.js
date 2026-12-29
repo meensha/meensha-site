@@ -1,5 +1,8 @@
 // Weave pages by the word each one lists its pieces by (its data-term); first match wins.
 window.MSH_WEAVES = {ajrakh: ['ajrakh', 'Ajrakh Sarees'], bandhani: ['bandhani', 'Bandhani Sarees'], batik: ['batik', 'Batik Sarees'], chiffon: ['chiffon', 'Chiffon Sarees'], dola: ['dola-silk', 'Dola Silk Sarees'], khaddi: ['khaddi-georgette', 'Khaddi Georgette Sarees'], georgette: ['georgette', 'Georgette Sarees'], kalamkari: ['kalamkari', 'Kalamkari Sarees'], katan: ['katan', 'Katan Sarees'], kota: ['kota-doria', 'Kota Doria Sarees'], madhubani: ['madhubani', 'Madhubani Sarees'], mangalgiri: ['mangalgiri', 'Mangalgiri Sarees'], modal: ['modal-silk', 'Modal Silk Sarees'], mothra: ['mothra', 'Mothra Sarees'], muga: ['muga-silk', 'Muga Silk Sarees']};
+// Hindi name of each weave above (same keys). Show it large with the English name, in <span lang="hi">.
+window.MSH_HINDI = {ajrakh: 'अजरख', bandhani: 'बांधनी', batik: 'बाटिक', chiffon: 'शिफ़ॉन', dola: 'डोला सिल्क', khaddi: 'खड्डी जॉर्जेट', georgette: 'जॉर्जेट', kalamkari: 'कलमकारी', katan: 'कतान', kota: 'कोटा डोरिया', madhubani: 'मधुबनी', mangalgiri: 'मंगलगिरि', modal: 'मोडल सिल्क', mothra: 'मोठड़ा', muga: 'मूगा सिल्क'};
+window.mshHindi = text => { const t = String(text || '').toLowerCase(), k = Object.keys(window.MSH_WEAVES).find(w => t.includes(w)); return k ? window.MSH_HINDI[k] : ''; };
 window.mshWeave = text => { const t = String(text || '').toLowerCase(), k = Object.keys(window.MSH_WEAVES).find(w => t.includes(w)); return k ? window.MSH_WEAVES[k] : null; };
 // One of six cloth themes (tokens.css [data-msh-theme]) from the item's own words; colour words win.
 window.mshTheme = item => {
@@ -23,9 +26,21 @@ window.mshTheme = item => {
     return w ? `${root}saree/img/${file.replace(/\.\w+$/, '')}-${w}.webp` : url;
   };
 })();
+// One-time movements (tokens.css msh-thread, msh-sheen). Each plays when first seen.
+// After drawing new elements call mshWatch(); call mshPlay(el) to play one again (next saree).
+(function () {
+  window.mshPlay = el => { if (!el) return; el.classList.remove('msh-go'); void el.offsetWidth; el.classList.add('msh-go'); };
+  const seen = window.IntersectionObserver && new IntersectionObserver(all => all.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('msh-go'); seen.unobserve(e.target); }
+  }), { threshold: .25 });
+  window.mshWatch = (root = document) => { if (seen) root.querySelectorAll('.msh-thread:not(.msh-go), .msh-sheen:not(.msh-go)').forEach(el => seen.observe(el)); };
+  window.mshWatch();
+})();
+
 // Shared shop navigation: phone bar, site-wide search, and cart count / currency on pages without their own.
 (function () {
   const src = document.currentScript.getAttribute('src'), root = src.slice(0, -'shop-nav.js'.length) || './';
+  if (document.body.hasAttribute('data-msh-no-bar')) return; // a page that wants only the lists above
   const index = document.getElementById('shop-page');
   const bar = document.createElement('div'); // not <nav>: index and about style every <nav>
   bar.className = 'msh-bar';
@@ -70,6 +85,13 @@ window.mshTheme = item => {
     document.querySelectorAll('.msh-count').forEach(el => { el.textContent = n || ''; if (el.id) el.style.display = n ? 'flex' : 'none'; });
   };
   count();
+  // The bag shows an icon and a number only, so screen readers are told in words. Page scripts write the number.
+  document.querySelectorAll('.msh-count').forEach(el => {
+    const a = el.closest('a');
+    const say = () => { const n = Number(el.textContent) || 0; if (a) a.setAttribute('aria-label', n ? `Bag, ${n} ${n === 1 ? 'piece' : 'pieces'}` : 'Bag'); };
+    say();
+    new MutationObserver(say).observe(el, { childList: true });
+  });
   window.addEventListener('pageshow', count);
   window.addEventListener('storage', count);
 
