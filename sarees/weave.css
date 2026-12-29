@@ -103,7 +103,7 @@ h2 { font-family:var(--msh-font-name); font-weight:400; font-size:clamp(22px,2.8
 @media (max-width:759px) {
   .pd { display:flex; flex-direction:column; align-items:stretch; gap:0; }
   .pd > div { display:contents; }
-  .pd-main { flex:none; height:calc(100svh - 430px); min-height:190px; max-height:none; }
+  .pd-main { flex:none; height:calc(100svh - 465px); min-height:175px; max-height:none; }
   .pd h1 { margin-top:8px; font-size:21px; line-height:1.2; }
   .pd .pd-meta { margin:4px 0 0; font-size:var(--msh-f-s); }
   .pd-price { margin:4px 0 0; font-size:21px; }
