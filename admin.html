@@ -159,6 +159,8 @@ td input:not([type=checkbox]),td select{font-size:15px!important;}
 .sa-title{font-size:18px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
 code{overflow-wrap:anywhere;}
 small{font-size:13px;}
+:is(.stab,.vdtab,.mt2,.shpc h4,strong,a,label,span,#SA-HDR-TITLE,#RV-IGADD>div,#PERM-PANEL td) .ic{margin-right:6px;}
+#RV-IGADD .fi{margin-bottom:10px;}
 /* pale star gold set inline by scripts, darkened to read on white */
 :is([style*="#f39c12"],[style*="243, 156, 18"]):not(#INV-CONTENT *){color:var(--orn)!important;}
 /* FILTERS */
@@ -167,6 +169,15 @@ small{font-size:13px;}
 /* labels that wrap a tick box or act as a control */
 label:has(>input[type=checkbox]){min-height:44px;}
 #OV-TAGS label{font-size:14px!important;padding:0 14px 0 2px!important;background:var(--wh)!important;}
+/* INVENTORY TABLE: actions stay in view while the columns scroll */
+#I-BODY td,.tw:has(#I-BODY) th{padding:6px 5px;}
+#I-BODY .btn{padding:4px 7px;font-size:13px;}
+#I-BODY td:nth-child(3){min-width:112px;}
+#I-BODY td:nth-child(14){min-width:190px;}
+#I-BODY td:last-child{display:table-cell!important;width:108px;min-width:108px;white-space:normal;}
+@media(min-width:701px){#I-BODY td:last-child,.tw:has(#I-BODY) th:last-child{position:sticky;right:0;box-shadow:-1px 0 0 var(--bd);}#I-BODY td:last-child{background:var(--wh);}}
+#I-BODY td:last-child .btn{margin:1px;}
+#I-BODY button[style*="opacity"]{opacity:.75!important;}
 /* WA PREVIEW */
 .wa-prev{background:#eefbf0;border:1px solid #7bbf90;border-radius:var(--msh-r);padding:12px;margin:10px 0;font-size:14px!important;white-space:pre-wrap;font-family:monospace!important;line-height:1.5;width:100%;min-height:150px;}
 /* STOCK DELETE / TAKE FOR SELF dialog */
@@ -191,7 +202,7 @@ label:has(>input[type=checkbox]){min-height:44px;}
   .tw table{width:max-content;min-width:100%;}
   .tw td{max-width:260px;}
   [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important;}
-  .toast{left:12px;right:12px;max-width:none;bottom:12px;transform:translateY(200%);}
+  .toast{left:12px;right:12px;max-width:none;bottom:12px;transform:translateY(calc(100% + 60px));}
   .toast.show{transform:none;}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
@@ -220,7 +231,7 @@ label:has(>input[type=checkbox]){min-height:44px;}
 <!-- TOPBAR -->
 <div class="tb">
   <img class="tb-badge" src="badge_176.webp" alt="" width="176" height="176">
-  <div class="tb-name"><div class="tb-logo">Meensha<sup class="msh-tm">™</sup></div><div class="tb-hi" lang="hi">करघों की विरासत</div><div class="tb-user" id="TBU"></div></div>
+  <div class="tb-name"><div class="tb-logo">Meensha</div><div class="tb-hi" lang="hi">करघों की विरासत</div><div class="tb-user" id="TBU"></div></div>
   <div class="tb-r">
     <button class="btn bgy sm" onclick="importBackup()">📂 Import Backup</button>
     <input type="file" id="BKF" accept=".json" style="display:none" onchange="doImport(event)">
@@ -476,7 +487,7 @@ label:has(>input[type=checkbox]){min-height:44px;}
     <div class="tw"><table><thead><tr><th>SKU Code</th><th>Name</th><th>Variant</th><th>Available</th><th>Cost (₹)</th><th></th></tr></thead><tbody id="PC-BODY"></tbody></table></div>
   </div>
   <div class="flt">
-    <input type="text" id="I-Q" placeholder="🔍 Search..." oninput="renderInv()">
+    <input type="text" id="I-Q" placeholder="Search..." oninput="renderInv()">
     <select id="I-FAB" onchange="renderInv()"><option value="">All Materials</option></select>
     <select id="I-ST" onchange="renderInv()"><option value="">All</option><option value="in">In Stock</option><option value="low">Low</option><option value="out">Sold Out</option></select>
     <button class="btn bg sm" onclick="exportInvXL()">📊 Excel</button>
@@ -694,7 +705,7 @@ label:has(>input[type=checkbox]){min-height:44px;}
   </div>
   <div class="card"><div class="ct">📊 Sales Register</div>
     <div class="flt">
-      <input type="text" id="SM-Q" placeholder="🔍 Customer, invoice..." oninput="renderSales()">
+      <input type="text" id="SM-Q" placeholder="Customer, invoice..." oninput="renderSales()">
       <select id="SM-DM" onchange="renderSales()"><option value="">All Modes</option><option value="offline">Offline</option><option value="shipping">Shipping</option></select>
       <select id="SM-SS" onchange="renderSales()"><option value="">All Shipping</option><option value="na">N/A</option><option value="pending">Pending</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option></select>
       <input type="date" id="SM-FR" onchange="renderSales()">
@@ -836,7 +847,7 @@ label:has(>input[type=checkbox]){min-height:44px;}
   <div class="card">
     <div class="ct">🧑‍🌾 Vendor Register</div>
     <div class="flt">
-      <input type="text" id="VD-Q" placeholder="🔍 Name, code, place..." oninput="renderVendors()">
+      <input type="text" id="VD-Q" placeholder="Name, code, place..." oninput="renderVendors()">
       <select id="VD-ST" onchange="renderVendors()">
         <option value="">All</option>
         <option value="active">Active</option>
@@ -6025,13 +6036,13 @@ window.onload=()=>{
   shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',phone:'M7 3h10v18H7zM11 18h2',gear:'M12 15a3 3 0 100-6 3 3 0 000 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
   card:'M3 6h18v12H3zM3 10h18',horn:'M3 10v4h4l10 5V5L7 10zM20 9v6',calendar:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',image:'M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6M8 9v.1',down:'M12 4v12M7 11l5 5 5-5M4 20h16',
   send:'M12 20V8M7 13l5-5 5 5M4 4h16',clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l4 2',spark:'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z',bulb:'M9 18h6M10 21h4M8.500 15a6 6 0 117 0V18h-7z',check:'M4 13l5 5L20 6',x:'M6 6l12 12M18 6L6 18',
-  layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',thread:'M7 3h10M7 21h10M8 3v18M16 3v18M8 8l8 3M8 12l8 3',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',back:'M15 5l-7 7 7 7',pin:'M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11zM12 12a2 2 0 100-4 2 2 0 000 4z',globe:'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c-6 6-6 12 0 18 6-6 6-12 0-18',store:'M4 9l2-5h12l2 5M4 9h16M5 9v11h14V9M10 20v-5h4v5'};
+  layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',thread:'M7 3h10M7 21h10M8 3v18M16 3v18M8 8l8 3M8 12l8 3',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',flame:'M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 3-6 1 2 1 3 2 3 1-2 0-5 1-8z',pin:'M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11zM12 12a2 2 0 100-4 2 2 0 000 4z',globe:'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c-6 6-6 12 0 18 6-6 6-12 0-18',store:'M4 9l2-5h12l2 5M4 9h16M5 9v11h14V9M10 20v-5h4v5'};
   const M={'🏠':['home'],'📋':['list','Copy'],'📦':['box'],'🛍':['bag'],'📈':['chart'],'📊':['chart','Excel'],'💰':['rupee'],'💸':['rupee'],'🧑‍🌾':['user'],'🧾':['receipt','Invoice'],'🎟':['ticket','Coupon'],'⭐':['star'],'👥':['users'],'📮':['inbox'],
   '🔗':['link','Link'],'📝':['file'],'📄':['file','PDF'],'📂':['folder'],'💾':['save','Save'],'❓':['help','Help'],'🤖':['bot'],'🔑':['key','Password'],'🔒':['lock'],'🔐':['lock'],'🔓':['unlock'],'🚚':['truck','Shipping'],'🚨':['alert'],'⚠':['alert'],
   '✏':['edit','Edit'],'🗑':['trash','Delete'],'➕':['plus','Add'],'🔍':['search','Search'],'🏷':['tag'],'🖨':['print','Print'],'💬':['chat','Message'],'📧':['mail'],'📷':['camera','Photos'],'📸':['camera','Photos'],'🔄':['refresh'],'♻':['refresh'],
   '👁':['eye','View'],'🙈':['eye'],'🛡':['shield'],'📱':['phone'],'⚙':['gear'],'💳':['card'],'📢':['horn'],'📅':['calendar'],'🖼':['image','Picture'],'⬇':['down'],'📥':['down'],'📤':['send'],'🕐':['clock'],'📜':['clock'],'⏳':['clock','Working'],
-  '✨':['spark'],'🎉':['spark'],'💡':['bulb','Suggestion'],'✅':['check','Done'],'❌':['x','Reject'],'✕':['x','Remove'],'📍':['pin'],'🌏':['globe'],'🏪':['store'],'🧵':['thread'],'🧶':['thread'],'↩':['undo','Return'],'◀':['back','Back'],'🧱':['layers']};
-  const WHERE='button,.ct,.sa-title,.mt2,.dt label,.pz>div,.shpc h4,#SA-HDR-TITLE,#SA-SECTION strong';
+  '✨':['spark'],'🎉':['spark'],'💡':['bulb','Suggestion'],'✅':['check','Done'],'❌':['x','Reject'],'✕':['x','Remove'],'📍':['pin'],'🌏':['globe'],'🏪':['store'],'🧵':['thread'],'🧶':['thread'],'↩':['undo','Return'],'🧱':['layers'],'🔥':['flame','Trending']};
+  const WHERE='button,.ct,.sa-title,.mt2,.dt label,.pz>div,.shpc h4,#SA-HDR-TITLE,#SA-SECTION strong,#H-REQ a,#H-SALES td,#SM-BODY td,#PERM-PANEL td,#AI-CONN label,#DRAFTS-LIST span,#RV-IGADD>div';
   const KEEP='#PNL-DISP,#INV-CONTENT,#INV-STOCK,textarea,select';
   const RE=new RegExp('^\\s*('+Object.keys(M).join('|')+')\\uFE0F?[ \\t]*','u');
   const svg=k=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');
@@ -6041,6 +6052,7 @@ window.onload=()=>{
     if(!m||!el.closest(WHERE)||el.closest(KEEP))return;
     const [k,name]=M[m[1]],b=el.closest('button');
     t.data=t.data.slice(m[0].length);el.insertBefore(svg(k),t);
+    if(!b&&name&&el.matches('td')&&!el.textContent.trim())el.setAttribute('aria-label',name);
     if(b&&name&&!b.textContent.trim()&&!b.hasAttribute('aria-label'))b.setAttribute('aria-label',b.title||name);
   };
   const scan=n=>{
