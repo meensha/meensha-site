@@ -6,12 +6,14 @@
   Add --allow-drop when far fewer items or pieces than last time is really true.
 
 Writes saree/<name>-<id>/index.html for every item (made from product.html),
-saree/pages.js (item id -> page), the piece list on each weave page, sitemap.xml,
+saree/pages.js (item id -> page, and which small photos exist), small WebP copies of the
+photos in saree/img/ (needs Pillow; with --data only file: photos are read, so tests stay
+off the network), the piece list on each weave page, sitemap.xml,
 the piece list in llms.txt, and google-products.xml for Google Merchant Center.
 Visitors still get live price and stock: the pages' own scripts refresh them.
 Run it again after stock, names or prices change. Same data = no file changes.
 """
-import datetime, glob, html, json, os, re, shutil, sys, urllib.request
+import datetime, glob, html, io, json, os, re, shutil, sys, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://meensha.in/"
@@ -213,7 +215,46 @@ for tail, d in have.items():  # items no longer on the public list
     if d not in {it["slug"] for it in skus}:
         shutil.rmtree(path("saree", d))
         changed.append(f"saree/{d}/ removed")
+
+
+# ── small copies of the photos, for lists and search (mshThumb) ──
+WIDTHS = (400, 720)
+
+
+def small_photos(urls):
+    """Make the missing copies; return {photo file name: widths on disk}. One bad photo never stops the rest."""
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        Image = None
+        print("No new small photos: Pillow is not installed for this python.", file=sys.stderr)
+    made = {}
+    for url in urls:
+        file = url.split("?")[0].split("/")[-1]
+        out = {w: f"saree/img/{os.path.splitext(file)[0]}-{w}.webp" for w in WIDTHS}
+        missing = [w for w in WIDTHS if not os.path.exists(path(out[w]))]
+        if missing and Image and ("--data" not in sys.argv or url.startswith("file:")):
+            try:
+                with urllib.request.urlopen(url, timeout=30) as r:
+                    photo = ImageOps.exif_transpose(Image.open(io.BytesIO(r.read()))).convert("RGB")
+                os.makedirs(path("saree", "img"), exist_ok=True)
+                for w in missing:
+                    small = photo.copy()
+                    small.thumbnail((w, w * 3))  # never enlarges
+                    small.save(path(out[w] + ".part"), "WEBP", quality=55, method=6)
+                    os.replace(path(out[w] + ".part"), path(out[w]))
+                    changed.append(out[w])
+            except Exception as e:
+                print(f"Photo skipped, the site uses the original: {file}: {e}", file=sys.stderr)
+        have_w = [w for w in WIDTHS if os.path.exists(path(out[w]))]
+        if have_w:
+            made[file] = have_w
+    return made
+
+
+thumbs = small_photos(sorted({u for it in skus for u in it["photos"]}))
 write("saree/pages.js", "// Made by tools/build_pages.py: each item's own page. Newer items fall back to product.html.\n"
+      "window.MSH_THUMBS = " + json.dumps(thumbs, sort_keys=True, separators=(",", ":")) + ";\n"
       "window.MSH_ITEMS = " + json.dumps({it["id"]: it["slug"] for it in sorted(skus, key=lambda x: x["id"])}, indent=0) + ";\n"
       "window.mshItem = id => window.MSH_ITEMS[id] ? `saree/${window.MSH_ITEMS[id]}/` : `product.html?id=${encodeURIComponent(id)}`;\n")
 

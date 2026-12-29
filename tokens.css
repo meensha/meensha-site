@@ -1,0 +1,73 @@
+/* Pallu: one language for shop and kiosk. Everything here is named msh- so that pages
+   which still carry their own inline styles are not touched by loading this file.
+   Fonts (put in each page's <head>):
+   https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap */
+:root{
+  --msh-font:"Anek Latin","Tiro Devanagari Hindi",system-ui,sans-serif; /* Anek Latin: the Devanagari cut costs 190 KB more */
+  --msh-font-name:"Tiro Devanagari Hindi",Georgia,serif;
+  --msh-f-s:14px; --msh-f-m:17px; --msh-f-l:24px; --msh-f-xl:clamp(36px,4.2vw,56px);
+  --msh-s1:4px; --msh-s2:8px; --msh-s3:12px; --msh-s4:16px; --msh-s5:24px; --msh-s6:40px; --msh-s7:64px;
+  --msh-r:2px; --msh-tap:48px;
+  --msh-ease:cubic-bezier(.22,1,.36,1); --msh-fast:160ms; --msh-drape:480ms;
+  /* steady colours: lists and money screens */
+  --msh-paper:#fff; --msh-ground:#fbf8f5; --msh-ink:#17131a; --msh-ink-2:#4a444f; --msh-line:#d9d5dc; --msh-ok:#0f5c35;
+  /* home colours: the signature never changes */
+  --msh-home:#3a0f28; --msh-zari:#d9ae55; --msh-home-t:#fbeee4;
+  /* current cloth: ground, text, accent, text on accent */
+  --msh-g:#3a0f28; --msh-t:#fbeee4; --msh-a:#e9c46a; --msh-on:#2a0a1c;
+}
+/* six cloth themes; choose with data-msh-theme="<mshTheme(item)>" */
+[data-msh-theme=muga]{--msh-g:#3a0f28;--msh-t:#fbeee4;--msh-a:#e9c46a;--msh-on:#2a0a1c}
+[data-msh-theme=leaf]{--msh-g:#2b3316;--msh-t:#f8f4df;--msh-a:#f2b04c;--msh-on:#1c1005}
+[data-msh-theme=indigo]{--msh-g:#18213f;--msh-t:#eef2f8;--msh-a:#a9c9e8;--msh-on:#0b1424}
+[data-msh-theme=rani]{--msh-g:#8e0535;--msh-t:#fff6f2;--msh-a:#ffd47e;--msh-on:#46001a}
+[data-msh-theme=madder]{--msh-g:#55200d;--msh-t:#fdf1e3;--msh-a:#f3ddba;--msh-on:#3a1905}
+[data-msh-theme=kora]{--msh-g:#ece4d2;--msh-t:#14205c;--msh-a:#17349f;--msh-on:#fff}
+.msh-themed{background:var(--msh-g);color:var(--msh-t)}
+
+/* opt a whole page in with <body class="msh"> */
+.msh{font:400 var(--msh-f-m)/1.45 var(--msh-font);-webkit-font-smoothing:antialiased}
+
+/* buttons */
+.msh-btn{box-sizing:border-box;min-height:var(--msh-tap);display:inline-flex;align-items:center;justify-content:center;gap:var(--msh-s2);padding:0 var(--msh-s5);border:0;border-radius:var(--msh-r);font:600 var(--msh-f-m)/1.2 var(--msh-font);text-align:center;text-decoration:none;cursor:pointer;background:var(--msh-a);color:var(--msh-on);transition:transform var(--msh-fast) var(--msh-ease)}
+.msh-btn:active{transform:scale(.97)}
+.msh-btn.line{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.msh-btn.ink{background:var(--msh-home);color:var(--msh-home-t)}
+
+/* trademark sign: small and raised beside the name */
+.msh-tm{font:400 .42em/1 system-ui,sans-serif;vertical-align:baseline;position:relative;top:-.95em;margin-left:.12em;letter-spacing:0}
+
+/* header band: the Meensha signature. Markup is in shop-nav usage notes. */
+.msh-head{box-sizing:border-box;position:relative;display:grid;grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"logo nav . tools word";align-items:center;column-gap:var(--msh-s5);margin:0;padding:var(--msh-s2) var(--msh-s5) var(--msh-s3);background:var(--msh-home);color:var(--msh-home-t);border-bottom:2px solid var(--msh-zari);box-shadow:inset 0 -6px 0 var(--msh-home),inset 0 -7px 0 var(--msh-zari);font:400 var(--msh-f-m)/1.3 var(--msh-font);text-align:left}
+.msh-head *{box-sizing:border-box;margin:0;padding:0}
+.msh-head .msh-logo{grid-area:logo;display:block;line-height:0}
+.msh-head .msh-logo img{width:80px;height:auto}
+.msh-head .msh-main{grid-area:nav;position:static;display:flex;gap:var(--msh-s5);background:none;border:0}
+.msh-head .msh-main a,.msh-head .msh-tools a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--msh-tap);min-width:44px;color:inherit;font:400 var(--msh-f-m)/1.2 var(--msh-font);letter-spacing:0;text-transform:none;text-decoration:none;white-space:nowrap}
+.msh-head .msh-main a:hover,.msh-head .msh-main a[aria-current]{text-decoration:underline;text-underline-offset:6px;border:0}
+.msh-head .msh-tools{grid-area:tools;display:flex;gap:var(--msh-s4)}
+.msh-head .msh-tools svg{width:22px;height:22px;flex:none}
+.msh-head .msh-tools .msh-count:not(:empty){min-width:20px;border-radius:10px;padding:0 5px;background:var(--msh-zari);color:var(--msh-home);font:600 13px/20px var(--msh-font);text-align:center}
+.msh-head .msh-word{grid-area:word;justify-self:end;text-align:right;font-family:var(--msh-font-name);line-height:1.2}
+.msh-head .msh-word b{display:block;font-weight:400;font-size:32px;line-height:1.1;white-space:nowrap}
+.msh-head .msh-word span{display:block;font-size:15px;color:var(--msh-zari);white-space:nowrap}
+@media (max-width:1100px){
+  .msh-head{column-gap:var(--msh-s4)}
+  .msh-head .msh-tools{gap:var(--msh-s1)}
+  .msh-head .msh-tools a>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media (max-width:767px){
+  .msh-head{grid-template-columns:auto 1fr;grid-template-areas:"logo word" "nav nav" "tools tools";column-gap:var(--msh-s3);padding:var(--msh-s2) var(--msh-s3) var(--msh-s2)}
+  .msh-head .msh-logo img{width:68px}
+  .msh-head .msh-word b{font-size:28px}
+  .msh-head .msh-main{justify-content:space-between;gap:var(--msh-s3)}
+  .msh-head .msh-tools{justify-content:space-between}
+  /* with scripts on, the bottom bar carries Search, Bag and Account */
+  .msh-js .msh-head .msh-tools{display:none}
+}
+
+:where(.msh,.msh-head,.msh-foot,.msh-bar,.msh-find) :focus-visible,.msh-btn:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  .msh,.msh *,.msh-head *,.msh-foot *,.msh-bar *,.msh-find,.msh-find *,.msh-btn{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media print{.msh-head .msh-tools,.msh-head .msh-main{display:none}}
