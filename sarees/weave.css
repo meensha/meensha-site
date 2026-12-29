@@ -40,7 +40,7 @@ h2 { font-family:var(--msh-font-name); font-weight:400; font-size:clamp(22px,2.8
 .pd-main { aspect-ratio:3/4; background:#eee8e3; border-radius:var(--msh-r); overflow:hidden; }
 .pd-main img { width:100%; height:100%; object-fit:cover; }
 .pd-thumbs { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
-.pd-thumbs img { width:64px; height:64px; object-fit:cover; border-radius:var(--msh-r); cursor:pointer; border:1px solid var(--msh-line); }
+.pd-thumbs > img { width:64px; height:64px; object-fit:cover; border-radius:var(--msh-r); cursor:pointer; border:1px solid var(--msh-line); }
 .pd-more summary { display:flex; align-items:center; gap:14px; min-height:64px; cursor:pointer; list-style:none; font-weight:600; color:var(--msh-home); }
 .pd-more summary::-webkit-details-marker { display:none; }
 .pd-more summary::after { content:'▾'; }
@@ -62,3 +62,55 @@ h2 { font-family:var(--msh-font-name); font-weight:400; font-size:clamp(22px,2.8
 .pd-about h2 { font-size:22px; }
 .pd-about { margin-top:32px; }
 @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+
+/* Weave pages: heading, one line, then the pieces. */
+.wv-shop h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.wv-region + .wv-shop { margin-top:0; }
+.wv-shop + .wv-copy, .wv-copy h2 { margin-top:40px; }
+@media (min-width:768px) { .wv-grid { grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); } }
+@media (max-width:767px) {
+  .wv-main { padding-top:8px; }
+  .wv-crumbs { margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  h1 { font-size:26px; }
+  .wv-region { margin:2px 0 10px; }
+}
+.wv-img span { font-size:var(--msh-f-s); color:var(--msh-ink-2); }
+.wv-said { margin:0 8px 8px; font-size:var(--msh-f-s); text-align:center; }
+/* All weaves: a photo grid. */
+.wv-weaves { display:grid; grid-template-columns:repeat(3,1fr); gap:12px 8px; }
+@media (min-width:768px) { .wv-weaves { grid-template-columns:repeat(5,1fr); gap:20px 16px; } }
+.wv-weave { display:block; text-decoration:none; color:var(--msh-ink); }
+.wv-weave div { aspect-ratio:3/4; overflow:hidden; border-radius:var(--msh-r); }
+.wv-weave span { display:flex; align-items:center; justify-content:center; height:100%; font-size:var(--msh-f-s); }
+.wv-weave img { width:100%; height:100%; object-fit:cover; }
+.wv-weave h2 { margin:4px 0 0; font-size:17px; line-height:1.25; text-align:center; }
+/* Saree page: photo, name, price and buttons on the first screen. */
+.pd { align-items:start; }
+.pd-zoom { display:flex; align-items:center; justify-content:center; width:100%; height:100%; cursor:zoom-in; }
+.pd-main { aspect-ratio:auto; height:calc(100vh - 230px); min-height:360px; max-height:min(760px,72vw); background:var(--msh-paper); }
+.pd-main img { width:100%; height:100%; object-fit:contain; }
+.pd h1 { font-size:clamp(22px,3vw,36px); }
+.pd[data-msh-theme] h1 { padding-bottom:8px; border-bottom:3px solid var(--msh-g); }
+.pd[data-msh-theme] .pd-btn.primary { background:var(--msh-g); color:var(--msh-t); box-shadow:none; }
+.pd[data-msh-theme=kora] .pd-btn.primary { box-shadow:inset 0 0 0 1px var(--msh-t); }
+.pd a.pd-btn[href$="#open-cart"] { background:none; color:var(--msh-home); box-shadow:inset 0 0 0 1.5px var(--msh-home); }
+.pd-btns .wv-said { flex-basis:100%; margin:0; }
+.pd-full { position:fixed; inset:0; width:100%; height:100%; max-width:100%; max-height:100%; border:0; padding:8px; background:var(--msh-ink); }
+.pd-full[open] { display:flex; flex-direction:column; gap:8px; }
+.pd-full form { text-align:right; }
+.pd-full button { min-height:48px; min-width:88px; border:1px solid #fff; border-radius:var(--msh-r); background:none; color:#fff; font-weight:600; cursor:pointer; }
+.pd-full img { flex:1; min-height:0; width:100%; object-fit:contain; cursor:zoom-out; }
+@media (max-width:759px) {
+  .pd { display:flex; flex-direction:column; align-items:stretch; gap:0; }
+  .pd > div { display:contents; }
+  .pd-main { flex:none; height:calc(100svh - 465px); min-height:175px; max-height:none; }
+  .pd h1 { margin-top:8px; font-size:21px; line-height:1.2; }
+  .pd .pd-meta { margin:4px 0 0; font-size:var(--msh-f-s); }
+  .pd-price { margin:4px 0 0; font-size:21px; }
+  .pd-sold { margin:4px 0 0; }
+  .pd-btns { flex-wrap:nowrap; gap:8px; margin-top:8px; }
+  .pd-btns .pd-btn { flex:1; padding:0 6px; text-align:center; line-height:1.2; }
+  .pd-btns:has(.wv-said) { flex-wrap:wrap; }
+  .pd > div > .pd-thumbs { order:1; margin-top:12px; }
+  .pd-more { order:1; margin-top:8px; }
+}
