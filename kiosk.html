@@ -80,7 +80,8 @@ b,strong{font-weight:600;}
 }
 .sidebar-item:active{background:var(--msh-ground);}
 .sidebar-item.danger{color:var(--k-red);}
-.sidebar-group > .sidebar-item{min-height:52px;font-weight:600;}
+.sidebar-group > .sidebar-item,#sb-admin-link{min-height:52px;font-weight:600;}
+#sb-admin-link{flex:none;border-bottom:1px solid var(--msh-line);}
 .sidebar-group .chev{margin-left:auto;display:flex;transition:transform var(--msh-fast) var(--msh-ease);}
 .sidebar-group.open .chev{transform:rotate(90deg);}
 .sidebar-children{display:none;padding-bottom:8px;}
@@ -340,7 +341,7 @@ span > .ic,p > .ic{margin-right:8px;}
       <button class="tb-btn" onclick="closeSidebar()" aria-label="Close menu"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="sidebar-user" id="sidebar-user"></div>
-    <div class="sidebar-group" id="sb-admin-link" style="display:none;"><button class="sidebar-item" onclick="openAdmin()"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Open admin</button></div>
+    <button class="sidebar-item" id="sb-admin-link" style="display:none;" onclick="openAdmin()"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Open admin</button>
 
     <div class="sidebar-group open" id="sg-sales">
       <button class="sidebar-item" aria-expanded="true" onclick="toggleSidebarGroup('sg-sales')">
