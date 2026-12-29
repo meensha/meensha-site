@@ -1246,6 +1246,7 @@ function renderHome() {
   $id('home-set').innerHTML = more.map(it => `<div class="hc"><a href="${mshItem(it.id)}">${later(it.photos[0], itemName(it))}<h3>${esc(itemName(it))}</h3><p>${priceText(sellPrice(it))}</p></a>
     <button type="button" class="msh-btn ink" data-add="${esc(it.id)}" onclick="bagButton('${esc(it.id)}', this)">${cartHasUnitForSku(it.id) ? 'View bag' : 'Add to bag'}</button></div>`).join('');
   $id('catalogue').hidden = !more.length;
+  document.querySelector('#home .xmas .msh-btn').hidden = !ready.length; // no way into an empty shop
   // Weaves in stock here, each with one of its own photos; the links work without this.
   const used = new Set(), here = spSkus.filter(it => market(it) && it.avail > 0);
   let any = false;
@@ -1313,7 +1314,7 @@ function renderShopGrid() {
   const av = fl.filter(inShop).length;
   const cnt = $id('sp-count');
   if (cnt) cnt.textContent = av + ' available' + (fl.length > av ? ' · ' + (fl.length-av) + ' sold out' : '');
-  if (!fl.length) { g.innerHTML = `<div class="sp-none"><p>Nothing here just now. Ask us, we may be able to help.</p><a class="msh-btn ink" href="${waLink('Namaste Meensha, which sarees do you have?')}" target="_blank" rel="noopener">Ask on WhatsApp</a></div>`; return; }
+  if (!fl.length) { g.innerHTML = `<div class="sp-none"><p>${isAu() && !spSkus.some(market) ? 'Nothing is listed for Australia just now.' : 'Nothing here just now.'} Ask us, we may be able to help.</p><a class="msh-btn ink" href="${waLink('Namaste Meensha, which sarees do you have?')}" target="_blank" rel="noopener">Ask on WhatsApp</a></div>`; return; }
   const decks = {};
   spSkus.forEach(it => { const d = designOf(it); if (d && it[marketField] && (showSO || inShop(it))) (decks[d] = decks[d] || []).push(it); });
   const shown = new Set();
