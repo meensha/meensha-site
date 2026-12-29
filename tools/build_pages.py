@@ -323,17 +323,21 @@ def cover(url, folder):
 
 
 p = read("sarees/index.html")
-tiles, used = [], set()
-for i, (folder, plural) in enumerate(sorted(weaves.values())):
+picks, used = {}, set()
+for folder, _ in weaves.values():  # MSH_WEAVES order: the narrower name (khaddi) chooses before the wider one
     term = re.search(r'data-term="([^"]*)"', read(f"sarees/{folder}/index.html"))[1].lower()
     # A piece of this weave: in stock and a saree before anything else; never a Pre-book (AI) picture.
     own = sorted((it for it in skus if term in text_of(it) and it["photos"] and "prebook" not in (it.get("tags") or [])),
-                 key=lambda it: (it not in in_stock, is_dupatta(it)))
+                 key=lambda it: (not it["weave"] or it["weave"][0] != folder, it not in in_stock, is_dupatta(it)))
     it = next((x for x in own if x["photos"][0] not in used), None)
-    img = ""
+    if it:
+        picks[folder] = it
+        used.add(it["photos"][0])
+tiles = []
+for i, (folder, plural) in enumerate(sorted(weaves.values())):
+    it, img = picks.get(folder), ""
     if it:
         url = it["photos"][0]
-        used.add(url)
         src = cover(url, folder)
         back = f' data-full="{esc(url)}" onerror="this.onerror=null;this.src=this.dataset.full"' if src != url else ""
         load = "" if i < 6 else ' loading="lazy"'
