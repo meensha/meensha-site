@@ -35,7 +35,7 @@
   <nav class="wv-crumbs" aria-label="Breadcrumb"><a href="./">Home</a> › <a href="sarees/">Sarees</a> › <span id="pd-crumb">Cotton Linen (Pink)</span></nav>
   <div id="pd-root"><div class="pd">
       <div>
-        <div class="pd-main"><a class="pd-zoom" href="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1798184577268-design_c3afa883_.jpg" aria-label="Open the whole photo"><img src="saree/img/1798184577268-design_c3afa883_-720.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1798184577268-design_c3afa883_.jpg" alt="Cotton Linen (Pink) – Cotton linen" id="pd-img" fetchpriority="high" onerror="this.onerror=null;this.src=this.dataset.full"></a></div>
+        <div class="pd-main"><a class="pd-zoom" href="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1798184577268-design_c3afa883_.jpg" aria-label="Open the whole photo"><img src="saree/img/1798184577268-design_c3afa883_-720.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1798184577268-design_c3afa883_.jpg" alt="Cotton Linen (Pink) – Cotton linen" id="pd-img" fetchpriority="high" srcset="saree/img/1798184577268-design_c3afa883_-400.webp 400w, saree/img/1798184577268-design_c3afa883_-720.webp 720w" sizes="(max-width:759px) 80vw, 50vw" onerror="this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.full"></a></div>
         
       </div>
       <div>
@@ -75,7 +75,7 @@
   const root = document.getElementById('pd-root');
   root.addEventListener('click', e => {
     const t = e.target.closest('.pd-thumbs img[data-src]'), main = document.getElementById('pd-img');
-    if (t && main) { main.onerror = null; main.src = main.dataset.full = main.parentElement.href = t.dataset.src; return; }
+    if (t && main) { main.onerror = null; main.removeAttribute('srcset'); main.src = main.dataset.full = main.parentElement.href = t.dataset.src; return; }
     const z = e.target.closest('.pd-zoom');
     if (!z || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
@@ -168,10 +168,11 @@
     const alt = nm + (it.display_material ? ' – ' + it.display_material : '');
     const buy = !mine && inStock && price && au === shopperAu;
     const waMsg = encodeURIComponent(`Hi Meensha! ${buy || mine ? 'I would like to order' : 'Interested in'}: ${nm} — ${it.sku_code}\n${buy || mine ? '' : 'Could you share details?'}`.trim());
-    const small = (url, w, alt, more) => `<img src="${esc(window.mshThumb(url, w))}" data-full="${esc(url)}" alt="${esc(alt)}" ${more} onerror="this.onerror=null;this.src=this.dataset.full">`;
+    const small = (url, w, alt, more) => `<img src="${esc(window.mshThumb(url, w))}" data-full="${esc(url)}" alt="${esc(alt)}" ${more} onerror="this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.full">`;
+    const sharp = url => { const a = window.mshThumb(url, 400), b = window.mshThumb(url, 720); return a !== url && b !== url && a !== b ? `srcset="${esc(a)} 400w, ${esc(b)} 720w" sizes="(max-width:759px) 80vw, 50vw"` : ''; };
     root.innerHTML = `<div class="pd">
       <div>
-        <div class="pd-main">${photos[0] ? `<a class="pd-zoom" href="${esc(photos[0])}" aria-label="Open the whole photo">${small(photos[0], 720, alt, 'id="pd-img" fetchpriority="high"')}</a>` : ''}</div>
+        <div class="pd-main">${photos[0] ? `<a class="pd-zoom" href="${esc(photos[0])}" aria-label="Open the whole photo">${small(photos[0], 720, alt, `id="pd-img" fetchpriority="high" ${sharp(photos[0])}`)}</a>` : ''}</div>
         ${photos.length > 1 ? `<div class="pd-thumbs">${photos.map((p, i) => small(p, 400, `${alt} — photo ${i + 1}`, `loading="lazy" data-src="${esc(p)}"`)).join('')}</div>` : ''}
       </div>
       <div>
