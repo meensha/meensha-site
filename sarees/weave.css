@@ -67,7 +67,7 @@ h2 { font-family:var(--msh-font-name); font-weight:400; font-size:clamp(22px,2.8
 .wv-shop h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .wv-region + .wv-shop { margin-top:0; }
 .wv-shop + .wv-copy, .wv-copy h2 { margin-top:40px; }
-@media (min-width:768px) { .wv-grid { grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); } }
+@media (min-width:768px) { .wv-grid { grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); } }
 @media (max-width:767px) {
   .wv-main { padding-top:8px; }
   .wv-crumbs { margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
