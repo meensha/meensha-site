@@ -539,7 +539,7 @@ span > .ic,p > .ic{margin-right:8px;}
       <h2>New: scan-for-offer codes auto-apply</h2>
       <ul style="padding-left:20px;color:var(--msh-ink);line-height:1.7;margin-bottom:16px;">
         <li>If a customer scanned the QR for an offer, enter the <b>same WhatsApp number</b> at checkout and their code applies automatically — no need to ask for or type it.</li>
-        <li>You'll see it on the discount screen; tap <b></b> to remove it if they don't want to use it.</li>
+        <li>You'll see it on the discount screen; tap <b>the cross</b> beside it to remove it if they don't want to use it.</li>
         <li>India: <b>+91</b> and exactly <b>10 digits</b>. Australia: <b>+61</b> is added for you (at least 8 digits).</li>
       </ul>
       <button class="btn btn-primary btn-block" onclick="closeAutoCouponModal()">Got it</button>
@@ -7504,6 +7504,16 @@ checkForUpdate();
 
 boot();
 
+let popupOpener=null;
+document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&!b.closest('.vc-overlay,.sidebar'))popupOpener=b; },true);
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  const pop=[...document.querySelectorAll('.vc-overlay.open')].pop();
+  if(pop)pop.querySelector('.vc-close').click();
+  else if(document.getElementById('sidebar').classList.contains('open'))closeSidebar();
+  else return;
+  popupOpener?.focus();
+});
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{ navigator.serviceWorker.register('kiosk-sw.js').catch(()=>{}); });
 }
