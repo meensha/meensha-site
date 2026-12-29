@@ -298,19 +298,22 @@ for folder, _ in weaves.values():
     write(f, p)
 
 # ── all weaves: one photo of a real piece each ──
-def cover(url):
-    """A very small 3:4 copy for the weave grid, cut from the 400 px copy; else that copy or the original."""
+def cover(url, folder):
+    """A very small 3:4 copy in the weave's own folder, cut from the 400 px copy; else that copy or the original."""
     src = small(url, 400)
-    out = f"sarees/img/{os.path.splitext(url.split('?')[0].split('/')[-1])[0]}.webp"
-    if not os.path.exists(path(out)) and src != url:
+    out = f"{folder}/{os.path.splitext(url.split('?')[0].split('/')[-1])[0]}.webp"
+    if src != url:
         try:
             from PIL import Image, ImageOps
-            os.makedirs(path("sarees", "img"), exist_ok=True)
-            ImageOps.fit(Image.open(path(src)).convert("RGB"), (210, 280)).save(path(out), "WEBP", quality=40, method=6)
-            changed.append(out)
+            data = io.BytesIO()
+            ImageOps.fit(Image.open(path(src)).convert("RGB"), (210, 280)).save(data, "WEBP", quality=40, method=6)
+            f = path("sarees", out)
+            if not os.path.exists(f) or open(f, "rb").read() != data.getvalue():
+                open(f, "wb").write(data.getvalue())
+                changed.append("sarees/" + out)
         except ImportError:
             pass
-    return "img/" + os.path.basename(out) if os.path.exists(path(out)) else src if src == url else "../" + src
+    return out if os.path.exists(path("sarees", out)) else src if src == url else "../" + src
 
 
 p = read("sarees/index.html")
@@ -325,7 +328,7 @@ for i, (folder, plural) in enumerate(sorted(weaves.values())):
     if it:
         url = it["photos"][0]
         used.add(url)
-        src = cover(url)
+        src = cover(url, folder)
         back = f' data-full="{esc(url)}" onerror="this.onerror=null;this.src=this.dataset.full"' if src != url else ""
         load = "" if i < 6 else ' loading="lazy"'
         img = f'<img src="{esc(src)}" alt="{esc(name(it))}" width="210" height="280"{load} decoding="async"{back}>'
@@ -333,8 +336,8 @@ for i, (folder, plural) in enumerate(sorted(weaves.values())):
 grid = "".join(tiles)
 p = between(p, "<!--weaves-->", "<!--/weaves-->", grid)
 write("sarees/index.html", p)
-for f in glob.glob(path("sarees", "img", "*.webp")):
-    if f"img/{os.path.basename(f)}" not in grid:
+for f in glob.glob(path("sarees", "*", "*.webp")):
+    if f'"{os.path.relpath(f, path("sarees"))}"' not in grid:
         os.remove(f)
         changed.append(os.path.relpath(f, ROOT) + " removed")
 
