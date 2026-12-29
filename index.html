@@ -206,6 +206,8 @@ a{color:inherit;text-underline-offset:4px}
 .sp-fan button{min-width:0;padding:0;border:0;background:none;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
 .sp-fan img{width:100%;height:auto;aspect-ratio:3/4;margin-bottom:3px}
 .sp-fan .on img{outline:3px solid var(--msh-home)}
+#sp-next{margin-top:28px;text-align:center}
+#sp-next .msh-btn{margin-top:8px;min-width:220px}
 .shop-end{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;margin-top:24px}
 .shop-end label{display:inline-flex;align-items:center;gap:10px;min-height:44px}
 .shop-end input{width:22px;height:22px;accent-color:var(--msh-home)}
@@ -395,12 +397,13 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
   <div class="xmas xmas-slim" hidden><p>Christmas at Meensha</p><p class="xmas-offer" hidden></p></div>
   <div class="sp-tools" id="sp-side">
     <input type="search" id="sp-search" placeholder="Filter by word" aria-label="Filter these pieces by a word" autocomplete="off" oninput="onShopSearch(this.value)">
-    <select id="sp-sort" aria-label="Sort" onchange="renderShopGrid()"><option value="">Newest first</option><option value="1">Price: low to high</option><option value="-1">Price: high to low</option></select>
+    <select id="sp-sort" aria-label="Sort" onchange="firstPieces()"><option value="">Newest first</option><option value="1">Price: low to high</option><option value="-1">Price: high to low</option></select>
   </div>
   <ul id="sp-cats" class="strip" aria-label="Weaves and fabrics"></ul>
   <div id="sp-grid"></div>
+  <div id="sp-next" hidden><p role="status"></p><button type="button" class="msh-btn ink" onclick="showMore()"></button></div>
   <div class="shop-end">
-    <label><input type="checkbox" id="sp-show-sold" onchange="renderShopGrid()">Show sold out</label>
+    <label><input type="checkbox" id="sp-show-sold" onchange="firstPieces()">Show sold out</label>
     <a class="link" href="sarees/">All weaves</a>
     <button type="button" class="link" onclick="openRequestModal()">Looking for something else? Tell us</button>
   </div>
@@ -756,6 +759,7 @@ async function loadStock() {
     if (si) si.value = shopTerm;
     onShopSearch(shopTerm);
     updateMetaForShopTerm(shopTerm);
+    if (history.state?.n) restoreShop(history.state);
   }
 
   // QR/share link for a specific coupon: ?coupon=<code> pre-fills+applies
@@ -1275,6 +1279,24 @@ function matchSearch(it, q) {
   return s.includes(q.trim().toLowerCase());
 }
 let spSearch = '';
+// The list shows 12 at a time; the rest are not in the page, so their photos are not fetched.
+const SHOP_STEP = 12;
+let spShown = SHOP_STEP, spCards = [];
+function firstPieces() { spShown = SHOP_STEP; renderShopGrid(); }
+function showMore() {
+  const from = spShown, g = $id('sp-grid');
+  spShown += SHOP_STEP;
+  g.insertAdjacentHTML('beforeend', spCards.slice(from, spShown).join(''));
+  renderNext();
+  g.children[from].querySelector('.sp-nm a').focus({ preventScroll: true });
+}
+function renderNext() {
+  const box = $id('sp-next'), all = spCards.length, left = all - spShown;
+  box.hidden = all <= SHOP_STEP;
+  box.firstElementChild.textContent = `${Math.min(spShown, all)} of ${all} shown`;
+  box.lastElementChild.hidden = left <= 0;
+  box.lastElementChild.textContent = `Show ${Math.min(SHOP_STEP, left)} more`;
+}
 // Pieces mapped as one design in the kiosk's Stock Intake share a code in their
 // photo file names. They show as one card with a "More like this" deck that
 // opens into small photos of each variety.
@@ -1297,18 +1319,19 @@ function onShopSearch(val) {
     const t = $id('sp-title');
     if (t) t.textContent = 'All pieces';
   }
-  renderShopGrid();
+  firstPieces();
 }
 function renderShopGrid() {
   const showSO = $id('sp-show-sold')?.checked;
   const g = $id('sp-grid');
   if (!g) return;
+  $id('sp-next').hidden = true;
   if (stockFailed) { $id('sp-count').textContent = ''; g.innerHTML = '<div class="sp-none"><p>Stock could not be loaded. Please retry.</p></div>'; return; }
   const marketField = currency === 'AU' ? 'au_available' : 'india_available';
   const inMarket = spSkus.filter(it => it[marketField] && matchF(it, spF) && matchSearch(it, spSearch));
   const fl = inMarket.filter(it => showSO || inShop(it));
   // New stock that can be bought comes first, newest at the top; the rest keep their order.
-  const newRank = it => it.avail > 0 && isNewStock(it) ? new Date(it.created_at||0).getTime() || 1 : 0;
+  const newRank = it => inShop(it) && isNewStock(it) ? new Date(it.created_at||0).getTime() || 1 : 0;
   const byPrice = Number($id('sp-sort').value); // 1 low to high, -1 high to low; no price goes last
   fl.sort((a, b) => byPrice ? !sellPrice(a) - !sellPrice(b) || byPrice * (sellPrice(a) - sellPrice(b)) : newRank(b) - newRank(a));
   const av = fl.filter(inShop).length;
@@ -1318,7 +1341,7 @@ function renderShopGrid() {
   const decks = {};
   spSkus.forEach(it => { const d = designOf(it); if (d && it[marketField] && (showSO || inShop(it))) (decks[d] = decks[d] || []).push(it); });
   const shown = new Set();
-  g.innerHTML = fl.map(it => {
+  spCards = fl.map(it => {
     const design = designOf(it), deck = decks[design] || [];
     if (design) {
       if (shown.has(design)) return '';
@@ -1361,7 +1384,9 @@ function renderShopGrid() {
         ${!sold && !sellPrice(it) ? `<a class="sp-cart-btn msh-btn line" href="${waLink(wam)}" target="_blank" rel="noopener">Ask on WhatsApp</a>` : ''}
         ${!sold && sellPrice(it) || cartHasUnitForSku(it.id) ? `<button type="button" class="sp-cart-btn msh-btn ink" data-add="${id}" onclick="bagButton('${id}', this)">${cartHasUnitForSku(it.id) ? 'View bag' : 'Add to bag'}</button>` : ''}
       </div></div>`;
-  }).join('');
+  }).filter(Boolean);
+  g.innerHTML = spCards.slice(0, spShown).join('');
+  renderNext();
 }
 
 /* ── BAG ── (ids and saved data keep the name cart) */
@@ -2094,7 +2119,7 @@ function filterShop(f, btn) {
   const titles = {'all':'All pieces'};
   const t = $id('sp-title');
   if (t) t.textContent = titles[f] || (f.startsWith('pattern:') ? window.MSH_WEAVES[f.slice(8)][1] : f);
-  renderShopGrid();
+  firstPieces();
 }
 
 async function openShop(cat) {
@@ -2179,11 +2204,16 @@ function spHash() {
   const saved = history.state?.msh === 'shop' ? history.state : null;
   HASH_OPEN[location.hash]?.();
   if (location.hash !== '#open-shop') return;
-  // Back from a product: same category, search, order and place.
-  if (saved?.y == null) return;
+  // Back from a product: same category, search, order, number of pieces and place.
+  if (saved?.n) restoreShop(saved);
+}
+function restoreShop(saved) {
+  $id('sp-show-sold').checked = saved.o;
   $id('sp-sort').value = saved.s || '';
   if (saved.q) { $id('sp-search').value = saved.q; onShopSearch(saved.q); }
   else filterShop(saved.f, [...document.querySelectorAll('.sp-cb')].find(x => x.dataset.cat === saved.f));
+  spShown = saved.n;
+  renderShopGrid();
   [0, 300].forEach(t => setTimeout(() => window.scrollTo({ top: saved.y, behavior: 'instant' }), t));
 }
 window.addEventListener('hashchange', spHash);
@@ -2196,8 +2226,9 @@ window.addEventListener('popstate', () => {
   else if ((v === 'home' || !v && location.hash !== '#open-shop') && shown && !/[?&](shop|coupon)=/.test(location.search)) { const y = history.state?.y || 0; hideShop(); window.scrollTo({ top: y, behavior: 'instant' }); }
 });
 $id('sp-grid').addEventListener('click', e => {
-  if (e.target.closest('a[href^="product.html"], a[href^="saree/"]') && history.state?.msh === 'shop')
-    history.replaceState({ ...history.state, y: window.scrollY, f: spF, q: spSearch, s: $id('sp-sort').value }, '');
+  if (!e.target.closest('a[href^="product.html"], a[href^="saree/"]')) return;
+  history.scrollRestoration = 'manual';
+  history.replaceState({ ...history.state, y: window.scrollY, f: spF, q: spSearch, s: $id('sp-sort').value, o: $id('sp-show-sold').checked, n: spShown }, '');
 }, true);
 // On this page the same links act at once, also when the address already ends in that #.
 document.addEventListener('click', e => {
