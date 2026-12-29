@@ -14,11 +14,13 @@ function staffUser(){
 // Opens the log-in page, which brings the person back to this page unless they logged out.
 function staffLogin(why){
   document.documentElement.style.display='none';
-  const here=new URLSearchParams(location.search), q=new URLSearchParams(), extra=STAFF_PARAM[STAFF_PAGE];
-  if(why!=='out')q.set('to',STAFF_PAGE);
-  if(why!=='out'&&extra&&here.get(extra))q.set(extra,here.get(extra));
+  const here=new URLSearchParams(location.search), q=new URLSearchParams(), extra=STAFF_PARAM[STAFF_PAGE], token=here.get('reset_token');
+  if(token)q.set('reset_token',token); // reset links emailed before staff.html existed point at Admin
+  else if(why!=='out'){
+    q.set('to',STAFF_PAGE);
+    if(extra&&here.get(extra))q.set(extra,here.get(extra));
+  }
   if(why)q.set('why',why);
-  if(here.get('reset_token'))q.set('reset_token',here.get('reset_token')); // reset links emailed before staff.html existed
   location.replace('staff.html?'+q);
 }
 function staffExpired(){
