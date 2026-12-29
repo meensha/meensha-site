@@ -874,7 +874,6 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
           <button class="btn btn-primary btn-block btn-sm" onclick="requestPayment('UPI requested')">📲 UPI</button>
           <button class="btn btn-outline btn-block btn-sm" style="margin-top:8px;" onclick="requestPayment('Card requested')">💳 Credit card</button>
         </div>
-        <div id="upi-qr-area"></div>
       </div>
       <div class="bottombar">
         <button class="btn btn-ghost btn-flex" onclick="goItems()">◀ Add more items</button>
@@ -888,6 +887,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
           <div class="at-lbl">Amount received</div>
           <div class="at-amt" id="amount-total-amt">₹0</div>
         </div>
+        <div id="upi-qr-area"></div>
         <button class="btn btn-primary btn-block" id="amount-full-btn" onclick="submitAmountFull()" style="margin-top:22px;">✅ Full amount received</button>
         <div class="field" style="margin-top:22px;">
           <label>Or enter the actual amount received</label>
