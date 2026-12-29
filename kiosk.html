@@ -6851,11 +6851,11 @@ async function saveMaintEventPromo(){
 
 // ───────── Share visiting card ─────────
 function openMaintShareCard(){
-  document.getElementById('msc-link').textContent=`${STOREFRONT_URL}/visiting-card.html?person=shalini`;
+  document.getElementById('msc-link').textContent=`${STOREFRONT_URL}/visiting-card.html?person=${vcPersonKey()||'shalini'}`;
   showScreen('scr-maint-sharecard');
 }
 function copyMaintShareCard(){
-  const link=`${STOREFRONT_URL}/visiting-card.html?person=shalini`;
+  const link=document.getElementById('msc-link').textContent;
   try{ navigator.clipboard.writeText(link); toast('Copied.'); }
   catch{ toast('Select and copy manually.'); }
 }
