@@ -329,7 +329,7 @@ for i, (folder, plural) in enumerate(sorted(weaves.values())):
         back = f' data-full="{esc(url)}" onerror="this.onerror=null;this.src=this.dataset.full"' if src != url else ""
         load = "" if i < 6 else ' loading="lazy"'
         img = f'<img src="{esc(src)}" alt="{esc(name(it))}" width="210" height="280"{load} decoding="async"{back}>'
-    tiles.append(f'<a class="wv-weave" href="{folder}/"><div class="msh-themed">{img}</div><h2>{esc(plural[:-7])}</h2></a>')
+    tiles.append(f'<a class="wv-weave" href="{folder}/"><div class="msh-themed">{img or "<span>Ask us</span>"}</div><h2>{esc(plural[:-7])}</h2></a>')
 grid = "".join(tiles)
 p = between(p, "<!--weaves-->", "<!--/weaves-->", grid)
 write("sarees/index.html", p)

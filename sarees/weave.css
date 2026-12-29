@@ -70,7 +70,7 @@ h2 { font-family:var(--msh-font-name); font-weight:400; font-size:clamp(22px,2.8
 @media (min-width:768px) { .wv-grid { grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); } }
 @media (max-width:767px) {
   .wv-main { padding-top:8px; }
-  .wv-crumbs { margin-bottom:4px; }
+  .wv-crumbs { margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   h1 { font-size:26px; }
   .wv-region { margin:2px 0 10px; }
 }
@@ -81,12 +81,13 @@ h2 { font-family:var(--msh-font-name); font-weight:400; font-size:clamp(22px,2.8
 @media (min-width:768px) { .wv-weaves { grid-template-columns:repeat(5,1fr); gap:20px 16px; } }
 .wv-weave { display:block; text-decoration:none; color:var(--msh-ink); }
 .wv-weave div { aspect-ratio:3/4; overflow:hidden; border-radius:var(--msh-r); }
+.wv-weave span { display:flex; align-items:center; justify-content:center; height:100%; font-size:var(--msh-f-s); }
 .wv-weave img { width:100%; height:100%; object-fit:cover; }
 .wv-weave h2 { margin:4px 0 0; font-size:17px; line-height:1.25; text-align:center; }
 /* Saree page: photo, name, price and buttons on the first screen. */
 .pd { align-items:start; }
 .pd-zoom { display:flex; align-items:center; justify-content:center; width:100%; height:100%; cursor:zoom-in; }
-.pd-main { aspect-ratio:auto; height:calc(100vh - 230px); min-height:360px; max-height:760px; background:var(--msh-paper); }
+.pd-main { aspect-ratio:auto; height:calc(100vh - 230px); min-height:360px; max-height:min(760px,72vw); background:var(--msh-paper); }
 .pd-main img { width:100%; height:100%; object-fit:contain; }
 .pd h1 { font-size:clamp(22px,3vw,36px); }
 .pd[data-msh-theme] h1 { padding-bottom:8px; border-bottom:3px solid var(--msh-g); }
