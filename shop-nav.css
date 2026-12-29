@@ -4,7 +4,7 @@
 .msh-foot-links{display:flex;flex-wrap:wrap;justify-content:center;column-gap:var(--msh-s5,24px)}
 .msh-foot-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:inherit;text-underline-offset:4px}
 .msh-foot .msh-cur button{min-height:44px;min-width:64px;margin-left:var(--msh-s2,8px);padding:0 var(--msh-s3,12px);border:1px solid var(--msh-zari,#d9ae55);border-radius:var(--msh-r,2px);background:none;color:inherit;font:600 16px/1 var(--msh-font,system-ui,sans-serif);cursor:pointer}
-.msh-foot .msh-legal{font-size:14px}
+.msh-foot .msh-legal{align-self:flex-end;font-size:14px;text-align:right}
 
 .msh-bar{display:none}
 .msh-bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
