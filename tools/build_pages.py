@@ -329,7 +329,7 @@ for folder, _ in weaves.values():  # MSH_WEAVES order: the narrower name (khaddi
     # A piece of this weave: in stock and a saree before anything else; never a Pre-book (AI) picture.
     own = sorted((it for it in skus if term in text_of(it) and it["photos"] and "prebook" not in (it.get("tags") or [])),
                  key=lambda it: (not it["weave"] or it["weave"][0] != folder, it not in in_stock, is_dupatta(it)))
-    it = next((x for x in own if x["photos"][0] not in used), None)
+    it = next((x for x in own if x["photos"][0] not in used), own[0] if own else None)
     if it:
         picks[folder] = it
         used.add(it["photos"][0])
