@@ -16,13 +16,25 @@
 // static and the instant-load benefit still applies there. CACHE_NAME is
 // also bumped so every device's stale v1 entry is dropped by the existing
 // activate-handler cleanup below.
-const CACHE_NAME = 'meensha-kiosk-shell-v2';
-const NETWORK_FIRST_ASSETS = ['kiosk.html'];
+//
+// 2026-12-29 (v3): the shell now lists every same-origin file kiosk.html needs
+// to start. Files that can change along with kiosk.html are network-first too,
+// so an open kiosk never mixes a new page with an old script.
+const CACHE_NAME = 'meensha-kiosk-shell-v3';
+const NETWORK_FIRST_ASSETS = ['kiosk.html', 'tokens.css', 'upi.js', 'approve.js', 'saree/pages.js'];
 const SHELL_ASSETS = [
   'kiosk.html',
   'manifest.json',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'tokens.css',
+  'upi.js',
+  'approve.js',
+  'saree/pages.js',
+  'badge_176.webp',
+  'jsqr.js',
+  'qrcode.js',
+  'vendor/tiptap-notes.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -54,9 +66,9 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req).then((res) => {
         const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        if (res.ok) caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         return res;
-      }).catch(() => caches.match(req))
+      }).catch(() => caches.match(req, { ignoreSearch: true }))
     );
     return;
   }
@@ -66,7 +78,7 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
       return fetch(req).then((res) => {
         const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        if (res.ok) caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         return res;
       });
     })
