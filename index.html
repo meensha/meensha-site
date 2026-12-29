@@ -381,13 +381,13 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
 </section>
 
 <section id="story" class="msh-themed" data-msh-theme="madder">
-  <figure><img data-later="founder_shalini.webp" alt="Shalini Bharti" width="800" height="1067"><figcaption>Shalini Bharti<br>India</figcaption></figure>
+  <figure><img data-later="founder_shalini_560.webp" alt="Shalini Bharti" width="800" height="1067"><figcaption>Shalini Bharti<br>India</figcaption></figure>
   <div>
     <h2>Separated by an ocean, united by one purpose</h2>
     <p>Shalini, an engineer and Army wife, has spent two decades living across India. Meenakshi, from Joda in Odisha, lives in Perth. Together they run Meensha, to stand behind the artisans, especially the women, whose hands keep these weaves alive.</p>
     <a class="msh-btn line" href="about.html">Read our story</a>
   </div>
-  <figure><img data-later="founder_meenakshi.webp" alt="Meenakshi Ranjan" width="800" height="1736"><figcaption>Meenakshi Ranjan<br>Perth, Australia</figcaption></figure>
+  <figure><img data-later="founder_meenakshi_560.webp" alt="Meenakshi Ranjan" width="800" height="1736"><figcaption>Meenakshi Ranjan<br>Perth, Australia</figcaption></figure>
 </section>
 </div>
 
@@ -413,7 +413,7 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
 
 <footer class="msh-foot">
   <p>Meensha · <span lang="hi">करघों की विरासत</span></p>
-  <p class="msh-foot-links"><a href="./#open-shop">Shop</a><a href="sarees/">Weaves</a><a href="about.html">Our Story</a><a href="https://wa.me/918709525218">WhatsApp</a><a href="https://instagram.com/meensha_fabrics">Instagram</a><a href="mailto:meensha.fabrics@gmail.com">Email</a><a id="track-order-cta" href="#" target="_blank" rel="noopener" hidden>Track your order</a></p>
+  <p class="msh-foot-links"><a href="./#open-shop">Shop</a><a href="sarees/">Weaves</a><a href="about.html">Our Story</a><a href="https://wa.me/918709525218">WhatsApp</a><a href="https://instagram.com/meensha_fabrics">Instagram</a><a href="https://www.youtube.com/@meensha_Fabrics">YouTube</a><a href="https://www.facebook.com/people/Meensha/61595683163344/">Facebook</a><a href="mailto:meensha.fabrics@gmail.com">Email</a><a id="track-order-cta" href="#" target="_blank" rel="noopener" hidden>Track your order</a></p>
   <p class="msh-cur">Prices in <button type="button" id="currency-toggle" onclick="toggleCurrency()">INR</button></p>
   <p class="msh-legal">Trademark pending 2026</p>
 </footer>
@@ -1392,6 +1392,8 @@ function renderShopGrid() {
 /* ── BAG ── (ids and saved data keep the name cart) */
 function saveCart(){ localStorage.setItem('msh_cart', JSON.stringify(cart)); updateCartBadge(); }
 function cartHasUnitForSku(skuId){ return cart.some(c => c.skuId === skuId); }
+// Back can restore this page as it was; pieces may have been added on a weave or saree page since.
+addEventListener('pageshow', e => { if (e.persisted) { cart = JSON.parse(localStorage.getItem('msh_cart')||'[]'); updateCartBadge(); renderShopGrid(); renderCart(); } });
 function updateCartBadge(){
   document.querySelectorAll('.msh-count').forEach(el => {
     el.textContent = cart.length || '';

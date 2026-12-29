@@ -9,21 +9,7 @@
 .msh-bar{display:none}
 .msh-bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-/* Old headers of index.html and about.html, until they take the new markup. */
-#main-nav .msh-main,#about-nav .msh-main{display:flex;gap:clamp(14px,2.4vw,30px)}
-#main-nav .msh-main a,#about-nav .msh-main a{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#C9A84C;text-decoration:none;white-space:nowrap;padding:10px 2px}
-#main-nav .msh-main a[aria-current],#about-nav .msh-main a[aria-current]{border-bottom:1px solid currentColor}
-#nav-links,#about-nav-links{display:none;position:absolute;top:100%;right:0;left:auto;width:min(100%,320px);max-height:65vh;overflow-y:auto;flex-direction:column;gap:0;margin:0;padding:8px 20px 16px;background:rgba(14,10,4,.98);border:1px solid rgba(201,168,76,.3);z-index:498}
-#nav-links.mobile-open,#about-nav-links.mobile-open{display:flex}
-#nav-links li,#about-nav-links li{width:100%;list-style:none}
-#nav-links a,#about-nav-links a{display:block;padding:12px 4px}
-#nav-hamburger,#about-nav .nav-hamburger{display:block}
-
 @media (max-width:767px){
-  #main-nav,#about-nav{flex-wrap:wrap;row-gap:0}
-  #main-nav .msh-main,#about-nav .msh-main{order:9;width:100%;justify-content:space-around}
-  #main-nav .nav-logo,#about-nav .nav-logo{width:56px;height:56px}
-  #main-nav .nav-logo img,#about-nav .nav-logo img{width:52px;height:52px}
   #shop{scroll-margin-top:64px}
   body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
   .msh-bar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:800;background:var(--msh-home,#3a0f28);border-top:2px solid var(--msh-zari,#d9ae55);padding-bottom:env(safe-area-inset-bottom)}
