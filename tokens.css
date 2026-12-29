@@ -34,8 +34,6 @@
 .msh-btn.line{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
 .msh-btn.ink{background:var(--msh-home);color:var(--msh-home-t)}
 
-/* trademark sign: small and raised beside the name */
-.msh-tm{font:400 .42em/1 system-ui,sans-serif;vertical-align:baseline;position:relative;top:-.95em;margin-left:.12em;letter-spacing:0}
 
 /* header band: the Meensha signature. Markup is in shop-nav usage notes. */
 .msh-head{box-sizing:border-box;position:relative;display:grid;grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"logo nav . tools word";align-items:center;column-gap:var(--msh-s5);margin:0;padding:var(--msh-s2) var(--msh-s5) var(--msh-s3);background:var(--msh-home);color:var(--msh-home-t);border-bottom:2px solid var(--msh-zari);box-shadow:inset 0 -6px 0 var(--msh-home),inset 0 -7px 0 var(--msh-zari);font:400 var(--msh-f-m)/1.3 var(--msh-font);text-align:left}
