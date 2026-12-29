@@ -5,6 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Meensha · Karigar</title>
+<script src="staff.js" data-page="admin"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==" crossorigin="anonymous"></script>
 <script src="qrcode.js"></script>
 <script src="fabric.min.js"></script>
@@ -23,14 +24,6 @@ button,input,select,textarea{font-family:inherit;color:inherit;}
 .tb :focus-visible,.tabs :focus-visible{outline-color:var(--msh-zari);outline-offset:-3px;}
 a{color:var(--gdk);}
 .ic{width:1.2em;height:1.2em;flex:none;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
-/* LOGIN */
-.login-ov{position:fixed;inset:0;background:var(--msh-home);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;}
-.login-box{background:var(--wh);border-radius:var(--msh-r);border-top:4px solid var(--msh-zari);padding:32px;width:360px;max-width:100%;text-align:center;}
-.login-logo-gif{width:96px;height:96px;object-fit:contain;margin-bottom:6px;}
-.login-sub{font-size:16px;color:var(--gy);margin-bottom:24px;}
-.login-box input{width:100%;min-height:48px;padding:10px 14px;border:1px solid #77707c;border-radius:var(--msh-r);font-size:16px;margin-bottom:12px;}
-.login-err{color:var(--red);font-size:14px;margin-bottom:10px;padding:8px;background:#fdecec;border-radius:var(--msh-r);display:none;}
-.login-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:15px;}
 /* HEADER BAND: the Meensha signature */
 .tb{background:var(--msh-home);color:var(--msh-home-t);border-bottom:2px solid var(--msh-zari);box-shadow:inset 0 -6px 0 var(--msh-home),inset 0 -7px 0 var(--msh-zari);padding:10px 20px 14px;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"logo tools name";align-items:center;gap:8px 20px;}
 .tb-badge{grid-area:logo;width:72px;height:auto;display:block;}
@@ -38,7 +31,9 @@ a{color:var(--gdk);}
 .tb-logo{font-family:var(--msh-font-name);font-size:30px;line-height:1.15;white-space:nowrap;}
 .tb-hi{font-family:var(--msh-font-name);font-size:15px;color:var(--msh-zari);white-space:nowrap;}
 .tb-user{font-size:13px;margin-top:2px;}
-.tb-r{grid-area:tools;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;}
+.tb-tools{grid-area:tools;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;}
+.tb-go,.tb-r{display:contents;}
+#TB-MENU{display:none;}
 .tb .btn{background:none;color:var(--msh-home-t);border:1px solid rgba(251,238,228,.55);font-weight:400;font-size:14px;}
 .tb .btn:hover{background:rgba(251,238,228,.12);}
 .tb .btn.bg{background:var(--msh-zari);border-color:var(--msh-zari);color:var(--msh-home);font-weight:600;}
@@ -194,16 +189,24 @@ label:has(>input[type=checkbox]){min-height:44px;}
 :is([style*="font-size:9px"],[style*="font-size:10px"],[style*="font-size:10.5px"],[style*="font-size:11px"],[style*="font-size:11.5px"],[style*="font-size:12px"],[style*="font-size:12.5px"],[style*="font-size: 10px"],[style*="font-size: 11px"],[style*="font-size: 12px"]):not(#INV-CONTENT *,#INV-STOCK *){font-size:13px!important;}
 @media(max-width:700px){
   .sr{grid-template-columns:1fr 1fr;}.fg{grid-template-columns:1fr;}.fg>*{grid-column:1/-1!important;}.sp2,.g2,.g3{grid-template-columns:1fr;}
-  .tb{grid-template-columns:auto 1fr;grid-template-areas:"logo name" "tools tools";padding:8px 12px 14px;}
-  .tb-badge{width:60px;}.tb-logo{font-size:26px;}
-  .tb-r{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
-  .tb .btn{flex-direction:column;gap:2px;min-height:52px;padding:4px 2px;font-size:13px;white-space:normal;line-height:1.15;text-align:center;}
   .tp{padding:12px;}.card{padding:12px;}.sa{padding:10px;}.md{padding:16px;}
   .tw table{width:max-content;min-width:100%;}
   .tw td{max-width:260px;}
   [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important;}
   .toast{left:12px;right:12px;max-width:none;bottom:12px;transform:translateY(calc(100% + 60px));}
   .toast.show{transform:none;}
+}
+/* On a phone the header buttons sit in one Menu, so the tabs start higher */
+@media(max-width:767px){
+  .tb{grid-template-columns:auto 1fr;grid-template-areas:"logo name" "tools tools";padding:8px 12px 14px;}
+  .tb-badge{width:52px;}.tb-logo{font-size:24px;}
+  .tb-tools{display:block;}
+  .tb-go{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  #TB-MENU{display:inline-flex;}
+  .tb-r{display:none;}
+  .tb-r.open{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+  .tb .btn{justify-content:center;font-size:15px;}
+  .tb-r .btn{justify-content:flex-start;min-height:48px;}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 </style>
@@ -212,27 +215,16 @@ label:has(>input[type=checkbox]){min-height:44px;}
 
 <div class="toast" id="toast"></div>
 
-<!-- LOGIN -->
-<div class="login-ov" id="LOV">
-  <div class="login-box">
-    <a href="index.html"><img src="badge_176.webp" alt="Meensha" class="login-logo-gif" style="cursor:pointer;"></a>
-    <div class="login-sub">Karigar Portal</div>
-    <input type="text" id="LU" placeholder="Username" onkeydown="if(event.key==='Enter')doLogin()">
-    <input type="password" id="LP" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
-    <div class="login-err" id="LE"></div>
-    <button class="btn bg" style="width:100%;justify-content:center;padding:11px;" onclick="doLogin()">Login →</button>
-    <div style="margin-top:12px;font-size:11px;">
-      <a href="#" class="login-link" onclick="openForgotPwd();return false;">Forgot password?</a>
-    </div>
-    <div id="LOV-LOCKED" style="display:none;margin-top:10px;padding:8px;background:#fee2e2;color:#991b1b;border-radius:6px;font-size:11px;"></div>
-  </div>
-</div>
-
 <!-- TOPBAR -->
 <div class="tb">
   <img class="tb-badge" src="badge_176.webp" alt="" width="176" height="176">
   <div class="tb-name"><div class="tb-logo">Meensha</div><div class="tb-hi" lang="hi">करघों की विरासत</div><div class="tb-user" id="TBU"></div></div>
-  <div class="tb-r">
+  <div class="tb-tools">
+  <div class="tb-go">
+    <button class="btn sm" onclick="openKiosk()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM11 18h2"/></svg>Open kiosk</button>
+    <button class="btn sm" id="TB-MENU" aria-expanded="false" aria-controls="TB-TOOLS" onclick="toggleTools()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+  </div>
+  <div class="tb-r" id="TB-TOOLS" onclick="if(event.target.closest('button'))toggleTools()">
     <button class="btn bgy sm" onclick="importBackup()">📂 Import Backup</button>
     <input type="file" id="BKF" accept=".json" style="display:none" onchange="doImport(event)">
     <button class="btn bgy sm" onclick="exportAllXL()">📊 Export All</button>
@@ -241,6 +233,7 @@ label:has(>input[type=checkbox]){min-height:44px;}
     <button class="btn bgy sm" onclick="openChatbot()">🤖 Ask Chatbot</button>
     <button class="btn bgy sm" onclick="openChangePwd()">🔑 Password</button>
     <button class="btn br sm" onclick="doLogout()">🔒 Logout</button>
+  </div>
   </div>
 </div>
 
@@ -1109,80 +1102,6 @@ label:has(>input[type=checkbox]){min-height:44px;}
 
 <!-- ═══ AUTH MODALS (1A.5) ═══ -->
 
-<!-- Change Password (self-service) -->
-<div class="mo hi" id="MO-CHPW"><div class="md" style="max-width:420px;">
-  <div class="mt2">🔑 Change Password</div>
-  <div class="fg">
-    <div class="fi" style="grid-column:1/-1"><label>Current Password *</label><input type="password" id="CP-CUR" autocomplete="current-password"></div>
-    <div class="fi" style="grid-column:1/-1"><label>New Password *</label><input type="password" id="CP-NEW" autocomplete="new-password" placeholder="Min 8 characters"></div>
-    <div class="fi" style="grid-column:1/-1"><label>Confirm New Password *</label><input type="password" id="CP-CON" autocomplete="new-password"></div>
-  </div>
-  <div id="CP-WARN" style="color:var(--red);font-size:11px;margin-top:8px;display:none;"></div>
-  <div id="CP-FORCED-NOTE" style="background:#fef3c7;border:1px solid #f59e0b;border-radius:6px;padding:9px;font-size:12px;color:#92400e;margin-top:10px;display:none;">⚠️ Your password was reset. You must change it before continuing.</div>
-  <div class="mf">
-    <button class="btn bg" onclick="saveNewPassword()">💾 Save</button>
-    <button class="btn bgy" onclick="closeMo('MO-CHPW')" id="CP-CANCEL">Cancel</button>
-  </div>
-</div></div>
-
-<!-- Forgot Password (from login screen) -->
-<div class="mo hi" id="MO-FORGOT"><div class="md" style="max-width:460px;">
-  <div class="mt2">🔓 Forgot Password?</div>
-  <div style="font-size:12px;color:#555;margin-bottom:12px;line-height:1.5;">
-    Enter your username. What happens next depends on your role:
-    <ul style="margin:6px 0 0 18px;">
-      <li><strong>Owners / Sales:</strong> request is sent to Rachnakar, who will reset your password and WhatsApp it to you.</li>
-      <li><strong>Rachnakar:</strong> email reset or recovery code options appear.</li>
-    </ul>
-  </div>
-  <div class="fg">
-    <div class="fi" style="grid-column:1/-1"><label>Username *</label><input id="FG-UN" autocomplete="username"></div>
-  </div>
-  <div id="FG-STAGE1" style="margin-top:10px;">
-    <div class="fi"><label>Optional note for Rachnakar</label><textarea id="FG-NOTE" placeholder="e.g. Forgot after phone reset..."></textarea></div>
-    <div class="mf">
-      <button class="btn bg" onclick="submitForgotPwd()">📤 Continue</button>
-      <button class="btn bgy" onclick="closeMo('MO-FORGOT')">Cancel</button>
-    </div>
-  </div>
-  <div id="FG-STAGE2-SA" style="display:none;margin-top:14px;padding:12px;background:#f8f6f0;border-radius:7px;">
-    <div style="font-size:13px;font-weight:700;color:var(--gdk);margin-bottom:8px;">Choose reset method:</div>
-    <div style="display:flex;gap:8px;flex-direction:column;">
-      <button class="btn bg" style="justify-content:flex-start;padding:11px;" onclick="requestEmailReset()">📧 Email reset link to the registered recovery email</button>
-      <button class="btn bgy" style="justify-content:flex-start;padding:11px;" onclick="showRecoveryCodeEntry()">🔐 Use a recovery code instead</button>
-    </div>
-    <button class="btn bgy sm" style="margin-top:10px;" onclick="closeMo('MO-FORGOT')">Cancel</button>
-  </div>
-  <div id="FG-STAGE3-EMAIL" style="display:none;margin-top:14px;padding:12px;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:7px;">
-    <div style="font-size:13px;color:#1b5e20;">📧 Email sent. Check your inbox (and spam folder) for a reset link. The link expires in 30 minutes.</div>
-    <button class="btn bgy sm" style="margin-top:10px;" onclick="closeMo('MO-FORGOT')">Close</button>
-  </div>
-  <div id="FG-STAGE3-CODE" style="display:none;margin-top:14px;">
-    <div class="fi"><label>Recovery Code *</label><input id="FG-CODE" placeholder="ABCd-EFGh-JKLm" style="font-family:monospace;text-transform:none;"></div>
-    <div class="fi" style="margin-top:8px;"><label>New Password *</label><input type="password" id="FG-NEWPW"></div>
-    <div class="fi" style="margin-top:8px;"><label>Confirm New Password *</label><input type="password" id="FG-CONPW"></div>
-    <div id="FG-CODE-WARN" style="color:var(--red);font-size:11px;margin-top:7px;display:none;"></div>
-    <div class="mf">
-      <button class="btn bg" onclick="submitRecoveryCode()">🔓 Reset Password</button>
-      <button class="btn bgy" onclick="closeMo('MO-FORGOT')">Cancel</button>
-    </div>
-  </div>
-</div></div>
-
-<!-- Email Reset Token Entry (when user clicks email link and returns with token) -->
-<div class="mo hi" id="MO-EMTOK"><div class="md" style="max-width:440px;">
-  <div class="mt2">📧 Email Reset — Set New Password</div>
-  <div style="font-size:12px;color:#555;margin-bottom:10px;">Token verified. Enter a new password.</div>
-  <div class="fg">
-    <div class="fi" style="grid-column:1/-1"><label>New Password *</label><input type="password" id="ET-NEW"></div>
-    <div class="fi" style="grid-column:1/-1"><label>Confirm New Password *</label><input type="password" id="ET-CON"></div>
-  </div>
-  <div id="ET-WARN" style="color:var(--red);font-size:11px;margin-top:8px;display:none;"></div>
-  <div class="mf">
-    <button class="btn bg" onclick="submitEmailTokenReset()">💾 Set Password</button>
-  </div>
-</div></div>
-
 <!-- Recovery Codes Display (rachnakar generates codes) -->
 <div class="mo hi" id="MO-RCODES"><div class="md" style="max-width:520px;">
   <div class="mt2">🔐 Your Recovery Codes</div>
@@ -1361,8 +1280,7 @@ const SB='https://eglanmhhcccsuhbxywua.supabase.co';
 const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnbGFubWhoY2Njc3VoYnh5d3VhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4Nzc2MDQsImV4cCI6MjA5MDQ1MzYwNH0.0qjzkMVVajqMkx7SM-hhd6J62zVVFduVDbdr6juiNgo';
 const MRP_M={'Cotton':2.1,'Silk':1.8,'Tussar':2.0,'Modal':2.0,'Modal Silk':1.75,'Cotton Silk':2.2,'Tussar Silk':2.0,'Kota Doria':1.8,'default':2.0};
 const COUR={'Delhivery':'https://www.delhivery.com/track/package/','BlueDart':'https://www.bluedart.com/tracking?trackFor=0&trackNum=','DTDC':'https://www.dtdc.in/trace.asp?Ttype=S&TNo=','Ekart':'https://ekartlogistics.com/shipmenttracking/','India Post':'https://www.indiapost.gov.in/vas/pages/trackconsignment.aspx','DHL':'https://www.dhl.com/in-en/home/tracking.html?tracking-id=','Other':''};
-// Default role permissions (super_admin can override via UI)
-const DEFAULT_PERMS={super_admin:['home','inv','stock','sale','sum','pnl','vend','appr','coup','rev','usr','conn','req','drafts'],owner:['home','inv','stock','sale','sum','pnl','vend','appr','coup','rev','conn','req','drafts'],sales:['sale','inv']};
+// DEFAULT_PERMS is in staff.js; the super admin can change it in the Users tab
 let rolePerms=JSON.parse(JSON.stringify(DEFAULT_PERMS));
 const SEED_INV=[{item_id:'#1',cat:'PAITH/COT',name:'Paithani Cotton',subtype:'',fabric:'Cotton',qty:6,sold:0,cost:3000,mrp:4200,disc:10,sale_price:3780,photos:[]},{item_id:'#2',cat:'AJRK/MODL/SLK',name:'Ajrak Modal Silk',subtype:'',fabric:'Modal Silk',qty:5,sold:0,cost:1399,mrp:2200,disc:10,sale_price:1980,photos:[]},{item_id:'#5',cat:'PCHMPL/COT/SLK',name:'Pochampally Cotton Silk',subtype:'',fabric:'Cotton Silk',qty:1,sold:0,cost:720,mrp:1800,disc:10,sale_price:1620,photos:[]},{item_id:'#6',cat:'DOLA/SLK2',name:'Dola Silk 2',subtype:'',fabric:'Silk',qty:1,sold:0,cost:720,mrp:1500,disc:10,sale_price:1350,photos:[]},{item_id:'#7',cat:'DOLA/SLK1',name:'Dola Silk 1',subtype:'',fabric:'Silk',qty:1,sold:0,cost:899,mrp:2000,disc:10,sale_price:1800,photos:[]},{item_id:'#8',cat:'TUSS/SLK/MDHB',name:'Tussar Silk',subtype:'Madhubani',fabric:'Tussar Silk',qty:3,sold:0,cost:3200,mrp:6400,disc:10,sale_price:5760,photos:[]},{item_id:'#9',cat:'TUSS/DUPIN',name:'Tussar Dupin',subtype:'',fabric:'Tussar',qty:1,sold:0,cost:3100,mrp:6000,disc:10,sale_price:5400,photos:[]},{item_id:'#10',cat:'TUSS/HAND',name:'Tussar',subtype:'Handpainted',fabric:'Tussar',qty:2,sold:0,cost:4800,mrp:9000,disc:10,sale_price:8100,photos:[]},{item_id:'#11',cat:'TUSS/SUIT/MDHB',name:'Tussar Suit',subtype:'Madhubani',fabric:'Tussar',qty:4,sold:0,cost:3000,mrp:5600,disc:10,sale_price:5040,photos:[]},{item_id:'#12',cat:'TUSS/GHCHA',name:'Tussar',subtype:'Ghicha',fabric:'Tussar',qty:4,sold:0,cost:4200,mrp:8500,disc:10,sale_price:7650,photos:[]},{item_id:'#13',cat:'IKKT/COT',name:'Ikkat',subtype:'Cotton',fabric:'Cotton',qty:13,sold:0,cost:2000,mrp:4200,disc:10,sale_price:3780,photos:[]},{item_id:'#14',cat:'KLMK/COT',name:'Kalamkari',subtype:'Cotton',fabric:'Cotton',qty:6,sold:0,cost:1000,mrp:2200,disc:10,sale_price:1980,photos:[]},{item_id:'#15',cat:'MUL/COT',name:'Mul Cotton',subtype:'',fabric:'Cotton',qty:1,sold:0,cost:2200,mrp:4500,disc:10,sale_price:4050,photos:[]},{item_id:'#16',cat:'GHRCHL/AJRKSEMI',name:'Gharchola',subtype:'Semi Ajrak',fabric:'Silk',qty:4,sold:0,cost:3700,mrp:7500,disc:10,sale_price:6750,photos:[]},{item_id:'#17',cat:'GHRCHL/BANDH',name:'Gharchola',subtype:'Bandhej',fabric:'Silk',qty:1,sold:0,cost:3100,mrp:6300,disc:10,sale_price:5670,photos:[]},{item_id:'#18',cat:'AJRK/PL',name:'Ajrak Plain',subtype:'',fabric:'Cotton',qty:5,sold:0,cost:2600,mrp:5500,disc:10,sale_price:4950,photos:[]},{item_id:'#19',cat:'MODAL/PL',name:'Modal Plain',subtype:'',fabric:'Modal',qty:5,sold:0,cost:1650,mrp:3300,disc:10,sale_price:2970,photos:[]},{item_id:'#20',cat:'MODAL/AJRK',name:'Modal Ajrak',subtype:'',fabric:'Modal',qty:5,sold:0,cost:2500,mrp:4800,disc:10,sale_price:4320,photos:[]},{item_id:'#21',cat:'KOTA/BLOCK',name:'Kota Doria',subtype:'Block Print',fabric:'Kota Doria',qty:2,sold:0,cost:1700,mrp:2900,disc:10,sale_price:2610,photos:[]},{item_id:'#22',cat:'KOTA/SCRN',name:'Kota Doria',subtype:'Screen Print',fabric:'Kota Doria',qty:2,sold:0,cost:1300,mrp:2500,disc:10,sale_price:2250,photos:[]},{item_id:'#23',cat:'DOLA/MODAL/SLK',name:'Dola Modal Silk',subtype:'',fabric:'Modal Silk',qty:1,sold:0,cost:2700,mrp:5800,disc:10,sale_price:5220,photos:[]},{item_id:'#24',cat:'PATOLA/SLK1',name:'Patola Silk 1',subtype:'',fabric:'Silk',qty:1,sold:0,cost:10000,mrp:17900,disc:10,sale_price:16110,photos:[]},{item_id:'#25',cat:'PATOLA/SLK2',name:'Patola Silk 2',subtype:'',fabric:'Silk',qty:1,sold:0,cost:11000,mrp:18500,disc:10,sale_price:16650,photos:[]}];
 
@@ -1427,152 +1345,18 @@ const sp=(m,d)=>Math.round(m*(1-d/100));
 function toast(m,c='#C9A84C'){const t=document.getElementById('toast');t.textContent=m;t.style.borderLeftColor=c;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
 
 // ═══════════════════════════════════════════════
-// LOGIN
+// LEAVING ADMIN (log-in, password and session code is in staff.js and staff.html)
 // ═══════════════════════════════════════════════
-// ═══════════════════════════════════════════════
-// LOGIN (hardened — 1A.5)
-// ═══════════════════════════════════════════════
-
-// URL of the Supabase Edge Function for email sending. Populated from settings on startup.
-let EDGE_EMAIL_URL='';
-
-// Client-side brute-force lockout: 5 fails in 10 min → 15 min lock, per-username.
-const LOCK_ATTEMPTS=5, LOCK_WINDOW_MIN=10, LOCK_DURATION_MIN=15;
-function lockKey(u){return 'MSN_LOCK_'+u.toLowerCase();}
-function getLockState(u){
-  try{const raw=localStorage.getItem(lockKey(u));if(!raw)return{fails:[],lockedUntil:0};const o=JSON.parse(raw);return{fails:o.fails||[],lockedUntil:o.lockedUntil||0};}catch{return{fails:[],lockedUntil:0};}
+// What was typed in New Sale or Add Stock is lost when the page changes, so ask first.
+function mayLeave(){
+  const typed=[...document.querySelectorAll('#tp-sale input,#tp-stock input,#tp-sale textarea,#tp-stock textarea')]
+    .some(i=>!i.readOnly&&!['date','checkbox','radio','file'].includes(i.type)&&i.value.trim()!==i.defaultValue.trim());
+  return !typed||confirm('A sale or purchase here is not saved. Leave this page and lose it?');
 }
-function setLockState(u,s){try{localStorage.setItem(lockKey(u),JSON.stringify(s));}catch{}}
-function isLockedOut(u){
-  const s=getLockState(u);
-  if(s.lockedUntil&&Date.now()<s.lockedUntil)return Math.ceil((s.lockedUntil-Date.now())/60000);
-  return 0;
-}
-function recordFail(u){
-  const s=getLockState(u);
-  const now=Date.now();
-  const cutoff=now-LOCK_WINDOW_MIN*60000;
-  s.fails=s.fails.filter(t=>t>cutoff);
-  s.fails.push(now);
-  if(s.fails.length>=LOCK_ATTEMPTS){s.lockedUntil=now+LOCK_DURATION_MIN*60000;s.fails=[];}
-  setLockState(u,s);
-}
-function clearFails(u){setLockState(u,{fails:[],lockedUntil:0});}
-
-async function logAuthAttempt(username,success,reason){
-  try{
-    // Posts to an Edge Function (not a direct table insert) so the real
-    // client IP + a geolocation lookup can be captured server-side — a
-    // browser can't see its own public IP.
-    await fetch(`${SB}/functions/v1/log-auth-attempt`,{
-      method:'POST',headers:HDR(),
-      body:JSON.stringify({
-        username:(username||'').toLowerCase(),
-        success:!!success,
-        reason:reason||'',
-        user_agent:(navigator.userAgent||'').slice(0,200)
-      })
-    });
-  }catch{}
-  // Fire-and-forget suspicious-activity check for failures
-  if(!success)suspiciousActivityCheck(username);
-}
-
-async function suspiciousActivityCheck(username){
-  if(!username)return;
-  try{
-    const r=await fetch(`${SB}/rest/v1/rpc/recent_failed_logins`,{
-      method:'POST',headers:HDR(),
-      body:JSON.stringify({p_username:username,p_minutes:15})
-    });
-    if(!r.ok)return;
-    const count=await r.json();
-    if(count>=10){
-      // Send email alert via Edge Function. Silent if not configured.
-      if(EDGE_EMAIL_URL){
-        try{
-          await fetch(EDGE_EMAIL_URL,{
-            method:'POST',headers:HDR(),
-            body:JSON.stringify({
-              kind:'suspicious_activity',
-              username:username,
-              fail_count:count,
-              window_minutes:15
-            })
-          });
-        }catch{}
-      }
-    }
-  }catch{}
-}
-
-async function doLogin(){
-  const u=document.getElementById('LU').value.trim(),p=document.getElementById('LP').value;
-  const e=document.getElementById('LE');e.style.display='none';
-  const lockBox=document.getElementById('LOV-LOCKED');if(lockBox)lockBox.style.display='none';
-
-  if(!u||!p){e.textContent='Enter username and password.';e.style.display='block';return;}
-
-  // Check lockout
-  const locked=isLockedOut(u);
-  if(locked){
-    const msg=`Too many failed attempts. Try again in ${locked} minute${locked===1?'':'s'}.`;
-    e.textContent=msg;e.style.display='block';
-    await logAuthAttempt(u,false,'locked_out');
-    return;
-  }
-
-  // Password check happens server-side via the login() RPC — the hash never
-  // reaches the browser, and this is the only source of truth (no local
-  // fallback with hardcoded credentials anymore).
-  let user=null;
-  try{
-    const r=await fetch(`${SB}/rest/v1/rpc/login`,{method:'POST',headers:HDR(),body:JSON.stringify({p_username:u,p_password:p})});
-    if(r.ok){const j=await r.json();if(j)user=j;}
-  }catch{}
-
-  if(!user){
-    recordFail(u);
-    await logAuthAttempt(u,false,'bad_password');
-    const s=getLockState(u);
-    const remaining=LOCK_ATTEMPTS-s.fails.length;
-    e.textContent=`Incorrect username or password. ${remaining>0?remaining+' attempt'+(remaining===1?'':'s')+' remaining.':''}`;
-    e.style.display='block';
-    return;
-  }
-
-  clearFails(u);
-  await logAuthAttempt(u,true,'ok');
-  CU=user;localStorage.setItem('MSN_ADMIN_SESSION',JSON.stringify(CU));
-  document.getElementById('LOV').classList.add('hi');
-  // last_login is stamped server-side inside the login() RPC now.
-
-  // Forced password change?
-  if(user.must_change_password){
-    await initApp();
-    setTimeout(()=>openChangePwd(true),300);
-    return;
-  }
-
-  initApp();
-
-  // Check URL for email-reset token (rachnakar landed here from an email link)
-  handleEmailResetLandingIfAny();
-}
-
-// If the user arrives with a ?reset_token=XYZ, verify & open the token-reset modal
-async function handleEmailResetLandingIfAny(){
-  const params=new URLSearchParams(window.location.search);
-  const tok=params.get('reset_token');
-  if(!tok)return;
-  sessionStorage.setItem('MSN_EMAIL_TOK',tok);
-  // We'll validate on form submit
-  setTimeout(()=>{document.getElementById('MO-EMTOK').classList.remove('hi');},500);
-}
-async function doLogout(){
-  try{await fetch(`${SB}/rest/v1/rpc/logout_admin_session`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_token:CU?.session_token||''})});}catch(e){}
-  localStorage.removeItem('MSN_ADMIN_SESSION');window.location.href='index.html';
-}
+function toggleTools(){document.getElementById('TB-MENU').setAttribute('aria-expanded',document.getElementById('TB-TOOLS').classList.toggle('open'));}
+function openKiosk(){if(mayLeave())staffOpen('kiosk');}
+function openChangePwd(){if(mayLeave())location.href='staff.html?password&to=admin';}
+async function doLogout(){staffLogout();}
 // Routes each owner's bot guide by username — falls back to the India
 // guide for anyone else (owner/admin accounts reviewing either bot).
 function openHelpGuide(){
@@ -2243,9 +2027,7 @@ async function checkAdminSession(){
   try{
     const r=await fetch(`${SB}/rest/v1/rpc/has_admin_session`,{method:'POST',headers:AHDR(),body:'{}'});
     if(r.ok&&(await r.json())===false){
-      localStorage.removeItem('MSN_ADMIN_SESSION');
-      alert('Your session has expired. Please log in again.');
-      location.reload();
+      staffExpired();
       return false;
     }
   }catch{}
@@ -2257,6 +2039,10 @@ async function initApp(){
   // Load dynamic permissions
   try{const rp=await sbQ('settings','?key=eq.role_permissions');if(rp&&rp.length)rolePerms={...DEFAULT_PERMS,...JSON.parse(rp[0].value||'{}')};}catch{}
   applyRole();
+  // Start on the first tab this person has. Home shows takings, so it must not open for someone without it.
+  const first=document.querySelector('#TABS .tab:not(.hi)');
+  if(!first){location.replace(STAFF_PAGES.kiosk);return;}
+  if(first.id!=='tb-home')document.getElementById('tp-home').classList.remove('on');
   await loadAll();
   renderPendingCosts();
   if(CU.role==='super_admin'){loadRzpEnabled();renderTelegramUsers();renderTelegramUsersAu();}
@@ -2264,7 +2050,7 @@ async function initApp(){
   // The initial SA-BODY row (added on window.onload, before data existed) needs its
   // item options refreshed now that skus/inv are actually loaded.
   if(document.querySelectorAll('#SA-BODY tr').length===1){document.getElementById('SA-BODY').innerHTML='';addSARow();}
-  showTab('home',document.getElementById('tb-home'));
+  showTab(first.id.slice(3),first);
   openInvoiceFromUrlIfAny();
 }
 
@@ -2313,11 +2099,6 @@ async function loadAll(){
     const fxSet=await sbQ('settings','?key=eq.aud_to_inr_rate');
     if(fxSet&&fxSet.length)audToInrRate=parseFloat(fxSet[0].value)||55;
     populateSIVendors();
-    // Load Edge Function URL for email sender (used by rachnakar password reset + suspicious activity alerts)
-    try{
-      const ef=await sbQ('settings','?key=eq.edge_email_url');
-      if(ef&&ef.length)EDGE_EMAIL_URL=ef[0].value||'';
-    }catch{}
     await loadTicker();
   }catch(err){toast('Load error: '+err.message,'var(--red)');}
 }
@@ -3424,225 +3205,13 @@ function exportAllXL(){
 }
 
 // ═══════════════════════════════════════════════
-// AUTH MANAGEMENT (1A.5) — change password, reset flows, audit log, recovery codes
+// AUTH MANAGEMENT (1A.5) — reset requests, audit log, recovery codes
 // ═══════════════════════════════════════════════
-
-// SHA-256 helper (Web Crypto)
-async function sha256(text){
-  const buf=new TextEncoder().encode(text);
-  const hash=await crypto.subtle.digest('SHA-256',buf);
-  return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-
-// Random alphanumeric (mixed case + digits), length n
-function randomAlphanum(n){
-  const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'; // no ambiguous chars
-  const arr=new Uint32Array(n);crypto.getRandomValues(arr);
-  let s='';for(let i=0;i<n;i++)s+=chars[arr[i]%chars.length];
-  return s;
-}
 
 // Recovery code: 12 mixed chars grouped 4-4-4 with dashes: Ab7-Cd2-Ef9-Gh4 → total display 15 incl dashes
 function genRecoveryCode(){
   const r=randomAlphanum(12);
   return `${r.slice(0,4)}-${r.slice(4,8)}-${r.slice(8,12)}`;
-}
-
-// ────── Change Password (self-service) ──────────
-let forcedPwChange=false;
-function openChangePwd(forced){
-  forcedPwChange=!!forced;
-  ['CP-CUR','CP-NEW','CP-CON'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('CP-WARN').style.display='none';
-  document.getElementById('CP-FORCED-NOTE').style.display=forced?'block':'none';
-  document.getElementById('CP-CANCEL').style.display=forced?'none':'';
-  document.getElementById('MO-CHPW').classList.remove('hi');
-}
-
-async function saveNewPassword(){
-  const cur=document.getElementById('CP-CUR').value;
-  const nw =document.getElementById('CP-NEW').value;
-  const cn =document.getElementById('CP-CON').value;
-  const warn=document.getElementById('CP-WARN');
-  warn.style.display='none';
-  if(!cur||!nw||!cn){warn.textContent='All fields required.';warn.style.display='block';return;}
-  if(nw.length<8){warn.textContent='New password must be at least 8 characters.';warn.style.display='block';return;}
-  if(nw!==cn){warn.textContent='New and confirm don\'t match.';warn.style.display='block';return;}
-  if(cur===nw){warn.textContent='New password must differ from current.';warn.style.display='block';return;}
-
-  // Validate current password server-side — the hash is never readable by the browser.
-  let valid=false;
-  try{
-    const r=await fetch(`${SB}/rest/v1/rpc/verify_password`,{method:'POST',headers:HDR(),body:JSON.stringify({p_user_id:CU.id,p_password:cur})});
-    if(r.ok)valid=await r.json();
-  }catch{}
-
-  if(!valid){warn.textContent='Current password incorrect.';warn.style.display='block';return;}
-
-  const body={
-    must_change_password:false,
-    last_password_change:new Date().toISOString(),
-    password_updated_via:forcedPwChange?'rachnakar_reset':'self'
-  };
-  try{
-    await fetch(`${SB}/rest/v1/rpc/set_user_password`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_user_id:CU.id,p_new_password:nw})});
-    await sbUpd('users',`?id=eq.${CU.id}`,body);
-    CU.must_change_password=false;
-    localStorage.setItem('MSN_ADMIN_SESSION',JSON.stringify(CU));
-    users=await sbQ('users','?order=created_at');
-    closeMo('MO-CHPW');
-    toast('✅ Password updated','#27ae60');
-    if(document.getElementById('tp-usr')?.classList.contains('on'))renderUsers();
-  }catch(e){warn.textContent='Error: '+(e.message||e);warn.style.display='block';}
-}
-
-// ────── Forgot Password ────────────────────────
-function openForgotPwd(){
-  document.getElementById('FG-UN').value='';
-  document.getElementById('FG-NOTE').value='';
-  document.getElementById('FG-STAGE1').style.display='';
-  document.getElementById('FG-STAGE2-SA').style.display='none';
-  document.getElementById('FG-STAGE3-EMAIL').style.display='none';
-  document.getElementById('FG-STAGE3-CODE').style.display='none';
-  document.getElementById('FG-CODE-WARN').style.display='none';
-  document.getElementById('MO-FORGOT').classList.remove('hi');
-}
-
-async function submitForgotPwd(){
-  const un=document.getElementById('FG-UN').value.trim();
-  if(!un){toast('Enter your username','var(--red)');return;}
-  // Not logged in, so users/password_reset_requests aren't readable here:
-  // staff_forgot_password() looks up the user and, for owner/sales, files
-  // the request to rachnakar. Returns null | 'super_admin' | 'requested'.
-  const note=document.getElementById('FG-NOTE').value.trim();
-  let res=null;
-  try{
-    const r=await fetch(`${SB}/rest/v1/rpc/staff_forgot_password`,{method:'POST',headers:HDR(),body:JSON.stringify({p_username:un,p_note:note})});
-    if(r.ok)res=await r.json();
-  }catch{}
-  if(!res){toast('Username not found','var(--red)');return;}
-  if(res==='super_admin'){
-    // Rachnakar — show choice between email reset and recovery code
-    document.getElementById('FG-STAGE1').style.display='none';
-    document.getElementById('FG-STAGE2-SA').style.display='';
-    return;
-  }
-  try{
-    document.getElementById('FG-STAGE1').style.display='none';
-    document.getElementById('FG-STAGE2-SA').style.display='none';
-    document.getElementById('FG-STAGE3-EMAIL').style.display='';
-    document.getElementById('FG-STAGE3-EMAIL').innerHTML='<div style="font-size:13px;color:#1b5e20;">✅ Request sent. Rachnakar will contact you on WhatsApp with a new password.</div><button class="btn bgy sm" style="margin-top:10px;" onclick="closeMo(\'MO-FORGOT\')">Close</button>';
-  }catch(e){toast('Error: '+(e.message||e),'var(--red)');}
-}
-
-// ────── Rachnakar: request email reset ──────────
-async function requestEmailReset(){
-  const un=document.getElementById('FG-UN').value.trim();
-  // Generate token, hash it, store hash + expiry, send plain to edge function
-  const token=randomAlphanum(32);
-  const tokHash=await sha256(token);
-  const expires=new Date(Date.now()+30*60*1000).toISOString();
-  // Get recovery email from settings
-  let recipEmail='';
-  try{
-    const s=await sbQ('settings','?key=eq.rachnakar_recovery_email');
-    if(s&&s.length)recipEmail=s[0].value||'';
-  }catch{}
-  // Also check the user's own email field
-  try{
-    const u=await sbQ('users',`?username=eq.${encodeURIComponent(un)}&select=email`);
-    if(u&&u.length&&u[0].email)recipEmail=u[0].email;
-  }catch{}
-  if(!recipEmail){toast('No recovery email configured. Use a recovery code instead.','var(--red)');return;}
-  try{
-    await sbIns('email_reset_tokens',{username:un,token_hash:tokHash,expires_at:expires,sent_to_email:recipEmail});
-  }catch(e){toast('Error: '+(e.message||e),'var(--red)');return;}
-
-  // Send via Edge Function (non-blocking: show confirmation regardless; log any failure to console)
-  document.getElementById('FG-STAGE2-SA').style.display='none';
-  document.getElementById('FG-STAGE3-EMAIL').style.display='';
-
-  if(EDGE_EMAIL_URL){
-    const resetLink=`${window.location.origin}${window.location.pathname}?reset_token=${token}`;
-    fetch(EDGE_EMAIL_URL,{
-      method:'POST',headers:HDR(),
-      body:JSON.stringify({
-        kind:'password_reset',
-        to:recipEmail,
-        username:un,
-        reset_link:resetLink,
-        expires_minutes:30
-      })
-    }).catch(err=>console.warn('Email Edge Fn failed:',err));
-  } else {
-    console.warn('EDGE_EMAIL_URL not configured. Token (dev only):',token);
-  }
-}
-
-// ────── Rachnakar: use recovery code ────────────
-function showRecoveryCodeEntry(){
-  document.getElementById('FG-STAGE2-SA').style.display='none';
-  document.getElementById('FG-STAGE3-CODE').style.display='';
-  document.getElementById('FG-CODE').value='';
-  document.getElementById('FG-NEWPW').value='';
-  document.getElementById('FG-CONPW').value='';
-}
-
-async function submitRecoveryCode(){
-  const un=document.getElementById('FG-UN').value.trim();
-  const code=document.getElementById('FG-CODE').value.trim();
-  const np=document.getElementById('FG-NEWPW').value;
-  const cp=document.getElementById('FG-CONPW').value;
-  const warn=document.getElementById('FG-CODE-WARN');
-  warn.style.display='none';
-  if(!code){warn.textContent='Enter a recovery code.';warn.style.display='block';return;}
-  if(!np||!cp){warn.textContent='Enter a new password.';warn.style.display='block';return;}
-  if(np.length<8){warn.textContent='Password must be ≥8 chars.';warn.style.display='block';return;}
-  if(np!==cp){warn.textContent='Passwords don\'t match.';warn.style.display='block';return;}
-  // Normalise code format
-  const codeNormal=code.replace(/\s/g,'');
-  const codeHash=await sha256(codeNormal);
-  try{
-    const rows=await sbQ('recovery_codes',`?username=eq.${encodeURIComponent(un)}&code_hash=eq.${encodeURIComponent(codeHash)}&used_at=is.null&select=id`);
-    if(!rows||!rows.length){warn.textContent='Code not recognised or already used.';warn.style.display='block';return;}
-    const codeId=rows[0].id;
-    // Mark code used
-    await sbUpd('recovery_codes',`?id=eq.${codeId}`,{used_at:new Date().toISOString()});
-    // Reset password
-    await sbUpd('users',`?username=eq.${encodeURIComponent(un)}`,{password_hash:np,last_password_change:new Date().toISOString(),password_updated_via:'recovery_code',must_change_password:false});
-    await logAuthAttempt(un,true,'recovery_code_reset');
-    closeMo('MO-FORGOT');
-    toast('✅ Password reset. Please log in with your new password.','#27ae60');
-  }catch(e){warn.textContent='Error: '+(e.message||e);warn.style.display='block';}
-}
-
-// ────── Email token landing (user clicks email link) ───
-async function submitEmailTokenReset(){
-  const tok=sessionStorage.getItem('MSN_EMAIL_TOK');
-  const np=document.getElementById('ET-NEW').value;
-  const cp=document.getElementById('ET-CON').value;
-  const warn=document.getElementById('ET-WARN');
-  warn.style.display='none';
-  if(!tok){warn.textContent='No active token. Start a new reset request.';warn.style.display='block';return;}
-  if(!np||!cp||np!==cp||np.length<8){warn.textContent='Enter a matching password, 8+ chars.';warn.style.display='block';return;}
-  const tokHash=await sha256(tok);
-  try{
-    const rows=await sbQ('email_reset_tokens',`?token_hash=eq.${encodeURIComponent(tokHash)}&used_at=is.null&select=id,username,expires_at`);
-    if(!rows||!rows.length){warn.textContent='Invalid or already-used token.';warn.style.display='block';return;}
-    const row=rows[0];
-    if(new Date(row.expires_at)<new Date()){warn.textContent='Token expired. Request a new reset.';warn.style.display='block';return;}
-    await sbUpd('email_reset_tokens',`?id=eq.${row.id}`,{used_at:new Date().toISOString()});
-    await sbUpd('users',`?username=eq.${encodeURIComponent(row.username)}`,{password_hash:np,last_password_change:new Date().toISOString(),password_updated_via:'email_reset',must_change_password:false});
-    sessionStorage.removeItem('MSN_EMAIL_TOK');
-    // Strip ?reset_token= from the URL
-    if(window.history&&window.history.replaceState){
-      const cleanUrl=window.location.pathname;
-      window.history.replaceState(null,'',cleanUrl);
-    }
-    closeMo('MO-EMTOK');
-    toast('✅ Password reset. Please log in.','#27ae60');
-    doLogout();
-  }catch(e){warn.textContent='Error: '+(e.message||e);warn.style.display='block';}
 }
 
 // ────── Reset Requests card (rachnakar) ────────
@@ -6014,9 +5583,9 @@ window.onload=()=>{
   const today=new Date().toISOString().split('T')[0];
   ['SI-DT','SI-PDT','SA-DT','OH-DT','OV-DT'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=today;});
   document.getElementById('SA-INV').value='MSH-'+(invCtr+1);
-  const stored=localStorage.getItem('MSN_ADMIN_SESSION');
-  // Sessions from before session tokens existed must log in again.
-  if(stored&&JSON.parse(stored).session_token){CU=JSON.parse(stored);document.getElementById('LOV').classList.add('hi');initApp();}
+  CU=staffUser();
+  if(!CU||CU.must_change_password)return; // staff.js is already opening the log-in page
+  initApp();
   addSIRow();addSARow();
 };
 </script>
