@@ -139,7 +139,11 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 /* ───────────────────────── Item list ───────────────────────── */
 .search-row{display:flex;gap:8px;margin-bottom:12px;}
 .search-row input{flex:1;min-width:0;}
-.cart-summary-strip{padding:10px 12px;margin-bottom:12px;background:var(--msh-ground);border:1px solid var(--msh-line);font-weight:600;font-variant-numeric:tabular-nums;}
+.cart-summary-strip{display:flex;flex-direction:column;justify-content:center;line-height:1.25;font-variant-numeric:tabular-nums;}
+.cart-summary-strip b{font-size:20px;}
+.item-card.in-bill .item-add{background:var(--msh-home);border-color:var(--msh-home);color:var(--msh-home-t);}
+.item-card.busy .item-add{visibility:hidden;}
+.in-bill-note{color:var(--msh-home);font-weight:600;font-size:16px;margin-left:8px;}
 .item-grid{display:grid;grid-template-columns:minmax(0,1fr);column-gap:32px;border-top:1px solid var(--msh-line);}
 @media(min-width:720px){.item-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(min-width:1100px){.item-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
@@ -160,15 +164,6 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .item-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
 .item-badges span{font-size:14px;font-weight:600;line-height:1.3;padding:1px 7px;border:1px solid currentColor;color:var(--msh-home);}
 .empty-state{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:40px 24px;color:var(--msh-ink-2);}
-
-/* ───────────────────────── Qty stepper ───────────────────────── */
-.qty-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:24px;}
-.qty-item-name{font-family:var(--msh-font-name);font-size:22px;line-height:1.2;text-align:center;margin-bottom:28px;}
-.qty-stepper{display:flex;align-items:center;gap:22px;}
-.qty-stepper button{width:56px;height:56px;border-radius:var(--msh-r);background:none;border:1.5px solid var(--msh-ink);font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
-.qty-stepper button:disabled{border-color:var(--msh-line);color:var(--msh-ink-2);}
-.qty-stepper .qty-num{font-size:40px;font-weight:600;min-width:64px;text-align:center;}
-.qty-avail{margin-top:16px;color:var(--msh-ink-2);}
 
 /* ───────────────────────── Unit picker ───────────────────────── */
 .unit-progress{margin-bottom:16px;}
@@ -209,12 +204,16 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .confirm-totals .ct-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-variant-numeric:tabular-nums;}
 .confirm-totals .ct-row.grand{font-size:26px;font-weight:600;padding-top:6px;}
 .confirm-customer{padding:10px 12px;margin-bottom:12px;border:1px solid var(--msh-line);border-radius:var(--msh-r);background:var(--msh-ground);overflow-wrap:anywhere;}
+#bill-customer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;}
+.bill-name{font-family:var(--msh-font-name);font-size:18px;line-height:1.2;}
+.bill-price{display:flex;align-items:center;justify-content:flex-end;gap:0;white-space:nowrap;font-weight:600;}
 
 /* ───────────────────────── Payment mode ───────────────────────── */
 .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .pay-btn{min-height:76px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:none;border:1.5px solid var(--msh-ink);border-radius:var(--msh-r);font-size:18px;font-weight:600;line-height:1.2;text-align:center;cursor:pointer;}
 .pay-btn:active,.pay-btn.sel{background:var(--msh-home);color:var(--msh-home-t);}
 .pay-btn .ic{width:26px;height:26px;}
+.pay-btn:last-child:nth-child(odd){grid-column:1/-1;}
 .qr-box{text-align:center;margin:12px 0;}
 .qr-box img{max-width:230px;width:100%;}
 
@@ -230,6 +229,9 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .success-amt{margin-bottom:18px;font-size:18px;}
 .success-actions{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px;}
 .success-actions + .success-actions{margin-top:10px;}
+.more summary{list-style:none;}
+.more summary::-webkit-details-marker{display:none;}
+.more a{margin-top:10px;}
 .warn-box{padding:12px;margin-bottom:10px;border:1.5px solid var(--k-red);border-radius:var(--msh-r);color:var(--k-red);font-weight:600;text-align:left;}
 
 .toast{
@@ -307,18 +309,17 @@ span > .ic,p > .ic{margin-right:8px;}
 <script src="saree/pages.js"></script>
 </head>
 <body class="msh">
-<svg style="display:none"><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6v.1"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM6.5 14.5c.6-2 3.900-2 4.500 0M8.700 9.200a1.300 1.300 0 1 0 .1 0M14 10h4M14 13.500h4"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h10M17 8.500l3.500 3.500l-3.500 3.500"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7l7 7"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4L2.800 20h18.400zM12 10v5M12 17.600v.1"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.900M19 4v4h-4"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h4l1.500-2.500h5L16 8h4v11H4zM12 10a3.300 3.300 0 1 0 0 6.600a3.300 3.300 0 0 0 0-6.600z"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5l4 4l3-3l4 4M15 8.700v.1"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 5a6 6 0 1 0 0 12a6 6 0 0 0 0-12zM15.500 15.500L20 20"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol><symbol id="i-square" viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6l6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6-6"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM12 9.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5zM6 12v.1M18 12v.1"/></symbol><symbol id="i-credit" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18M6 15h4"/></symbol><symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 20h2M18 18h2v2"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><path d="M6 12v.1M12 12v.1M18 12v.1"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8l-5 16l-3-7zM12 13l8-9"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M4 10l8-6l8 6zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7M7 16a2 2 0 1 0 .1 0M17 16a2 2 0 1 0 .1 0"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9c-5 0-5-5-2.500-5S12 9 12 9c0 0 0-5 2.500-5S17 9 12 9"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4l8 4v8l-8 4l-8-4zM4 8l8 4l8-4M12 12v8"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M6 3h13v18H6zM6 3v18M4 7h3M4 12h3M4 17h3M12.500 8a1.700 1.700 0 1 0 .1 0M9.500 15c.8-2.400 5.200-2.400 6 0"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM5 20c1-8 13-8 14 0"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M9 5a3.500 3.500 0 1 0 0 7a3.500 3.500 0 0 0 0-7zM3 19c.8-6 11.200-6 12 0M16 5.500a3 3 0 0 1 0 6M17.500 14c2 .6 3.200 2.300 3.500 5"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M15 5v4M4 12h3M11 12h9M9 10v4M4 17h9M17 17h3M15 15v4"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 4h8l8 8l-8 8l-8-8zM8 8v.1"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4z"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14l4-4M8 11l-2 2a3.500 3.500 0 0 0 5 5l2-2M16 13l2-2a3.500 3.500 0 0 0-5-5l-2 2"/></symbol></svg>
+<svg style="display:none"><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6v.1"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM6.5 14.5c.6-2 3.900-2 4.500 0M8.700 9.200a1.300 1.300 0 1 0 .1 0M14 10h4M14 13.500h4"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h10M17 8.500l3.500 3.500l-3.500 3.500"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7l7 7"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4L2.800 20h18.400zM12 10v5M12 17.600v.1"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.900M19 4v4h-4"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h4l1.500-2.500h5L16 8h4v11H4zM12 10a3.300 3.300 0 1 0 0 6.600a3.300 3.300 0 0 0 0-6.600z"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5l4 4l3-3l4 4M15 8.700v.1"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 5a6 6 0 1 0 0 12a6 6 0 0 0 0-12zM15.500 15.500L20 20"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol><symbol id="i-square" viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6l6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6-6"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM12 9.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5zM6 12v.1M18 12v.1"/></symbol><symbol id="i-credit" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18M6 15h4"/></symbol><symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 20h2M18 18h2v2"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><path stroke-width="3.500" d="M6 12v.1M12 12v.1M18 12v.1"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8l-5 16l-3-7zM12 13l8-9"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M4 10l8-6l8 6zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7M7 16a2 2 0 1 0 .1 0M17 16a2 2 0 1 0 .1 0"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9c-5 0-5-5-2.500-5S12 9 12 9c0 0 0-5 2.500-5S17 9 12 9"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4l8 4v8l-8 4l-8-4zM4 8l8 4l8-4M12 12v8"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M6 3h13v18H6zM6 3v18M4 7h3M4 12h3M4 17h3M12.500 8a1.700 1.700 0 1 0 .1 0M9.500 15c.8-2.400 5.200-2.400 6 0"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM5 20c1-8 13-8 14 0"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M9 5a3.500 3.500 0 1 0 0 7a3.500 3.500 0 0 0 0-7zM3 19c.8-6 11.200-6 12 0M16 5.500a3 3 0 0 1 0 6M17.500 14c2 .6 3.200 2.300 3.500 5"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M15 5v4M4 12h3M11 12h9M9 10v4M4 17h9M17 17h3M15 15v4"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 4h8l8 8l-8 8l-8-8zM8 8v.1"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4z"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14l4-4M8 11l-2 2a3.500 3.500 0 0 0 5 5l2-2M16 13l2-2a3.500 3.500 0 0 0-5-5l-2 2"/></symbol></svg>
 <div id="app">
 
   <div class="topbar" id="topbar" style="display:none;">
     <button class="tb-brand" onclick="toggleSidebar()" aria-label="Menu">
       <svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg><span class="tb-title">Menu<span id="tb-region-tag" style="display:none;"></span></span>
     </button>
-    <button class="tb-btn tb-cart" id="tb-cart-btn" onclick="goCart()" aria-label="Current cart"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span id="tb-cart-count" hidden>0</span><span class="badge" id="tb-cart-badge" style="display:none;"></span></button>
+    <button class="tb-btn tb-cart" id="tb-cart-btn" onclick="goCart()" aria-label="Current bill"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span id="tb-cart-count" hidden>0</span><span class="badge" id="tb-cart-badge" style="display:none;"></span></button>
     <button class="tb-btn" id="tb-help-btn" onclick="openMaintHowWorks()" aria-label="Help / Ask me"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></button>
     <button class="tb-btn" id="tb-notes-btn" onclick="openPopupNotes()" aria-label="Post-event notes"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg></button>
     <button class="tb-btn tb-sharecard" id="tb-sharecard-btn" style="display:none;" onclick="openShareCardModal();" aria-label="Share my visiting card"><svg class="ic" aria-hidden="true"><use href="#i-card"/></svg></button>
-    <button class="tb-btn" onclick="confirmLogout()" aria-label="Log out"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg></button>
   </div>
   <header class="msh-head" id="kiosk-sig">
     <span class="msh-logo"><img src="badge_176.webp" alt="Meensha" width="80" height="78"></span>
@@ -344,81 +345,67 @@ span > .ic,p > .ic{margin-right:8px;}
     <div class="sidebar-user" id="sidebar-user"></div>
 
     <div class="sidebar-group open" id="sg-sales">
-      <button class="sidebar-item" onclick="toggleSidebarGroup('sg-sales')">
-        <span><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>Sales</span><span class="chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
+      <button class="sidebar-item" aria-expanded="true" onclick="toggleSidebarGroup('sg-sales')">
+        <span><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>Sell</span><span class="chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
       </button>
       <div class="sidebar-children">
-        <button class="sidebar-item" onclick="startNewSale();">New Sale</button>
-        <button class="sidebar-item" onclick="closeSidebar();goCart();">Current Cart</button>
-        <button class="sidebar-item" onclick="closeSidebar();openSalesHistory();">Sales history</button>
-      </div>
-    </div>
-
-    <div class="sidebar-group" id="sg-shipping">
-      <button class="sidebar-item" onclick="toggleSidebarGroup('sg-shipping')">
-        <span><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg>Shipping</span><span class="chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
-      </button>
-      <div class="sidebar-children">
+        <button class="sidebar-item" onclick="startNewSale();"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>New sale</button>
+        <button class="sidebar-item" onclick="closeSidebar();openSalesHistory();"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>Sales history</button>
         <button class="sidebar-item" onclick="shStart();"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Gift / Ship</button>
-        <button class="sidebar-item" id="sb-toship" onclick="shOpen();"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>To ship</button>
+        <button class="sidebar-item" id="sb-toship" onclick="shOpen();"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg><span id="sb-toship-label">To ship</span></button>
         <button class="sidebar-item" onclick="shSaved();"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Saved addresses</button>
         <button class="sidebar-item" onclick="shLabel();"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Print address</button>
       </div>
     </div>
 
-    <div class="sidebar-group" id="sb-stockdel" style="display:none;">
-      <button class="sidebar-item" onclick="closeSidebar();sdOpen();"><span><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete an item</span></button>
-    </div>
-
     <div class="sidebar-group" id="sg-inventory">
-      <button class="sidebar-item" onclick="toggleSidebarGroup('sg-inventory')">
-        <span><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>Inventory</span><span class="chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
+      <button class="sidebar-item" aria-expanded="false" onclick="toggleSidebarGroup('sg-inventory')">
+        <span><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>Stock</span><span class="chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
       </button>
       <div class="sidebar-children">
+        <button class="sidebar-item" onclick="closeSidebar();openItemEdit();"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Edit item or price</button>
         <button class="sidebar-item" onclick="closeSidebar();openItemGuide(false);"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>How to add items</button>
-        <button class="sidebar-item" onclick="closeSidebar();startSiManualEntry();">Vendor Purchase</button>
-        <button class="sidebar-item" onclick="closeSidebar();startStockIntake();">Stock Intake</button>
-        <button class="sidebar-item" id="sb-approve" style="display:none;" onclick="closeSidebar();openApprovals();">Approvals</button>
-        <button class="sidebar-item" onclick="closeSidebar();printKioskStockSheet();"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>Stock Sheet (A4)</button>
-      </div>
-    </div>
-
-    <div class="sidebar-group" id="sg-maintenance">
-      <button class="sidebar-item" onclick="toggleSidebarGroup('sg-maintenance')">
-        <span><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>Maintenance</span><span class="chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
-      </button>
-      <div class="sidebar-children">
-        <button class="sidebar-item" onclick="closeSidebar();openMaintHowWorks();"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Help / Ask me</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintGodown();"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>Godown check</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintNote();"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>Add a note</button>
+        <button class="sidebar-item" onclick="closeSidebar();startSiManualEntry();"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Vendor Purchase</button>
+        <button class="sidebar-item" onclick="closeSidebar();startStockIntake();"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Stock Intake</button>
+        <button class="sidebar-item" id="sb-approve" style="display:none;" onclick="closeSidebar();openApprovals();"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Approvals</button>
+        <button class="sidebar-item" onclick="closeSidebar();openMaintAddPhoto();"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><span id="sb-photo-label">Add photo to item</span></button>
+        <button class="sidebar-item" onclick="closeSidebar();openMaintGodown();"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Godown check</button>
+        <button class="sidebar-item" onclick="closeSidebar();printKioskStockSheet();"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Stock Sheet (A4)</button>
         <button class="sidebar-item" data-admin-tab="inv" onclick="closeSidebar();openMaintAucost();"><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Pending AU costs</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintAddPhoto();"><span id="sb-photo-label"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Add photo to item</span></button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintPostSuggest();"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Suggest a post</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintSetQr();"><svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg>Set UPI QR code</button>
-        <button class="sidebar-item" data-admin-tab="inv" onclick="closeSidebar();openMaintIglink();"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Insta link</button>
-        <button class="sidebar-item" data-admin-tab="coup" onclick="closeSidebar();openMaintVoucher();"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg>Create voucher</button>
-        <button class="sidebar-item" data-admin-tab="coup" onclick="closeSidebar();openMaintEventPromo();"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Create event/promotion</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintShareCard();"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Share visiting card</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintEvPhoto();"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Event photo submissions</button>
-        <button class="sidebar-item" onclick="closeSidebar();openMaintNewPopup();"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>New Pop-up Event</button>
-        <button class="sidebar-item" data-admin-tab="conn" onclick="closeSidebar();openMaintChecklistTemplate();"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>Edit Checklist Template</button>
-        <button class="sidebar-item" id="sb-admin-link" style="display:none;" onclick="closeSidebar();window.open('admin.html','_blank','noopener');"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Vouchers, events, AU costs, Insta link: open Admin</button>
+        <button class="sidebar-item" id="sb-stockdel" style="display:none;" onclick="closeSidebar();sdOpen();"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete an item</button>
       </div>
     </div>
 
     <div class="sidebar-group" id="sg-potential-customers">
-      <button class="sidebar-item" onclick="toggleSidebarGroup('sg-potential-customers')">
-        <span><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Potential Customers</span><span class="chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
+      <button class="sidebar-item" aria-expanded="false" onclick="toggleSidebarGroup('sg-potential-customers')">
+        <span><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Customers</span><span class="chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
       </button>
       <div class="sidebar-children">
-        <button class="sidebar-item" onclick="closeSidebar();openPotentialCustomers();">View list</button>
+        <button class="sidebar-item" onclick="closeSidebar();openPotentialCustomers();"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Potential customers</button>
         <button class="sidebar-item" id="pc-new-btn" style="display:none;" onclick="closeSidebar();openPcNew();"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>New requests</button>
+        <button class="sidebar-item" id="sb-sharecard" onclick="closeSidebar();openMaintShareCard();"><svg class="ic" aria-hidden="true"><use href="#i-card"/></svg>Share visiting card</button>
+      </div>
+    </div>
+
+    <div class="sidebar-group" id="sg-events">
+      <button class="sidebar-item" aria-expanded="false" onclick="toggleSidebarGroup('sg-events')">
+        <span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Events and offers</span><span class="chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
+      </button>
+      <div class="sidebar-children">
+        <button class="sidebar-item" onclick="closeSidebar();openMaintNewPopup();"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>New Pop-up Event</button>
+        <button class="sidebar-item" data-admin-tab="conn" onclick="closeSidebar();openMaintChecklistTemplate();"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>Edit Checklist Template</button>
+        <button class="sidebar-item" data-admin-tab="coup" onclick="closeSidebar();openMaintVoucher();"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg>Create voucher</button>
+        <button class="sidebar-item" data-admin-tab="coup" onclick="closeSidebar();openMaintEventPromo();"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Create event/promotion</button>
+        <button class="sidebar-item" onclick="closeSidebar();openMaintEvPhoto();"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Event photo submissions</button>
+        <button class="sidebar-item" data-admin-tab="inv" onclick="closeSidebar();openMaintIglink();"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Insta link</button>
+        <button class="sidebar-item" onclick="closeSidebar();openMaintPostSuggest();"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Suggest a post</button>
+        <button class="sidebar-item" id="sb-admin-link" style="display:none;" onclick="closeSidebar();window.open('admin.html','_blank','noopener');"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Vouchers, events, AU costs, Insta link: open Admin</button>
       </div>
     </div>
 
     <div class="sidebar-group" id="sg-account">
-      <button class="sidebar-item" onclick="toggleSidebarGroup('sg-account')">
-        <span><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Account</span><span class="chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
+      <button class="sidebar-item" aria-expanded="false" onclick="toggleSidebarGroup('sg-account')">
+        <span><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>Settings</span><span class="chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
       </button>
       <div class="sidebar-children">
         <div id="sg-account-region" style="display:none;padding:4px 20px 12px;">
@@ -429,7 +416,9 @@ span > .ic,p > .ic{margin-right:8px;}
             <button class="btn btn-ghost btn-sm btn-flex" id="region-btn-all" onclick="setActiveRegion('all')">All</button>
           </div>
         </div>
-        <button class="sidebar-item danger" onclick="closeSidebar();confirmLogout();">Logout</button>
+        <button class="sidebar-item" onclick="closeSidebar();openMaintSetQr();"><svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg>Set UPI QR code</button>
+        <button class="sidebar-item" onclick="closeSidebar();openMaintNote();"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>Note for admin</button>
+        <button class="sidebar-item danger" onclick="closeSidebar();confirmLogout();"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg>Log out</button>
       </div>
     </div>
   </nav>
@@ -480,20 +469,20 @@ span > .ic,p > .ic{margin-right:8px;}
   </div>
 
   <!-- ADD-ITEMS GUIDE — opens by itself for Meenakshi on every start until her
-       first submission exists; afterwards via Sidebar → Inventory → "How to add items". -->
+       first submission exists; afterwards via Sidebar → Stock → "How to add items". -->
   <div class="vc-overlay" id="itemguide-overlay" onclick="if(event.target===this)closeItemGuide();">
     <div class="vc-modal" id="itemguide-modal">
       <button class="vc-close" aria-label="Close" onclick="closeItemGuide()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
       <h2 id="itemguide-title">How to add items</h2>
       <p id="itemguide-intro" style="color:var(--msh-ink);margin-bottom:14px;"></p>
       <ol style="padding-left:20px;color:var(--msh-ink);line-height:1.6;margin-bottom:14px;">
-        <li>Tap <b>Start adding an item</b> below (or Sidebar → Inventory → <b>Vendor Purchase</b>).</li>
+        <li>Tap <b>Start adding an item</b> below (or Menu → Stock → <b>Vendor Purchase</b>).</li>
         <li>For each item, fill in the <b>name, material, rate per piece and quantity</b>. Add more items, then tap <b>Done</b>.</li>
         <li>Check the list, then pick the vendor or add a new one.</li>
         <li>For each piece, add <b>photos</b> and the <b>selling price</b>. If the saree is already in stock, tap <b>Already in stock: pick it</b>.</li>
         <li>If a piece is damaged or missing, mark the problem on that piece.</li>
         <li>Tap <b>Finalize</b> and say <b>how much of the bill is paid</b>, how, and the Shalini/Meenakshi split (blank = 50/50).</li>
-        <li>Tap <b>Submit</b>. It is <b>not live</b> until approved. Shalini can approve it in the kiosk (<b>Inventory → Approvals</b>); it can also be approved in Admin.</li>
+        <li>Tap <b>Submit</b>. It is <b>not live</b> until approved. Shalini can approve it in the kiosk (<b>Stock → Approvals</b>); it can also be approved in Admin.</li>
       </ol>
       <p class="hint" style="margin-bottom:14px;">Got a vendor's invoice instead? Use <b>Stock Intake</b> — photograph the invoice and the items are read from it. Stuck? Tap the Help icon and ask.</p>
       <button class="btn btn-primary btn-block" onclick="closeItemGuide();startSiManualEntry();">Start adding an item</button>
@@ -539,7 +528,7 @@ span > .ic,p > .ic{margin-right:8px;}
       <h2>New: scan-for-offer codes auto-apply</h2>
       <ul style="padding-left:20px;color:var(--msh-ink);line-height:1.7;margin-bottom:16px;">
         <li>If a customer scanned the QR for an offer, enter the <b>same WhatsApp number</b> at checkout and their code applies automatically — no need to ask for or type it.</li>
-        <li>You'll see it on the discount screen; tap <b>the cross</b> beside it to remove it if they don't want to use it.</li>
+        <li>You'll see it on the bill; tap <b>the cross</b> beside it to remove it if they don't want to use it.</li>
         <li>India: <b>+91</b> and exactly <b>10 digits</b>. Australia: <b>+61</b> is added for you (at least 8 digits).</li>
       </ul>
       <button class="btn btn-primary btn-block" onclick="closeAutoCouponModal()">Got it</button>
@@ -580,8 +569,11 @@ span > .ic,p > .ic{margin-right:8px;}
         <input type="file" accept="image/*" capture="environment" id="find-photo-input" style="display:none;" onchange="onFindPhotoChosen(event)">
         <button class="btn btn-outline btn-block" id="find-photo-btn" style="margin-bottom:16px;" onclick="document.getElementById('find-photo-input').click()"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Search by photo</button>
         <div id="find-photo-note"></div>
-        <div id="cart-strip" class="cart-summary-strip" style="display:none;"></div>
         <div id="item-grid-wrap"></div>
+      </div>
+      <div class="bottombar" id="items-bar" style="display:none;">
+        <div id="cart-strip" class="cart-summary-strip btn-flex" aria-live="polite"></div>
+        <button class="btn btn-primary btn-flex" id="items-checkout-btn" onclick="checkoutFromItems()">Checkout</button>
       </div>
     </section>
 
@@ -594,24 +586,6 @@ span > .ic,p > .ic{margin-right:8px;}
       </div>
       <div class="bottombar">
         <button class="btn btn-ghost btn-flex" onclick="closeScannerAndGoItems()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Cancel</button>
-      </div>
-    </section>
-
-    <!-- QTY STEPPER -->
-    <section class="screen" id="scr-qty">
-      <div class="scr-body qty-wrap">
-        <div class="qty-item-name" id="qty-item-name"></div>
-        <div class="qty-stepper">
-          <button id="qty-minus" onclick="qtyStep(-1)">−</button>
-          <div class="qty-num" id="qty-num">1</div>
-          <button id="qty-plus" onclick="qtyStep(1)">+</button>
-        </div>
-        <div class="qty-avail" id="qty-avail"></div>
-        <button class="btn btn-ghost btn-sm" id="qty-price-btn" style="margin-top:18px;" onclick="openPriceEdit(qtyState.skuId)"></button>
-      </div>
-      <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="goItems()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Back</button>
-        <button class="btn btn-primary btn-flex" onclick="confirmQty()">Pick piece(s)</button>
       </div>
     </section>
 
@@ -630,7 +604,7 @@ span > .ic,p > .ic{margin-right:8px;}
         <button class="btn btn-outline btn-block" id="price-cat-btn" onclick="openCategoryRename()"></button>
       </div>
       <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="goItems()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Back</button>
+        <button class="btn btn-ghost btn-flex" onclick="showItems()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Back</button>
         <button class="btn btn-primary btn-flex" id="price-save-btn" onclick="savePrice()">Save</button>
       </div>
     </section>
@@ -655,22 +629,10 @@ span > .ic,p > .ic{margin-right:8px;}
         <div class="scr-head"><h1 id="unit-item-name"></h1></div>
         <div class="unit-progress" id="unit-progress"></div>
         <div class="unit-grid" id="unit-grid"></div>
+        <button class="btn btn-ghost btn-sm btn-block" id="qty-price-btn" style="margin-top:24px;" onclick="openPriceEdit(S.pendingSkuId)"></button>
       </div>
       <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="goItems()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Back</button>
-      </div>
-    </section>
-
-    <!-- CART -->
-    <section class="screen" id="scr-cart">
-      <div class="scr-body">
-        <div class="scr-head"><h1>Cart</h1></div>
-        <div class="hint" id="cart-hold-note" style="margin-bottom:12px;"></div>
-        <div id="cart-body"></div>
-      </div>
-      <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="goItems()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add item</button>
-        <button class="btn btn-primary btn-flex" id="cart-checkout-btn" onclick="goCustomerInfo()">Checkout</button>
+        <button class="btn btn-ghost btn-flex" onclick="leaveUnitPicker()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Back</button>
       </div>
     </section>
 
@@ -689,15 +651,25 @@ span > .ic,p > .ic{margin-right:8px;}
         </div>
       </div>
       <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="goItems()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Add more items</button>
+        <button class="btn btn-ghost btn-flex" onclick="goConfirm()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Back to bill</button>
         <button class="btn btn-primary btn-flex" onclick="submitCustomerInfo()">Continue</button>
       </div>
     </section>
 
-    <!-- DISCOUNT PICKER -->
-    <section class="screen" id="scr-discount">
+    <!-- BILL: items, customer, discounts and total on one screen. Before the customer is known it only offers Checkout. -->
+    <section class="screen" id="scr-confirm">
       <div class="scr-body">
-        <div class="scr-head"><h1>Any discount?</h1><p id="disc-sub"></p></div>
+        <div class="scr-head"><h1>Bill</h1><p id="cart-hold-note"></p></div>
+        <div class="warn-box" id="bill-note" role="status" style="display:none;"></div>
+        <div class="confirm-customer" id="bill-customer"><span id="confirm-customer"></span><button class="btn btn-ghost btn-sm" onclick="goCustomerInfo()">Change</button></div>
+        <div id="confirm-lines"></div>
+        <div id="bill-discounts">
+          <div class="field" style="margin:14px 0 6px;"><label for="ov-disc-input">Overall discount on the whole bill (<span id="ov-cur">₹</span>), optional</label><input type="number" id="ov-disc-input" min="0" inputmode="decimal" placeholder="Leave blank for none" oninput="setOverallDiscount()"><div id="ov-disc-err" class="hint" style="display:none;color:var(--k-red);margin-top:6px;"></div></div>
+        </div>
+        <div class="confirm-totals" id="confirm-totals"></div>
+        <div id="bill-offers">
+          <h2 class="sh-h">Offers and codes</h2>
+          <p class="hint" id="disc-sub" style="margin-bottom:10px;"></p>
         <div class="applied-list" id="applied-list"></div>
         <div id="disc-options"></div>
 
@@ -714,25 +686,13 @@ span > .ic,p > .ic{margin-right:8px;}
           <div class="field" style="margin-bottom:10px;"><label id="disc-event-label">Customer's WhatsApp number</label><input type="tel" id="disc-event-wa" placeholder="98765 43210" inputmode="numeric"></div>
           <button class="btn btn-primary btn-block btn-sm" onclick="submitDiscountEventWa()">Look up code</button>
         </div>
+        </div>
+        <button class="btn btn-danger btn-block btn-sm" id="bill-cancel-btn" style="margin-top:24px;" onclick="cancelConfirm()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Cancel this sale</button>
       </div>
       <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="goItems()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Add more items</button>
-        <button class="btn btn-outline btn-flex" id="disc-done-btn" onclick="discountDoneOrNone()">No discount</button>
-      </div>
-    </section>
-
-    <!-- CONFIRM -->
-    <section class="screen" id="scr-confirm">
-      <div class="scr-body">
-        <div class="scr-head"><h1>Confirm order</h1></div>
-        <div class="confirm-customer" id="confirm-customer"></div>
-        <div id="confirm-lines"></div>
-        <div class="field" style="margin:14px 0 6px;"><label for="ov-disc-input">Overall discount on the whole bill (<span id="ov-cur">₹</span>) — optional</label><input type="number" id="ov-disc-input" min="0" inputmode="decimal" placeholder="Leave blank for none" oninput="setOverallDiscount()"><div id="ov-disc-err" class="hint" style="display:none;color:var(--k-red);margin-top:6px;"></div></div>
-        <div class="confirm-totals" id="confirm-totals"></div>
-      </div>
-      <div class="bottombar">
-        <button class="btn btn-danger btn-flex" onclick="cancelConfirm()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Cancel</button>
-        <button class="btn btn-primary btn-flex" onclick="goPaymentMode()">Confirm</button>
+        <button class="btn btn-ghost btn-flex" onclick="goItems()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add item</button>
+        <button class="btn btn-primary btn-flex" id="cart-checkout-btn" onclick="goCustomerInfo()">Checkout</button>
+        <button class="btn btn-primary btn-flex" id="bill-confirm-btn" onclick="goPaymentMode()">Confirm</button>
       </div>
     </section>
 
@@ -744,24 +704,19 @@ span > .ic,p > .ic{margin-right:8px;}
           <div class="at-lbl">To pay</div>
           <div class="at-amt" id="pay-total-amt"></div>
         </div>
-        <div class="pay-grid" id="pay-grid">
-          <button class="pay-btn" onclick="choosePayMode('cash')"><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg>Cash</button>
-          <button class="pay-btn" onclick="choosePayMode('upi')"><svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg>UPI Direct</button>
-          <button class="pay-btn" onclick="choosePayMode('razorpay')"><svg class="ic" aria-hidden="true"><use href="#i-credit"/></svg>Razorpay</button>
-          <button class="pay-btn" onclick="choosePayMode('other')"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg>Other</button>
-        </div>
+        <div class="pay-grid" id="pay-grid"></div>
+        <p class="hint" id="pay-unpaid-hint" style="margin-top:10px;">Card link and Request payment save the sale as unpaid until the customer pays.</p>
         <div class="disc-inline" id="pay-other-box">
           <div class="field" style="margin-bottom:10px;"><label for="pay-other-input">How was it paid?</label><input type="text" id="pay-other-input" placeholder="e.g. Bank Transfer, Cheque"></div>
           <button class="btn btn-primary btn-block btn-sm" onclick="submitPayOther()">Continue</button>
         </div>
         <div class="disc-inline" id="pay-request-box">
           <p class="hint" style="margin-bottom:10px;">Saves the sale as unpaid. The customer gets the draft invoice and the amount.</p>
-          <button class="btn btn-primary btn-block btn-sm" onclick="requestPayment('UPI requested')"><svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg>UPI</button>
-          <button class="btn btn-outline btn-block btn-sm" style="margin-top:8px;" onclick="requestPayment('Card requested')"><svg class="ic" aria-hidden="true"><use href="#i-credit"/></svg>Credit card</button>
+          <button class="btn btn-primary btn-block btn-sm" onclick="requestPayment('UPI requested')"><svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg>Request by UPI</button>
         </div>
       </div>
       <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="goItems()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Add more items</button>
+        <button class="btn btn-ghost btn-flex" onclick="goConfirm()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Back to bill</button>
       </div>
     </section>
 
@@ -769,7 +724,7 @@ span > .ic,p > .ic{margin-right:8px;}
     <section class="screen" id="scr-amount">
       <div class="scr-body">
         <div class="amount-total">
-          <div class="at-lbl">Amount received</div>
+          <div class="at-lbl" id="amount-method"></div>
           <div class="at-amt" id="amount-total-amt">₹0</div>
         </div>
         <div id="upi-qr-area"></div>
@@ -780,7 +735,7 @@ span > .ic,p > .ic{margin-right:8px;}
         <button class="btn btn-outline btn-block" onclick="submitAmountCustom()">Use this amount</button>
       </div>
       <div class="bottombar">
-        <button class="btn btn-ghost btn-flex" onclick="goItems()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Add more items</button>
+        <button class="btn btn-ghost btn-flex" onclick="goPaymentMode()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Payment mode</button>
         <button class="btn btn-primary btn-flex" id="amount-full-btn" onclick="submitAmountFull()">Full amount received</button>
       </div>
     </section>
@@ -797,7 +752,7 @@ span > .ic,p > .ic{margin-right:8px;}
         <div class="success-amt" id="save-fail-msg" role="alert"></div>
         <div class="success-actions">
           <button class="btn btn-primary btn-block" onclick="runFinalizeSale()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Try again</button>
-          <button class="btn btn-ghost btn-block" onclick="goCart()"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>Back to cart</button>
+          <button class="btn btn-ghost btn-block" onclick="goCart()"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>Back to bill</button>
         </div>
       </div>
     </section>
@@ -1229,7 +1184,7 @@ span > .ic,p > .ic{margin-right:8px;}
     <!-- ADD A NOTE (mirrors handleMaintenanceText → bot_notes insert) -->
     <section class="screen" id="scr-maint-note">
       <div class="scr-body">
-        <div class="scr-head"><h1>Add a note</h1></div>
+        <div class="scr-head"><h1>Note for admin</h1></div>
         <div class="field"><label for="mn-text">Note</label><input type="text" id="mn-text" placeholder="Type your note"></div>
       </div>
       <div class="bottombar">
@@ -1851,7 +1806,7 @@ function updateTopbarRegionLabel(){
 function setActiveRegion(r){
   if(CU && CU.region)return;
   if(ACTIVE_REGION===r){ closeSidebar(); return; }
-  if(S.cart && S.cart.length && !confirm('Switching region clears the current cart (prices are in a different currency). Continue?'))return;
+  if(S.cart && S.cart.length && !confirm('Switching region clears the current bill (prices are in a different currency). Continue?'))return;
   releaseCartHolds();
   ACTIVE_REGION=r;
   localStorage.setItem('MSN_KIOSK_REGION',r);
@@ -1877,6 +1832,7 @@ function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.getElementById('topbar').style.display = id==='scr-login' ? 'none' : 'flex';
+  document.getElementById('topbar').inert = id==='scr-wait'; // nothing else opens while a sale is being saved
   document.getElementById('kiosk-sig').classList.toggle('show',id==='scr-login'||id==='scr-items');
   window.scrollTo(0,0);
   document.querySelector('main').scrollTop=0;
@@ -2036,7 +1992,7 @@ function closePhotoGuideModal(){
 // Meenakshi's "add items" guide. Auto-opens on every start until she has at
 // least one submission (stock_intake_drafts.submitted_by = 'kiosk:meenakshi',
 // any status, read via the same admin-session RPC the web dashboard uses);
-// afterwards it's only reachable from Sidebar → Inventory → "How to add items".
+// afterwards it's only reachable from Sidebar → Stock → "How to add items".
 async function meenakshiHasSubmitted(){
   for(const st of ['pending','approved']){
     const rows=await rpcA('admin_list_stock_intake_drafts',{p_status:st});
@@ -2103,21 +2059,21 @@ const CART_HOLD_MS=15*60*1000;
 // still "reserved", so unreserving them here would wrongly put sold pieces
 // back up for sale).
 function releaseCartHolds(){
-  (S.cart||[]).forEach(c=>{ rpcP('unreserve_unit',{p_unit_id:c.unit_id}).catch(()=>{}); });
+  (S.cart||[]).forEach(c=>releaseUnit(c.unit_id));
 }
 function dropExpiredCartUnit(unitId){
-  const item=S.cart.find(c=>c.unit_id===unitId);
+  const item=dropCartUnit(unitId);
   if(!item)return;
-  clearDiscountIfUnitRemoved(item.sku_id);
-  S.cart=S.cart.filter(c=>c.unit_id!==unitId);
-  rpcP('unreserve_unit',{p_unit_id:unitId}).catch(()=>{});
-  renderCartBadge();
-  if(document.getElementById('scr-cart').classList.contains('active'))renderCart();
-  toast(`Hold on "${item.name}" expired — it's back in stock. Pick it again if you still want it.`);
+  const msg=`Hold on "${item.name}" expired — it's back in stock. Pick it again if you still want it.`;
+  // The amount has changed, so a payment screen must not carry on with the old one.
+  if(['scr-confirm','scr-payment','scr-amount','scr-save-fail'].some(isActive)){ S.billNote=msg; goConfirm(); }
+  else if(isActive('scr-items'))refreshItemCard(item.sku_id);
+  toast(msg);
 }
 function updateCartHoldTimer(){
   const note=document.getElementById('cart-hold-note');
   if(!S.cart || !S.cart.length){ if(note)note.textContent=''; return; }
+  if(finalizing)return; // the sale is being saved: leave its pieces alone
   const soonest=S.cart.reduce((a,b)=>(a.reservedAt||0)<(b.reservedAt||0)?a:b);
   const remain=CART_HOLD_MS-(Date.now()-(soonest.reservedAt||Date.now()));
   if(remain<=0){ dropExpiredCartUnit(soonest.unit_id); return; }
@@ -2170,7 +2126,7 @@ function applyCouponToItem(coupon,item,isCustom,eventId){
     : coupon.discount_value;
   const amount=Math.max(0,Math.min(discount,item.price));
   S.appliedDiscounts=S.appliedDiscounts||[];
-  S.appliedDiscounts.push({code:coupon.code,wa:coupon.customer_wa??null,unit_id:item.unit_id,discount:amount,isCustom:!!isCustom,event_id:eventId||null});
+  S.appliedDiscounts.push({code:coupon.code,wa:coupon.customer_wa??null,unit_id:item.unit_id,discount:amount,isCustom:!!isCustom,event_id:eventId||null,forWa:S.customer_wa});
   return amount;
 }
 function clearDiscountIfUnitRemoved(skuIdBeingRemoved){
@@ -2339,9 +2295,13 @@ async function printKioskStockSheet(){
 // this is a reusable in-memory list, not a stateless Telegram reply.
 // ═══════════════════════════════════════════════
 let itemPickerData=null;
+let itemEditMode=false; // Sidebar → Stock → Edit item or price: a tap opens the item instead of adding it
+let itemsScroll=0;
+let lastRelease=null;   // the newest unreserve call, so a fresh list does not miss a piece just given back
 async function loadItemPicker(){
   const wrap=document.getElementById('item-grid-wrap');
   wrap.innerHTML='<div class="center-wait" style="padding:40px 0;"><span class="spin"></span> Loading items…</div>';
+  await lastRelease;
   const [skus,units]=await Promise.all([
     sbGet('inventory_skus','?select=id,sku_code,name,mrp,sale_price,sale_price_aud,display_variant,display_material,au_available,photos,tags,trending,created_at'),
     sbGet('inventory_units','?select=id,sku_id,status&status=eq.available'),
@@ -2365,12 +2325,13 @@ function renderItemPicker(){
   const q=(document.getElementById('item-search').value||'').trim().toLowerCase();
   document.getElementById('item-search-clear').style.display=q?'flex':'none';
   const region=effRegion();
-  const pf=priceField();
   // AU bot's own kiosk item search (telegram-bot-au's kioskSearch) filters
   // inventory_skus to au_available=true — unlike the India bot's item
   // picker, which is unfiltered. So the shared-catalog-unfiltered behavior
   // only holds for india/all; australia needs the same au_available gate.
-  let list=skus.filter(s=>(availCount[s.id]||0)>0 && (region!=='australia' || s.au_available));
+  // Items on this bill stay listed with their last piece, so rows don't jump.
+  const onBill=new Set(S.cart.map(c=>c.sku_id));
+  let list=skus.filter(s=>((availCount[s.id]||0)>0 || onBill.has(s.id)) && (region!=='australia' || s.au_available));
   if(q){
     list=list.filter(s=>
       (s.name||'').toLowerCase().includes(q) ||
@@ -2380,21 +2341,30 @@ function renderItemPicker(){
   if(photoHits)list=photoHits.map(id=>list.find(s=>s.id===id)).filter(Boolean);
   renderFindPhotoNote(availCount);
 
-  const stripEl=document.getElementById('cart-strip');
-  if(S.cart.length){
-    const sub=S.cart.reduce((a,c)=>a+c.price,0);
-    stripEl.style.display='block';
-    stripEl.textContent=`${S.cart.length} in cart — ${fmtMoney(sub)} so far`;
-  } else {
-    stripEl.style.display='none';
-  }
+  renderItemsBar();
 
   const wrap=document.getElementById('item-grid-wrap');
   if(!list.length){
     wrap.innerHTML=`<div class="empty-state" style="padding:60px 20px;"><p>${q?`No items matched "${esc(q)}".`:photoHits?'The closest items are all sold out.':'Nothing in stock right now.'}</p></div>`;
     return;
   }
-  wrap.innerHTML=`<div class="item-grid">${list.map(s=>{
+  wrap.innerHTML=`<div class="item-grid">${list.map(s=>itemCard(s,availCount[s.id]||0)).join('')}</div>`;
+}
+function renderItemsBar(){
+  document.getElementById('items-bar').style.display=S.cart.length&&!itemEditMode?'flex':'none';
+  document.getElementById('cart-strip').innerHTML=`<span>${S.cart.length} piece${S.cart.length===1?'':'s'} on the bill</span><b>${fmtMoney(S.cart.reduce((a,c)=>a+c.price,0))}</b>`;
+}
+// Redraws one row after a tap, so the list keeps its place.
+function refreshItemCard(skuId){
+  renderItemsBar();
+  const el=document.querySelector(`.item-card[data-sku="${skuId}"]`), s=skuCache[skuId];
+  if(!el||!s)return;
+  const inCart=new Set(S.cart.map(c=>c.unit_id)), focused=el===document.activeElement;
+  el.outerHTML=itemCard(s,itemPickerData.units.filter(u=>u.sku_id===skuId&&!inCart.has(u.id)).length);
+  if(focused)document.querySelector(`.item-card[data-sku="${skuId}"]`).focus({preventScroll:true});
+}
+function itemCard(s,left){
+    const region=effRegion(), pf=priceField(), onBill=S.cart.filter(c=>c.sku_id===s.id).length;
     // Redundant in australia mode (every listed item is au_available by the
     // filter above), so only show the cross-listing flag in india/all.
     const au=(region!=='australia' && s.au_available)?'<span class="item-au">AU</span>':'';
@@ -2405,17 +2375,16 @@ function renderItemPicker(){
     const mrpTxt=(pf==='sale_price' && s.mrp && s.mrp!==s.sale_price)?`<span class="mrp">${fmtMoney(s.mrp)}</span>`:'';
     const photo=(s.photos&&s.photos[0])?`<img src="${esc(smallPhoto(s.photos[0]))}" data-full="${esc(s.photos[0])}" onerror="this.onerror=null;this.src=this.dataset.full" loading="lazy" width="60" height="72" alt="">`:ic('image');
     const sub=[s.display_material,s.display_variant].filter(Boolean).join(' · ');
-    return `<button class="item-card" onclick="selectItem('${s.id}')">
+    return `<button class="item-card${onBill?' in-bill':''}" data-sku="${s.id}" onclick="selectItem('${s.id}')">
       <span class="item-thumb">${photo}</span>
       <span class="item-info">
         <span class="nm" style="display:block;">${esc(s.name)}</span>
         ${sub?`<span class="sub" style="display:block;">${esc(sub)}</span>`:''}
-        <span class="price" style="display:block;">${price>0?mrpTxt+fmtMoney(price):'Set price'}<span class="item-avail">${availCount[s.id]} left</span>${au}</span>
+        <span class="price" style="display:block;">${price>0?mrpTxt+fmtMoney(price):'Set price'}<span class="item-avail">${left} left</span>${au}${onBill?`<span class="in-bill-note">${onBill} on bill</span>`:''}</span>
         ${itemBadges(s)}
       </span>
-      <span class="item-add">${ic('plus')}</span>
+      <span class="item-add">${ic(itemEditMode?'edit':'plus')}</span>
     </button>`;
-  }).join('')}</div>`;
 }
 // ───────── Search by photo — no AI: the phone compares colour and texture with
 // every catalogue photo and shows the closest items. It ranks, it can't say
@@ -2507,7 +2476,7 @@ function renderFindPhotoNote(availCount){
     <img src="${findPhotoUrl}" alt="Your photo" style="width:64px;height:80px;object-fit:cover;border-radius:2px;flex-shrink:0;">
     <div style="flex:1;min-width:0;"><div class="cl-name">Closest items</div>
       <div class="cl-sub">Compare by eye. The best match is first.</div>
-      ${sold.length?`<div class="cl-sub">Also close, but sold out or in the cart: ${esc(sold.join(', '))}</div>`:''}
+      ${sold.length?`<div class="cl-sub">Also close, but sold out or on the bill: ${esc(sold.join(', '))}</div>`:''}
       ${noPhoto?`<div class="cl-sub">${noPhoto} in-stock item${noPhoto===1?' has':'s have'} no photo and can't be checked.</div>`:''}</div>
     <button class="btn btn-ghost btn-sm" aria-label="Clear photo search" onclick="clearFindPhoto()">${ic('x')}</button>
   </div>`;
@@ -2515,17 +2484,37 @@ function renderFindPhotoNote(availCount){
 function onItemSearch(){ photoHits=null; renderItemPicker(); }
 function clearItemSearch(){ document.getElementById('item-search').value=''; renderItemPicker(); }
 function goItems(){
+  itemEditMode=false;
+  showItems();
+}
+function showItems(){
   showScreen('scr-items');
-  document.querySelector('#scr-items h1').textContent=S.ship?'Pick what to send':'Pick an item';
+  document.querySelector('#scr-items h1').textContent=itemEditMode?'Tap an item to edit it':S.ship?'Pick what to send':'Pick an item';
   loadItemPicker();
 }
+function openItemEdit(){
+  itemEditMode=true;
+  showItems();
+}
+// Back to the list as it was left: same search, same place.
+function backToItems(){
+  if(!itemPickerData){ goItems(); return; }
+  const y=itemsScroll;
+  showScreen('scr-items');
+  renderItemPicker();
+  window.scrollTo(0,y);
+}
 function goCart(){
-  showScreen('scr-cart');
-  renderCart();
+  if(S.customerOk)goDiscountPicker();
+  else goConfirm();
+}
+function checkoutFromItems(){
+  if(S.customerOk)goDiscountPicker();
+  else goCustomerInfo();
 }
 function startNewSale(){
   closeSidebar();
-  if(S.cart.length && !confirm('Start a new sale? The current cart will be cleared.'))return;
+  if(S.cart.length && !confirm('Start a new sale? The current bill will be cleared.'))return;
   releaseCartHolds();
   resetSale();
   goItems();
@@ -2541,7 +2530,8 @@ function closeSidebar(){
   document.getElementById('sidebar-overlay').classList.remove('open');
 }
 function toggleSidebarGroup(id){
-  document.getElementById(id).classList.toggle('open');
+  const g=document.getElementById(id), open=g.classList.toggle('open');
+  g.querySelector('.sidebar-item').setAttribute('aria-expanded',open);
 }
 
 // ═══════════════════════════════════════════════
@@ -2550,7 +2540,6 @@ function toggleSidebarGroup(id){
 // Deliberately NOT auto-pick-first-N (admin.html's shortcut) — the task
 // calls out that the unit-picker pattern is the correct one here.
 // ═══════════════════════════════════════════════
-let qtyState=null;
 let priceSkuId=null;
 function hasPrice(sku){ return Number(sku[priceField()])>0; }
 // The website groups the shop by the first word of the item name (index.html matchF).
@@ -2590,7 +2579,7 @@ async function fileItemEdit(summary,changes){
   // The approver's own change is applied at once; the request stays as the record.
   const problem=canApprove()?await approveEditNow({key,...JSON.parse(value)},reviewer()):'';
   pollPrepBanner();
-  return problem&&`${problem} It is waiting under Inventory → Approvals.`;
+  return problem&&`${problem} It is waiting under Stock → Approvals.`;
 }
 // Updates one item and returns the saved row, or null. Reads the row back
 // because a PATCH the database filters out still returns HTTP ok.
@@ -2717,85 +2706,93 @@ async function savePrice(){
   }
   done();
   toast(`${priceMsg}${ask.length?(canApprove()?'Changes saved.':'Other changes sent for approval.'):''}`);
-  goItems();
+  showItems();
 }
-function selectItem(skuId){
-  const sku=skuCache[skuId];
-  if(!sku){toast('That item is no longer available.');loadItemPicker();return;}
+const isActive=id=>document.getElementById(id).classList.contains('active');
+// Today's name and price of one item and its free pieces with their codes.
+// null = could not be read, so nothing may be added on old information.
+async function readItemNow(skuId){
+  const [skus,units]=await Promise.all([
+    sbRows('inventory_skus',`?id=eq.${skuId}&select=*`),
+    sbRows('inventory_units',`?select=id,unit_code,sku_id,status&sku_id=eq.${skuId}&status=eq.available&order=unit_code`),
+  ]);
+  if(!skus||!skus[0]||!units)return null;
+  skuCache[skuId]=skus[0];
+  if(itemPickerData){
+    itemPickerData.skus=itemPickerData.skus.map(s=>s.id===skuId?skus[0]:s);
+    itemPickerData.units=itemPickerData.units.filter(u=>u.sku_id!==skuId).concat(units);
+  }
   const inCart=new Set(S.cart.map(c=>c.unit_id));
-  const avail=(itemPickerData.units||[]).filter(u=>u.sku_id===skuId && !inCart.has(u.id)).length;
-  if(!avail){toast('That item is no longer available.');loadItemPicker();return;}
-  if(!hasPrice(sku)){openPriceEdit(skuId);return;}
-  qtyState={skuId,skuName:sku.name,avail,qty:1};
-  document.getElementById('qty-item-name').textContent=sku.name;
-  document.getElementById('qty-num').textContent='1';
-  document.getElementById('qty-price-btn').textContent=`${fmtMoney(sku[priceField()])} · Edit item`;
-  document.getElementById('qty-avail').textContent=`${avail} available`;
-  document.getElementById('qty-minus').disabled=true;
-  document.getElementById('qty-plus').disabled=avail<=1;
-  showScreen('scr-qty');
+  return units.filter(u=>!inCart.has(u.id));
 }
-function qtyStep(delta){
-  if(!qtyState)return;
-  const n=Math.max(1,Math.min(qtyState.avail,qtyState.qty+delta));
-  qtyState.qty=n;
-  document.getElementById('qty-num').textContent=n;
-  document.getElementById('qty-minus').disabled=n<=1;
-  document.getElementById('qty-plus').disabled=n>=qtyState.avail;
-}
-function confirmQty(){
-  if(!qtyState)return;
-  S.pendingSkuId=qtyState.skuId;
-  S.pendingSkuName=qtyState.skuName;
-  S.qtyRemaining=qtyState.qty;
-  renderUnitPicker();
+// One tap on an item adds one piece. With two or more pieces free the owner
+// says which one, because every piece has its own code.
+async function selectItem(skuId,from){
+  if(itemEditMode && from!=='bill'){ openPriceEdit(skuId); return; }
+  const sale=S, screen=from==='bill'?'scr-confirm':'scr-items', oldPrice=skuCache[skuId]?.[priceField()];
+  const card=document.querySelector(`.item-card[data-sku="${skuId}"]`);
+  if(card?.classList.contains('busy'))return;
+  card?.classList.add('busy');
+  // Quick taps on several items are taken one after the other.
+  while(sale.adding)await new Promise(r=>setTimeout(r,50));
+  if(S!==sale || !isActive(screen)){ card?.classList.remove('busy'); return; }
+  sale.adding=true;
+  let avail=null;
+  try{ avail=await readItemNow(skuId); }
+  finally{ sale.adding=false; card?.classList.remove('busy'); }
+  if(S!==sale || !isActive(screen))return; // the owner has moved on
+  if(!avail){ toast("Couldn't check the stock. Nothing was added. Try again."); return; }
+  const sku=skuCache[skuId];
+  if(!hasPrice(sku)){ openPriceEdit(skuId); return; }
+  if(!avail.length){ toast(S.cart.some(c=>c.sku_id===skuId)?'No more pieces of this item.':'That item is no longer available.'); refreshItemCard(skuId); return; }
+  if(oldPrice!=null && oldPrice!==sku[priceField()])toast(`The price is now ${fmtMoney(sku[priceField()])}.`);
+  S.pendingSkuId=skuId; S.pendingFrom=from==='bill'?'bill':'items';
+  if(avail.length===1){ await pickUnit(avail[0].id,avail[0].unit_code); return; }
+  if(from!=='bill')itemsScroll=window.scrollY;
+  renderUnitPicker(avail);
   showScreen('scr-unit');
 }
-function renderUnitPicker(){
+function renderUnitPicker(avail){
   const sku=skuCache[S.pendingSkuId];
-  document.getElementById('unit-item-name').textContent=S.pendingSkuName||(sku&&sku.name)||'';
-  const prog=S.qtyRemaining>1?` — ${S.qtyRemaining} more to pick`:'';
-  document.getElementById('unit-progress').textContent=`Pick the specific piece${prog}`;
-  const inCart=new Set(S.cart.map(c=>c.unit_id));
-  const avail=(itemPickerData.units||[]).filter(u=>u.sku_id===S.pendingSkuId && !inCart.has(u.id));
-  const grid=document.getElementById('unit-grid');
-  if(!avail.length){
-    grid.innerHTML='<div class="empty-state" style="padding:30px 0;"><p>No more pieces available for this item.</p></div>';
-    return;
-  }
-  // unit_code isn't cached from the item-picker query — fetch lazily once per sku visit.
-  sbGet('inventory_units',`?select=id,unit_code,sku_id&sku_id=eq.${S.pendingSkuId}&status=eq.available`).then(units=>{
-    const codeById={}; (units||[]).forEach(u=>codeById[u.id]=u.unit_code);
-    grid.innerHTML = avail.map(u=>`<button class="unit-chip" onclick="pickUnit('${u.id}')">${esc(codeById[u.id]||'—')}</button>`).join('');
-    grid.dataset.codes=JSON.stringify(codeById);
-  });
+  document.getElementById('unit-item-name').textContent=sku.name;
+  document.getElementById('unit-progress').textContent='Tap the piece you are selling';
+  document.getElementById('unit-grid').innerHTML=avail.map(u=>`<button class="unit-chip" data-code="${esc(u.unit_code)}" onclick="pickUnit('${u.id}',this.dataset.code)">${esc(u.unit_code)}</button>`).join('');
+  document.getElementById('qty-price-btn').textContent=`${fmtMoney(sku[priceField()])} · Edit item`;
 }
-async function pickUnit(unitId, unitCodeOverride){
-  const sku=skuCache[S.pendingSkuId];
-  if(!sku)return;
-  let unitCode=unitCodeOverride || '—';
-  if(!unitCodeOverride){
-    try{ const codes=JSON.parse(document.getElementById('unit-grid').dataset.codes||'{}'); unitCode=codes[unitId]||'—'; }catch{}
-  }
+function leaveUnitPicker(){
+  const from=S.pendingFrom;
+  S.pendingSkuId=S.pendingFrom=undefined;
+  if(from==='bill')goConfirm(); else backToItems();
+}
+async function pickUnit(unitId, unitCode){
+  const sale=S, sku=skuCache[S.pendingSkuId];
+  if(!sku || S.adding)return;
   // Covers scanned tags too: nothing goes into the cart at ₹0.
   if(!hasPrice(sku)){ toast('No price set for this item yet.'); openPriceEdit(sku.id); return; }
   // Hold the physical piece server-side for CART_HOLD_MS before adding it to
   // the cart — same reserve_unit() gate index.html's addToCart() uses, so a
   // kiosk sale and a storefront customer can't both walk off with it.
-  const ok=await rpcA('reserve_unit',{p_unit_id:unitId});
-  if(!ok){ toast('That piece was just taken — pick another.'); renderUnitPicker(); return; }
-  S.cart.push({unit_id:unitId,unit_code:unitCode,sku_id:sku.id,name:sku.name,variant:sku.display_variant,price:sku[priceField()]??0,reservedAt:Date.now()});
-  S.qtyRemaining=(S.qtyRemaining||1)-1;
-  // Pull this unit out of the in-memory available list so the grid updates immediately.
-  itemPickerData.units=itemPickerData.units.filter(u=>u.id!==unitId);
-  renderCartBadge();
-  if(S.qtyRemaining>0){
-    renderUnitPicker();
+  sale.adding=true;
+  let ok=null;
+  try{ ok=await rpcA('reserve_unit',{p_unit_id:unitId}); }
+  finally{ sale.adding=false; }
+  if(S!==sale){ if(ok)releaseUnit(unitId); return; } // a new sale was started meanwhile
+  if(!ok){
+    toast(ok===false?'That piece was just taken — pick another.':"Couldn't hold that piece. Check the connection and try again.");
+    const avail=await readItemNow(sku.id);
+    if(S!==sale)return;
+    if(!isActive('scr-unit')){ refreshItemCard(sku.id); return; }
+    if(avail?.length)renderUnitPicker(avail); else if(avail)leaveUnitPicker();
     return;
   }
-  S.pendingSkuId=undefined;S.pendingSkuName=undefined;S.qtyRemaining=undefined;
-  showScreen('scr-cart');
-  renderCart();
+  S.cart.push({unit_id:unitId,unit_code:unitCode,sku_id:sku.id,name:sku.name,variant:sku.display_variant,price:sku[priceField()]??0,reservedAt:Date.now()});
+  S.billNote='';
+  // Pull this unit out of the in-memory available list so the grid updates immediately.
+  if(itemPickerData)itemPickerData.units=itemPickerData.units.filter(u=>u.id!==unitId);
+  renderCartBadge();
+  if(isActive('scr-unit'))leaveUnitPicker();
+  else if(isActive('scr-confirm'))renderBill();
+  else refreshItemCard(sku.id);
 }
 
 // ═══════════════════════════════════════════════
@@ -2809,9 +2806,11 @@ let scanStream=null, scanRafId=null, scanCanvas=null;
 // voucher QR on the discount screen (scanTarget 'code').
 let scanTarget='unit';
 function openCodeScanner(){ openScanner('code'); }
-function scanReturnScreen(){ return scanTarget==='code' ? 'scr-discount' : 'scr-items'; }
+// The bill or the list, as it was before the camera opened.
+function leaveScanner(){ if(scanTarget==='code')goConfirm(); else backToItems(); }
 async function openScanner(target='unit'){
   scanTarget=target;
+  if(target==='unit')itemsScroll=window.scrollY;
   document.getElementById('scan-hint').textContent = target==='code' ? "Point the camera at the customer's QR" : 'Point the camera at a tag';
   showScreen('scr-scan');
   try{
@@ -2844,7 +2843,7 @@ async function openScanner(target='unit'){
   }catch{
     toast('Camera not available — check permissions.');
     closeScanner();
-    showScreen(scanReturnScreen());
+    leaveScanner();
   }
 }
 function closeScanner(){
@@ -2855,7 +2854,7 @@ function closeScanner(){
 }
 function closeScannerAndGoItems(){
   closeScanner();
-  showScreen(scanReturnScreen());
+  leaveScanner();
 }
 // A scanned voucher code fills the discount box and applies it, exactly as if
 // staff had typed it — same validateCouponRPC() path as the manual box.
@@ -2863,7 +2862,7 @@ function isVoucherCode(text){
   return /^[A-Za-z0-9-]{4,30}$/.test((text||'').trim());
 }
 async function applyScannedCode(text){
-  showScreen('scr-discount');
+  goConfirm();
   document.getElementById('disc-code-input').value=text.trim();
   await submitDiscountCode();
 }
@@ -2871,97 +2870,65 @@ async function handleScanResult(text){
   closeScanner();
   if(scanTarget==='code'){ return applyScannedCode(text); }
   const m=/^MSNU1:([0-9a-f-]{36})$/i.exec(text||'');
-  if(!m){ toast('Not a recognized Meensha tag.'); showScreen('scr-items'); return; }
-  const unitId=m[1];
-  if(S.cart.some(c=>c.unit_id===unitId)){ toast('Already in the cart.'); showScreen('scr-cart'); renderCart(); return; }
+  const sale=S, unitId=m?.[1];
+  backToItems();
+  if(!m){ toast('Not a recognized Meensha tag.'); return; }
+  if(S.cart.some(c=>c.unit_id===unitId)){ toast('Already on the bill.'); goCart(); return; }
   const rows=await sbGet('inventory_units','?id=eq.'+unitId+'&status=eq.available&select=id,sku_id,unit_code');
-  if(!rows || !rows.length){ toast('That piece is no longer available.'); showScreen('scr-items'); return; }
+  if(!rows || !rows.length){ toast('That piece is no longer available.'); return; }
   const row=rows[0];
   // Always re-read the item, so a kiosk left open bills today's name and price.
-  const skuRows=await sbGet('inventory_skus','?id=eq.'+row.sku_id+'&select=*');
-  if(skuRows && skuRows[0]) skuCache[row.sku_id]=skuRows[0];
-  else { toast("Couldn't check today's price. Scan again."); showScreen('scr-items'); return; }
-  S.pendingSkuId=row.sku_id;
-  S.pendingSkuName=skuCache[row.sku_id].name;
-  S.qtyRemaining=1;
+  if(!await readItemNow(row.sku_id)){ toast("Couldn't check today's price. Scan again."); return; }
+  if(S!==sale || !isActive('scr-items'))return;
+  S.pendingSkuId=row.sku_id; S.pendingFrom='items';
   await pickUnit(row.id, row.unit_code);
-  if(S.cart.some(c=>c.unit_id===row.id)){
-    toast('Added to cart: '+(skuCache[row.sku_id]?.name||'item'));
-  }else{
-    // pickUnit already toasted its own failure (e.g. "just taken") but — unlike
-    // the manual picker — there's no scr-unit screen to fall back to here.
-    if(hasPrice(skuCache[row.sku_id])) showScreen('scr-items');
-  }
+  if(S.cart.some(c=>c.unit_id===row.id))toast('Added to bill: '+(skuCache[row.sku_id]?.name||'item'));
 }
 
 // ═══════════════════════════════════════════════
-// CART — grouped by SKU like the bot's groupCartBySku(). Edit/Remove
-// buttons sit directly on each line (one screen) rather than the bot's
-// separate tap-to-open submenu (two Telegram screens) — same two actions,
-// fewer taps, the natural touch-UI equivalent.
+// BILL — items, customer, discounts and total on one screen (scr-confirm).
+// Before the customer is known it shows the pieces and Checkout; after that
+// also the discounts and Confirm. Every piece has its own line and code.
 // ═══════════════════════════════════════════════
-function renderCart(){
-  const body=document.getElementById('cart-body');
-  const checkoutBtn=document.getElementById('cart-checkout-btn');
-  if(!S.cart.length){
-    body.innerHTML=`<div class="empty-state">
-      <p>Cart is empty — add an item to get started.</p>
-    </div>`;
-    checkoutBtn.disabled=true;
-    return;
-  }
-  checkoutBtn.disabled=false;
-  const groups=groupCartBySku();
-  const applied=S.appliedDiscounts||[];
-  body.innerHTML=groups.map(g=>{
-    const d=S.cart.filter(c=>c.sku_id===g.sku_id).reduce((a,c)=>a+(applied.find(x=>x.unit_id===c.unit_id)?.discount||0),0);
-    const discLine=d?`<div class="cl-disc">Discount applied: -${fmtMoney(d)}</div>`:'';
-    return `<div class="cart-line">
-      <div class="cl-top">
-        <div><div class="cl-name">${esc(g.name)}</div><div class="cl-sub">Qty ${g.qty}${g.variant?' · '+esc(g.variant):''}</div></div>
-        <div class="cl-amt">${fmtMoney(g.subtotal)}</div>
-      </div>
-      ${discLine}
-      <div class="cl-actions">
-        <button class="btn btn-ghost btn-sm btn-flex" onclick="editCartGroup('${g.sku_id}')">${ic('edit')}Edit qty</button>
-        <button class="btn btn-danger btn-sm btn-flex" onclick="removeCartGroup('${g.sku_id}')">${ic('trash')}Remove</button>
-      </div>
-    </div>`;
-  }).join('') + `<div class="cart-total-strip"><div class="lbl">Subtotal</div><div class="amt">${fmtMoney(S.cart.reduce((a,c)=>a+c.price,0))}</div></div>`;
+function renderBill(){
+  const has=S.cart.length>0, known=!!S.customerOk, show=(id,on)=>{document.getElementById(id).style.display=on?'':'none';};
+  const note=S.billNote||(S.pending?`${S.pending.body.inv} may already be saved. Confirm again and the kiosk checks first, so it is not recorded twice.`:'');
+  document.getElementById('bill-note').textContent=note;
+  show('bill-note',note);
+  document.getElementById('confirm-customer').textContent=known?`${S.customer_name}  ·  ${S.customer_wa}`+(S.ship?.to?`  ·  to ${S.ship.to.name}, ${S.ship.to.city}`:''):'';
+  show('bill-customer',known);
+  document.getElementById('confirm-lines').innerHTML=has?formatConfirmLines():'<div class="empty-state"><p>The bill is empty. Add an item to get started.</p></div>';
+  show('bill-discounts',has&&known); show('bill-offers',has&&known); show('confirm-totals',has); show('bill-cancel-btn',has);
+  show('cart-checkout-btn',!known); document.getElementById('cart-checkout-btn').disabled=!has;
+  show('bill-confirm-btn',known);
+  renderConfirmTotals();
+  if(known&&discountCache)renderDiscountPicker();
 }
-function removeCartGroup(skuId){
-  clearDiscountIfUnitRemoved(skuId);
-  S.cart.filter(c=>c.sku_id===skuId).forEach(c=>{ rpcP('unreserve_unit',{p_unit_id:c.unit_id}).catch(()=>{}); });
-  S.cart=S.cart.filter(c=>c.sku_id!==skuId);
-  renderCartBadge();
-  renderCart();
+function releaseUnit(unitId){
+  lastRelease=rpcP('unreserve_unit',{p_unit_id:unitId}).catch(()=>{});
 }
-function editCartGroup(skuId){
-  const sku=skuCache[skuId];
-  clearDiscountIfUnitRemoved(skuId);
-  S.cart.filter(c=>c.sku_id===skuId).forEach(c=>{ rpcP('unreserve_unit',{p_unit_id:c.unit_id}).catch(()=>{}); });
-  S.cart=S.cart.filter(c=>c.sku_id!==skuId);
+// Takes one piece off the bill with its own discount and gives it back to stock.
+function dropCartUnit(unitId){
+  const item=S.cart.find(c=>c.unit_id===unitId);
+  if(!item)return;
+  S.cart=S.cart.filter(c=>c.unit_id!==unitId);
+  S.appliedDiscounts=(S.appliedDiscounts||[]).filter(d=>d.unit_id!==unitId);
+  releaseUnit(unitId);
+  if(itemPickerData && !itemPickerData.units.some(u=>u.id===unitId))itemPickerData.units.push({id:unitId,sku_id:item.sku_id,status:'available'});
   renderCartBadge();
-  if(!sku){toast('That item is no longer available.');renderCart();return;}
-  const inCart=new Set(S.cart.map(c=>c.unit_id));
-  const avail=(itemPickerData.units||[]).filter(u=>u.sku_id===skuId && !inCart.has(u.id)).length;
-  if(!avail){toast('No pieces of this item are available right now.');renderCart();return;}
-  qtyState={skuId,skuName:sku.name,avail,qty:1};
-  document.getElementById('qty-item-name').textContent='New quantity of "'+sku.name+'"';
-  document.getElementById('qty-num').textContent='1';
-  document.getElementById('qty-price-btn').textContent=`${fmtMoney(sku[priceField()])} · Edit item`;
-  document.getElementById('qty-avail').textContent=`${avail} available`;
-  document.getElementById('qty-minus').disabled=true;
-  document.getElementById('qty-plus').disabled=avail<=1;
-  showScreen('scr-qty');
+  return item;
+}
+function removeCartUnit(unitId){
+  dropCartUnit(unitId);
+  renderBill();
 }
 
 // ═══════════════════════════════════════════════
 // CUSTOMER INFO
 // ═══════════════════════════════════════════════
 function goCustomerInfo(addressDone){
-  if(!S.cart.length){toast('Cart is empty — add an item first.');return;}
-  if(S.ship&&!addressDone){shWho();return;}
+  if(!S.cart.length){toast('The bill is empty — add an item first.');return;}
+  if(S.ship&&!addressDone){S.customerOk=false;shWho();return;}
   document.getElementById('cust-err').style.display='none';
   document.getElementById('cust-wa').value=S.customer_wa?S.customer_wa.replace(dialCodeFor(purchaseRegion()),''):'';
   document.getElementById('cust-name').value=S.customer_name||'';
@@ -2994,6 +2961,11 @@ function submitCustomerInfo(){
   err.style.display='none';
   S.customer_wa='+'+waIntlDigits(waRaw,region);
   S.customer_name=name;
+  S.customerOk=true;
+  // A discount that belonged to another number can't stay on this bill.
+  const kept=(S.appliedDiscounts||[]).filter(d=>!(d.wa||d.event_id)||d.forWa===S.customer_wa);
+  if(kept.length<(S.appliedDiscounts||[]).length)toast('The other customer’s discount was taken off.');
+  S.appliedDiscounts=kept;
   goDiscountPicker();
 }
 
@@ -3007,16 +2979,26 @@ function submitCustomerInfo(){
 // Coupons/Events tabs use, then applies the identical client-side filter
 // the bot applies to its service-role table read — same data, same rules.
 // ═══════════════════════════════════════════════
-let discountCache=null;
+let discountCache=null, offersLoad=null;
 async function goDiscountPicker(){
-  showScreen('scr-discount');
-  document.getElementById('disc-custom-cur').textContent=curSymbol();
+  const sale=S, load=offersLoad={}, confirmBtn=document.getElementById('bill-confirm-btn');
+  discountCache=null;
+  goConfirm();
+  if(!S.cart.length)return;
   document.getElementById('disc-code-box').classList.remove('open');
   document.getElementById('disc-custom-box').classList.remove('open');
   document.getElementById('disc-event-box').classList.remove('open');
+  document.getElementById('applied-list').innerHTML='';
+  document.getElementById('disc-sub').textContent='';
   document.getElementById('disc-options').innerHTML='<div class="center-wait" style="padding:30px 0;"><span class="spin"></span> Loading offers…</div>';
+  // Wait for the customer's own code before Confirm, but never block a sale on it.
+  confirmBtn.disabled=true;
+  setTimeout(()=>{ if(offersLoad===load)confirmBtn.disabled=false; },4000);
   const [coupons,events]=await Promise.all([rpcA('admin_list_coupons',{}),rpcA('admin_list_voucher_events',{})]);
-  discountCache={coupons:coupons||[],events:events||[]};
+  if(offersLoad!==load || S!==sale)return; // a newer load, or another sale, has taken over
+  confirmBtn.disabled=false;
+  discountCache={coupons:coupons||[],events:events||[],failed:!coupons||!events};
+  if(!isActive('scr-confirm')){ discountCache=offersLoad=null; return; } // read again when the bill is next opened
   // A code this customer already holds (e.g. from scanning an event QR) is
   // applied straight away instead of making staff find and enter it — same
   // validity rules as the manual "Enter a code" path (validateCouponLocal).
@@ -3034,12 +3016,12 @@ async function goDiscountPicker(){
       toast(`Auto-applied ${own[0].code}${own[0].customer_name?' ('+own[0].customer_name+')':''} to ${target.name} — -${fmtMoney(amount)}`);
     }
   }
-  renderDiscountPicker();
+  renderBill();
 }
 function removeAppliedDiscount(i){
   const [d]=(S.appliedDiscounts||[]).splice(i,1);
   if(d){ (S.declinedCodes=S.declinedCodes||[]).push(d.code); }
-  renderDiscountPicker();
+  renderBill();
 }
 // Matches by WhatsApp number only (not event id) so it also catches a coupon
 // issued outside any event flow (e.g. admin_create_coupon locked to a
@@ -3054,8 +3036,8 @@ function findCustomerOwnCoupons(){
 }
 function renderDiscountPicker(){
   const offerDone=(S.appliedDiscounts||[]).length>0;
-  document.getElementById('disc-sub').textContent = offerDone ? 'Add another discount, or finish up.' : 'Pick an offer, enter a code, or skip.';
-  document.getElementById('disc-done-btn').textContent = offerDone ? 'Done, no more discounts' : 'No discount';
+  document.getElementById('disc-custom-cur').textContent=curSymbol();
+  document.getElementById('disc-sub').textContent = discountCache.failed ? "Couldn't load the offers. You can still enter a code or an amount." : offerDone ? 'You can add another discount.' : 'Pick an offer or enter a code. Each goes on the highest priced piece without a discount.';
 
   const applied=S.appliedDiscounts||[];
   const alEl=document.getElementById('applied-list');
@@ -3094,7 +3076,6 @@ function renderDiscountPicker(){
   });
   html+=`<button class="disc-opt" onclick="toggleInline('disc-code-box')"><span>${ic('edit')}Enter a code</span></button>`;
   html+=`<button class="disc-opt" onclick="toggleInline('disc-custom-box')"><span>${ic('edit')}Custom discount amount</span></button>`;
-  html+=`<button class="disc-opt" onclick="goConfirm();document.getElementById('ov-disc-input').focus()"><span>${ic('note')}Overall discount on whole bill</span></button>`;
   opts.innerHTML=html;
 }
 function toggleInline(id){
@@ -3138,7 +3119,12 @@ async function applyCouponTap(couponId){
 async function submitDiscountCode(){
   const raw=document.getElementById('disc-code-input').value.trim();
   if(!raw)return;
-  const res=await validateCouponRPC(raw,S.customer_wa);
+  const sale=S;
+  if(sale.checkingCode)return; // a second tap must not apply the code twice
+  sale.checkingCode=true;
+  let res=null;
+  try{ res=await validateCouponRPC(raw,S.customer_wa); }finally{ sale.checkingCode=false; }
+  if(S!==sale || !isActive('scr-confirm'))return; // already at payment: the amount must not change
   if(!res||!res.valid){toast(res?.message||'Invalid coupon');return;}
   document.getElementById('disc-code-input').value='';
   document.getElementById('disc-code-box').classList.remove('open');
@@ -3151,7 +3137,7 @@ async function submitDiscountCustom(){
   if(isNaN(parsed)||parsed<=0){ offerAnotherDiscountOrConfirm(); return; }
   const excluded=(S.appliedDiscounts||[]).map(d=>d.unit_id);
   const target=highestPricedCartItem(excluded);
-  if(!target){ toast('No remaining item in the cart to discount — skipping.'); offerAnotherDiscountOrConfirm(); return; }
+  if(!target){ toast('No remaining item on the bill to discount — skipping.'); offerAnotherDiscountOrConfirm(); return; }
   const amount=applyCouponToItem({discount_type:'flat',discount_value:parsed,code:'Custom discount'},target,true,null);
   if(amount<parsed){ toast(`${fmtMoney(parsed)} is more than "${target.name}"'s price — capped to -${fmtMoney(amount)}.`); }
   document.getElementById('disc-custom-input').value='';
@@ -3170,38 +3156,33 @@ async function submitDiscountEventWa(){
 function applyDiscountAndOffer(coupon,isCustom,eventId){
   const excluded=(S.appliedDiscounts||[]).map(d=>d.unit_id);
   const target=highestPricedCartItem(excluded);
-  if(!target){ toast(`No remaining item in the cart for ${coupon.code} to apply to — skipping.`); offerAnotherDiscountOrConfirm(); return; }
+  if(!target){ toast(`No remaining item on the bill for ${coupon.code} to apply to — skipping.`); offerAnotherDiscountOrConfirm(); return; }
   const amount=applyCouponToItem(coupon,target,isCustom,eventId);
   toast(`Applied ${coupon.code} to ${target.name} — -${fmtMoney(amount)}`);
   offerAnotherDiscountOrConfirm();
 }
-function offerAnotherDiscountOrConfirm(){
-  if((S.appliedDiscounts||[]).length>=S.cart.length){ goConfirm(); return; }
-  renderDiscountPicker();
-}
-function discountDoneOrNone(){ goConfirm(); }
+function offerAnotherDiscountOrConfirm(){ renderBill(); }
 
 // ═══════════════════════════════════════════════
 // CONFIRM
 // ═══════════════════════════════════════════════
 function formatConfirmLines(){
   const applied=S.appliedDiscounts||[];
-  return S.cart.map(c=>{
+  return groupCartBySku().map(g=>S.cart.filter(c=>c.sku_id===g.sku_id).map((c,i)=>{
     const d=applied.find(x=>x.unit_id===c.unit_id);
     const discHtml=(d&&d.discount)?`<div class="fl-disc">${esc(d.isCustom?'Custom discount':d.code)}: -${fmtMoney(d.discount)}</div>`:'';
-    return `<div class="confirm-line"><div class="fl-top"><span>${esc(c.name)}${c.variant?' ('+esc(c.variant)+')':''}</span><span>${fmtMoney(c.price)}</span></div>${discHtml}</div>`;
-  }).join('');
+    return `<div class="confirm-line"><div class="fl-top"><div><div class="bill-name">${esc(c.name)}${c.variant?' ('+esc(c.variant)+')':''}</div><div class="cl-sub">${esc(c.unit_code)}</div>${discHtml}</div>
+      <div class="bill-price">${fmtMoney(c.price)}${i===g.qty-1?`<button class="icon-btn" onclick="selectItem('${g.sku_id}','bill')" aria-label="One more ${esc(g.name)}">${ic('plus')}</button>`:''}<button class="icon-btn" onclick="removeCartUnit('${c.unit_id}')" aria-label="Remove ${esc(c.name)} ${esc(c.unit_code)}">${ic('trash')}</button></div></div></div>`;
+  }).join('')).join('');
 }
 function goConfirm(){
-  const subtotal=S.cart.reduce((a,c)=>a+c.price,0);
-  const total=orderTotal();
-  document.getElementById('confirm-customer').textContent=`${S.customer_name}  ·  ${S.customer_wa}`+(S.ship?`  ·  to ${S.ship.to.name}, ${S.ship.to.city}`:'');
-  document.getElementById('confirm-lines').innerHTML=formatConfirmLines();
   if(!(S.overallDiscount>0))S.overallDiscount=0;
   document.getElementById('ov-cur').textContent=curSymbol();
   document.getElementById('ov-disc-input').value=S.overallDiscount>0?S.overallDiscount:'';
-  renderConfirmTotals();
   showScreen('scr-confirm');
+  renderBill();
+  updateCartHoldTimer();
+  if(S.customerOk && S.cart.length && !discountCache && !offersLoad)goDiscountPicker();
 }
 function renderConfirmTotals(){
   const subtotal=S.cart.reduce((a,c)=>a+c.price,0);
@@ -3210,6 +3191,7 @@ function renderConfirmTotals(){
   const err=overallDiscountError();
   const errEl=document.getElementById('ov-disc-err');
   errEl.textContent=err; errEl.style.display=err?'block':'none';
+  document.getElementById('bill-confirm-btn').textContent=`Confirm ${fmtMoney(orderTotal())}`;
   document.getElementById('confirm-totals').innerHTML=`
     <div class="ct-row"><span>Subtotal</span><span>${fmtMoney(subtotal)}</span></div>
     ${itemDisc?`<div class="ct-row"><span>Discount</span><span>-${fmtMoney(itemDisc)}</span></div>`:''}
@@ -3227,13 +3209,16 @@ function cancelConfirm(){
 // PAYMENT MODE
 // ═══════════════════════════════════════════════
 function goPaymentMode(){
+  if(!S.cart.length || !S.customerOk){ goConfirm(); return; }
   const ovErr=overallDiscountError();
   if(ovErr){ toast(ovErr); return; }
+  offersLoad=null; // a late offers reply must not change this amount
   document.getElementById('pay-other-box').classList.remove('open');
   document.getElementById('pay-request-box').classList.remove('open');
   document.getElementById('upi-qr-area').innerHTML='';
   document.getElementById('pay-total-amt').textContent=fmtMoney(orderTotal());
   renderPayGrid();
+  document.getElementById('pay-unpaid-hint').style.display=effRegion()==='australia'?'none':'';
   showScreen('scr-payment');
 }
 // AU payment modes per telegram-bot-au/index.ts (askPaymentMode's kiosk_amount
@@ -3249,16 +3234,16 @@ function renderPayGrid(){
       <button class="pay-btn" onclick="choosePayMode('other')">${ic('dots')}Other</button>` : `
       <button class="pay-btn" onclick="choosePayMode('cash')">${ic('cash')}Cash</button>
       <button class="pay-btn" onclick="choosePayMode('upi')">${ic('qr')}UPI Direct</button>
-      <button class="pay-btn" onclick="choosePayMode('razorpay')">${ic('credit')}Razorpay</button>
+      <button class="pay-btn" onclick="choosePayMode('razorpay')">${ic('credit')}Card link</button>
       <button class="pay-btn" onclick="choosePayMode('other')">${ic('dots')}Other</button>
       <button class="pay-btn" onclick="choosePayMode('request')">${ic('send')}Request payment</button>`;
 }
 async function choosePayMode(mode){
-  if(mode==='other'){ document.getElementById('pay-other-box').classList.add('open'); return; }
-  if(mode==='request'){ document.getElementById('pay-request-box').classList.add('open'); return; }
+  for(const m of ['other','request'])document.getElementById(`pay-${m}-box`).classList.toggle('open',m===mode);
+  if(mode==='other'||mode==='request'){ document.getElementById(`pay-${mode}-box`).scrollIntoView({block:'end'}); return; }
   if(mode==='cash'){ S.pay_mode='Cash'; goAmount(); return; }
   if(mode==='card'){ S.pay_mode='Card'; goAmount(); return; }
-  if(mode==='upi'){ S.pay_mode='UPI Direct'; await showUpiQr(); goAmount(); return; }
+  if(mode==='upi'){ S.pay_mode='UPI Direct'; if(await showUpiQr())goAmount(); return; }
   // Saved as unpaid first, so the piece can't be sold twice while the customer pays.
   if(mode==='razorpay'){ requestPayment('Card requested'); return; }
 }
@@ -3275,20 +3260,24 @@ function submitPayOther(){
 async function showUpiQr(){
   const total=orderTotal();
   const rows=await sbGet('settings','?key=eq.upi_qr_code_url&select=value');
+  // Another way to pay was chosen while the code was loading.
+  if(S.pay_mode!=='UPI Direct' || !isActive('scr-payment'))return false;
   const qrUrl=rows && rows[0] && rows[0].value;
   const waDigits=(S.customer_wa||'').replace(/\D/g,'');
   const waMsg=encodeURIComponent(`Hi ${S.customer_name}! Please pay ₹${fmt(total)} for your Meensha order via UPI.`);
   const waLink=waDigits?`https://wa.me/${waDigits}?text=${waMsg}`:null;
   const area=document.getElementById('upi-qr-area');
   area.innerHTML = (qrUrl?`<div class="qr-box"><img src="${esc(qrUrl)}" alt="UPI QR"><p class="hint" style="margin-top:8px;">UPI QR — ₹${fmt(total)}</p></div>`
-    : `<div class="err-box" style="display:block;margin-top:16px;">No UPI QR code set yet (set one from the Telegram bot's Maintenance menu).</div>`)
+    : `<div class="err-box" style="display:block;margin-top:16px;">No UPI QR code set yet (Menu → Settings → Set UPI QR code).</div>`)
     + (waLink?`<a class="btn btn-outline btn-block" style="margin-top:10px;" href="${waLink}" target="_blank" rel="noopener">${ic('chat')}Send WhatsApp draft to customer</a>`:'');
+  return true;
 }
 
 // ═══════════════════════════════════════════════
 // AMOUNT RECEIVED
 // ═══════════════════════════════════════════════
 function goAmount(){
+  document.getElementById('amount-method').textContent=`Amount received by ${S.pay_mode}`;
   document.getElementById('amount-total-amt').textContent=fmtMoney(orderTotal());
   document.getElementById('amount-custom-input').value='';
   showScreen('scr-amount');
@@ -3339,7 +3328,7 @@ async function finalizeSaleInner(){
   }
 
   if(!saleRow){
-    if(!S_.cart.length){ toast('The cart is empty — add the pieces again.'); goItems(); return; }
+    if(!S_.cart.length){ toast('The bill is empty — add the pieces again.'); goItems(); return; }
     if(!inv){
       const ctrRows=await sbRows('settings','?key=eq.inv_counter&select=value');
       const nextCtr=(parseInt(ctrRows?.[0]?.value??'1000')||1000)+1;
@@ -3372,7 +3361,7 @@ async function finalizeSaleInner(){
     pending=S_.pending={body:saleBody, cart:S_.cart.slice(), discounts:(S_.appliedDiscounts||[]).slice()};
     const saved=await sbInsert('sales',saleBody);
     saleRow=saved && saved[0];
-    if(!saleRow)return saleSaveFailed(`The sale was not confirmed as saved (${inv}). Your cart and customer are kept. Try again — it will not be recorded twice. If you give up, check Sales history for ${inv} first.`);
+    if(!saleRow)return saleSaveFailed(`The sale was not confirmed as saved (${inv}). Your bill and customer are kept. Try again — it will not be recorded twice. If you give up, check Sales history for ${inv} first.`);
   }
 
   const total=pending.body.total, paid=pending.body.paid;
@@ -3380,6 +3369,9 @@ async function finalizeSaleInner(){
   const sold=pending.cart.map(c=>c.unit_id);
   S_.cart=S_.cart.filter(c=>!sold.includes(c.unit_id));
   S_.pending=null;
+  // The next sale starts clean: no customer or discount is carried over from this one.
+  if(S===S_ && !S_.cart.length)resetSale();
+  else{ S_.customerOk=false; S_.overallDiscount=0; S_.appliedDiscounts=[]; }
   renderCartBadge();
 
   const steps=[
@@ -3423,10 +3415,13 @@ async function finalizeSaleInner(){
   document.getElementById('success-amt').textContent=`Total ${fmtMoney(total)} · Paid ${fmtMoney(paid)}`+(total-paid>0?` · Balance ${fmtMoney(total-paid)}`:'');
   document.getElementById('success-actions').innerHTML=
     `<div id="sale-warnings"></div>`
-    + (pdfUrl?`<button class="btn btn-primary btn-block" onclick="shareInvoicePdf(_pdfShare.pdfUrl,_pdfShare.text,_pdfShare.link)">${ic('send')}Send invoice PDF</button>`:'')
-    + (waLink?`<a class="btn btn-outline btn-block" href="${waLink}" target="_blank" rel="noopener">${ic('chat')}Send invoice link on WhatsApp</a>`:'')
-    + `<a class="btn btn-ghost btn-block" href="${invoiceUrl}" target="_blank" rel="noopener">${ic('note')}View / print invoice</a>`
-    + `<button class="btn btn-primary btn-block" onclick="afterSuccess()">${ic('bag')}Next sale</button>`;
+    // The PDF when there is one, else the link by WhatsApp; the other ways are under More.
+    + (pdfUrl?`<button class="btn btn-primary btn-block" id="send-invoice-btn" onclick="shareInvoicePdf(_pdfShare.pdfUrl,_pdfShare.text,_pdfShare.link)">${ic('send')}Send invoice</button>`
+      :waLink?`<a class="btn btn-primary btn-block" id="send-invoice-btn" href="${waLink}" target="_blank" rel="noopener">${ic('send')}Send invoice</a>`:'')
+    + `<button class="btn btn-outline btn-block" onclick="afterSuccess()">${ic('bag')}Next sale</button>`
+    + `<details class="more"><summary class="btn btn-ghost">More</summary>`
+    + (pdfUrl&&waLink?`<a class="btn btn-ghost btn-block" href="${waLink}" target="_blank" rel="noopener">${ic('chat')}Send invoice link on WhatsApp</a>`:'')
+    + `<a class="btn btn-ghost btn-block" href="${invoiceUrl}" target="_blank" rel="noopener">${ic('note')}View / print invoice</a></details>`;
   renderSaleWarnings();
   showScreen('scr-success');
 }
@@ -3606,7 +3601,7 @@ async function prepareRequestQr(){
   }
   if(REQ!==req||req.method!=='upi')return;
   const btn=document.getElementById('req-qr-btn');
-  if(!req.qrSrc){ document.getElementById('req-qr').innerHTML='<p class="hint">No UPI QR code set yet (Maintenance → Set UPI QR code).</p>'; return; }
+  if(!req.qrSrc){ document.getElementById('req-qr').innerHTML='<p class="hint">No UPI QR code set yet (Menu → Settings → Set UPI QR code).</p>'; return; }
   btn.disabled=false;
   if(req.qrSaved)document.getElementById('req-qr').innerHTML=`<p class="hint">The saved QR has no amount in it — ask for exactly ₹${fmt(req.balance)}.</p>`;
 }
@@ -4199,7 +4194,7 @@ function shBox(...nodes){const b=sdEl('div',null,'cart-line');b.append(...nodes.
 async function shCount(){
   let n=0;
   try{ n=(await shList()).filter(p=>p.shipping_status!=='delivered').length; }catch{}
-  document.getElementById('sb-toship').textContent='To ship'+(n?` (${n})`:'');
+  document.getElementById('sb-toship-label').textContent='To ship'+(n?` (${n})`:'');
 }
 
 // ── AI reading ──
@@ -4316,7 +4311,7 @@ function shAddrForm(id,a,who='Receiver'){
 // ── Gift / Ship: pick pieces → who pays → address → pay, or confirm our gift ──
 function shStart(to){
   closeSidebar();
-  if(S.cart.length&&!confirm('Start a new gift or parcel? The current cart will be cleared.'))return;
+  if(S.cart.length&&!confirm('Start a new gift or parcel? The current bill will be cleared.'))return;
   releaseCartHolds();
   resetSale();
   S.ship={to:to||null};
@@ -4337,7 +4332,7 @@ function shWho(){
         ...SD_OWNERS.map(o=>sdBtn(o,()=>{S.ship.owner=o.toLowerCase();S.ship.keep=true;return shGiftConfirm();},login.includes(o.toLowerCase())?'btn-primary':'btn-outline')),sdBtn('Back',shWho,'btn-ghost'));
     }):null,
     sdBtn('Nothing to send, make it a normal sale',()=>{S.ship=null;goCustomerInfo();},'btn-ghost'),
-    sdBtn('Back to cart',goCart,'btn-ghost'));
+    sdBtn('Back to bill',goCart,'btn-ghost'));
 }
 function shAddress(){
   const form=shAddrForm('sha',S.ship.to),err=shFail('');err.id='sha-err';
@@ -4364,7 +4359,7 @@ function shAddress(){
 const shTo=ship=>({...ship.to,...(ship.note?{gift_note:ship.note}:{}),gift:ship.gift});
 async function shGiftConfirm(){
   const ship=S.ship,cart=S.cart.slice();
-  if(!cart.length){toast('The cart is empty. Add the pieces again.');goItems();return;}
+  if(!cart.length){toast('The bill is empty. Add the pieces again.');goItems();return;}
   const skus=await sbRows('inventory_skus',`?select=id,cost,photos&id=in.(${[...new Set(cart.map(c=>c.sku_id))].join(',')})`);
   if(!skus){toast('Could not load the cost. Check the connection.');return;}
   const costs={},err=shFail(''),who=ship.owner==='shalini'?'Shalini':'Meenakshi';
@@ -5683,7 +5678,7 @@ async function finalizeSiPurchase(){
   const wrap=document.getElementById('sidn-vendormsg-wrap');
   if((si.discrepancies||[]).length){ document.getElementById('sidn-vendormsg').value=buildSiVendorMessage(); wrap.style.display='block'; }
   else { wrap.style.display='none'; }
-  document.getElementById('sidn-approve').innerHTML=batchId&&canApprove()?`<button class="btn btn-primary btn-block" onclick="addToStock(this,'${esc(batchId)}',${goodItems.length})">Add to stock now</button><p class="hint" style="margin-top:8px;">Or later: Inventory → Approvals.</p>`:'';
+  document.getElementById('sidn-approve').innerHTML=batchId&&canApprove()?`<button class="btn btn-primary btn-block" onclick="addToStock(this,'${esc(batchId)}',${goodItems.length})">Add to stock now</button><p class="hint" style="margin-top:8px;">Or later: Stock → Approvals.</p>`:'';
   SI=null;
   pollPrepBanner();
   showScreen('scr-si-done');
@@ -5761,51 +5756,52 @@ async function callGeminiText(prompt){
 // "knowledge base" — there's no vector DB/retrieval here, just a static,
 // hand-written, kept-accurate summary of kiosk.html's actual finalized
 // screens and flows, sent via Gemini's systemInstruction on every call.
-const MHW_SYSTEM_PROMPT=`You are the in-app help assistant for the Meensha Kiosk, an owner-facing point-of-sale web app (not the customer storefront, and not the separate Telegram bot). Only answer questions about HOW TO USE this kiosk app — its screens, buttons and flows. Do NOT answer general business questions like "how much stock do we have" or "what were yesterday's sales" — those need the separate business chatbot, which isn't built yet; if asked, say so briefly and point to Sales History / Godown check / asking admin instead. Don't invent features that don't exist. Keep answers short (2-5 sentences), concrete, and in plain, owner-friendly language — name the actual screen/button to tap. When explaining how to REACH a feature, always state the exact path as "Sidebar → [Group] → [Item]" — the real sidebar groups, top to bottom, are Sales, Shipping, Delete an item (owner logins only, a single button), Inventory, Maintenance, Potential Customers and Account — instead of vague phrases like "go to the menu" or "find the option".
+const MHW_SYSTEM_PROMPT=`You are the in-app help assistant for the Meensha Kiosk, an owner-facing point-of-sale web app (not the customer storefront, and not the separate Telegram bot). Only answer questions about HOW TO USE this kiosk app — its screens, buttons and flows. Do NOT answer general business questions like "how much stock do we have" or "what were yesterday's sales" — those need the separate business chatbot, which isn't built yet; if asked, say so briefly and point to Sales History / Godown check / asking admin instead. Don't invent features that don't exist. Keep answers short (2-5 sentences), concrete, and in plain, owner-friendly language — name the actual screen/button to tap. When explaining how to REACH a feature, always state the exact path as "Sidebar → [Group] → [Item]" — the real sidebar groups, top to bottom, are Sell, Stock, Customers, Events and offers, and Settings — instead of vague phrases like "go to the menu" or "find the option".
 
 Here is exactly how the real, finalized kiosk app works today:
 
-CORE SALE FLOW: Tap an item on the Items screen (search box filters by name/material/variant) → pick a quantity on the stepper (+ / −, capped at what's in stock) → pick the exact physical piece(s) one at a time on the unit picker (each saree is a unique numbered "unit", so a qty of 2 means picking 2 specific pieces) → lands on Cart, grouped by item with "Edit qty" and "Remove" per line → "Checkout" asks for the customer's WhatsApp number and name → Discount screen: pick any listed coupon/event offer, type in a code, or enter a custom ₹/A$ amount — each discount applies to the single highest-priced item still undiscounted in the cart; keep applying more or tap "No discount"/"Done" → Confirm order shows the final itemized total → Payment mode: Cash, UPI Direct (shows the saved UPI QR code plus a WhatsApp "send payment request" draft), Razorpay (creates a real payment link sent on WhatsApp; the sale auto-finalizes once Razorpay confirms payment — India/All only, not Australia), or Other (free text for bank transfer/cheque etc) → Amount received: tap "Full amount received" or type a different amount for a partial payment → the sale is saved, an invoice number (MSH-####) is generated, and you get a "Send invoice to customer" WhatsApp link plus a "View/print invoice" link, then it's back to Items for the next sale.
+CORE SALE FLOW: On the Items screen (search box filters by name/material/variant) tap an item: one piece goes on the bill straight away. If two or more pieces are in stock, a list of piece codes opens; tap the code on the saree being sold. Tap an item again, or the plus beside it on the bill, for another piece. The bar at the bottom shows the number of pieces and the total; tap "Checkout" there → enter the customer's WhatsApp number and name, tap Continue → the Bill screen shows every piece with its code, the customer (with "Change"), discounts and the total. The bin beside a piece takes it off. For a discount, type an amount in "Overall discount on the whole bill", or under "Offers and codes" pick a listed coupon/event offer, enter a code (or scan the customer's QR), or give a custom ₹/A$ amount; each of those applies to the single highest-priced piece still undiscounted. No discount: just carry on → tap Confirm → Payment mode: Cash; UPI Direct (shows the saved UPI QR code plus a WhatsApp draft); Card link (saves the sale as unpaid and makes a payment link to send on WhatsApp; the sale is marked paid by itself once the customer pays; India/All only); Other (free text for bank transfer/cheque etc); or Request payment (saves the sale as unpaid and asks the customer to pay by UPI) → for Cash, UPI Direct and Other tap "Full amount received", or type a different amount and tap "Use this amount" for a part payment. "Payment mode" on that screen goes back to choose another way to pay. → The sale is saved with an invoice number (MSH-####). Tap "Send invoice"; the WhatsApp link and view/print are under "More". Then tap "Next sale".
 
-CART & TOP BAR: the topbar bag icon shows how many pieces are in the current cart and opens Cart directly. The topbar also has a 💬 Help icon (this chat) and, for Shalini/Meenakshi logins, the visiting-card icon described below. Sidebar → Sales → New Sale clears the in-progress cart (with a confirm) and starts over; Sidebar → Sales → Current Cart jumps to Cart. Picking a specific piece holds it for 15 minutes (shown on the Cart screen as "Reserved for you · M:SS remaining") so it can't be sold to someone else in the meantime; if the hold lapses before checkout finishes, that one piece is automatically dropped from the cart and released back to stock, with a message to pick it again if it's still wanted.
+EDIT ITEM OR PRICE — Sidebar → Stock → Edit item or price: tap an item to change its price, MRP, name, material, SKU code or category. Also "Edit item" on the list of piece codes during a sale.
 
-REGION TOGGLE: most owner logins are locked to one region (India ₹ or Australia A$). Only an untied login sees a region toggle at Sidebar → Account → India / Australia / All, which changes which items and prices show and which currency is used; switching regions mid-sale clears the current cart since prices are in a different currency.
+BILL & TOP BAR: the topbar bag icon shows how many pieces are on the bill and opens it. The topbar also has a Help icon (this chat), a notes icon and, for Shalini/Meenakshi logins, the visiting-card icon described below. Sidebar → Sell → New sale clears the bill (with a confirm) and starts over; "Cancel this sale" at the end of the Bill does the same. Picking a piece holds it for 15 minutes (shown on the Bill as "Reserved for you · M:SS remaining") so it can't be sold to someone else in the meantime; if the hold lapses before the sale is saved, that one piece is taken off the bill and released back to stock, with a message to pick it again if it's still wanted.
 
-SALES HISTORY — Sidebar → Sales → Sales history: read-only, newest first, 5 per page; tap a sale to see its full item/payment breakdown and resend its invoice link on WhatsApp.
+REGION TOGGLE: most owner logins are locked to one region (India ₹ or Australia A$). Only an untied login sees a region toggle at Sidebar → Settings → India / Australia / All, which changes which items and prices show and which currency is used; switching regions mid-sale clears the current bill since prices are in a different currency.
 
-GIFT / SHIP — Sidebar → Shipping → 🎁 Gift / Ship: for anything sent by courier. Pick the piece(s), tap Checkout, then choose who is paying. "Customer pays": enter where it is going (type it, use a saved address, or paste text / add a picture and tap "Read with AI"), then carry on as a normal sale; when it is saved, tap "Print the address and ship". "Our gift" (owner logins only): choose Shalini or Meenakshi, enter the address, confirm; no invoice, charged to that owner at cost. "Taken for self" (owner logins only): an owner keeps the piece, no address needed, charged to her at cost.
+SALES HISTORY — Sidebar → Sell → Sales history: read-only, newest first, 5 per page; tap a sale to see its full item/payment breakdown and resend its invoice link on WhatsApp.
 
-TO SHIP — Sidebar → Shipping → 📦 To ship: every parcel, including website orders, under To send, On the way and Received. Open one to copy its address and open ViaSetu to book it, print the address sheet (From and To are filled in and can be corrected), correct the address, or add the tracking number: paste the courier's message or add a photo or screenshot, tap "Read with AI", check the boxes, tap Save. Come back and add updates the same way. The parcel stays open until the status "Received by the receiver" is saved. The tracking number has a copy button and a link to the courier's website. Tracking does not update by itself. To undo one of our gifts, open its parcel and tap "Cancel this gift". Pieces taken for self are listed at the bottom, with "Put back in stock" (owner logins only).
+GIFT / SHIP — Sidebar → Sell → Gift / Ship: for anything sent by courier. Pick the piece(s), tap Checkout, then choose who is paying. "Customer pays": enter where it is going (type it, use a saved address, or paste text / add a picture and tap "Read with AI"), then carry on as a normal sale; when it is saved, tap "Print the address and ship". "Our gift" (owner logins only): choose Shalini or Meenakshi, enter the address, confirm; no invoice, charged to that owner at cost. "Taken for self" (owner logins only): an owner keeps the piece, no address needed, charged to her at cost.
 
-SAVED ADDRESSES — Sidebar → Shipping → 📇 Saved addresses: keep addresses for later with a name and the action required. Tap "Save new addresses", paste text or add one or more pictures, tap "Read with AI", check each address and save it. "Send something here" starts Gift / Ship with that address.
+TO SHIP — Sidebar → Sell → To ship: every parcel, including website orders, under To send, On the way and Received. Open one to copy its address and open ViaSetu to book it, print the address sheet (From and To are filled in and can be corrected), correct the address, or add the tracking number: paste the courier's message or add a photo or screenshot, tap "Read with AI", check the boxes, tap Save. Come back and add updates the same way. The parcel stays open until the status "Received by the receiver" is saved. The tracking number has a copy button and a link to the courier's website. Tracking does not update by itself. To undo one of our gifts, open its parcel and tap "Cancel this gift". Pieces taken for self are listed at the bottom, with "Put back in stock" (owner logins only).
 
-PRINT ADDRESS — Sidebar → Shipping → 🖨️ Print address: prints one framed A4 landscape sheet, To in the centre and From at the bottom left, without making a sale. Type in the boxes, or paste a message or add pictures or screenshots and tap "Read with AI", then check everything and tap Print. Name, mobile number, street, city, state, PIN code and country are all needed, for both sender and receiver. From is filled with our own address and can be changed; tick "Keep this as our own address for next time" to save the change. "Choose a saved address" fills a box from saved or already printed addresses, for the sender or a receiver. "Another receiver" adds one more, "Remove this receiver" takes it away; each receiver prints on a separate page. "Bring back the last address" fills in the last one printed; "History" lists all printed addresses, to print again, copy or delete.
+SAVED ADDRESSES — Sidebar → Sell → Saved addresses: keep addresses for later with a name and the action required. Tap "Save new addresses", paste text or add one or more pictures, tap "Read with AI", check each address and save it. "Send something here" starts Gift / Ship with that address.
 
-DELETE AN ITEM — Sidebar → Delete an item (owner logins only): removes an item or a piece entered by mistake. It cannot be undone, and is refused if a piece was sold, is in a cart, or was taken for self.
+PRINT ADDRESS — Sidebar → Sell → Print address: prints one framed A4 landscape sheet, To in the centre and From at the bottom left, without making a sale. Type in the boxes, or paste a message or add pictures or screenshots and tap "Read with AI", then check everything and tap Print. Name, mobile number, street, city, state, PIN code and country are all needed, for both sender and receiver. From is filled with our own address and can be changed; tick "Keep this as our own address for next time" to save the change. "Choose a saved address" fills a box from saved or already printed addresses, for the sender or a receiver. "Another receiver" adds one more, "Remove this receiver" takes it away; each receiver prints on a separate page. "Bring back the last address" fills in the last one printed; "History" lists all printed addresses, to print again, copy or delete.
 
-VENDOR PURCHASE — Sidebar → Inventory → Vendor Purchase: opens Stock Intake with the items typed in by hand instead of read from a photo. Enter each item's name, material, HSN code, rate per piece and quantity, tap Done, then carry on exactly as in Stock Intake below (vendor, photos and price for each piece, what was paid, submit for approval).
+DELETE AN ITEM — Sidebar → Stock → Delete an item (owner logins only): removes an item or a piece entered by mistake. It cannot be undone, and is refused if a piece was sold, is in a cart, or was taken for self.
 
-STOCK INTAKE — Sidebar → Inventory → Stock Intake: the photo-first alternative to Vendor Purchase. Take photo(s) of the vendor's paper invoice, or choose bill images from the phone's gallery, and AI reads the vendor, invoice number, date, line items and total into an editable draft (tap "Fix a field" to correct anything misread, or add/remove lines). Or paste the vendor's WhatsApp bill and tap "Suggest intake from message": AI fills in the same draft for you to edit, and nothing is saved until you finish the flow. Confirm/match the vendor, then go through each invoice line one at a time: there is one slot per piece (11 pieces = 11 slots) and every piece needs at least one photo, more are allowed; enter the selling price once for the line, or a different one on any piece; "Choose several from gallery" fills the empty slots in order. Each piece becomes its own item, with an optional variety name. Pieces on the same bill line start mapped as one design; under "More like this" you can make a piece a separate item or map it to another piece ("Keep all pieces separate" does it for all). The website shows mapped pieces as one card with a "More like this" deck that opens into small photos of each variety. Tap "Missing / faulty" on any piece with a problem (no photo needed there), then pick the type, a required photo of the issue, a reason, and an expected credit amount. At the end you get a summary (good items vs. discrepancies, adjusted total due) and a ready-to-copy WhatsApp message for the vendor about any discrepancy; On each line you can tap "Already in stock: pick it" to add the pieces to an existing item (sold-out ones too), which keeps that item's own price. Before submitting good items you say how much of the bill is paid (in full, part or not yet), with mode and Shalini/Meenakshi split if anything was paid; good items go to admin for approval and discrepancies are logged to Vendor Issues.
+VENDOR PURCHASE — Sidebar → Stock → Vendor Purchase: opens Stock Intake with the items typed in by hand instead of read from a photo. Enter each item's name, material, HSN code, rate per piece and quantity, tap Done, then carry on exactly as in Stock Intake below (vendor, photos and price for each piece, what was paid, submit for approval).
 
-MAINTENANCE — Sidebar → Maintenance has these items, each reached as Sidebar → Maintenance → <name below>. For Shalini and Meenakshi, four of them are in Admin instead (the "open Admin" button in the same menu): Create voucher and Create event/promotion are in Admin's Coupons tab; Pending AU costs and Insta link (the 🔗 button on each item) are in Admin's Inventory tab:
-- Help / Ask me — this chatbot (also reachable from the topbar 💬 icon).
-- Godown check — "End-of-day reconciliation" walks through everything sold today and asks if the remaining physical count in the godown matches; "Spot check an item" does the same for one item you search for. Either way, a mismatch asks for a discrepancy type (missing/damaged/extra), optionally which exact piece(s), and a note/photo — damaged pieces get marked unavailable, and it's logged as a Vendor Issue for follow-up.
-- Add a note — a free-text note saved for the admin dashboard.
-- Pending AU costs — lists Australia-listed items still missing their INR purchase cost; tap one and enter the amount.
-- Add photo to item — search the catalog and upload extra photos onto an existing item.
-- Suggest a post — picks a random Trending or recently-added (last 14 days) in-stock item with a photo, has AI draft an Instagram caption in Meensha's brand voice, lets you revise it with an instruction like "shorter" or "more playful", optionally ties it to an upcoming event, and finishes as either "Video" (adds an AI-written shot list) or "Use product photo". Poster generation isn't built yet.
-- Set UPI QR code — upload/replace the QR code image customers see during UPI Direct payment.
-- Insta link — pick an item and write a caption; generates a direct "buy now" storefront link (opens checkout with that item already in cart) to paste into an Instagram Story link sticker or bio link, since Instagram captions/bio text can't hold a clickable link itself.
-- Create voucher — creates a one-off coupon (percent or flat discount), optionally locked to one customer's name + WhatsApp or left public for anyone, valid for a chosen number of days. Blocked if there's currently zero stock.
-- Create event/promotion — generates a shareable registration link; each visitor who registers with their name + WhatsApp gets their own unique voucher, shown with a QR code too.
-- Share visiting card — shows/copies the shared Meensha digital visiting-card link to send to a contact.
-- Event photo submissions — a simple ON/OFF switch for whether the public can submit event photos.
+STOCK INTAKE — Sidebar → Stock → Stock Intake: the photo-first alternative to Vendor Purchase. Take photo(s) of the vendor's paper invoice, or choose bill images from the phone's gallery, and AI reads the vendor, invoice number, date, line items and total into an editable draft (tap "Fix a field" to correct anything misread, or add/remove lines). Or paste the vendor's WhatsApp bill and tap "Suggest intake from message": AI fills in the same draft for you to edit, and nothing is saved until you finish the flow. Confirm/match the vendor, then go through each invoice line one at a time: there is one slot per piece (11 pieces = 11 slots) and every piece needs at least one photo, more are allowed; enter the selling price once for the line, or a different one on any piece; "Choose several from gallery" fills the empty slots in order. Each piece becomes its own item, with an optional variety name. Pieces on the same bill line start mapped as one design; under "More like this" you can make a piece a separate item or map it to another piece ("Keep all pieces separate" does it for all). The website shows mapped pieces as one card with a "More like this" deck that opens into small photos of each variety. Tap "Missing / faulty" on any piece with a problem (no photo needed there), then pick the type, a required photo of the issue, a reason, and an expected credit amount. At the end you get a summary (good items vs. discrepancies, adjusted total due) and a ready-to-copy WhatsApp message for the vendor about any discrepancy; On each line you can tap "Already in stock: pick it" to add the pieces to an existing item (sold-out ones too), which keeps that item's own price. Before submitting good items you say how much of the bill is paid (in full, part or not yet), with mode and Shalini/Meenakshi split if anything was paid; good items go to admin for approval and discrepancies are logged to Vendor Issues.
+
+OTHER TOOLS — the group is in brackets. For Shalini and Meenakshi, four of them are in Admin instead (the "open Admin" button under Events and offers): Create voucher and Create event/promotion are in Admin's Coupons tab; Pending AU costs and Insta link (the link button on each item) are in Admin's Inventory tab:
+- Godown check (Stock) — "End-of-day reconciliation" walks through everything sold today and asks if the remaining physical count in the godown matches; "Spot check an item" does the same for one item you search for. Either way, a mismatch asks for a discrepancy type (missing/damaged/extra), optionally which exact piece(s), and a note/photo — damaged pieces get marked unavailable, and it's logged as a Vendor Issue for follow-up.
+- Note for admin (Settings) — a free-text note saved for the admin dashboard.
+- Pending AU costs (Stock) — lists Australia-listed items still missing their INR purchase cost; tap one and enter the amount.
+- Add photo to item (Stock) — search the catalog and upload extra photos onto an existing item.
+- Suggest a post (Events and offers) — picks a random Trending or recently-added (last 14 days) in-stock item with a photo, has AI draft an Instagram caption in Meensha's brand voice, lets you revise it with an instruction like "shorter" or "more playful", optionally ties it to an upcoming event, and finishes as either "Video" (adds an AI-written shot list) or "Use product photo". Poster generation isn't built yet.
+- Set UPI QR code (Settings) — upload/replace the QR code image customers see during UPI Direct payment.
+- Insta link (Events and offers) — pick an item and write a caption; generates a direct "buy now" storefront link (opens checkout with that item already in cart) to paste into an Instagram Story link sticker or bio link, since Instagram captions/bio text can't hold a clickable link itself.
+- Create voucher (Events and offers) — creates a one-off coupon (percent or flat discount), optionally locked to one customer's name + WhatsApp or left public for anyone, valid for a chosen number of days. Blocked if there's currently zero stock.
+- Create event/promotion (Events and offers) — generates a shareable registration link; each visitor who registers with their name + WhatsApp gets their own unique voucher, shown with a QR code too.
+- Share visiting card (Customers; Shalini and Meenakshi use the card icon in the topbar) — shows/copies the shared Meensha digital visiting-card link to send to a contact.
+- Event photo submissions (Events and offers) — a simple ON/OFF switch for whether the public can submit event photos.
 
 SHARE MY VISITING CARD (the small stacked-card icon in the topbar, only shown for Shalini's/Meenakshi's own logins — not a sidebar item): opens that owner's own digital visiting card. "Share" is always offered — it asks for a customer's name, WhatsApp number and optional comments, saves them as a Potential Customer, and opens a prefilled WhatsApp message with the card. If there's an active cart, "Add to invoice" is ALSO offered alongside Share (the card link gets appended to that sale's WhatsApp invoice message) — the two aren't exclusive when a cart is active.
 
-POTENTIAL CUSTOMERS — Sidebar → Potential Customers → View list: everyone whose visiting card has been shared with them (from the kiosk or the Telegram bot), showing their name, WhatsApp number, total purchases so far, whether their card is marked shared, any logged customer "requests" (tap "Requests: N" to expand), and an editable follow-up note per person. Potential Customers → ➕ New requests (India login) saves a request: pick a saved customer, a phone contact (Android Chrome only) or type their details, take a photo and/or add comments, then Save request.
+POTENTIAL CUSTOMERS — Sidebar → Customers → Potential customers: everyone whose visiting card has been shared with them (from the kiosk or the Telegram bot), showing their name, WhatsApp number, total purchases so far, whether their card is marked shared, any logged customer "requests" (tap "Requests: N" to expand), and an editable follow-up note per person. Sidebar → Customers → New requests (India login) saves a request: pick a saved customer, a phone contact (Android Chrome only) or type their details, take a photo and/or add comments, then Save request.
 
-SEARCH BY PHOTO — on the Items screen, under the search box: take a photo of a saree and the kiosk shows the closest-looking items in inventory, best match first. It compares colour and pattern only, so check by eye. Items with no catalogue photo can't be found this way. Tap ✕ to see all items again.
+SEARCH BY PHOTO — on the Items screen, under the search box: take a photo of a saree and the kiosk shows the closest-looking items in inventory, best match first. It compares colour and pattern only, so check by eye. Items with no catalogue photo can't be found this way. Tap the cross to see all items again.
 
 If a question doesn't match anything above, say you're not sure and suggest asking Shalini, Meenakshi, or checking with admin.`;
 
@@ -6925,7 +6921,9 @@ function vcPersonKey(){
   return VC_PEOPLE[u] ? u : null;
 }
 function renderSidebarShareCard(){
+  // One place for the card: the top bar for its owner, the menu for everyone else.
   document.getElementById('tb-sharecard-btn').style.display = vcPersonKey() ? 'flex' : 'none';
+  document.getElementById('sb-sharecard').style.display = vcPersonKey() ? 'none' : 'flex';
 }
 function openShareCardModal(){
   const key=vcPersonKey();
@@ -6936,9 +6934,10 @@ function openShareCardModal(){
   // "Share" is always offered; "Add to invoice" is additionally offered
   // whenever a sale is in progress — the two aren't mutually exclusive.
   const hasCart=S.cart && S.cart.length>0;
-  const cartNote=hasCart?`<p class="hint" style="margin-bottom:14px;">${S.cart.length} item(s) in the current cart.</p>
+  const cartNote=hasCart?`<p class="hint" style="margin-bottom:14px;">${S.cart.length} item(s) on the current bill.</p>
       <button class="btn btn-primary btn-block" style="margin-bottom:10px;" onclick="attachCardToInvoice()">${ic('send')}Add to invoice</button>`:'';
-  body.innerHTML=`${cartNote}<button class="btn ${hasCart?'btn-outline':'btn-primary'} btn-block" onclick="openShareSendModal()">${ic('chat')}Share</button>`;
+  body.innerHTML=`${cartNote}<button class="btn ${hasCart?'btn-outline':'btn-primary'} btn-block" onclick="openShareSendModal()">${ic('chat')}Share</button>
+    <button class="btn btn-ghost btn-block" style="margin-top:10px;" onclick="copyText('${STOREFRONT_URL}/visiting-card.html?person=${key}')">${ic('link')}Copy link</button>`;
   // Fly the popup out from the topbar icon's own screen position into its
   // centered resting place (pure CSS animation — see #vc-overlay.open
   // #vc-modal / @keyframes vcFlyIn above).
@@ -7495,7 +7494,7 @@ async function checkForUpdate(){
 }
 function refreshKiosk(){
   const idle=!S.cart?.length && ['scr-items','scr-login'].includes(document.querySelector('.screen.active')?.id);
-  if(!idle && !confirm('Refresh now? The current cart and anything not saved will be lost.'))return;
+  if(!idle && !confirm('Refresh now? The current bill and anything not saved will be lost.'))return;
   location.reload();
 }
 document.addEventListener('visibilitychange',checkForUpdate);
