@@ -218,7 +218,7 @@ a{color:inherit;text-underline-offset:4px}
 #cart-drawer.on{transform:none;visibility:visible;transition:transform .3s var(--msh-ease)}
 .cart-head{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 4px 20px;border-bottom:1px solid var(--msh-line)}
 .cart-head h2{font-size:26px}
-.cart-close{min-width:64px;min-height:44px;padding:0 12px;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
+.cart-close,.box-close{min-width:64px;min-height:44px;padding:0 12px;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
 #cart-body{flex:1;min-height:0;overflow-y:auto;padding:0 20px 16px}
 .cart-item{display:grid;grid-template-columns:66px 1fr auto;gap:0 12px;padding:12px 0;border-bottom:1px solid var(--msh-line);line-height:1.3}
 .cart-item img,.cart-item i{display:block;width:66px;height:88px;object-fit:cover;background:#eadfd3}
@@ -254,7 +254,7 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
 #cart-expiry-notice.cen-show{visibility:visible}
 #stock-error{top:0;z-index:1200;width:100%;max-width:none;justify-content:center;background:#5b1d26}
 .box{position:fixed;top:50%;left:50%;z-index:901;width:calc(100% - 24px);max-width:460px;max-height:calc(100dvh - 24px);overflow-y:auto;padding:12px 20px 20px;transform:translate(-50%,-50%)}
-.box>.cart-close{position:absolute;top:8px;right:8px}
+.box-close{position:absolute;top:8px;right:8px}
 .box h2{padding-right:72px;font-size:26px;line-height:44px}
 .box .msh-btn{display:flex;width:100%;margin-top:16px}
 .box .links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}
@@ -469,7 +469,7 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
 <!-- ════ EVENT PHOTOS ════ -->
 <div id="event-gallery-overlay" class="shade" style="display:none" onclick="closeEventGallery()"></div>
 <div id="event-gallery-modal" class="box" style="display:none" role="dialog" aria-modal="true" aria-labelledby="event-gallery-title">
-  <button type="button" class="cart-close" onclick="closeEventGallery()">Close</button>
+  <button type="button" class="box-close" onclick="closeEventGallery()">Close</button>
   <h2 id="event-gallery-title"></h2>
   <img id="event-gallery-img" src="data:," alt="Photo from this event">
   <div class="links"><button type="button" class="link" id="event-gallery-prev" onclick="eventGalleryNav(-1)">Previous</button><button type="button" class="link" id="event-gallery-next" onclick="eventGalleryNav(1)">Next</button><span class="link" id="event-gallery-count" style="text-decoration:none"></span></div>
@@ -478,7 +478,7 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
 <!-- ════ ACCOUNT ════ -->
 <div id="account-overlay" class="shade" style="display:none" onclick="closeAccountModal()"></div>
 <div id="account-modal" class="box" style="display:none" role="dialog" aria-modal="true" aria-label="Account">
-  <button type="button" class="cart-close" onclick="closeAccountModal()">Close</button>
+  <button type="button" class="box-close" onclick="closeAccountModal()">Close</button>
 
   <div id="account-step-login">
     <h2>Log in</h2>
@@ -540,7 +540,7 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
 <!-- ════ REQUEST A SAREE ════ -->
 <div id="req-overlay" class="shade" style="display:none" onclick="closeRequestModal()"></div>
 <div id="req-modal" class="box" style="display:none" role="dialog" aria-modal="true" aria-label="Ask for a saree">
-  <button type="button" class="cart-close" onclick="closeRequestModal()">Close</button>
+  <button type="button" class="box-close" onclick="closeRequestModal()">Close</button>
 
   <div id="req-step-form">
     <h2>Ask for a saree</h2>
@@ -592,7 +592,7 @@ const dialogs = [];
 function dialogOpened(el, close) {
   if (!dialogs.some(d => d.el === el)) dialogs.push({ el, close, back: document.activeElement });
   document.documentElement.classList.add('lock');
-  el.querySelector('.cart-close').focus({ preventScroll: true });
+  el.querySelector('.cart-close, .box-close').focus({ preventScroll: true });
 }
 function dialogClosed(el) {
   const i = dialogs.findIndex(d => d.el === el);
@@ -829,7 +829,7 @@ function renderTrackOrderCta(enabled, url) {
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 function eventEnd(ev) {
   if (ev.date_to || ev.date_from) return ev.date_to || ev.date_from;
-  // `dates` is free text, such as "26-27 March 2025": its last day, month and year.
+  // `dates` is free text, such as "5-6 May 2030": its last day, month and year.
   const m = [...String(ev.dates || '').matchAll(/(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})/gi)].pop();
   const month = m ? MONTHS.indexOf(m[2].toLowerCase()) + 1 : 0;
   return month ? `${m[3]}-${String(month).padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';
@@ -1240,8 +1240,9 @@ function renderHome() {
   }
   // A few more pieces, newest first, none of them already on the first screen.
   const seen = new Set(heroItems.map(it => designOf(it) || it.id));
-  const more = spSkus.filter(it => isSaree(it) && market(it) && sellPrice(it) && (it.photos || []).length && inShop(it))
-    .sort(newestFirst).filter(it => { const d = designOf(it) || it.id; return !seen.has(d) && seen.add(d); }).slice(0, 6);
+  const ready = spSkus.filter(it => isSaree(it) && market(it) && sellPrice(it) && (it.photos || []).length && inShop(it)).sort(newestFirst);
+  let more = ready.filter(it => { const d = designOf(it) || it.id; return !seen.has(d) && seen.add(d); }).slice(0, 6);
+  if (more.length < 2) more = ready.slice(0, 6); // a nearly empty shop: better twice than no list
   $id('home-set').innerHTML = more.map(it => `<div class="hc"><a href="${mshItem(it.id)}">${later(it.photos[0], itemName(it))}<h3>${esc(itemName(it))}</h3><p>${priceText(sellPrice(it))}</p></a>
     <button type="button" class="msh-btn ink" data-add="${esc(it.id)}" onclick="bagButton('${esc(it.id)}', this)">${cartHasUnitForSku(it.id) ? 'View bag' : 'Add to bag'}</button></div>`).join('');
   $id('catalogue').hidden = !more.length;
