@@ -7,6 +7,7 @@
 <meta name="description" content="Meensha kiosk — in-person sale checkout.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest.json">
+<script src="staff.js" data-page="kiosk"></script>
 <meta name="theme-color" content="#3a0f28">
 <meta name="background-color" content="#3a0f28">
 <meta name="mobile-web-app-capable" content="yes">
@@ -131,10 +132,6 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .field .hint{margin-top:6px;}
 .err-box{display:none;margin-bottom:14px;padding:11px 13px;border:1.5px solid var(--k-red);border-radius:var(--msh-r);background:#fff5f3;color:var(--k-red);font-size:16px;font-weight:600;}
 .vendor-msg-box{resize:vertical;}
-
-/* ───────────────────────── Login ───────────────────────── */
-.login-card{width:100%;max-width:380px;margin:0 auto;padding-top:8px;}
-.login-card h1{font-size:26px;font-weight:600;margin-bottom:20px;}
 
 /* ───────────────────────── Item list ───────────────────────── */
 .search-row{display:flex;gap:8px;margin-bottom:12px;}
@@ -343,6 +340,7 @@ span > .ic,p > .ic{margin-right:8px;}
       <button class="tb-btn" onclick="closeSidebar()" aria-label="Close menu"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="sidebar-user" id="sidebar-user"></div>
+    <div class="sidebar-group" id="sb-admin-link" style="display:none;"><button class="sidebar-item" onclick="openAdmin()"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Open admin</button></div>
 
     <div class="sidebar-group open" id="sg-sales">
       <button class="sidebar-item" aria-expanded="true" onclick="toggleSidebarGroup('sg-sales')">
@@ -399,7 +397,7 @@ span > .ic,p > .ic{margin-right:8px;}
         <button class="sidebar-item" onclick="closeSidebar();openMaintEvPhoto();"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Event photo submissions</button>
         <button class="sidebar-item" data-admin-tab="inv" onclick="closeSidebar();openMaintIglink();"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Insta link</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintPostSuggest();"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Suggest a post</button>
-        <button class="sidebar-item" id="sb-admin-link" style="display:none;" onclick="closeSidebar();window.open('admin.html','_blank','noopener');"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Vouchers, events, AU costs, Insta link: open Admin</button>
+        <p class="hint" id="sb-admin-hint" style="display:none;padding:4px 20px 14px;">Vouchers, events, AU costs and Insta link are in Admin.</p>
       </div>
     </div>
 
@@ -536,26 +534,6 @@ span > .ic,p > .ic{margin-right:8px;}
   </div>
 
   <main>
-
-    <!-- LOGIN -->
-    <section class="screen" id="scr-login">
-      <div class="scr-body">
-        <div class="login-card">
-          <h1>Kiosk log in</h1>
-          <div class="err-box" id="login-err"></div>
-          <div class="field">
-            <label for="login-u">Username</label>
-            <input type="text" id="login-u" autocomplete="username" autocapitalize="off">
-          </div>
-          <div class="field">
-            <label for="login-p">Password</label>
-            <input type="password" id="login-p" autocomplete="current-password">
-          </div>
-          <p class="hint" style="margin-bottom:16px;">Forgot password? Ask Dheeraj.</p>
-          <button class="btn btn-primary btn-block" id="login-btn" onclick="doLogin()">Log In</button>
-        </div>
-      </div>
-    </section>
 
     <!-- ITEM PICKER -->
     <section class="screen" id="scr-items">
@@ -1819,9 +1797,7 @@ function setActiveRegion(r){
 }
 
 // ═══════════════════════════════════════════════
-// SESSION — reuses admin.html's exact localStorage key/shape so a staff
-// member logged into admin.html on this device is already logged into the
-// kiosk too, and vice versa.
+// SESSION — shared with admin.html; log-in, log-out and expiry are in staff.js
 // ═══════════════════════════════════════════════
 function showScreen(id){
   // Leaving the scan screen by any route (topbar/sidebar nav, not just the
@@ -1831,9 +1807,9 @@ function showScreen(id){
   if(leavingScan && id!=='scr-scan' && typeof closeScanner==='function') closeScanner();
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  document.getElementById('topbar').style.display = id==='scr-login' ? 'none' : 'flex';
+  document.getElementById('topbar').style.display='flex';
   document.getElementById('topbar').inert = id==='scr-wait'; // nothing else opens while a sale is being saved
-  document.getElementById('kiosk-sig').classList.toggle('show',id==='scr-login'||id==='scr-items');
+  document.getElementById('kiosk-sig').classList.toggle('show',id==='scr-items');
   window.scrollTo(0,0);
   document.querySelector('main').scrollTop=0;
   const body=document.querySelector(`#${id} .scr-body`);
@@ -1841,58 +1817,36 @@ function showScreen(id){
 }
 
 async function boot(){
-  const stored=localStorage.getItem('MSN_ADMIN_SESSION');
-  if(stored){
-    try{
-      const parsed=JSON.parse(stored);
-      if(parsed && parsed.session_token){
-        CU=parsed;
-        const ok=await rpcA('has_admin_session',{});
-        if(ok===true){ startKiosk(); return; }
-      }
-    }catch{}
-    localStorage.removeItem('MSN_ADMIN_SESSION');
-    CU=null;
-  }
-  showScreen('scr-login');
-}
-
-async function doLogin(){
-  const u=document.getElementById('login-u').value.trim();
-  const p=document.getElementById('login-p').value;
-  const err=document.getElementById('login-err');
-  err.style.display='none';
-  if(!u||!p){err.textContent='Enter username and password.';err.style.display='block';return;}
-  const btn=document.getElementById('login-btn');
-  btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
-  let user=null;
-  try{
-    const r=await fetch(`${SB}/rest/v1/rpc/login`,{method:'POST',headers:HDR(),body:JSON.stringify({p_username:u,p_password:p})});
-    if(r.ok){const j=await r.json();if(j)user=j;}
-  }catch{}
-  btn.disabled=false;btn.textContent='Log In';
-  if(!user){err.textContent='Incorrect username or password.';err.style.display='block';return;}
-  CU=user;
-  localStorage.setItem('MSN_ADMIN_SESSION',JSON.stringify(CU));
+  CU=staffUser();
+  if(!CU||CU.must_change_password)return; // staff.js is already opening the log-in page
+  const ok=await rpcA('has_admin_session',{});
+  if(ok===false){staffExpired();return;}
   startKiosk();
+  if(ok===null)toast('Could not reach Meensha. Check the internet connection.');
 }
 
+// Leaving the kiosk gives the pieces on the bill back to stock, so say so first. False means stay.
+async function leaveKiosk(what){
+  closeSidebar();
+  if(S.cart.length){
+    if(!confirm(what+' The current bill is not saved and will be lost.'))return false;
+    releaseCartHolds();
+    resetSale();
+    showScreen('scr-items');
+    await Promise.race([lastRelease,new Promise(r=>setTimeout(r,2000))]);
+  }
+  return true;
+}
+async function openAdmin(){ if(await leaveKiosk('Open Admin?'))staffOpen('admin'); }
 async function confirmLogout(){
-  if(!confirm('Log out of the kiosk?'))return;
-  try{await fetch(`${SB}/rest/v1/rpc/logout_admin_session`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_token:CU?.session_token||''})});}catch{}
-  localStorage.removeItem('MSN_ADMIN_SESSION');
-  CU=null;
-  location.reload();
+  if(!S.cart.length&&!confirm('Log out of the kiosk and Admin?'))return;
+  if(await leaveKiosk('Log out?'))staffLogout();
 }
 
 setInterval(async ()=>{
   if(!CU)return;
   const ok=await rpcA('has_admin_session',{});
-  if(ok===false){
-    localStorage.removeItem('MSN_ADMIN_SESSION');
-    alert('Your session has expired. Please log in again.');
-    location.reload();
-  }
+  if(ok===false)staffExpired();
 },5*60*1000);
 
 // Instagram-handle alerts: an event registration that captured a handle means
@@ -1922,19 +1876,19 @@ function pollIgAlerts(){ checkIgAlerts(); clearInterval(igAlertTimer); igAlertTi
 // unknown. Admin shows the checklist template to super_admin only.
 async function updateAdminOnlyItems(){
   const role=CU?.role, items=[...document.querySelectorAll('[data-admin-tab]')];
-  let tabs=[];
-  if(role==='owner'||role==='super_admin'){
-    try{
-      const rows=await sbRows('settings','?key=eq.role_permissions&select=value');
-      if(rows) tabs=JSON.parse(rows[0]?.value||'{}')[role]||['inv','coup','conn'];
-    }catch{}
-  }
+  let all=[]; // the Admin tabs this login has; none when that could not be read
+  try{
+    const rows=await sbRows('settings','?key=eq.role_permissions&select=value');
+    if(rows){const perms={...DEFAULT_PERMS,...JSON.parse(rows[0]?.value||'{}')};all=perms[role]||perms.sales;}
+  }catch{}
+  const tabs=role==='owner'||role==='super_admin'?all:[];
   if(CU?.role!==role)return;
   items.forEach(b=>{
     const t=b.dataset.adminTab;
     b.style.display=tabs.includes(t)&&(t!=='conn'||role==='super_admin')?'none':'';
   });
-  document.getElementById('sb-admin-link').style.display=items.some(b=>b.style.display==='none')?'':'none';
+  document.getElementById('sb-admin-link').style.display=all.length?'':'none';
+  document.getElementById('sb-admin-hint').style.display=items.some(b=>b.style.display==='none')?'':'none';
 }
 function startKiosk(){
   sdInit();
@@ -5784,7 +5738,7 @@ VENDOR PURCHASE — Sidebar → Stock → Vendor Purchase: opens Stock Intake wi
 
 STOCK INTAKE — Sidebar → Stock → Stock Intake: the photo-first alternative to Vendor Purchase. Take photo(s) of the vendor's paper invoice, or choose bill images from the phone's gallery, and AI reads the vendor, invoice number, date, line items and total into an editable draft (tap "Fix a field" to correct anything misread, or add/remove lines). Or paste the vendor's WhatsApp bill and tap "Suggest intake from message": AI fills in the same draft for you to edit, and nothing is saved until you finish the flow. Confirm/match the vendor, then go through each invoice line one at a time: there is one slot per piece (11 pieces = 11 slots) and every piece needs at least one photo, more are allowed; enter the selling price once for the line, or a different one on any piece; "Choose several from gallery" fills the empty slots in order. Each piece becomes its own item, with an optional variety name. Pieces on the same bill line start mapped as one design; under "More like this" you can make a piece a separate item or map it to another piece ("Keep all pieces separate" does it for all). The website shows mapped pieces as one card with a "More like this" deck that opens into small photos of each variety. Tap "Missing / faulty" on any piece with a problem (no photo needed there), then pick the type, a required photo of the issue, a reason, and an expected credit amount. At the end you get a summary (good items vs. discrepancies, adjusted total due) and a ready-to-copy WhatsApp message for the vendor about any discrepancy; On each line you can tap "Already in stock: pick it" to add the pieces to an existing item (sold-out ones too), which keeps that item's own price. Before submitting good items you say how much of the bill is paid (in full, part or not yet), with mode and Shalini/Meenakshi split if anything was paid; good items go to admin for approval and discrepancies are logged to Vendor Issues.
 
-OTHER TOOLS — the group is in brackets. For Shalini and Meenakshi, four of them are in Admin instead (the "open Admin" button under Events and offers): Create voucher and Create event/promotion are in Admin's Coupons tab; Pending AU costs and Insta link (the link button on each item) are in Admin's Inventory tab:
+OTHER TOOLS — the group is in brackets. For Shalini and Meenakshi, four of them are in Admin instead (the "Open admin" button at the top of the menu): Create voucher and Create event/promotion are in Admin's Coupons tab; Pending AU costs and Insta link (the link button on each item) are in Admin's Inventory tab:
 - Godown check (Stock) — "End-of-day reconciliation" walks through everything sold today and asks if the remaining physical count in the godown matches; "Spot check an item" does the same for one item you search for. Either way, a mismatch asks for a discrepancy type (missing/damaged/extra), optionally which exact piece(s), and a note/photo — damaged pieces get marked unavailable, and it's logged as a Vendor Issue for follow-up.
 - Note for admin (Settings) — a free-text note saved for the admin dashboard.
 - Pending AU costs (Stock) — lists Australia-listed items still missing their INR purchase cost; tap one and enter the amount.
@@ -7493,7 +7447,7 @@ async function checkForUpdate(){
   }catch{ /* offline: try again next time */ }
 }
 function refreshKiosk(){
-  const idle=!S.cart?.length && ['scr-items','scr-login'].includes(document.querySelector('.screen.active')?.id);
+  const idle=!S.cart?.length && isActive('scr-items');
   if(!idle && !confirm('Refresh now? The current bill and anything not saved will be lost.'))return;
   location.reload();
 }
