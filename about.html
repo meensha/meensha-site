@@ -16,32 +16,63 @@
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="shop-nav.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Meensha", "url": "https://meensha.in/", "logo": "https://meensha.in/meensha_logo_eng.png", "sameAs": ["https://instagram.com/meensha_fabrics", "https://www.youtube.com/@meensha_Fabrics", "https://www.facebook.com/people/Meensha/61595683163344/"], "email": "meensha.fabrics@gmail.com", "founder": [{"@type": "Person", "name": "Shalini Bharti", "jobTitle": "Co-Founder & Curator", "image": "https://meensha.in/founder_shalini.webp"}, {"@type": "Person", "name": "Meenakshi Ranjan", "jobTitle": "Co-Founder & Curator", "image": "https://meensha.in/founder_meenakshi.webp"}]}</script>
 <style>
   *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
   html { overflow-x:clip; }
   body { background:var(--msh-ground); color:var(--msh-ink); }
-  main { max-width:1040px; margin:0 auto; padding:24px 16px 48px; }
-  h1, h2 { font-family:var(--msh-font-name); font-weight:400; line-height:1.15; text-wrap:balance; }
+  main { max-width:1040px; margin:0 auto; padding:0 16px 48px; }
+  h1, h2, h3 { font-family:var(--msh-font-name); font-weight:400; line-height:1.2; text-wrap:balance; }
   h1 { font-size:clamp(30px,5vw,46px); }
-  h2 { font-size:28px; }
-  .lead { max-width:720px; margin-top:8px; font-size:19px; color:var(--msh-ink-2); }
-  .live { display:inline-flex; align-items:center; min-height:44px; font-weight:600; color:var(--msh-home); }
-  .founders { display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:28px; }
-  .founder img { display:block; width:100%; height:380px; object-fit:cover; border-radius:var(--msh-r); }
-  .founder h2 { margin-top:14px; }
-  .role { font-weight:600; color:var(--msh-home); }
-  .tag { color:var(--msh-ink-2); }
-  .founder p { margin-top:8px; }
+  h1 em, blockquote em { font-style:normal; color:var(--msh-zari-ink); }
+  h2 { font-size:clamp(22px,2.6vw,28px); }
+  h3 { font-size:20px; }
+  a { color:var(--msh-home); text-underline-offset:3px; }
+  .notice { margin:0 -16px; padding:8px 16px; border-bottom:1px solid var(--msh-line); font-size:var(--msh-f-s); text-align:center; color:var(--msh-ink-2); overflow-wrap:anywhere; }
+  .notice a { display:inline-block; min-height:24px; }
+  .intro { padding-top:20px; text-align:center; }
+  .hi { font:400 var(--msh-f-xl)/1.25 var(--msh-font-name); color:var(--msh-home); }
+  .eyebrow, .role, cite, .era { font-size:var(--msh-f-s); font-style:normal; color:var(--msh-zari-ink); }
+  .lead { max-width:640px; margin:10px auto 0; color:var(--msh-ink-2); }
+  .live { display:inline-flex; align-items:center; min-height:44px; font-weight:600; }
+  blockquote { max-width:760px; margin:24px auto 0; font:400 var(--msh-f-m)/1.6 var(--msh-font-name); text-align:center; }
+  cite { display:block; margin-top:8px; text-align:center; }
+  .founders { display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:32px; margin-top:32px; }
+  .founder img { display:block; width:100%; height:380px; object-fit:cover; border-radius:var(--msh-r); margin-bottom:12px; }
+  .tag { margin-top:4px; font-weight:600; }
+  .founder p, details p { margin-top:8px; }
   .founder .sum { padding-left:12px; border-left:3px solid var(--msh-zari); color:var(--msh-ink-2); }
+  summary { min-height:48px; cursor:pointer; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  .more summary { display:flex; align-items:center; gap:8px; font-weight:600; color:var(--msh-home); }
+  .more summary::after, .part > summary::after { content:'▾'; margin-left:auto; }
+  .more[open] summary::after, .part[open] > summary::after { content:'▴'; }
   .together { margin:32px -16px 0; padding:28px 16px; background:var(--msh-home); color:var(--msh-home-t); text-align:center; }
   .together p { max-width:760px; margin:10px auto 0; }
-  .end { margin-top:32px; text-align:center; }
-  .end p { max-width:640px; margin:0 auto 16px; }
-  .follow a { display:inline-flex; align-items:center; min-height:44px; padding:0 10px; color:var(--msh-home); }
+  .together .more { max-width:760px; margin:8px auto 0; }
+  .together .more summary { justify-content:center; color:var(--msh-zari-t); }
+  .together .more summary::after { margin-left:0; }
+  .together img { display:block; width:100%; max-width:420px; height:auto; margin:12px auto 0; border-radius:var(--msh-r); }
+  .parts { margin-top:24px; }
+  .part { border-bottom:1px solid var(--msh-line); }
+  .part > summary { display:grid; grid-template-columns:1fr auto; column-gap:12px; align-items:center; padding:14px 0; }
+  .part > summary::after { grid-column:2; grid-row:1 / span 2; }
+  .peek { display:block; grid-column:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--msh-ink-2); }
+  .part[open] > summary .peek { white-space:normal; }
+  .part > :last-child { margin-bottom:24px; }
+  .rail { display:flex; align-items:flex-start; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; }
+  .slide { flex:0 0 min(86%,420px); scroll-snap-align:start; text-align:center; }
+  .slide img { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:var(--msh-r); margin-bottom:10px; }
+  .line { font:400 1.25rem/1.45 var(--msh-font-name); }
+  .note { color:var(--msh-ink-2); font-size:var(--msh-f-s); }
+  .three { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:16px; }
+  .weaver { display:block; width:100%; max-width:560px; height:auto; margin-top:12px; border-radius:var(--msh-r); }
+  .end { margin-top:40px; text-align:center; }
+  .end h2, .end p { max-width:720px; margin:0 auto 16px; }
+  .follow a { display:inline-flex; align-items:center; min-height:44px; padding:0 10px; }
   .msh :focus-visible { outline:3px solid currentColor; outline-offset:2px; }
   @media (max-width:767px) {
-    h2 { font-size:24px; }
-    .founders { grid-template-columns:1fr; }
+    .founders, .three { grid-template-columns:1fr; }
     .founder img { height:300px; }
   }
 </style>
@@ -55,42 +86,124 @@
 </header>
 
 <main>
-  <h1>Reviving a Living Heritage</h1>
-  <p class="lead">Meensha was built to revive a fading heritage and stand behind the artisans, especially the women, whose hands keep it alive. It is carried forward by two people bound by roots and a deep love for Indian art and culture.</p>
-  <p id="live" hidden><a class="live" href="index.html#events">Pop-up store is live now</a></p>
+  <p class="notice" id="notice">◆ MEENSHA · करघों की विरासत ◆ HERITAGE WEAVES OF INDIA ◆ PUTTING THE ARTIST FIRST · ALWAYS ◆ A COLLABORATION ACROSS OCEANS ◆ BOUND BY SISTERHOOD · ROOTED IN HERITAGE</p>
+
+  <div class="intro">
+    <p class="hi" lang="hi" aria-hidden="true">हमारी कहानी</p>
+    <p class="eyebrow">The Story Behind the Thread</p>
+    <h1>Reviving a<br><em>Living Heritage</em></h1>
+    <p class="lead">A craft kept alive by the hands that still weave it.<br>Meensha exists to carry that work forward — and the artisans, especially the women, who carry it.</p>
+    <p id="live" hidden><a class="live" href="index.html#events">Pop-up store is live now</a></p>
+  </div>
+
+  <blockquote>"Meensha was built to revive a fading heritage and stand behind the artisans — <em>especially the women</em> — whose hands keep it alive, carried forward by two people bound by roots and a deep love for Indian art and culture."</blockquote>
+  <cite>— The Founding Spirit of Meensha</cite>
 
   <div class="founders">
     <section class="founder" id="shalini">
       <img src="founder_shalini_560.webp" width="800" height="1067" decoding="async" alt="Shalini Bharti — Co-Founder, Meensha" style="object-position:center 10%">
+      <p class="role">01 · Co-Founder &amp; Curator</p>
       <h2>Shalini Bharti</h2>
-      <p class="role">Co-Founder &amp; Curator</p>
       <p class="tag">Army wife. Engineer. Scholar. Keeper of India's forgotten art.</p>
-      <p>As an Army wife, Shalini has spent the last two decades moving home across the length and breadth of India, wherever duty called. Each posting brought a new city and a new community, and through every move she carried a deepening love for India's cultural heritage, built one place at a time.</p>
-      <p>From the handloom heartlands to the metropolitan cities, she absorbed the threads, the dyes, the craft and the stories behind them. That lived experience is where her passion for reviving this forgotten art comes from.</p>
-      <p>Qualified as a Computer Engineer, she went on to pursue a business degree along the way, and now turns that analytical mind and entrepreneurial spirit to this work.</p>
-      <p class="sum">Two decades spent living India up close, now channelled, with an engineer's rigour and an Army wife's resilience, into reviving its forgotten art.</p>
+      <p>As an Army wife, Shalini has spent the last two decades moving home and hearth across the length and breadth of India, wherever duty called. Each posting brought a new city, a new community, a new beginning — and through every transition, she carried something quietly extraordinary: a deepening love for India's cultural heritage, built one place at a time.</p>
+      <details class="more"><summary>More about Shalini</summary>
+        <p>From the handloom heartlands to the metropolitan cities of India, she absorbed the threads, the dyes, the craft, and the stories behind them. She didn't just witness India's tapestry of weaves — she lived inside it. That lived experience, spread across two decades and a map of India few get to see so closely, is where her passion for reviving this forgotten art truly comes from.</p>
+        <p>Qualified as a Computer Engineer, she went on to pursue a business degree alongside that journey — an academic path that reflects both her analytical mind and her entrepreneurial spirit, now turned toward a richer purpose.</p>
+        <p class="sum">"Two decades spent living India, up close — now channelled, with an engineer's rigour and an Army wife's resilience, into reviving its forgotten art."</p>
+      </details>
     </section>
 
     <section class="founder" id="meenakshi">
       <img src="founder_meenakshi_560.webp" width="800" height="1736" loading="lazy" decoding="async" alt="Meenakshi Ranjan — Co-Founder, Meensha" style="object-position:center 15%">
+      <p class="role">02 · Co-Founder &amp; Curator</p>
       <h2>Meenakshi Ranjan</h2>
-      <p class="role">Co-Founder &amp; Curator</p>
       <p class="tag">Community anchor. Cultural keeper. Entrepreneur.</p>
-      <p>From Joda, Odisha to Brisbane, and then to the wide open skies of Perth, Meenakshi's journey has been one of quiet courage and strength. In a new land, far from everything familiar, she did not merely settle. She became a pillar.</p>
-      <p>A community role model in Perth, she put family and community first and became the person others turned to. With her children now charting their own bold paths, including a daughter breaking glass ceilings, Meenakshi has turned her energy toward a new horizon.</p>
-      <p>Meensha is her entrepreneurial awakening: a platform born from a lifelong love of Indian culture, and a commitment to keeping its artisans and their art alive for her community and the world.</p>
-      <p class="sum">Carrying India's heart to Perth, and now to the world.</p>
+      <p>From Joda, Odisha to Brisbane, and then to the wide open skies of Perth — Meenakshi's journey has been one of quiet courage and extraordinary strength. In a new land, far from everything familiar, she did not merely settle. She became a pillar.</p>
+      <details class="more"><summary>More about Meenakshi</summary>
+        <p>Establishing herself as a community role model in Perth, she put family and community first — building bonds, nurturing roots, and becoming the person others turned to. With her children now empowered and charting their own bold paths — including a daughter breaking glass ceilings — Meenakshi has turned her remarkable energy toward a new horizon.</p>
+        <p>Meensha is her entrepreneurial awakening: a platform born from a lifelong love of Indian culture, and a commitment to keeping its artisans — and the forgotten art they carry — alive for her community and the world.</p>
+        <p class="sum">"Carrying India's heart to Perth — and now, to the world."</p>
+      </details>
     </section>
   </div>
 
   <section class="together">
-    <h2>Separated by an ocean, united by one purpose</h2>
-    <p>Meenakshi in Perth and Shalini across India are worlds apart, but Meensha was born from that distance: the ache of wanting to hold India close, and the determination to bring its most beautiful expressions, and the hands behind them, to the world. That shared purpose runs through every piece they curate, every artisan they champion and every story they tell.</p>
+    <h2>Separated by an ocean, united by one purpose:</h2>
+    <p>a shared reverence for the living, breathing cultural heritage of India — and for the artisans who keep it alive.</p>
+    <details class="more"><summary>Perth and India</summary>
+      <p>Meenakshi in Perth and Shalini across India are worlds apart in geography, but Meensha was born precisely from that distance — from the ache of wanting to hold India close, and the determination to bring its most beautiful expressions, and the hands behind them, to the world. That shared purpose is the invisible thread that runs through every piece they curate, every artisan they champion, every story they tell.</p>
+      <img src="map_connection.jpg" width="1400" height="907" loading="lazy" decoding="async" alt="Map showing the connection between India and Australia">
+    </details>
   </section>
 
+  <div class="parts">
+  <details class="part" id="heritage">
+    <summary><h2>The Heritage</h2><span class="peek">Before empires rose or fell, the loom was already singing.</span></summary>
+    <div class="rail" tabindex="0" role="region" aria-label="Heritage, five moments">
+      <div class="slide">
+        <img src="indus.webp" width="1600" height="872" loading="lazy" decoding="async" alt="" style="object-position:center 40%">
+        <p class="era">3000 BCE — The Indus Valley</p>
+        <p class="line">"Before empires rose or fell,<br>the loom was already <em>singing</em>."</p>
+        <p class="role">— The First Thread</p>
+        <p class="note">Cotton cultivation and weaving documented at Mohenjo-daro — the oldest textile tradition in human history</p>
+      </div>
+      <div class="slide">
+        <img src="roman.webp" width="1600" height="872" loading="lazy" decoding="async" alt="" style="object-position:center 30%">
+        <p class="era">100 CE — The Roman Senate</p>
+        <p class="line">Gold flows east — and returns as cloth<br>so fine it could be woven<br>from moonlight.</p>
+        <p class="fact">Pliny the Elder complained that India drew at least fifty million sesterces of Rome's wealth every year.</p>
+        <p class="note">Roman senators lamented gold draining eastward for Indian muslin so sheer they said men were "wearing nothing at all"</p>
+      </div>
+      <div class="slide">
+        <img src="mughal.webp" width="1600" height="893" loading="lazy" decoding="async" alt="" style="object-position:center 50%">
+        <p class="era">16th Century — The Mughal Courts</p>
+        <p class="line">A weaver's hands hold<br>more art than<br>a painter's brush.</p>
+        <p class="note">The Mughal emperors maintained royal workshops of master weavers — Banarasi brocades became the language of royalty</p>
+      </div>
+      <div class="slide">
+        <img src="weavers_of_india.webp" width="1600" height="872" loading="lazy" decoding="async" alt="" style="object-position:center 50%">
+        <p class="era">Across Centuries — The Hands That Remember</p>
+        <p class="line">"In every thread<br>is a memory<br>no book can hold."</p>
+        <p class="role">— The Weavers of India</p>
+        <p class="note">Knowledge passed not through writing but through watching — father to son, mother to daughter, loom to loom</p>
+      </div>
+      <div class="slide">
+        <img src="loom_threads.webp" width="1600" height="872" loading="lazy" decoding="async" alt="" style="object-position:center 50%">
+        <p class="era">Today — The Looms Still Sing</p>
+        <p class="line">"Every thread carries<br>a thousand years of knowing.<br>We must not let it fall silent."</p>
+        <p class="role">— Meensha, करघों की विरासत</p>
+        <p class="note">Over 4.5 million handloom weavers in India today — custodians of a living heritage the world once crossed oceans to possess</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="part" id="mission">
+    <summary><h2>Our Purpose</h2><span class="peek">Reviving the living art against the weight of forgetting.</span></summary>
+    <div class="three">
+      <div><h3>Our Passion</h3><p>We are driven by an ache — for the looms that are going silent, for the patterns that have no inheritors, for the hands whose craft the world once paid gold to possess. Meensha exists because this beauty must not die.</p></div>
+      <div><h3>Our Mission</h3><p>To bridge the master weaver and the modern woman. To make handloom not a relic but a living choice — present in wardrobes, whispered about in conversations, worn with the pride its makers deserve.</p></div>
+      <div><h3>Our Vision</h3><p>A world where India's handloom heritage is cherished in the 21st century as it was in the first. Where a Patola saree is as coveted today as it was when Marco Polo crossed continents to write of it.</p></div>
+    </div>
+    <blockquote>"The world once sent ships across treacherous seas for a bolt of Indian cloth. Today these weavers struggle for recognition. <em>Meensha is our answer to that injustice.</em>"</blockquote>
+    <cite>— The Founding Spirit of Meensha</cite>
+  </details>
+
+  <details class="part" id="weavers">
+    <summary><h2>The hands behind the heritage</h2><span class="peek">We Work With Them</span></summary>
+    <img class="weaver" src="weaver_woman.webp" width="1600" height="872" loading="lazy" decoding="async" alt="Weaver at her loom">
+    <p>Meensha does not merely source textiles. We walk into the villages, sit beside the looms, and listen. The weavers we work with are not vendors — they are custodians of a civilisation's memory, and we treat them as such.</p>
+    <div class="three">
+      <div><h3>Fair & Direct Trade</h3><p>We pay the weaver directly — no middlemen, no exploitation. The price you pay reaches the hands that made it.</p></div>
+      <div><h3>Knowledge Preservation</h3><p>We document dying techniques and support master weavers in training the next generation before the knowledge is lost.</p></div>
+      <div><h3>Dignified Livelihoods</h3><p>Every purchase at Meensha sustains a family. Your choice to buy handloom is an act of solidarity with 4.5 million artisan families across India.</p></div>
+    </div>
+  </details>
+  </div>
+
   <section class="end">
-    <p>This is not just a business. It is a testament to the living traditions of Indian culture, and to the artisans who refuse to let them fade. One thread at a time.</p>
-    <a class="msh-btn ink" href="./#open-shop">Shop the sarees</a>
+    <h2>This is not just a business. It is a testament to the living traditions of Indian culture, and to the artisans — especially the women — who refuse to let them fade.</h2>
+    <p>Reviving the living art against the weight of forgetting. One thread at a time.</p>
+    <a class="msh-btn ink" href="./#open-shop">Explore the Collection</a>
     <p class="follow"><a href="https://www.youtube.com/@meensha_Fabrics" target="_blank" rel="noopener">YouTube</a> <a href="https://www.facebook.com/people/Meensha/61595683163344/" target="_blank" rel="noopener">Facebook</a></p>
   </section>
 </main>
@@ -136,6 +249,33 @@
     if (!r.ok) return [];
     try { return await r.json(); } catch { return []; }
   }
+  // Admin's moving notices (settings.ticker_messages: [{text,link}]) as one still line.
+  // Text goes in as text, never as HTML. With none, the standing line stays.
+  spFetch('settings', '?key=eq.ticker_messages').then(rows => {
+    const msgs = JSON.parse((rows[0] && rows[0].value) || '[]');
+    if (!Array.isArray(msgs) || !msgs.length) return;
+    const line = document.getElementById('notice');
+    line.textContent = '';
+    msgs.forEach((m, i) => {
+      const link = String((m && m.link) || '');
+      const el = document.createElement(/^(https?:|\/|\?|#)/i.test(link) ? 'a' : 'span');
+      if (el.tagName === 'A') { el.href = link; el.target = '_blank'; el.rel = 'noopener'; }
+      el.textContent = String((m && m.text) || '');
+      line.append(i ? ' ◆ ' : '', el);
+    });
+  }).catch(() => {});
+  // #heritage, #mission and #weavers (old links, footer) open their fold.
+  const openTarget = () => {
+    const el = location.hash && document.getElementById(location.hash.slice(1));
+    if (!el) return;
+    const fold = el.closest('details');
+    if (fold) fold.open = true;
+    el.scrollIntoView();
+  };
+  addEventListener('hashchange', openTarget);
+  // the same link tapped again does not change the address, so open it on the tap too
+  document.addEventListener('click', e => { const a = e.target.closest('a[href*="#"]'); if (a && a.href === location.href) { e.preventDefault(); openTarget(); } });
+  openTarget();
   // A pop-up whose dates cover today (or marked live) shows a link to the home page's events.
   spFetch('popups', '?order=display_order,created_at.desc').then(popups => {
     const now = new Date();
