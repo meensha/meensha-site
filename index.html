@@ -103,14 +103,12 @@ body:has(.msh-buybar:not([hidden])) .msh-foot{box-shadow:0 160px 0 var(--msh-hom
 @media(max-width:47.99em) and (max-height:699px){#hero-story>b+p{display:none}}
 #hero-dock{--msh-line:#5b4a2c}
 #hero-dock.msh-thread::before{left:28px;right:28px}
-.dock-line,.dock-weave,#hero-open{display:none}
-/* phone: once the opening cloth is out of view the bar folds to a button at the side; a tap opens it */
-@media(max-width:47.99em){
-  #hero-dock.folded{left:auto;right:12px;width:auto;padding:4px;border-radius:var(--msh-r-pill)}
-  #hero-dock.folded>*,#hero-dock.folded::before{display:none}
-  #hero-dock.folded>#hero-open{display:flex;align-items:center;gap:10px;min-height:48px;padding:2px 14px 2px 2px;border:0;border-radius:inherit;background:none;color:inherit;font:600 1.0625rem/1 var(--msh-font)}
-  #hero-open i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--msh-zari);color:var(--msh-ink)}
-}
+.dock-line,.dock-weave,#hero-open,#hero-fold{display:none}
+/* once the opening cloth is out of view the bar folds to a bag button at the side; a tap opens it */
+#hero-dock.folded{left:auto;right:12px;width:auto;padding:4px;border-radius:var(--msh-r-pill)}
+#hero-dock.folded>*,#hero-dock.folded::before{display:none}
+#hero-dock.folded>#hero-open{display:flex;align-items:center;gap:10px;min-height:48px;padding:2px 14px 2px 2px;border:0;border-radius:inherit;background:none;color:inherit;font:600 1.0625rem/1 var(--msh-font);cursor:pointer}
+#hero-open i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--msh-zari);color:var(--msh-ink)}
 .dock-what{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px;padding:0 10px 8px}
 #hero-dock h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.6em;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
 #hero-dock h2 a{text-decoration:none}
@@ -324,16 +322,17 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
   .sec{padding:36px 24px 0}
   .arrows{display:flex}
   #home>div{min-width:0}
-  #home{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);margin-top:calc(-1*var(--msh-stuck));background:linear-gradient(90deg,transparent 58.333%,var(--msh-home) 58.333%)}
-  .rail{height:calc(100dvh - 44px)}
+  #home{--hero-h:max(520px,100dvh - 44px);position:relative;margin-top:calc(-1*var(--msh-stuck));background:linear-gradient(var(--msh-home),var(--msh-home)) 100% 0/41.667% var(--hero-h) no-repeat}
+  #hero{width:58.333%}
+  .rail{height:var(--hero-h)}
   .slide{grid-template-columns:32px minmax(0,1fr)}
   .turn{left:48px;right:auto;bottom:16px;width:min(440px,100% - 64px)}
   #hero-story{padding:16px 0 4px 12px}
   #hero-story b{font-size:2rem}
   #hero-story p{font-size:1rem}
   #hero-hi{display:none}
-  /* the counter stands beside the page: weave, name, price, buttons */
-  #hero-dock{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;justify-content:flex-end;height:calc(100dvh - 44px);min-height:520px;padding:calc(var(--msh-stuck) + 24px) clamp(20px,3.4vw,48px) clamp(20px,3.4vw,48px);background:var(--msh-home);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+  /* the counter stands beside the opening cloth: weave, name, price, buttons */
+  #hero-dock{position:absolute;top:0;right:0;width:41.667%;display:flex;flex-direction:column;justify-content:flex-end;height:var(--hero-h);padding:calc(var(--msh-stuck) + 24px) clamp(20px,3.4vw,48px) clamp(20px,3.4vw,48px);background:var(--msh-home);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
   .dock-line{display:block;margin-bottom:auto;max-width:40ch}
   .dock-line b{display:block;margin-bottom:6px;font:400 1.375rem/1.3 var(--msh-font-name);color:var(--msh-zari-t)}
   .dock-weave{display:block;margin:16px calc(-1*clamp(20px,3.4vw,48px)) 20px;padding:0 clamp(20px,3.4vw,48px);font:400 clamp(1.5rem,2.4vw,2.25rem)/1.15 var(--msh-font-name);color:var(--msh-zari)}
@@ -344,7 +343,14 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
   #hero-price{margin-top:10px;font-size:1.75rem}
   .acts .msh-btn,.acts .msh-btn.line{font-size:1.0625rem}
   .to-cart{display:none}
-  #weave-strip{grid-auto-columns:calc((100% - 32px)/3);gap:20px 16px}
+  /* past the cloth: a bag button in the corner, or, opened, a small card there */
+  body:has(#hero-dock.away) .msh-foot{padding-bottom:88px} /* the last links clear the button */
+  #hero-dock.away{position:fixed;inset:auto 24px 24px auto;z-index:800;height:auto;background:var(--msh-glass);-webkit-backdrop-filter:var(--msh-blur);backdrop-filter:var(--msh-blur);box-shadow:inset 0 0 0 1px #ffffff33,0 8px 28px #1a120838}
+  #hero-dock.away:not(.folded){width:400px;padding:20px;border-radius:var(--msh-r-l)}
+  #hero-dock.away>:is(.dock-line,.dock-weave){display:none}
+  #hero-dock.away h2{padding-right:44px;font-size:1.375rem}
+  #hero-dock.away:not(.folded)>#hero-fold{display:block;position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;font-size:1.5rem;line-height:1;cursor:pointer}
+  #weave-strip{grid-auto-columns:calc((100% - 48px)/4);gap:20px 16px}
   .weave b{font-size:1.5rem}
   .insta-card{width:180px}
   #story{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;padding-bottom:40px}
@@ -366,7 +372,7 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
   .box-close{top:16px;right:16px}
   #event-gallery-modal{width:min(720px,100% - 24px);right:50%;bottom:50%;transform:translate(50%,50%)}
 }
-@media(min-width:1000px){#sp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1000px){#sp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#weave-strip{grid-auto-columns:calc((100% - 80px)/6)}}
 
 /* movements of this page (sheen, thread and footer name: tokens.css). Off when the visitor asks for less motion. */
 @media(prefers-reduced-motion:no-preference){
@@ -485,6 +491,7 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
 
 <aside id="hero-dock" class="msh-buybar msh-glass msh-sheen msh-thread" aria-label="This saree">
   <button type="button" id="hero-open" aria-expanded="false" aria-label="Show this saree"><i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></i><span></span></button>
+  <button type="button" id="hero-fold" aria-label="Fold away">×</button>
   <p class="dock-line"><b lang="hi">करघों की विरासत</b>Meensha was built to revive a fading heritage and stand behind the artisans, especially the women, whose hands keep it alive.</p>
   <p class="dock-weave msh-thread" id="hero-weave"><b lang="hi">बाटिक</b><span>Batik</span></p>
   <div class="dock-what" aria-live="polite"><h2><a id="hero-name" href="saree/cotton-batik-bhagalpuri-a7bf6af8/">Cotton Batik (Bhagalpuri)</a></h2><p id="hero-price"></p></div>
@@ -1433,7 +1440,14 @@ $id('hero-add').addEventListener('click', e => bagButton(heroId, e.currentTarget
 // The bar is open while the opening cloth is in view. Past it, it folds; opened by a tap, it folds again on scrolling on.
 let openedAt = null;
 function foldDock(on) { $id('hero-dock').classList.toggle('folded', on); $id('hero-open').setAttribute('aria-expanded', !on); }
-new IntersectionObserver(([e]) => { openedAt = null; foldDock(e.boundingClientRect.height > 0 && e.intersectionRatio < .3); }, { threshold: .3 }).observe($id('hero-rail'));
+// On a computer it waits until the cloth is up under the header, since the counter stands beside it until then.
+new IntersectionObserver(([e]) => {
+  const away = e.boundingClientRect.height > 0 && e.intersectionRatio < (innerWidth < 768 ? .3 : .14);
+  openedAt = null;
+  $id('hero-dock').classList.toggle('away', away);
+  foldDock(away);
+}, { threshold: [.14, .3] }).observe($id('hero-rail'));
+$id('hero-fold').addEventListener('click', () => { openedAt = null; foldDock(true); $id('hero-open').focus({ preventScroll: true }); });
 $id('hero-open').addEventListener('click', () => { openedAt = scrollY; foldDock(false); $id('hero-add').focus({ preventScroll: true }); });
 addEventListener('scroll', () => { if (openedAt !== null && Math.abs(scrollY - openedAt) > 160) { openedAt = null; foldDock(true); } }, { passive: true });
 // Drawing the next cloth across: by finger, by the arrows, or from code.
