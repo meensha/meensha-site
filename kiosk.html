@@ -7,8 +7,9 @@
 <meta name="description" content="Meensha kiosk — in-person sale checkout.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest.json">
+<script src="staff.js" data-page="kiosk"></script>
 <meta name="theme-color" content="#2a1f0e">
-<meta name="background-color" content="#3a0f28">
+<meta name="background-color" content="#2a1f0e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,11 +21,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tokens.css">
 <style>
-/* Pallu look, on the shared tokens.css (msh- names). White lists and money screens, dark text. */
-:root{--k-red:#8f1d14;--k-bar:56px;}
+/* One cloth per screen, on the shared tokens.css (msh- names). Beige ground, dark text, brown and gold for the next step. */
+:root{--k-red:#8f1d14;--k-bar:58px;}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html{height:100%;}
-body{background:var(--msh-paper);color:var(--msh-ink);min-height:100%;min-height:100dvh;overflow-x:hidden;}
+body{background:var(--msh-ground);color:var(--msh-ink);min-height:100%;min-height:100dvh;overflow-x:hidden;}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;}
 b,strong{font-weight:600;}
 .ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.28em;}
@@ -36,7 +37,7 @@ b,strong{font-weight:600;}
 .topbar{
   position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:4px;min-height:var(--k-bar);
   padding:4px 8px;padding-top:max(4px, env(safe-area-inset-top));
-  background:var(--msh-home);color:var(--msh-home-t);
+  background:var(--msh-home);color:var(--msh-home-t);border-bottom:2px solid var(--msh-zari);
 }
 .tb-btn{
   position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-width:48px;min-height:48px;
@@ -51,16 +52,16 @@ b,strong{font-weight:600;}
 .tb-brand .ic{width:26px;height:26px;}
 .tb-title{display:flex;flex-direction:column;font-size:18px;font-weight:600;line-height:1.15;}
 #tb-region-tag{display:block;font-size:14px;font-weight:400;}
-/* The Meensha band (tokens.css .msh-head) shows on log in and on the item list; it scrolls away. */
+/* The Meensha band (tokens.css .msh-head) shows on the item list; it scrolls away under the tools. */
 #kiosk-sig{display:none;}
-#kiosk-sig.show{display:grid;}
+#kiosk-sig.show{display:flex;padding-top:env(safe-area-inset-top);border:0;}
 .update-bar{display:none;position:sticky;top:var(--k-bar);z-index:48;width:100%;min-height:48px;padding:11px 16px;border:0;background:var(--msh-a);color:var(--msh-on);font-size:16px;font-weight:600;cursor:pointer;}
 .update-bar.show{display:block;}
 /* Pop-up prep and approvals reminder, under the top bar on every screen. */
 .prep-banner{display:none;align-items:center;gap:8px;cursor:pointer;position:sticky;top:var(--k-bar);z-index:49;width:100%;min-height:48px;padding:9px 16px;border:0;background:var(--k-red);color:#fff;font-size:16px;font-weight:600;text-align:left;}
 .prep-banner.show{display:flex;}
 
-.sidebar-overlay{position:fixed;inset:0;background:rgba(23,19,26,.6);z-index:199;display:none;}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(26,18,8,.6);z-index:199;display:none;}
 .sidebar-overlay.open{display:block;}
 .sidebar{
   position:fixed;top:0;left:0;bottom:0;width:86%;max-width:340px;z-index:200;overflow-y:auto;
@@ -77,9 +78,10 @@ b,strong{font-weight:600;}
   width:100%;min-height:48px;display:flex;align-items:center;gap:12px;padding:8px 16px;
   background:none;border:0;border-radius:0;font-size:17px;line-height:1.25;color:var(--msh-ink);text-align:left;cursor:pointer;
 }
-.sidebar-item:active{background:var(--msh-ground);}
+.sidebar-item:active{background:var(--msh-line);}
 .sidebar-item.danger{color:var(--k-red);}
-.sidebar-group > .sidebar-item{min-height:52px;font-weight:600;}
+.sidebar-group > .sidebar-item,#sb-admin-link{min-height:52px;font-weight:600;}
+#sb-admin-link{flex:none;border-bottom:1px solid var(--msh-line);}
 .sidebar-group .chev{margin-left:auto;display:flex;transition:transform var(--msh-fast) var(--msh-ease);}
 .sidebar-group.open .chev{transform:rotate(90deg);}
 .sidebar-children{display:none;padding-bottom:8px;}
@@ -108,10 +110,12 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
   display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;min-width:48px;padding:10px 14px;
   border-radius:var(--msh-r);border:1.5px solid var(--msh-ink);background:var(--msh-paper);color:var(--msh-ink);
   font-size:17px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;
-  transition:transform var(--msh-fast) var(--msh-ease);
 }
-.btn:active{transform:scale(.98);}
-.btn-ghost{border-color:#857d8b;}
+@media (prefers-reduced-motion:no-preference){
+  .btn,.pay-btn,.unit-chip,.chip,.item-add{transition:scale .35s var(--msh-spring);}
+  .btn:active,.pay-btn:active,.unit-chip:active,.chip:active,.item-card:active .item-add{scale:.95;}
+}
+.btn-ghost{border-color:#857a66;}
 .btn-danger{border-color:var(--k-red);color:var(--k-red);}
 .btn-primary{background:var(--msh-home);border-color:var(--msh-home);color:var(--msh-home-t);}
 .btn:disabled{background:var(--msh-paper);border-color:var(--msh-line);color:var(--msh-ink-2);cursor:not-allowed;}
@@ -123,27 +127,34 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .field{margin-bottom:16px;}
 .field label{display:block;font-size:16px;font-weight:600;margin-bottom:6px;}
 .field input,.field select,.field textarea,.search-row input,.vendor-msg-box,.mhw-input{
-  width:100%;min-height:52px;padding:10px 12px;border:1.5px solid #6f6675;border-radius:var(--msh-r);
+  width:100%;min-height:52px;padding:10px 12px;border:1.5px solid #6b5f4a;border-radius:var(--msh-r);
   background:var(--msh-paper);color:var(--msh-ink);font-size:17px;
 }
 .field input[type=checkbox]{width:24px;min-height:24px;}
-.field input::placeholder,.field textarea::placeholder,.search-row input::placeholder,.mhw-input::placeholder,.vendor-msg-box::placeholder{color:#645c6a;opacity:1;}
+.field input::placeholder,.field textarea::placeholder,.search-row input::placeholder,.mhw-input::placeholder,.vendor-msg-box::placeholder{color:var(--msh-ink-2);opacity:1;}
 .field .hint{margin-top:6px;}
 .err-box{display:none;margin-bottom:14px;padding:11px 13px;border:1.5px solid var(--k-red);border-radius:var(--msh-r);background:#fff5f3;color:var(--k-red);font-size:16px;font-weight:600;}
 .vendor-msg-box{resize:vertical;}
 
-/* ───────────────────────── Login ───────────────────────── */
-.login-card{width:100%;max-width:380px;margin:0 auto;padding-top:8px;}
-.login-card h1{font-size:26px;font-weight:600;margin-bottom:20px;}
-
 /* ───────────────────────── Item list ───────────────────────── */
-.search-row{display:flex;gap:8px;margin-bottom:12px;}
+.search-row{display:flex;gap:8px;margin-bottom:8px;}
+/* Photo search and the weaves in stock: one row, moved sideways by hand. */
+.chips{display:flex;gap:8px;margin:0 -16px 8px;padding:0 16px;overflow-x:auto;scrollbar-width:none;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:1.5px solid #857a66;border-radius:var(--msh-r);background:var(--msh-paper);white-space:nowrap;cursor:pointer;}
+.chip[aria-pressed=true]{background:var(--msh-home);border-color:var(--msh-home);color:var(--msh-home-t);}
+#item-chips{display:flex;gap:8px;}
+/* The plain list needs no title on screen; "Tap an item to edit it" and "Pick what to send" stay visible. */
+#scr-items .scr-head.plain{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);}
+#items-bar{background:var(--msh-home);color:var(--msh-home-t);border-top:2px solid var(--msh-zari);align-items:center;}
+#items-bar > .ic{width:28px;height:28px;}
+#items-bar .btn{background:var(--msh-zari);border-color:var(--msh-zari);color:var(--msh-on);}
 .search-row input{flex:1;min-width:0;}
 .cart-summary-strip{display:flex;flex-direction:column;justify-content:center;line-height:1.25;font-variant-numeric:tabular-nums;}
-.cart-summary-strip b{font-size:20px;}
-.item-card.in-bill .item-add{background:var(--msh-home);border-color:var(--msh-home);color:var(--msh-home-t);}
+.cart-summary-strip b{font-size:22px;}
+.item-card.in-bill .item-add{background:var(--msh-zari);color:var(--msh-on);}
 .item-card.busy .item-add{visibility:hidden;}
-.in-bill-note{color:var(--msh-home);font-weight:600;font-size:16px;margin-left:8px;}
+.in-bill-note{white-space:nowrap;color:var(--msh-home);font-weight:600;font-size:16px;margin-left:8px;}
 .item-grid{display:grid;grid-template-columns:minmax(0,1fr);column-gap:32px;border-top:1px solid var(--msh-line);}
 @media(min-width:720px){.item-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(min-width:1100px){.item-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
@@ -151,25 +162,32 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
   width:100%;display:flex;align-items:center;gap:12px;min-height:88px;padding:8px 0;
   background:none;border:0;border-bottom:1px solid var(--msh-line);text-align:left;cursor:pointer;
 }
-.item-card:active{background:var(--msh-ground);}
-.item-thumb{width:60px;height:72px;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--msh-ground);color:var(--msh-ink-2);}
+.item-card:active{background:var(--msh-line);}
+.item-thumb{width:64px;height:80px;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--msh-ground);color:var(--msh-ink-2);}
 .item-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
 .item-info{flex:1;min-width:0;}
 .item-info .nm{font-family:var(--msh-font-name);font-size:18px;line-height:1.2;overflow-wrap:anywhere;}
 .item-info .sub{font-size:16px;line-height:1.3;color:var(--msh-ink-2);margin-top:2px;}
-.item-info .price{margin-top:2px;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;}
+.item-info .price{margin-top:2px;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;}
 .item-info .price .mrp{font-size:16px;color:var(--msh-ink-2);text-decoration:line-through;font-weight:400;margin-right:6px;}
-.item-avail,.item-au{font-size:16px;font-weight:400;color:var(--msh-ink-2);margin-left:8px;}
-.item-add{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--msh-ink);border-radius:var(--msh-r);font-size:18px;font-weight:600;}
+.item-avail,.item-au{font-size:16px;font-weight:400;color:var(--msh-ink-2);margin-left:8px;white-space:nowrap;}
+.item-add{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:var(--msh-r);background:var(--msh-home);color:var(--msh-home-t);font-size:20px;}
 .item-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
 .item-badges span{font-size:14px;font-weight:600;line-height:1.3;padding:1px 7px;border:1px solid currentColor;color:var(--msh-home);}
 .empty-state{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:40px 24px;color:var(--msh-ink-2);}
 
 /* ───────────────────────── Unit picker ───────────────────────── */
-.unit-progress{margin-bottom:16px;}
+.unit-progress{margin-bottom:12px;}
+.cloth{display:grid;grid-template-columns:24px minmax(0,1fr);height:clamp(150px,34dvh,320px);margin:-16px -16px 16px;background:var(--msh-home);}
+.cloth:empty{display:none;}
+.cloth img{width:100%;height:100%;object-fit:cover;display:block;}
+.cloth .msh-sheen{display:block;min-height:0;}
+.msh-name{font-family:var(--msh-font-name);}
+#unit-item-name{font-weight:400;}
+@media(min-width:672px){.cloth{margin:0 0 16px;}}
 .unit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;}
-.unit-chip{min-height:60px;padding:8px;background:none;border:1.5px solid var(--msh-ink);border-radius:var(--msh-r);text-align:center;font-weight:600;cursor:pointer;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;gap:6px;}
-.unit-chip:active{background:var(--msh-ground);}
+.unit-chip{min-height:60px;padding:8px;background:var(--msh-paper);border:1.5px solid var(--msh-ink);border-radius:var(--msh-r);text-align:center;font-weight:600;cursor:pointer;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;gap:6px;}
+.unit-chip:active{background:var(--msh-line);}
 
 /* ───────────────────────── Bill lines and cards ───────────────────────── */
 .cart-line{padding:12px;margin-bottom:10px;border:1px solid var(--msh-line);border-radius:var(--msh-r);background:var(--msh-paper);}
@@ -179,38 +197,46 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .cl-amt{font-size:18px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;}
 .cl-disc{font-size:16px;margin-top:4px;}
 .cart-line .cl-actions{display:flex;gap:8px;margin-top:10px;}
-.cart-total-strip{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 6px;border-top:2px solid var(--msh-ink);margin-top:6px;}
+.cart-total-strip{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 6px;border-top:2px solid var(--msh-zari);margin-top:6px;}
 .cart-total-strip .amt{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;}
 
 /* ───────────────────────── Sales history ───────────────────────── */
 .hist-row{width:100%;min-height:64px;padding:10px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;background:none;border:0;border-bottom:1px solid var(--msh-line);text-align:left;cursor:pointer;}
-.hist-row:active{background:var(--msh-ground);}
+.hist-row:active{background:var(--msh-line);}
 
 /* ───────────────────────── Discount picker, plain option rows ───────────────────────── */
-.disc-opt{width:100%;min-height:56px;padding:8px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:1.5px solid #857d8b;border-radius:var(--msh-r);font-size:17px;line-height:1.25;text-align:left;cursor:pointer;overflow-wrap:anywhere;}
-.disc-opt:active{background:var(--msh-ground);}
+.disc-opt{width:100%;min-height:56px;padding:8px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--msh-paper);border:1.5px solid #857a66;border-radius:var(--msh-r);font-size:17px;line-height:1.25;text-align:left;cursor:pointer;overflow-wrap:anywhere;}
+.disc-opt:active{background:var(--msh-line);}
 .disc-opt .dtag{flex:none;font-weight:600;}
-.disc-inline{display:none;padding:12px;margin-bottom:10px;border:1px solid var(--msh-line);border-radius:var(--msh-r);background:var(--msh-ground);overflow-wrap:anywhere;}
+.disc-inline{display:none;padding:12px;margin-bottom:10px;border:1px solid var(--msh-line);border-radius:var(--msh-r);background:var(--msh-paper);overflow-wrap:anywhere;}
 .disc-inline.open{display:block;}
 .applied-chip{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:56px;padding:4px 4px 4px 12px;margin-bottom:8px;border:1.5px solid var(--msh-ok);border-radius:var(--msh-r);overflow-wrap:anywhere;}
 .applied-chip .ac-amt{display:flex;align-items:center;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;}
 .icon-btn{min-width:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;color:inherit;font-size:18px;cursor:pointer;}
 
 /* ───────────────────────── Confirm ───────────────────────── */
-.confirm-line{padding:10px 0;border-bottom:1px solid var(--msh-line);}
-.confirm-line .fl-top{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;}
+#scr-confirm .scr-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:12px;padding-bottom:10px;}
+.confirm-line{padding:5px 0;border-bottom:1px solid var(--msh-line);}
+.bill-thumb{width:48px;height:60px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--msh-line);color:var(--msh-ink-2);}
+.bill-thumb .ic{margin:0;}
+.bill-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.bill-text{flex:1;min-width:0;}
+.confirm-line .fl-top{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;}
 .confirm-line .fl-disc{font-size:16px;color:var(--msh-ink-2);margin-top:2px;}
-.confirm-totals{margin-top:12px;padding-top:10px;border-top:2px solid var(--msh-ink);}
-.confirm-totals .ct-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-variant-numeric:tabular-nums;}
-.confirm-totals .ct-row.grand{font-size:26px;font-weight:600;padding-top:6px;}
-.confirm-customer{padding:10px 12px;margin-bottom:12px;border:1px solid var(--msh-line);border-radius:var(--msh-r);background:var(--msh-ground);overflow-wrap:anywhere;}
+.confirm-totals{margin-top:10px;padding-top:6px;border-top:2px solid var(--msh-zari);}
+.confirm-totals .ct-row{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-variant-numeric:tabular-nums;}
+.confirm-totals .ct-row.grand{font-size:28px;font-weight:600;padding-top:6px;}
+.confirm-customer{padding:10px 12px;margin-bottom:12px;border:1px solid var(--msh-line);border-radius:var(--msh-r);background:var(--msh-paper);overflow-wrap:anywhere;}
 #bill-customer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;}
 .bill-name{font-family:var(--msh-font-name);font-size:18px;line-height:1.2;}
-.bill-price{display:flex;align-items:center;justify-content:flex-end;gap:0;white-space:nowrap;font-weight:600;}
+.bill-row{display:flex;align-items:center;}
+.bill-row > div{flex:1;min-width:0;}
+.bill-row .cl-sub{margin:0;}
+.bill-price{font-size:18px;line-height:1.2;font-weight:600;}
 
 /* ───────────────────────── Payment mode ───────────────────────── */
 .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.pay-btn{min-height:76px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:none;border:1.5px solid var(--msh-ink);border-radius:var(--msh-r);font-size:18px;font-weight:600;line-height:1.2;text-align:center;cursor:pointer;}
+.pay-btn{min-height:76px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--msh-paper);border:1.5px solid var(--msh-ink);border-radius:var(--msh-r);font-size:18px;font-weight:600;line-height:1.2;text-align:center;cursor:pointer;}
 .pay-btn:active,.pay-btn.sel{background:var(--msh-home);color:var(--msh-home-t);}
 .pay-btn .ic{width:26px;height:26px;}
 .pay-btn:last-child:nth-child(odd){grid-column:1/-1;}
@@ -218,7 +244,10 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .qr-box img{max-width:230px;width:100%;}
 
 /* ───────────────────────── Amount ───────────────────────── */
-.amount-total{text-align:center;padding:8px 0;}
+.amount-total{display:grid;grid-template-columns:24px 1fr;align-items:center;text-align:center;background:var(--msh-paper);border:1px solid var(--msh-line);}
+.amount-total .msh-selv{grid-row:1/3;}
+.amount-total .at-lbl{padding-top:16px;}
+.amount-total .at-amt{padding-bottom:16px;}
 .amount-total .at-amt{font-size:48px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;}
 
 /* ───────────────────────── Success ───────────────────────── */
@@ -237,7 +266,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .toast{
   position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:max-content;max-width:min(92vw,560px);z-index:999;
   padding:12px 18px;border-radius:var(--msh-r);background:var(--msh-home);color:var(--msh-home-t);font-size:17px;text-align:center;
-  box-shadow:0 4px 18px rgba(23,19,26,.35);opacity:0;pointer-events:none;transition:opacity .2s;
+  box-shadow:0 4px 18px rgba(26,18,8,.35);opacity:0;pointer-events:none;transition:opacity .2s;
 }
 .toast.show{opacity:1;}
 .spin{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--msh-line);border-top-color:var(--msh-home);animation:spin .7s linear infinite;display:inline-block;}
@@ -253,7 +282,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .pair-btns{display:flex;gap:8px;}
 
 /* ───────────────────────── Pop-ups ───────────────────────── */
-.vc-overlay{position:fixed;inset:0;background:rgba(23,19,26,.65);z-index:300;display:none;align-items:center;justify-content:center;padding:16px;}
+.vc-overlay{position:fixed;inset:0;background:rgba(26,18,8,.65);z-index:300;display:none;align-items:center;justify-content:center;padding:16px;}
 .vc-overlay.open{display:flex;}
 .vc-modal{width:100%;max-width:420px;max-height:92dvh;overflow-y:auto;position:relative;padding:20px 16px;background:var(--msh-paper);color:var(--msh-ink);border-radius:var(--msh-r);}
 .vc-overlay.open .vc-modal{animation:vcFadeScale .2s ease-out both;}
@@ -270,18 +299,18 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .mhw-log{display:flex;flex-direction:column;gap:10px;}
 .mhw-msg{max-width:86%;padding:10px 14px;border-radius:var(--msh-r);line-height:1.4;white-space:pre-wrap;word-break:break-word;}
 .mhw-msg.user{align-self:flex-end;background:var(--msh-home);color:var(--msh-home-t);}
-.mhw-msg.bot{align-self:flex-start;background:var(--msh-ground);border:1px solid var(--msh-line);}
+.mhw-msg.bot{align-self:flex-start;background:var(--msh-paper);border:1px solid var(--msh-line);}
 .mhw-input{flex:1;min-width:0;max-width:none;}
 
 /* ───────── Post-event notes (folders / note list / TipTap editor) ───────── */
 .pn-row{display:block;width:100%;min-height:56px;text-align:left;background:none;border:0;border-bottom:1px solid var(--msh-line);padding:10px 0;font:inherit;cursor:pointer;}
-.pn-row:active{background:var(--msh-ground);}
+.pn-row:active{background:var(--msh-line);}
 .pn-note-title{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .pn-note-prev{display:block;font-size:16px;color:var(--msh-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .pn-note-date{display:block;font-size:16px;color:var(--msh-ink-2);}
 .pn-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
-.pn-tool{min-width:48px;min-height:48px;padding:0 10px;border-radius:var(--msh-r);border:1.5px solid #857d8b;background:none;font:inherit;cursor:pointer;}
-.pn-editor{flex:1;border:1.5px solid #6f6675;border-radius:var(--msh-r);padding:14px;line-height:1.5;overflow-wrap:anywhere;}
+.pn-tool{min-width:48px;min-height:48px;padding:0 10px;border-radius:var(--msh-r);border:1.5px solid #857a66;background:none;font:inherit;cursor:pointer;}
+.pn-editor{flex:1;border:1.5px solid #6b5f4a;border-radius:var(--msh-r);padding:14px;line-height:1.5;overflow-wrap:anywhere;}
 .pn-editor .ProseMirror{outline:none;min-height:50vh;}
 .pn-editor .ProseMirror p{margin:0 0 .4em;}
 .pn-editor .ProseMirror ul,.pn-editor .ProseMirror ol{padding-left:1.4em;}
@@ -297,10 +326,12 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .sh-todo{font-weight:600;margin:6px 0;}
 @media (max-height:700px){.amount-total .at-amt{font-size:40px;}.qr-box img{max-width:180px;}.pay-btn{min-height:64px;}.scr-head{padding-bottom:10px;}}
 #scr-payment .scr-body,#scr-amount .scr-body{display:flex;flex-direction:column;}
-#scr-payment .amount-total,#scr-amount .amount-total{margin:auto 0;}
+#scr-payment .amount-total{margin-bottom:16px;}#scr-payment .pay-grid{margin-top:auto;}#scr-amount .field{margin-top:auto!important;padding-top:16px;}
 span > .ic,p > .ic{margin-right:8px;}
 .item-thumb .ic{margin:0;width:28px;height:28px;}.item-add .ic,.chev .ic{margin:0;}
 #scr-success .success-wrap{justify-content:flex-start;}
+#success-inv{padding-top:14px;}
+@media (prefers-reduced-motion:no-preference){#success-inv::before{animation:msh-thread .9s cubic-bezier(.2,.7,.2,1) both;}}
 </style>
 <script src="jsqr.js"></script>
 <script src="qrcode.js"></script>
@@ -312,6 +343,10 @@ span > .ic,p > .ic{margin-right:8px;}
 <svg style="display:none"><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6v.1"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 10h7M9 14h7M9 18h4"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM6.5 14.5c.6-2 3.900-2 4.500 0M8.700 9.200a1.300 1.300 0 1 0 .1 0M14 10h4M14 13.500h4"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h10M17 8.500l3.500 3.500l-3.500 3.500"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7l7 7"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4L2.800 20h18.400zM12 10v5M12 17.600v.1"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.900M19 4v4h-4"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h4l1.500-2.500h5L16 8h4v11H4zM12 10a3.300 3.300 0 1 0 0 6.600a3.300 3.300 0 0 0 0-6.600z"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5l4 4l3-3l4 4M15 8.700v.1"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 5a6 6 0 1 0 0 12a6 6 0 0 0 0-12zM15.500 15.500L20 20"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol><symbol id="i-square" viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6l6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6-6"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM12 9.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 0 0 0-5zM6 12v.1M18 12v.1"/></symbol><symbol id="i-credit" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18M6 15h4"/></symbol><symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 20h2M18 18h2v2"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><path stroke-width="3.500" d="M6 12v.1M12 12v.1M18 12v.1"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8l-5 16l-3-7zM12 13l8-9"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M4 10l8-6l8 6zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 11l6-3v8l-6-3"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7M7 16a2 2 0 1 0 .1 0M17 16a2 2 0 1 0 .1 0"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9c-5 0-5-5-2.500-5S12 9 12 9c0 0 0-5 2.500-5S17 9 12 9"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4l8 4v8l-8 4l-8-4zM4 8l8 4l8-4M12 12v8"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M6 3h13v18H6zM6 3v18M4 7h3M4 12h3M4 17h3M12.500 8a1.700 1.700 0 1 0 .1 0M9.500 15c.8-2.400 5.200-2.400 6 0"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM5 20c1-8 13-8 14 0"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M9 5a3.500 3.500 0 1 0 0 7a3.500 3.500 0 0 0 0-7zM3 19c.8-6 11.200-6 12 0M16 5.500a3 3 0 0 1 0 6M17.500 14c2 .6 3.200 2.300 3.500 5"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M15 5v4M4 12h3M11 12h9M9 10v4M4 17h9M17 17h3M15 15v4"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 4h8l8 8l-8 8l-8-8zM8 8v.1"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4z"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14l4-4M8 11l-2 2a3.500 3.500 0 0 0 5 5l2-2M16 13l2-2a3.500 3.500 0 0 0-5-5l-2 2"/></symbol></svg>
 <div id="app">
 
+  <header class="msh-head" id="kiosk-sig">
+    <span class="msh-logo"><img src="badge_176.webp" alt="Meensha" width="80" height="78"></span>
+    <p class="msh-word"><b>Meensha</b><span lang="hi">करघों की विरासत</span></p>
+  </header>
   <div class="topbar" id="topbar" style="display:none;">
     <button class="tb-brand" onclick="toggleSidebar()" aria-label="Menu">
       <svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg><span class="tb-title">Menu<span id="tb-region-tag" style="display:none;"></span></span>
@@ -321,10 +356,6 @@ span > .ic,p > .ic{margin-right:8px;}
     <button class="tb-btn" id="tb-notes-btn" onclick="openPopupNotes()" aria-label="Post-event notes"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg></button>
     <button class="tb-btn tb-sharecard" id="tb-sharecard-btn" style="display:none;" onclick="openShareCardModal();" aria-label="Share my visiting card"><svg class="ic" aria-hidden="true"><use href="#i-card"/></svg></button>
   </div>
-  <header class="msh-head" id="kiosk-sig">
-    <span class="msh-logo"><img src="badge_176.webp" alt="Meensha" width="80" height="78"></span>
-    <p class="msh-word"><b>Meensha</b><span lang="hi">करघों की विरासत</span></p>
-  </header>
 
   <button class="update-bar" id="update-bar" onclick="refreshKiosk()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> New version available. Tap to refresh</button>
 
@@ -343,6 +374,7 @@ span > .ic,p > .ic{margin-right:8px;}
       <button class="tb-btn" onclick="closeSidebar()" aria-label="Close menu"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="sidebar-user" id="sidebar-user"></div>
+    <button class="sidebar-item" id="sb-admin-link" style="display:none;" onclick="openAdmin()"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Open admin</button>
 
     <div class="sidebar-group open" id="sg-sales">
       <button class="sidebar-item" aria-expanded="true" onclick="toggleSidebarGroup('sg-sales')">
@@ -399,7 +431,7 @@ span > .ic,p > .ic{margin-right:8px;}
         <button class="sidebar-item" onclick="closeSidebar();openMaintEvPhoto();"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Event photo submissions</button>
         <button class="sidebar-item" data-admin-tab="inv" onclick="closeSidebar();openMaintIglink();"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Insta link</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintPostSuggest();"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Suggest a post</button>
-        <button class="sidebar-item" id="sb-admin-link" style="display:none;" onclick="closeSidebar();window.open('admin.html','_blank','noopener');"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Vouchers, events, AU costs, Insta link: open Admin</button>
+        <p class="hint" id="sb-admin-hint" style="display:none;padding:4px 20px 14px;">Vouchers, events, AU costs and Insta link are in Admin.</p>
       </div>
     </div>
 
@@ -537,41 +569,25 @@ span > .ic,p > .ic{margin-right:8px;}
 
   <main>
 
-    <!-- LOGIN -->
-    <section class="screen" id="scr-login">
-      <div class="scr-body">
-        <div class="login-card">
-          <h1>Kiosk log in</h1>
-          <div class="err-box" id="login-err"></div>
-          <div class="field">
-            <label for="login-u">Username</label>
-            <input type="text" id="login-u" autocomplete="username" autocapitalize="off">
-          </div>
-          <div class="field">
-            <label for="login-p">Password</label>
-            <input type="password" id="login-p" autocomplete="current-password">
-          </div>
-          <p class="hint" style="margin-bottom:16px;">Forgot password? Ask Dheeraj.</p>
-          <button class="btn btn-primary btn-block" id="login-btn" onclick="doLogin()">Log In</button>
-        </div>
-      </div>
-    </section>
-
     <!-- ITEM PICKER -->
     <section class="screen" id="scr-items">
       <div class="scr-body">
-        <div class="scr-head"><h1>Pick an item</h1></div>
+        <div class="scr-head plain"><h1>Pick an item</h1></div>
         <div class="search-row">
           <input type="text" id="item-search" aria-label="Search items" placeholder="Search by name, material, variant…" oninput="onItemSearch()">
           <button class="btn btn-ghost btn-sm" id="item-search-clear" style="display:none;" onclick="clearItemSearch()" aria-label="Clear search"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
-          <button class="btn btn-ghost btn-sm" onclick="openScanner()"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Scan</button>
+          <button class="btn btn-primary btn-sm" onclick="openScanner()"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Scan</button>
         </div>
         <input type="file" accept="image/*" capture="environment" id="find-photo-input" style="display:none;" onchange="onFindPhotoChosen(event)">
-        <button class="btn btn-outline btn-block" id="find-photo-btn" style="margin-bottom:16px;" onclick="document.getElementById('find-photo-input').click()"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Search by photo</button>
+        <div class="chips">
+          <button class="chip" id="find-photo-btn" onclick="document.getElementById('find-photo-input').click()"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Search by photo</button>
+          <div id="item-chips" role="group" aria-label="Weaves in stock"></div>
+        </div>
         <div id="find-photo-note"></div>
         <div id="item-grid-wrap"></div>
       </div>
       <div class="bottombar" id="items-bar" style="display:none;">
+        <svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>
         <div id="cart-strip" class="cart-summary-strip btn-flex" aria-live="polite"></div>
         <button class="btn btn-primary btn-flex" id="items-checkout-btn" onclick="checkoutFromItems()">Checkout</button>
       </div>
@@ -626,7 +642,8 @@ span > .ic,p > .ic{margin-right:8px;}
     <!-- UNIT PICKER -->
     <section class="screen" id="scr-unit">
       <div class="scr-body">
-        <div class="scr-head"><h1 id="unit-item-name"></h1></div>
+        <div class="cloth" id="unit-photo"></div>
+        <div class="scr-head"><h1 class="msh-name" id="unit-item-name"></h1></div>
         <div class="unit-progress" id="unit-progress"></div>
         <div class="unit-grid" id="unit-grid"></div>
         <button class="btn btn-ghost btn-sm btn-block" id="qty-price-btn" style="margin-top:24px;" onclick="openPriceEdit(S.pendingSkuId)"></button>
@@ -664,7 +681,7 @@ span > .ic,p > .ic{margin-right:8px;}
         <div class="confirm-customer" id="bill-customer"><span id="confirm-customer"></span><button class="btn btn-ghost btn-sm" onclick="goCustomerInfo()">Change</button></div>
         <div id="confirm-lines"></div>
         <div id="bill-discounts">
-          <div class="field" style="margin:14px 0 6px;"><label for="ov-disc-input">Overall discount on the whole bill (<span id="ov-cur">₹</span>), optional</label><input type="number" id="ov-disc-input" min="0" inputmode="decimal" placeholder="Leave blank for none" oninput="setOverallDiscount()"><div id="ov-disc-err" class="hint" style="display:none;color:var(--k-red);margin-top:6px;"></div></div>
+          <div class="field" style="margin:8px 0 6px;"><label for="ov-disc-input">Overall discount on the whole bill (<span id="ov-cur">₹</span>), optional</label><input type="number" id="ov-disc-input" min="0" inputmode="decimal" placeholder="Leave blank for none" oninput="setOverallDiscount()"><div id="ov-disc-err" class="hint" style="display:none;color:var(--k-red);margin-top:6px;"></div></div>
         </div>
         <div class="confirm-totals" id="confirm-totals"></div>
         <div id="bill-offers">
@@ -701,6 +718,7 @@ span > .ic,p > .ic{margin-right:8px;}
       <div class="scr-body">
         <div class="scr-head"><h1>Payment mode</h1></div>
         <div class="amount-total">
+          <i class="msh-selv" aria-hidden="true"></i>
           <div class="at-lbl">To pay</div>
           <div class="at-amt" id="pay-total-amt"></div>
         </div>
@@ -724,14 +742,16 @@ span > .ic,p > .ic{margin-right:8px;}
     <section class="screen" id="scr-amount">
       <div class="scr-body">
         <div class="amount-total">
+          <i class="msh-selv" aria-hidden="true"></i>
           <div class="at-lbl" id="amount-method"></div>
           <div class="at-amt" id="amount-total-amt">₹0</div>
         </div>
         <div id="upi-qr-area"></div>
         <div class="field" style="margin-top:22px;">
           <label for="amount-custom-input">Or enter the actual amount received</label>
-          <input type="number" id="amount-custom-input" min="0" inputmode="decimal">
+          <input type="number" id="amount-custom-input" min="0" inputmode="decimal" aria-describedby="amount-err" oninput="amountError('')">
         </div>
+        <div class="err-box" id="amount-err" role="alert"></div>
         <button class="btn btn-outline btn-block" onclick="submitAmountCustom()">Use this amount</button>
       </div>
       <div class="bottombar">
@@ -748,11 +768,11 @@ span > .ic,p > .ic{margin-right:8px;}
     <!-- SALE NOT SAVED -->
     <section class="screen" id="scr-save-fail">
       <div class="success-wrap">
-        <div class="success-inv">Sale not saved</div>
+        <div class="success-inv" id="save-fail-head"></div>
         <div class="success-amt" id="save-fail-msg" role="alert"></div>
         <div class="success-actions">
           <button class="btn btn-primary btn-block" onclick="runFinalizeSale()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Try again</button>
-          <button class="btn btn-ghost btn-block" onclick="goCart()"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>Back to bill</button>
+          <button class="btn btn-ghost btn-block" id="save-fail-back" onclick="goCart()"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>Back to bill</button>
         </div>
       </div>
     </section>
@@ -761,7 +781,7 @@ span > .ic,p > .ic{margin-right:8px;}
     <section class="screen" id="scr-success">
       <div class="success-wrap">
         <div class="success-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
-        <div class="success-inv" id="success-inv"></div>
+        <div class="success-inv msh-thread" id="success-inv"></div>
         <div class="success-amt" id="success-amt"></div>
         <div class="success-actions" id="success-actions"></div>
         <div class="success-actions" id="success-ship"></div>
@@ -1699,7 +1719,7 @@ function smallPhoto(url){
   return Array.isArray(widths)&&widths.includes(400)?`saree/img/${file.replace(/\.\w+$/,'')}-400.webp`:url;
 }
 function fmt(n){return (Math.round((n||0)*100)/100).toLocaleString('en-IN');}
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toastT);window.__toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+function toast(msg,ms=2600){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toastT);window.__toastT=setTimeout(()=>t.classList.remove('show'),ms);}
 
 // ═══════════════════════════════════════════════
 // REGION — users.region (from login()) is 'india'/'australia' (locked) or
@@ -1803,9 +1823,10 @@ function updateTopbarRegionLabel(){
 // pattern. Always lands back on the Items screen, freshly rendered for the
 // newly active region (covers the "re-render the open screen" requirement
 // without a per-screen dispatch table).
-function setActiveRegion(r){
+async function setActiveRegion(r){
   if(CU && CU.region)return;
   if(ACTIVE_REGION===r){ closeSidebar(); return; }
+  if(S.pending && !await settleSale())return;
   if(S.cart && S.cart.length && !confirm('Switching region clears the current bill (prices are in a different currency). Continue?'))return;
   releaseCartHolds();
   ACTIVE_REGION=r;
@@ -1819,11 +1840,10 @@ function setActiveRegion(r){
 }
 
 // ═══════════════════════════════════════════════
-// SESSION — reuses admin.html's exact localStorage key/shape so a staff
-// member logged into admin.html on this device is already logged into the
-// kiosk too, and vice versa.
+// SESSION — shared with admin.html; log-in, log-out and expiry are in staff.js
 // ═══════════════════════════════════════════════
 function showScreen(id){
+  if(S.unsure && id!=='scr-wait')id='scr-save-fail'; // a sale may or may not be saved: find out before anything else
   // Leaving the scan screen by any route (topbar/sidebar nav, not just the
   // scanner's own cancel/decode handlers) must stop the camera + decode loop —
   // otherwise it keeps running in the background after the user navigates away.
@@ -1831,9 +1851,9 @@ function showScreen(id){
   if(leavingScan && id!=='scr-scan' && typeof closeScanner==='function') closeScanner();
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  document.getElementById('topbar').style.display = id==='scr-login' ? 'none' : 'flex';
-  document.getElementById('topbar').inert = id==='scr-wait'; // nothing else opens while a sale is being saved
-  document.getElementById('kiosk-sig').classList.toggle('show',id==='scr-login'||id==='scr-items');
+  document.getElementById('topbar').style.display='flex';
+  document.getElementById('topbar').inert = id==='scr-wait'||!!S.unsure; // nothing else opens while a sale is being saved
+  document.getElementById('kiosk-sig').classList.toggle('show',id==='scr-items');
   window.scrollTo(0,0);
   document.querySelector('main').scrollTop=0;
   const body=document.querySelector(`#${id} .scr-body`);
@@ -1841,58 +1861,41 @@ function showScreen(id){
 }
 
 async function boot(){
-  const stored=localStorage.getItem('MSN_ADMIN_SESSION');
-  if(stored){
-    try{
-      const parsed=JSON.parse(stored);
-      if(parsed && parsed.session_token){
-        CU=parsed;
-        const ok=await rpcA('has_admin_session',{});
-        if(ok===true){ startKiosk(); return; }
-      }
-    }catch{}
-    localStorage.removeItem('MSN_ADMIN_SESSION');
-    CU=null;
-  }
-  showScreen('scr-login');
-}
-
-async function doLogin(){
-  const u=document.getElementById('login-u').value.trim();
-  const p=document.getElementById('login-p').value;
-  const err=document.getElementById('login-err');
-  err.style.display='none';
-  if(!u||!p){err.textContent='Enter username and password.';err.style.display='block';return;}
-  const btn=document.getElementById('login-btn');
-  btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
-  let user=null;
-  try{
-    const r=await fetch(`${SB}/rest/v1/rpc/login`,{method:'POST',headers:HDR(),body:JSON.stringify({p_username:u,p_password:p})});
-    if(r.ok){const j=await r.json();if(j)user=j;}
-  }catch{}
-  btn.disabled=false;btn.textContent='Log In';
-  if(!user){err.textContent='Incorrect username or password.';err.style.display='block';return;}
-  CU=user;
-  localStorage.setItem('MSN_ADMIN_SESSION',JSON.stringify(CU));
+  CU=staffUser();
+  if(!CU||CU.must_change_password)return; // staff.js is already opening the log-in page
+  const ok=await rpcA('has_admin_session',{});
+  if(ok===false){staffExpired();return;}
   startKiosk();
+  if(ok===null)toast('Could not reach Meensha. Check the internet connection.');
 }
 
+// Leaving the kiosk gives the pieces on the bill back to stock, so say so first. False means stay.
+async function leaveKiosk(what){
+  closeSidebar();
+  if(S.pending && !await settleSale())return false;
+  if(S.cart.length){
+    if(!confirm(what+' The current bill is not saved and will be lost.'))return false;
+    releaseCartHolds();
+    resetSale();
+    showScreen('scr-items');
+    await Promise.race([lastRelease,new Promise(r=>setTimeout(r,2000))]);
+  }
+  return true;
+}
+// A browser opens Admin in a new tab, so the bill stays here. The installed app has one window, so it asks first.
+async function openAdmin(){
+  if(!staffApp()){closeSidebar();staffOpen('admin',true);}
+  else if(await leaveKiosk('Open Admin?'))staffOpen('admin');
+}
 async function confirmLogout(){
-  if(!confirm('Log out of the kiosk?'))return;
-  try{await fetch(`${SB}/rest/v1/rpc/logout_admin_session`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_token:CU?.session_token||''})});}catch{}
-  localStorage.removeItem('MSN_ADMIN_SESSION');
-  CU=null;
-  location.reload();
+  if(!S.cart.length&&!confirm('Log out of the kiosk and Admin?'))return;
+  if(await leaveKiosk('Log out?'))staffLogout();
 }
 
 setInterval(async ()=>{
   if(!CU)return;
   const ok=await rpcA('has_admin_session',{});
-  if(ok===false){
-    localStorage.removeItem('MSN_ADMIN_SESSION');
-    alert('Your session has expired. Please log in again.');
-    location.reload();
-  }
+  if(ok===false)staffExpired();
 },5*60*1000);
 
 // Instagram-handle alerts: an event registration that captured a handle means
@@ -1922,19 +1925,19 @@ function pollIgAlerts(){ checkIgAlerts(); clearInterval(igAlertTimer); igAlertTi
 // unknown. Admin shows the checklist template to super_admin only.
 async function updateAdminOnlyItems(){
   const role=CU?.role, items=[...document.querySelectorAll('[data-admin-tab]')];
-  let tabs=[];
-  if(role==='owner'||role==='super_admin'){
-    try{
-      const rows=await sbRows('settings','?key=eq.role_permissions&select=value');
-      if(rows) tabs=JSON.parse(rows[0]?.value||'{}')[role]||['inv','coup','conn'];
-    }catch{}
-  }
+  let all=[]; // the Admin tabs this login has; none when that could not be read
+  try{
+    const rows=await sbRows('settings','?key=eq.role_permissions&select=value');
+    if(rows){const perms={...DEFAULT_PERMS,...JSON.parse(rows[0]?.value||'{}')};all=perms[role]||perms.sales;}
+  }catch{}
+  const tabs=role==='owner'||role==='super_admin'?all:[];
   if(CU?.role!==role)return;
   items.forEach(b=>{
     const t=b.dataset.adminTab;
     b.style.display=tabs.includes(t)&&(t!=='conn'||role==='super_admin')?'none':'';
   });
-  document.getElementById('sb-admin-link').style.display=items.some(b=>b.style.display==='none')?'':'none';
+  document.getElementById('sb-admin-link').style.display=all.length?'':'none';
+  document.getElementById('sb-admin-hint').style.display=items.some(b=>b.style.display==='none')?'':'none';
 }
 function startKiosk(){
   sdInit();
@@ -1952,6 +1955,7 @@ function startKiosk(){
   updatePcNewVisibility();
   showScreen('scr-items');
   loadItemPicker();
+  restoreBill();
   rpcP('release_expired_reservations',{}).catch(()=>{});
   pollPrepBanner();
   pollIgAlerts();
@@ -2059,12 +2063,15 @@ const CART_HOLD_MS=15*60*1000;
 // still "reserved", so unreserving them here would wrongly put sold pieces
 // back up for sale).
 function releaseCartHolds(){
-  (S.cart||[]).forEach(c=>releaseUnit(c.unit_id));
+  (S.cart||[]).filter(c=>!holdOver(c)).forEach(c=>releaseUnit(c.unit_id));
 }
+// The server has ended this hold, so someone else may be holding the piece by now: never release it.
+const holdOver=c=>Date.now()-(c.reservedAt||0)>=CART_HOLD_MS;
 function dropExpiredCartUnit(unitId){
   const item=dropCartUnit(unitId);
   if(!item)return;
-  const msg=`Hold on "${item.name}" expired — it's back in stock. Pick it again if you still want it.`;
+  lastRelease=rpcP('release_expired_reservations',{}); // the server frees it, if its own clock agrees
+  const msg=`Hold on "${item.name}" expired, so it is off the bill. Pick it again if you still want it.`;
   // The amount has changed, so a payment screen must not carry on with the old one.
   if(['scr-confirm','scr-payment','scr-amount','scr-save-fail'].some(isActive)){ S.billNote=msg; goConfirm(); }
   else if(isActive('scr-items'))refreshItemCard(item.sku_id);
@@ -2073,7 +2080,7 @@ function dropExpiredCartUnit(unitId){
 function updateCartHoldTimer(){
   const note=document.getElementById('cart-hold-note');
   if(!S.cart || !S.cart.length){ if(note)note.textContent=''; return; }
-  if(finalizing)return; // the sale is being saved: leave its pieces alone
+  if(finalizing||S.unsure)return; // the sale is being saved, or may be: leave its pieces alone
   const soonest=S.cart.reduce((a,b)=>(a.reservedAt||0)<(b.reservedAt||0)?a:b);
   const remain=CART_HOLD_MS-(Date.now()-(soonest.reservedAt||Date.now()));
   if(remain<=0){ dropExpiredCartUnit(soonest.unit_id); return; }
@@ -2082,7 +2089,41 @@ function updateCartHoldTimer(){
     note.textContent=`Reserved for you · ${m}:${String(s).padStart(2,'0')} remaining`;
   }
 }
-setInterval(updateCartHoldTimer,1000);
+setInterval(()=>{ updateCartHoldTimer(); keepBill(); },1000);
+
+// The bill is kept in this tab, so a reload or a log-out in Admin does not lose it while its pieces are held.
+// During a save only the save itself writes (force), so a reload then finds the sale it must ask about.
+const BILL_KEY='MSN_KIOSK_BILL';
+function keepBill(force){
+  if(!CU || !S.cart || (finalizing&&!force))return;
+  try{
+    if(S.cart.length||S.pending)sessionStorage.setItem(BILL_KEY,JSON.stringify({user:CU.username,region:effRegion(),sale:{...S,adding:false,checkingCode:false}}));
+    else sessionStorage.removeItem(BILL_KEY);
+  }catch{}
+}
+addEventListener('pagehide',()=>keepBill());
+async function restoreBill(){
+  let kept=null;
+  try{ kept=JSON.parse(sessionStorage.getItem(BILL_KEY)); }catch{}
+  if(!kept)return;
+  if(kept.user!==CU.username || kept.region!==effRegion()){
+    try{ sessionStorage.removeItem(BILL_KEY); }catch{}
+    // An unanswered save may be a real sale, so its pieces are not given back.
+    if(!kept.sale.pending)kept.sale.cart.filter(c=>!holdOver(c)).forEach(c=>releaseUnit(c.unit_id));
+    toast(kept.sale.pending?`A bill from the other login was closed. Check Sales history for ${kept.sale.pending.body.inv}.`:'The bill from the other login or region was not kept.',7000);
+    return;
+  }
+  const sale=S=kept.sale;
+  renderCartBadge();
+  if(sale.pending && !await settleSale())return;
+  const units=await sbRows('inventory_units',`?id=in.(${sale.cart.map(c=>c.unit_id).join(',')})&select=id,status`);
+  if(S!==sale)return;
+  const lost=sale.cart.filter(c=>holdOver(c)||units&&units.find(u=>u.id===c.unit_id)?.status!=='reserved');
+  lost.forEach(c=>dropCartUnit(c.unit_id,true));
+  if(lost.length)sale.billNote=`No longer held, so off the bill: ${lost.map(c=>c.name).join(', ')}.`;
+  if(sale.cart.length)goCart();
+  else{ resetSale(); showItems(); toast(`The bill was not kept. No longer held: ${lost.map(c=>c.name).join(', ')}.`,7000); }
+}
 // Same periodic server-side sweep index.html runs — flips any abandoned/
 // expired holds back to 'available' even if no client is watching.
 setInterval(()=>{ if(CU)rpcP('release_expired_reservations',{}); },60*1000);
@@ -2259,8 +2300,8 @@ async function printKioskStockSheet(){
     th,td{border:0.5pt solid #999;padding:1px 4px;text-align:left;}
     thead{display:table-header-group;} tr{page-break-inside:avoid;}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-    th{background:#3a0f28;color:#fbeee4;}
-    th.mrp-h{background:#E0A800;color:#17131a;}
+    th{background:#2a1f0e;color:#f7f3ec;}
+    th.mrp-h{background:#E0A800;color:#1a1208;}
     th.dp-h{background:#2E8B57;color:#fff;}
     td.mrp-c{background:#FFE7A0;color:#5a4300;font-weight:700;}
     td.dp-c{background:#CDEBCB;color:#14532d;font-weight:700;}
@@ -2269,7 +2310,7 @@ async function printKioskStockSheet(){
     td:nth-child(n+9){text-align:center;}
     .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2mm;}
     .sheet-head img{height:16mm;object-fit:contain;}
-    .gen-box{border:1pt solid #3a0f28;border-radius:3px;padding:2mm 4mm;font-size:11pt;font-weight:700;color:#17131a;}
+    .gen-box{border:1pt solid #2a1f0e;border-radius:3px;padding:2mm 4mm;font-size:11pt;font-weight:700;color:#1a1208;}
   </style></head><body><div id="sheet">
     <div class="sheet-head">
       <img src="${logoUrl}" alt="Meensha">
@@ -2332,6 +2373,7 @@ function renderItemPicker(){
   // Items on this bill stay listed with their last piece, so rows don't jump.
   const onBill=new Set(S.cart.map(c=>c.sku_id));
   let list=skus.filter(s=>((availCount[s.id]||0)>0 || onBill.has(s.id)) && (region!=='australia' || s.au_available));
+  renderItemChips(list,q);
   if(q){
     list=list.filter(s=>
       (s.name||'').toLowerCase().includes(q) ||
@@ -2350,6 +2392,17 @@ function renderItemPicker(){
   }
   wrap.innerHTML=`<div class="item-grid">${list.map(s=>itemCard(s,availCount[s.id]||0)).join('')}</div>`;
 }
+// One tap instead of typing: the first word of every name in stock, most pieces first. A second tap clears it.
+function renderItemChips(list,q){
+  const n={};
+  list.forEach(s=>{ const w=categoryOf(s.name); if(w)n[w]=(n[w]||0)+1; });
+  document.getElementById('item-chips').innerHTML=Object.keys(n).sort((a,b)=>n[b]-n[a]).map(w=>
+    `<button class="chip" data-w="${esc(w)}" aria-pressed="${w.toLowerCase()===q}" onclick="tapItemChip(this)">${esc(w)}</button>`).join('');
+}
+function tapItemChip(b){
+  document.getElementById('item-search').value=b.getAttribute('aria-pressed')==='true'?'':b.dataset.w;
+  onItemSearch();
+}
 function renderItemsBar(){
   document.getElementById('items-bar').style.display=S.cart.length&&!itemEditMode?'flex':'none';
   document.getElementById('cart-strip').innerHTML=`<span>${S.cart.length} piece${S.cart.length===1?'':'s'} on the bill</span><b>${fmtMoney(S.cart.reduce((a,c)=>a+c.price,0))}</b>`;
@@ -2363,6 +2416,7 @@ function refreshItemCard(skuId){
   el.outerHTML=itemCard(s,itemPickerData.units.filter(u=>u.sku_id===skuId&&!inCart.has(u.id)).length);
   if(focused)document.querySelector(`.item-card[data-sku="${skuId}"]`).focus({preventScroll:true});
 }
+const itemPhoto=url=>`<img src="${esc(smallPhoto(url))}" data-full="${esc(url)}" onerror="this.onerror=null;this.src=this.dataset.full" loading="lazy" width="64" height="80" alt="">`;
 function itemCard(s,left){
     const region=effRegion(), pf=priceField(), onBill=S.cart.filter(c=>c.sku_id===s.id).length;
     // Redundant in australia mode (every listed item is au_available by the
@@ -2373,7 +2427,7 @@ function itemCard(s,left){
     // sale_price_aud) — judgment call: skip the strikethrough MRP in AU mode
     // rather than inventing one.
     const mrpTxt=(pf==='sale_price' && s.mrp && s.mrp!==s.sale_price)?`<span class="mrp">${fmtMoney(s.mrp)}</span>`:'';
-    const photo=(s.photos&&s.photos[0])?`<img src="${esc(smallPhoto(s.photos[0]))}" data-full="${esc(s.photos[0])}" onerror="this.onerror=null;this.src=this.dataset.full" loading="lazy" width="60" height="72" alt="">`:ic('image');
+    const photo=(s.photos&&s.photos[0])?itemPhoto(s.photos[0]):ic('image');
     const sub=[s.display_material,s.display_variant].filter(Boolean).join(' · ');
     return `<button class="item-card${onBill?' in-bill':''}" data-sku="${s.id}" onclick="selectItem('${s.id}')">
       <span class="item-thumb">${photo}</span>
@@ -2490,6 +2544,7 @@ function goItems(){
 function showItems(){
   showScreen('scr-items');
   document.querySelector('#scr-items h1').textContent=itemEditMode?'Tap an item to edit it':S.ship?'Pick what to send':'Pick an item';
+  document.querySelector('#scr-items .scr-head').classList.toggle('plain',!itemEditMode&&!S.ship);
   loadItemPicker();
 }
 function openItemEdit(){
@@ -2512,8 +2567,9 @@ function checkoutFromItems(){
   if(S.customerOk)goDiscountPicker();
   else goCustomerInfo();
 }
-function startNewSale(){
+async function startNewSale(){
   closeSidebar();
+  if(S.pending && !await settleSale())return;
   if(S.cart.length && !confirm('Start a new sale? The current bill will be cleared.'))return;
   releaseCartHolds();
   resetSale();
@@ -2755,6 +2811,7 @@ async function selectItem(skuId,from){
 function renderUnitPicker(avail){
   const sku=skuCache[S.pendingSkuId];
   document.getElementById('unit-item-name').textContent=sku.name;
+  document.getElementById('unit-photo').innerHTML=sku.photos?.[0]?`<i class="msh-selv" aria-hidden="true"></i><span class="msh-sheen msh-go">${itemPhoto(sku.photos[0])}</span>`:'';
   document.getElementById('unit-progress').textContent='Tap the piece you are selling';
   document.getElementById('unit-grid').innerHTML=avail.map(u=>`<button class="unit-chip" data-code="${esc(u.unit_code)}" onclick="pickUnit('${u.id}',this.dataset.code)">${esc(u.unit_code)}</button>`).join('');
   document.getElementById('qty-price-btn').textContent=`${fmtMoney(sku[priceField()])} · Edit item`;
@@ -2773,6 +2830,7 @@ async function pickUnit(unitId, unitCode){
   // the cart — same reserve_unit() gate index.html's addToCart() uses, so a
   // kiosk sale and a storefront customer can't both walk off with it.
   sale.adding=true;
+  const heldFrom=Date.now(); // before the call, so this clock never runs behind the server's
   let ok=null;
   try{ ok=await rpcA('reserve_unit',{p_unit_id:unitId}); }
   finally{ sale.adding=false; }
@@ -2785,7 +2843,7 @@ async function pickUnit(unitId, unitCode){
     if(avail?.length)renderUnitPicker(avail); else if(avail)leaveUnitPicker();
     return;
   }
-  S.cart.push({unit_id:unitId,unit_code:unitCode,sku_id:sku.id,name:sku.name,variant:sku.display_variant,price:sku[priceField()]??0,reservedAt:Date.now()});
+  S.cart.push({unit_id:unitId,unit_code:unitCode,sku_id:sku.id,name:sku.name,variant:sku.display_variant,price:sku[priceField()]??0,photo:sku.photos?.[0],reservedAt:heldFrom});
   S.billNote='';
   // Pull this unit out of the in-memory available list so the grid updates immediately.
   if(itemPickerData)itemPickerData.units=itemPickerData.units.filter(u=>u.id!==unitId);
@@ -2892,7 +2950,7 @@ async function handleScanResult(text){
 // ═══════════════════════════════════════════════
 function renderBill(){
   const has=S.cart.length>0, known=!!S.customerOk, show=(id,on)=>{document.getElementById(id).style.display=on?'':'none';};
-  const note=S.billNote||(S.pending?`${S.pending.body.inv} may already be saved. Confirm again and the kiosk checks first, so it is not recorded twice.`:'');
+  const note=S.billNote||(S.pending?`${S.pending.body.inv} was not saved. Your bill is kept: confirm it again.`:'');
   document.getElementById('bill-note').textContent=note;
   show('bill-note',note);
   document.getElementById('confirm-customer').textContent=known?`${S.customer_name}  ·  ${S.customer_wa}`+(S.ship?.to?`  ·  to ${S.ship.to.name}, ${S.ship.to.city}`:''):'';
@@ -2907,14 +2965,14 @@ function renderBill(){
 function releaseUnit(unitId){
   lastRelease=rpcP('unreserve_unit',{p_unit_id:unitId}).catch(()=>{});
 }
-// Takes one piece off the bill with its own discount and gives it back to stock.
-function dropCartUnit(unitId){
+// Takes one piece off the bill with its own discount and gives it back to stock while we still hold it.
+function dropCartUnit(unitId,lost){
   const item=S.cart.find(c=>c.unit_id===unitId);
   if(!item)return;
   S.cart=S.cart.filter(c=>c.unit_id!==unitId);
   S.appliedDiscounts=(S.appliedDiscounts||[]).filter(d=>d.unit_id!==unitId);
-  releaseUnit(unitId);
-  if(itemPickerData && !itemPickerData.units.some(u=>u.id===unitId))itemPickerData.units.push({id:unitId,sku_id:item.sku_id,status:'available'});
+  if(!holdOver(item) && !lost)releaseUnit(unitId);
+  if(itemPickerData && !lost && !itemPickerData.units.some(u=>u.id===unitId))itemPickerData.units.push({id:unitId,sku_id:item.sku_id,status:'available'});
   renderCartBadge();
   return item;
 }
@@ -3171,8 +3229,8 @@ function formatConfirmLines(){
   return groupCartBySku().map(g=>S.cart.filter(c=>c.sku_id===g.sku_id).map((c,i)=>{
     const d=applied.find(x=>x.unit_id===c.unit_id);
     const discHtml=(d&&d.discount)?`<div class="fl-disc">${esc(d.isCustom?'Custom discount':d.code)}: -${fmtMoney(d.discount)}</div>`:'';
-    return `<div class="confirm-line"><div class="fl-top"><div><div class="bill-name">${esc(c.name)}${c.variant?' ('+esc(c.variant)+')':''}</div><div class="cl-sub">${esc(c.unit_code)}</div>${discHtml}</div>
-      <div class="bill-price">${fmtMoney(c.price)}${i===g.qty-1?`<button class="icon-btn" onclick="selectItem('${g.sku_id}','bill')" aria-label="One more ${esc(g.name)}">${ic('plus')}</button>`:''}<button class="icon-btn" onclick="removeCartUnit('${c.unit_id}')" aria-label="Remove ${esc(c.name)} ${esc(c.unit_code)}">${ic('trash')}</button></div></div></div>`;
+    return `<div class="confirm-line"><div class="fl-top"><span class="bill-thumb">${c.photo?itemPhoto(c.photo):ic('image')}</span><div class="bill-text"><div class="bill-name">${esc(c.name)}${c.variant?' ('+esc(c.variant)+')':''}</div>
+      <div class="bill-row"><div><div class="bill-price">${fmtMoney(c.price)}</div><div class="cl-sub">${esc(c.unit_code)}</div></div>${i===g.qty-1?`<button class="icon-btn" onclick="selectItem('${g.sku_id}','bill')" aria-label="One more ${esc(g.name)}">${ic('plus')}</button>`:''}<button class="icon-btn" onclick="removeCartUnit('${c.unit_id}')" aria-label="Remove ${esc(c.name)} ${esc(c.unit_code)}">${ic('trash')}</button></div>${discHtml}</div></div></div>`;
   }).join('')).join('');
 }
 function goConfirm(){
@@ -3198,7 +3256,8 @@ function renderConfirmTotals(){
     ${ov?`<div class="ct-row"><span>Overall discount</span><span>-${fmtMoney(ov)}</span></div>`:''}
     <div class="ct-row grand"><span>Total</span><span>${fmtMoney(orderTotal())}</span></div>`;
 }
-function cancelConfirm(){
+async function cancelConfirm(){
+  if(S.pending && !await settleSale())return;
   if(!confirm('Cancel this sale? Nothing has been saved.'))return;
   releaseCartHolds();
   resetSale();
@@ -3280,15 +3339,23 @@ function goAmount(){
   document.getElementById('amount-method').textContent=`Amount received by ${S.pay_mode}`;
   document.getElementById('amount-total-amt').textContent=fmtMoney(orderTotal());
   document.getElementById('amount-custom-input').value='';
+  amountError('');
   showScreen('scr-amount');
 }
 function submitAmountFull(){
   S.amount=orderTotal();
   runFinalizeSale();
 }
+function amountError(msg){
+  const err=document.getElementById('amount-err');
+  err.textContent=msg; err.style.display=msg?'block':'none';
+}
 function submitAmountCustom(){
-  const parsed=parseFloat(document.getElementById('amount-custom-input').value);
-  S.amount=isNaN(parsed)?orderTotal():parsed;
+  const parsed=parseFloat(document.getElementById('amount-custom-input').value), total=orderTotal();
+  if(isNaN(parsed))return amountError('Enter the amount you received, or tap “Full amount received”.');
+  if(parsed<0)return amountError('The amount cannot be less than 0.');
+  if(parsed>round2(total))return amountError(`The amount cannot be more than the total, ${fmtMoney(total)}.`);
+  S.amount=parsed===round2(total)?total:parsed;
   runFinalizeSale();
 }
 
@@ -3306,25 +3373,53 @@ let finalizing=false;
 async function runFinalizeSale(){
   if(finalizing)return;
   finalizing=true;
-  try{ await finalizeSaleInner(); }finally{ finalizing=false; }
+  try{ await finalizeSaleInner(); }finally{ finalizing=false; keepBill(); }
+}
+// Before a bill with an unanswered save is cleared: true = the database says it was not saved.
+// Saved after all: "Sale recorded" is shown instead. No answer: only "Try again".
+async function settleSale(){
+  if(finalizing)return false;
+  finalizing=true;
+  let free=false;
+  try{ free=await finalizeSaleInner(true)===true; }finally{ finalizing=false; keepBill(); }
+  if(free)goConfirm();
+  return free;
+}
+// Looks for a sale whose reply was lost. null = could not be checked; row = the saved sale, if there is one;
+// taken = that invoice number went to another sale.
+async function findSavedSale(body){
+  const rows=await sbRows('sales',`?inv=eq.${encodeURIComponent(body.inv)}&select=*`);
+  if(!rows)return null;
+  const row=rows.find(r=>r.customer?.wa===body.customer.wa && Number(r.total)===body.total && saleUnits(r.items)===saleUnits(body.items));
+  return {row,taken:!row&&rows.length>0};
 }
 // null = the read itself failed (sbGet can't tell that apart from "no rows").
 async function sbRows(table,q){try{const r=await fetch(`${SB}/rest/v1/${table}${q}`,{headers:AHDR()});return r.ok?(await r.json()):null;}catch{return null;}}
 const saleUnits=items=>(items||[]).map(i=>i.sku_code).join();
-function saleSaveFailed(msg){
+function saleSaveFailed(msg,unsure){
+  S.unsure=!!unsure;
+  document.getElementById('save-fail-head').textContent=unsure?'Not sure if the sale was saved':'Sale not saved';
   document.getElementById('save-fail-msg').textContent=msg;
+  document.getElementById('save-fail-back').style.display=unsure?'none':'';
   showScreen('scr-save-fail');
 }
-async function finalizeSaleInner(){
+async function finalizeSaleInner(checkOnly){
   showScreen('scr-wait');
   const S_=S; // this sale, even if a new one is started while we wait
-  let pending=S_.pending, saleRow=null, inv=pending?.body.inv;
+  const cantCheck=inv=>saleSaveFailed(`The connection dropped, so the kiosk can't check yet whether ${inv} was saved. Tap Try again: it will not be recorded twice.`,true);
+  let pending=S_.pending, saleRow=null, inv=pending?.body.inv, changed=false;
 
   if(pending){
-    const rows=await sbRows('sales',`?inv=eq.${encodeURIComponent(inv)}&select=*`);
-    if(!rows)return saleSaveFailed(`Can't check whether ${inv} was saved. Check the connection and try again.`);
-    saleRow=rows.find(r=>r.customer?.wa===pending.body.customer.wa && Number(r.total)===pending.body.total && saleUnits(r.items)===saleUnits(pending.body.items))||null;
-    if(!saleRow && rows.length)inv=null; // that number went to another sale
+    const found=await findSavedSale(pending.body);
+    if(!found)return cantCheck(inv);
+    S_.unsure=false;
+    saleRow=found.row;
+    if(saleRow)changed=S_.pay_mode!==pending.body.pay_mode||S_.customer_wa!==pending.body.customer.wa||S_.cart.map(c=>c.unit_code).join()!==saleUnits(pending.body.items)||orderTotal()!==pending.body.total;
+    else{
+      if(found.taken)inv=null;
+      if(checkOnly)return true;
+      if(S_.cart.some(holdOver)){ goConfirm(); return; } // the hold timer takes the piece off and says so
+    }
   }
 
   if(!saleRow){
@@ -3359,9 +3454,15 @@ async function finalizeSaleInner(){
       source: effRegion()==='australia' ? 'kiosk_pwa_au' : 'kiosk_pwa',
     };
     pending=S_.pending={body:saleBody, cart:S_.cart.slice(), discounts:(S_.appliedDiscounts||[]).slice()};
+    keepBill(true);
     const saved=await sbInsert('sales',saleBody);
     saleRow=saved && saved[0];
-    if(!saleRow)return saleSaveFailed(`The sale was not confirmed as saved (${inv}). Your bill and customer are kept. Try again — it will not be recorded twice. If you give up, check Sales history for ${inv} first.`);
+    if(!saleRow){ // no reply does not mean not saved
+      const found=await findSavedSale(saleBody);
+      if(!found)return cantCheck(inv);
+      saleRow=found.row;
+    }
+    if(!saleRow)return saleSaveFailed(`${inv} was not saved. Your bill and customer are kept. Check the connection and try again.`);
   }
 
   const total=pending.body.total, paid=pending.body.paid;
@@ -3414,7 +3515,8 @@ async function finalizeSaleInner(){
   document.getElementById('success-inv').textContent='Sale recorded — '+inv;
   document.getElementById('success-amt').textContent=`Total ${fmtMoney(total)} · Paid ${fmtMoney(paid)}`+(total-paid>0?` · Balance ${fmtMoney(total-paid)}`:'');
   document.getElementById('success-actions').innerHTML=
-    `<div id="sale-warnings"></div>`
+    (changed?`<div class="warn-box">${ic('warn')}${inv} had already been saved, as shown here. Changes made to the bill after that are not in it.${S_.cart.length?` Still to be billed: ${esc(S_.cart.map(c=>c.name).join(', '))}.`:''}</div>`:'')
+    + `<div id="sale-warnings"></div>`
     // The PDF when there is one, else the link by WhatsApp; the other ways are under More.
     + (pdfUrl?`<button class="btn btn-primary btn-block" id="send-invoice-btn" onclick="shareInvoicePdf(_pdfShare.pdfUrl,_pdfShare.text,_pdfShare.link)">${ic('send')}Send invoice</button>`
       :waLink?`<a class="btn btn-primary btn-block" id="send-invoice-btn" href="${waLink}" target="_blank" rel="noopener">${ic('send')}Send invoice</a>`:'')
@@ -3455,6 +3557,7 @@ async function retrySaleStep(i,btn){
   renderSaleWarnings();
 }
 function afterSuccess(){
+  if(S.cart.length){ goConfirm(); return; } // pieces that were not in the saved sale
   resetSale();
   goItems();
 }
@@ -4389,7 +4492,7 @@ async function shGiftConfirm(){
 async function shTake(cart,items,skus,owner){
   const bad=[];
   for(const [n,c] of cart.entries()){
-    await rpcP('unreserve_unit',{p_unit_id:c.unit_id});
+    if(!holdOver(c))await rpcP('unreserve_unit',{p_unit_id:c.unit_id});
     const r=await sdRpc('take_out_unit',{p_unit_id:c.unit_id,p_owner:owner,p_cost:items[n].cost??Number(skus.find(s=>s.id===c.sku_id).cost)});
     if(r.error||r.data?.status!=='taken')bad.push(`${c.unit_code}: ${r.error||'the database did not confirm it.'}`);
   }
@@ -5784,7 +5887,7 @@ VENDOR PURCHASE — Sidebar → Stock → Vendor Purchase: opens Stock Intake wi
 
 STOCK INTAKE — Sidebar → Stock → Stock Intake: the photo-first alternative to Vendor Purchase. Take photo(s) of the vendor's paper invoice, or choose bill images from the phone's gallery, and AI reads the vendor, invoice number, date, line items and total into an editable draft (tap "Fix a field" to correct anything misread, or add/remove lines). Or paste the vendor's WhatsApp bill and tap "Suggest intake from message": AI fills in the same draft for you to edit, and nothing is saved until you finish the flow. Confirm/match the vendor, then go through each invoice line one at a time: there is one slot per piece (11 pieces = 11 slots) and every piece needs at least one photo, more are allowed; enter the selling price once for the line, or a different one on any piece; "Choose several from gallery" fills the empty slots in order. Each piece becomes its own item, with an optional variety name. Pieces on the same bill line start mapped as one design; under "More like this" you can make a piece a separate item or map it to another piece ("Keep all pieces separate" does it for all). The website shows mapped pieces as one card with a "More like this" deck that opens into small photos of each variety. Tap "Missing / faulty" on any piece with a problem (no photo needed there), then pick the type, a required photo of the issue, a reason, and an expected credit amount. At the end you get a summary (good items vs. discrepancies, adjusted total due) and a ready-to-copy WhatsApp message for the vendor about any discrepancy; On each line you can tap "Already in stock: pick it" to add the pieces to an existing item (sold-out ones too), which keeps that item's own price. Before submitting good items you say how much of the bill is paid (in full, part or not yet), with mode and Shalini/Meenakshi split if anything was paid; good items go to admin for approval and discrepancies are logged to Vendor Issues.
 
-OTHER TOOLS — the group is in brackets. For Shalini and Meenakshi, four of them are in Admin instead (the "open Admin" button under Events and offers): Create voucher and Create event/promotion are in Admin's Coupons tab; Pending AU costs and Insta link (the link button on each item) are in Admin's Inventory tab:
+OTHER TOOLS — the group is in brackets. For Shalini and Meenakshi, four of them are in Admin instead (the "Open admin" button at the top of the menu): Create voucher and Create event/promotion are in Admin's Coupons tab; Pending AU costs and Insta link (the link button on each item) are in Admin's Inventory tab:
 - Godown check (Stock) — "End-of-day reconciliation" walks through everything sold today and asks if the remaining physical count in the godown matches; "Spot check an item" does the same for one item you search for. Either way, a mismatch asks for a discrepancy type (missing/damaged/extra), optionally which exact piece(s), and a note/photo — damaged pieces get marked unavailable, and it's logged as a Vendor Issue for follow-up.
 - Note for admin (Settings) — a free-text note saved for the admin dashboard.
 - Pending AU costs (Stock) — lists Australia-listed items still missing their INR purchase cost; tap one and enter the amount.
@@ -7493,8 +7596,8 @@ async function checkForUpdate(){
   }catch{ /* offline: try again next time */ }
 }
 function refreshKiosk(){
-  const idle=!S.cart?.length && ['scr-items','scr-login'].includes(document.querySelector('.screen.active')?.id);
-  if(!idle && !confirm('Refresh now? The current bill and anything not saved will be lost.'))return;
+  const idle=!S.cart?.length && isActive('scr-items');
+  if(!idle && !confirm('Refresh now? The bill comes back while its pieces are held. Anything else not saved will be lost.'))return;
   location.reload();
 }
 document.addEventListener('visibilitychange',checkForUpdate);

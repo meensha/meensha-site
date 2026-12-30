@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Staff log-in · Meensha</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3a0f28">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meensha Kiosk">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="staff.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://eglanmhhcccsuhbxywua.supabase.co" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+body{margin:0;background:var(--msh-paper);color:var(--msh-ink);}
+.msh-head{padding-top:calc(var(--msh-s2) + env(safe-area-inset-top));}
+main{box-sizing:border-box;max-width:412px;margin:0 auto;padding:var(--msh-s5) var(--msh-s4) var(--msh-s6);}
+h1{margin:0 0 var(--msh-s4);font-size:26px;font-weight:600;line-height:1.2;}
+p{margin:0 0 var(--msh-s4);}
+label{display:block;margin-bottom:var(--msh-s4);font-size:16px;font-weight:600;}
+input{box-sizing:border-box;display:block;width:100%;min-height:var(--msh-tap);margin-top:6px;padding:10px 12px;border:1px solid #77707c;border-radius:var(--msh-r);background:var(--msh-paper);color:inherit;font:400 17px/1.3 var(--msh-font);}
+.msh-btn{width:100%;margin-bottom:var(--msh-s2);}
+.msh-btn[disabled]{opacity:.6;cursor:default;}
+.msh-btn.line{color:var(--msh-home);}
+.link{min-height:var(--msh-tap);width:100%;border:0;background:none;color:var(--msh-home);font:400 17px/1.2 var(--msh-font);text-decoration:underline;text-underline-offset:4px;cursor:pointer;}
+.msg{padding:11px 13px;border:1.5px solid var(--msh-ok);border-radius:var(--msh-r);font-size:16px;font-weight:600;color:var(--msh-ok);}
+.msg.bad{border-color:#8f1d14;background:#fff5f3;color:#8f1d14;}
+[hidden]{display:none!important;}
+</style>
+</head>
+<body class="msh">
+<header class="msh-head">
+  <a class="msh-logo" href="index.html"><img src="badge_176.webp" alt="Meensha shop" width="80" height="78"></a>
+  <p class="msh-word"><b>Meensha</b><span lang="hi">करघों की विरासत</span></p>
+</header>
+<main>
+  <!-- method=post: if the script ever fails to load, a password can never end up in the address bar -->
+  <form id="f-login" method="post" hidden>
+    <h1>Staff log-in</h1>
+    <p class="msg" role="alert" hidden></p>
+    <label>Username<input id="login-u" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label>Password<input type="password" id="login-p" autocomplete="current-password"></label>
+    <button class="msh-btn ink" id="login-btn">Log in</button>
+    <button class="link" type="button" id="forgot-link">Forgot password?</button>
+  </form>
+
+  <form id="f-change" method="post" hidden>
+    <h1>Change password</h1>
+    <p id="change-forced">Your password was reset. Choose a new one to continue.</p>
+    <p class="msg" role="alert" hidden></p>
+    <input type="text" id="change-u" autocomplete="username" hidden>
+    <label>Current password<input type="password" id="change-cur" autocomplete="current-password"></label>
+    <label>New password, at least 8 characters<input type="password" class="new" autocomplete="new-password"></label>
+    <label>New password again<input type="password" class="again" autocomplete="new-password"></label>
+    <button class="msh-btn ink">Save password</button>
+    <button class="link" type="button" id="change-cancel">Cancel</button>
+    <button class="link" type="button" id="change-logout">Log out</button>
+  </form>
+
+  <form id="f-forgot" method="post" hidden>
+    <h1>Forgot password</h1>
+    <p>Owners and sales staff: Rachnakar gets your request and sends you a new password on WhatsApp.</p>
+    <p class="msg" role="alert" hidden></p>
+    <label>Username<input id="forgot-u" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label>Note for Rachnakar (optional)<input id="forgot-note"></label>
+    <button class="msh-btn ink">Continue</button>
+    <button class="link back" type="button">Back to log-in</button>
+  </form>
+
+  <form id="f-method" method="post" hidden>
+    <h1>Reset your password</h1>
+    <p class="msg" role="alert" hidden></p>
+    <button class="msh-btn ink">Email me a reset link</button>
+    <button class="msh-btn line" type="button" id="use-code">Use a recovery code</button>
+    <button class="link back" type="button">Back to log-in</button>
+  </form>
+
+  <form id="f-code" method="post" hidden>
+    <h1>Use a recovery code</h1>
+    <p class="msg" role="alert" hidden></p>
+    <label>Recovery code<input id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ABCd-EFGh-JKLm"></label>
+    <label>New password, at least 8 characters<input type="password" class="new" autocomplete="new-password"></label>
+    <label>New password again<input type="password" class="again" autocomplete="new-password"></label>
+    <button class="msh-btn ink">Set password</button>
+    <button class="link back" type="button">Back to log-in</button>
+  </form>
+
+  <form id="f-reset" method="post" hidden>
+    <h1>Set a new password</h1>
+    <p class="msg" role="alert" hidden></p>
+    <label>New password, at least 8 characters<input type="password" class="new" autocomplete="new-password"></label>
+    <label>New password again<input type="password" class="again" autocomplete="new-password"></label>
+    <button class="msh-btn ink">Set password</button>
+    <button class="link back" type="button">Back to log-in</button>
+  </form>
+</main>
+<script>
+const SB='https://eglanmhhcccsuhbxywua.supabase.co';
+const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnbGFubWhoY2Njc3VoYnh5d3VhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4Nzc2MDQsImV4cCI6MjA5MDQ1MzYwNH0.0qjzkMVVajqMkx7SM-hhd6J62zVVFduVDbdr6juiNgo';
+const FN_HDR=()=>({'apikey':SK,'Authorization':'Bearer '+SK,'Content-Type':'application/json'}); // Edge Functions refuse the Prefer header
+const HDR=()=>({...FN_HDR(),'Prefer':'return=representation'});
+const AHDR=()=>({...HDR(),'x-admin-session':staffUser()?.session_token||''});
+const $=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search);
+const NO_NET='Could not reach Meensha. Check the internet connection and try again.';
+
+// Answers {ok,data}. ok is false when there was no usable answer, which is not the same as a wrong password.
+async function api(path,body,method='POST',headers=HDR()){
+  const stop=new AbortController(), timer=setTimeout(()=>stop.abort(),20000);
+  try{
+    const r=await fetch(SB+path,{method,headers,signal:stop.signal,body:body&&JSON.stringify(body)});
+    return {ok:r.ok,data:r.ok?await r.json().catch(()=>null):null};
+  }catch{return {ok:false,data:null};}
+  finally{clearTimeout(timer);}
+}
+const rpc=(name,body,headers)=>api('/rest/v1/rpc/'+name,body,'POST',headers);
+const rows=async(table,q)=>(await api(`/rest/v1/${table}?${q}`,undefined,'GET')).data||[];
+const setting=async key=>(await rows('settings','key=eq.'+key))[0]?.value||'';
+
+function show(name,text,bad){
+  document.querySelectorAll('form').forEach(f=>{f.hidden=f.id!=='f-'+name;});
+  say(name,text,bad);
+  $('f-'+name).querySelector('input:not([hidden]),button')?.focus();
+}
+function say(name,text,bad=true){
+  const m=$('f-'+name).querySelector('.msg');
+  m.textContent=text||'';m.hidden=!text;m.classList.toggle('bad',!!bad);
+}
+// Runs a form's work once per tap: a second tap while it is busy, or while the next page opens, does nothing.
+let leaving=false;
+function form(name,work){
+  const f=$('f-'+name), b=f.querySelector('.ink');
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(b.disabled)return;
+    const label=b.textContent;
+    b.disabled=true;b.textContent='Please wait…';say(name,'');
+    try{await work(f);}catch{say(name,NO_NET);}
+    if(!leaving){b.disabled=false;b.textContent=label;}
+  });
+}
+function newPassword(name){
+  const f=$('f-'+name), pw=f.querySelector('.new').value, again=f.querySelector('.again').value;
+  if(pw.length<8)say(name,'The new password needs at least 8 characters.');
+  else if(pw!==again)say(name,'The two new passwords are not the same.');
+  else return pw;
+}
+
+// Where to go once logged in: the page that was asked for, else this device's choice, else phone or computer.
+function go(){
+  const has=p=>Object.prototype.hasOwnProperty.call(STAFF_PAGES,p);
+  let page=Q.get('to'), saved=null;
+  try{saved=localStorage.getItem(STAFF_HOME);}catch{}
+  if(!has(page))page=saved;
+  if(!has(page)){
+    const phone=matchMedia('(max-width:767px),(pointer:coarse) and (max-height:500px)').matches; // the second is a phone held sideways
+    const app=staffApp();
+    page=phone||app?'kiosk':'admin';
+  }
+  const extra=STAFF_PARAM[page], v=extra&&Q.get(extra);
+  leaving=true;
+  location.replace(STAFF_PAGES[page]+(/^[\w-]{1,40}$/.test(v||'')?`?${extra}=${v}`:''));
+}
+
+// ── Lockout: 5 wrong passwords in 10 minutes lock that username on this device for 15 minutes ──
+const LOCK_ATTEMPTS=5, LOCK_WINDOW_MIN=10, LOCK_DURATION_MIN=15;
+const lockKey=u=>'MSN_LOCK_'+u.toLowerCase();
+function getLock(u){
+  try{const o=JSON.parse(localStorage.getItem(lockKey(u)))||{};return {fails:o.fails||[],lockedUntil:o.lockedUntil||0};}catch{return {fails:[],lockedUntil:0};}
+}
+function setLock(u,s){try{localStorage.setItem(lockKey(u),JSON.stringify(s));}catch{}}
+function lockedText(u){
+  const min=Math.ceil((getLock(u).lockedUntil-Date.now())/60000);
+  return min>0?`Too many wrong passwords. Try again in ${min} minute${min===1?'':'s'}.`:'';
+}
+function recordFail(u){
+  const s=getLock(u), now=Date.now();
+  s.fails=s.fails.filter(t=>t>now-LOCK_WINDOW_MIN*60000);
+  s.fails.push(now);
+  if(s.fails.length>=LOCK_ATTEMPTS){s.lockedUntil=now+LOCK_DURATION_MIN*60000;s.fails=[];}
+  setLock(u,s);
+  return LOCK_ATTEMPTS-s.fails.length;
+}
+// Goes to an Edge Function, not a table, so the real IP address and place are recorded.
+// Waits 2 seconds at most, so a slow log never holds up a log-in.
+async function logAttempt(username,success,reason){
+  const sent=fetch(`${SB}/functions/v1/log-auth-attempt`,{method:'POST',headers:FN_HDR(),keepalive:true,
+    body:JSON.stringify({username:username.toLowerCase(),success,reason,user_agent:navigator.userAgent.slice(0,200)})}).catch(()=>{});
+  if(!success)warnOwner(username);
+  await Promise.race([sent,new Promise(r=>setTimeout(r,2000))]);
+}
+async function warnOwner(username){
+  const {data:count}=await rpc('recent_failed_logins',{p_username:username,p_minutes:15});
+  if(!(count>=10))return;
+  const url=await setting('edge_email_url');
+  if(url)fetch(url,{method:'POST',headers:FN_HDR(),body:JSON.stringify({kind:'suspicious_activity',username,fail_count:count,window_minutes:15})}).catch(()=>{});
+}
+
+form('login',async()=>{
+  const u=$('login-u').value.trim(), p=$('login-p').value;
+  if(!u||!p)return say('login','Enter username and password.');
+  const locked=lockedText(u);
+  if(locked){say('login',locked);return logAttempt(u,false,'locked_out');}
+  const {ok,data:user}=await rpc('login',{p_username:u,p_password:p}); // checked on the server; the stored password never reaches the browser
+  if(!ok)return say('login',NO_NET);
+  if(!user){
+    const left=recordFail(u);
+    say('login',lockedText(u)||`Wrong username or password. ${left} ${left===1?'try':'tries'} left.`);
+    return logAttempt(u,false,'bad_password');
+  }
+  setLock(u,{fails:[],lockedUntil:0});
+  localStorage.setItem(STAFF_KEY,JSON.stringify(user));
+  await logAttempt(u,true,'ok');
+  if(user.must_change_password)showChange();else go();
+});
+
+function showChange(){
+  const u=staffUser();
+  $('change-u').value=u.username;
+  $('change-forced').hidden=!u.must_change_password;
+  $('change-cancel').hidden=!!u.must_change_password;
+  $('change-logout').hidden=!u.must_change_password;
+  show('change');
+}
+form('change',async()=>{
+  const u=staffUser(), cur=$('change-cur').value, pw=newPassword('change');
+  if(!u)return show('login','You have been logged out. Log in again.',true);
+  if(!pw)return;
+  if(cur===pw)return say('change','The new password must be different from the current one.');
+  const right=await rpc('verify_password',{p_user_id:u.id,p_password:cur});
+  if(!right.ok)return say('change',NO_NET);
+  if(!right.data)return say('change','The current password is wrong.');
+  const saved=await rpc('set_user_password',{p_user_id:u.id,p_new_password:pw},AHDR());
+  if(!saved.ok)return say('change','The password was not changed. Check the connection, or log in again.');
+  await api('/rest/v1/users?id=eq.'+u.id,{must_change_password:false,last_password_change:new Date().toISOString(),
+    password_updated_via:u.must_change_password?'rachnakar_reset':'self'},'PATCH',AHDR());
+  localStorage.setItem(STAFF_KEY,JSON.stringify({...u,must_change_password:false}));
+  go();
+});
+
+form('forgot',async()=>{
+  const un=$('forgot-u').value.trim();
+  if(!un)return say('forgot','Enter your username.');
+  const {ok,data}=await rpc('staff_forgot_password',{p_username:un,p_note:$('forgot-note').value.trim()});
+  if(!ok)return say('forgot',NO_NET);
+  if(!data)return say('forgot','Username not found.');
+  if(data==='super_admin')return show('method');
+  show('login','Request sent. Rachnakar will send you a new password on WhatsApp.');
+});
+
+const NO_EMAIL='The email could not be sent. Use a recovery code instead.';
+form('method',async()=>{
+  const un=$('forgot-u').value.trim(), url=await setting('edge_email_url');
+  const to=(await rows('users',`username=eq.${encodeURIComponent(un)}&select=email`))[0]?.email||await setting('rachnakar_recovery_email');
+  if(!url||!to)return say('method',NO_EMAIL);
+  const token=randomAlphanum(32);
+  const kept=await api('/rest/v1/email_reset_tokens',{username:un,token_hash:await sha256(token),expires_at:new Date(Date.now()+30*60000).toISOString(),sent_to_email:to});
+  const sent=kept.ok&&await fetch(url,{method:'POST',headers:FN_HDR(),body:JSON.stringify({kind:'password_reset',to,username:un,
+    reset_link:`${location.origin}${location.pathname}?reset_token=${token}`,expires_minutes:30})}).then(r=>r.ok,()=>false);
+  if(!sent)return say('method',NO_EMAIL);
+  show('login','Email sent. The link in it works for 30 minutes. Check the spam folder too.');
+});
+
+// True only when the database really changed the password, so a refused change is never reported as done.
+async function setPassword(username,password_hash,password_updated_via){
+  const r=await api('/rest/v1/users?username=eq.'+encodeURIComponent(username),
+    {password_hash,last_password_change:new Date().toISOString(),password_updated_via,must_change_password:false},'PATCH');
+  return r.ok&&!!r.data?.length;
+}
+const usedNow=()=>({used_at:new Date().toISOString()});
+const REFUSED='The password was not changed. It has to be reset in the Supabase dashboard.';
+form('code',async()=>{
+  const un=$('forgot-u').value.trim(), code=$('code').value.replace(/\s/g,'');
+  if(!code)return say('code','Enter a recovery code.');
+  const pw=newPassword('code');
+  if(!pw)return;
+  const {ok,data}=await api(`/rest/v1/recovery_codes?username=eq.${encodeURIComponent(un)}&code_hash=eq.${await sha256(code)}&used_at=is.null&select=id`,undefined,'GET');
+  if(!ok)return say('code',NO_NET);
+  if(!data?.length)return say('code','This code is wrong or already used.');
+  if(!await setPassword(un,pw,'recovery_code'))return say('code',REFUSED);
+  await api('/rest/v1/recovery_codes?id=eq.'+data[0].id,usedNow(),'PATCH');
+  await logAttempt(un,true,'recovery_code_reset');
+  show('login','Password changed. Log in with the new one.');
+});
+form('reset',async()=>{
+  const pw=newPassword('reset');
+  if(!pw)return;
+  const {ok,data}=await api(`/rest/v1/email_reset_tokens?token_hash=eq.${await sha256(Q.get('reset_token'))}&used_at=is.null&select=id,username,expires_at`,undefined,'GET');
+  if(!ok)return say('reset',NO_NET);
+  if(!data?.length)return say('reset','This link is wrong or already used. Ask for a new one.');
+  if(new Date(data[0].expires_at)<new Date())return say('reset','This link has expired. Ask for a new one.');
+  if(!await setPassword(data[0].username,pw,'email_reset'))return say('reset',REFUSED);
+  await api('/rest/v1/email_reset_tokens?id=eq.'+data[0].id,usedNow(),'PATCH');
+  if(staffUser())await staffEnd();
+  history.replaceState(null,'',location.pathname);
+  show('login','Password changed. Log in with the new one.');
+});
+
+$('forgot-link').onclick=()=>{$('forgot-u').value=$('login-u').value.trim();show('forgot');};
+$('use-code').onclick=()=>show('code');
+$('change-cancel').onclick=go;
+$('change-logout').onclick=staffLogout;
+document.querySelectorAll('.back').forEach(b=>{b.onclick=()=>show('login');});
+
+const WHY={__proto__:null,expired:'Your session has expired. Log in again.',out:'You are logged out of the kiosk and Admin.'};
+function start(){
+  const u=staffUser();
+  let storage=true;
+  try{localStorage.setItem('MSN_TRY','1');localStorage.removeItem('MSN_TRY');}catch{storage=false;}
+  if(Q.get('reset_token'))show('reset');
+  else if(!storage){show('login','This browser is blocking storage, which the log-in needs. Turn off private browsing or allow site data, then reload.',true);$('login-btn').disabled=true;}
+  else if(u&&(u.must_change_password||Q.has('password')))showChange();
+  else if(u)go();
+  else show('login',WHY[Q.get('why')],Q.get('why')==='expired');
+}
+start();
+addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+</script>
+</body>
+</html>

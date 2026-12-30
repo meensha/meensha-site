@@ -20,10 +20,19 @@
 // 2026-12-29 (v3): the shell now lists every same-origin file kiosk.html needs
 // to start. Files that can change along with kiosk.html are network-first too,
 // so an open kiosk never mixes a new page with an old script.
-const CACHE_NAME = 'meensha-kiosk-shell-v3';
-const NETWORK_FIRST_ASSETS = ['kiosk.html', 'tokens.css', 'upi.js', 'approve.js', 'saree/pages.js'];
+//
+// 2026-12-29 (v4): the log-in moved to staff.html + staff.js, which are part of
+// the shell. Files are asked for afresh (not from the browser's 10-minute copy)
+// and kept under their plain address, so one stored copy exists per file and a
+// link's details, such as a reset code, are never stored.
+//
+// 2026-12-30 (v5): brown, beige and gold; tokens.css and manifest.json changed, the list of files did not.
+const CACHE_NAME = 'meensha-kiosk-shell-v5';
+const NETWORK_FIRST_ASSETS = ['kiosk.html', 'staff.html', 'staff.js', 'tokens.css', 'upi.js', 'approve.js', 'saree/pages.js'];
 const SHELL_ASSETS = [
   'kiosk.html',
+  'staff.html',
+  'staff.js',
   'manifest.json',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -39,7 +48,7 @@ const SHELL_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS.map((path) => new Request(path, { cache: 'reload' })))).then(() => self.skipWaiting())
   );
 });
 
@@ -64,9 +73,9 @@ self.addEventListener('fetch', (event) => {
 
   if (NETWORK_FIRST_ASSETS.includes(match)) {
     event.respondWith(
-      fetch(req).then((res) => {
+      fetch(req, { cache: 'no-cache' }).then((res) => {
         const copy = res.clone();
-        if (res.ok) caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        if (res.ok) caches.open(CACHE_NAME).then((cache) => cache.put(url.origin + url.pathname, copy));
         return res;
       }).catch(() => caches.match(req, { ignoreSearch: true }))
     );

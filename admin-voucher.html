@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex">
+<script src="staff.js" data-page="voucher"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Meensha · Voucher Generator</title>
 <style>
@@ -36,7 +37,6 @@ body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:#2d2d2d;font-s
 <body>
 <div class="tb"><span class="tb-logo">Meensha · Voucher Generator</span><a class="tb-back" href="admin.html">← Back to Admin</a></div>
 <div class="wrap">
-  <div id="GATE-ERR" class="card err" style="display:none;">Not logged in. <a href="admin.html">Go to admin login</a>.</div>
 
   <div id="LOOKUP-CARD" class="card" style="display:none;">
     <div class="ct">🔎 Find a Coupon</div>
@@ -2408,21 +2408,7 @@ const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6I
 let CU=null;
 function toast(m,c='#C9A84C'){const t=document.getElementById('toast');t.textContent=m;t.style.borderLeftColor=c;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
 
-function initGate(){
-  // admin.html's login has stored its session under localStorage.MSN_ADMIN_SESSION
-  // since the persistent-login upgrade (7-day/30-day sliding session) — this
-  // page's own gate was never updated to match, so it was checking a
-  // sessionStorage.MSN_USER key nothing has written in a long time, blocking
-  // every admin.html -> admin-voucher.html handoff (coupon vouchers and
-  // event QR codes alike). Same storage admin.html's own boot() reads.
-  const stored=localStorage.getItem('MSN_ADMIN_SESSION');
-  if(!stored){document.getElementById('GATE-ERR').style.display='block';return false;}
-  try{
-    CU=JSON.parse(stored);
-    if(!CU||!CU.session_token){document.getElementById('GATE-ERR').style.display='block';return false;}
-  }catch(e){document.getElementById('GATE-ERR').style.display='block';return false;}
-  return true;
-}
+function initGate(){CU=staffUser();return !!CU;} // staff.js sends anyone signed out to the log-in page
 const HDR=()=>({'apikey':SK,'Authorization':'Bearer '+SK,'Content-Type':'application/json'});
 const AHDR=()=>({...HDR(),'x-admin-session':CU?.session_token||''});
 
