@@ -287,6 +287,7 @@ def item_page(it):
           </div>
           {f'<p class="pd-note"><strong>Pre-book.</strong> {esc(note)}</p>' if 'prebook' in tags else ''}
         </div>
+        {f'<p class="pd-desc">{esc(it["description"])}</p>' if it.get("description") else ''}
         {f'<p class="pd-meta">Material: {esc(it["display_material"])}</p>' if it.get("display_material") else ''}
       </div>
     </div>"""

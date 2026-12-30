@@ -1169,6 +1169,7 @@ label:has(>input[type=checkbox]){min-height:44px;}
     <div class="fi"><label>Disc %</label><input type="number" id="NI-DISC" value="10" min="0" max="100" oninput="calcNIPrice()"></div>
     <div class="fi"><label>Sale ₹ (INR)</label><input type="number" id="NI-SALE" placeholder="Auto"></div>
     <div class="fi"><label>Sale ₹ (AUD)</label><input type="number" id="NI-AUD" placeholder="0"></div>
+    <div class="fi" style="grid-column:1/-1"><label for="NI-DESC">Description <span style="font-weight:400;color:var(--gy);">(customers read this; up to 200 letters)</span></label><textarea id="NI-DESC" rows="3" maxlength="200" placeholder="What makes this saree special: colour, border, pallu, when to wear it"></textarea></div>
   </div>
   <div style="display:flex;gap:18px;margin-bottom:11px;">
     <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="NI-IN-AVAIL" style="accent-color:var(--gdk);width:14px;height:14px;">🇮🇳 Show in India catalogue</label>
@@ -3983,6 +3984,7 @@ function editItem(id){
   document.getElementById('NI-DISC').value=s.disc;
   document.getElementById('NI-SALE').value=s.sale_price;
   document.getElementById('NI-AUD').value=s.sale_price_aud||'';
+  document.getElementById('NI-DESC').value=s.description||'';
   document.getElementById('NI-IN-AVAIL').checked=s.india_available!==false;
   document.getElementById('NI-AU-AVAIL').checked=!!s.au_available;
   niTmpPh=[...(s.photos||[])];
@@ -4019,7 +4021,7 @@ async function saveItem(){
   if(!nm||editIdx<0){toast('Name required','var(--red)');return;}
   const photos=await uploadTmpPhs('item-photos',niTmpPh);
   const costRaw=document.getElementById('NI-COST').value.trim();
-  const data={name:nm,display_material:document.getElementById('NI-FAB').value.trim(),display_variant:document.getElementById('NI-SUB').value.trim(),cost:costRaw===''?null:(parseFloat(costRaw)||0),mrp:parseFloat(document.getElementById('NI-MRP').value)||0,disc:parseFloat(document.getElementById('NI-DISC').value)||0,sale_price:parseFloat(document.getElementById('NI-SALE').value)||0,sale_price_aud:parseFloat(document.getElementById('NI-AUD').value)||0,india_available:document.getElementById('NI-IN-AVAIL').checked,au_available:document.getElementById('NI-AU-AVAIL').checked,photos,hero_photo:photos[0]||null,updated_at:new Date().toISOString()};
+  const data={name:nm,description:document.getElementById('NI-DESC').value.trim()||null,display_material:document.getElementById('NI-FAB').value.trim(),display_variant:document.getElementById('NI-SUB').value.trim(),cost:costRaw===''?null:(parseFloat(costRaw)||0),mrp:parseFloat(document.getElementById('NI-MRP').value)||0,disc:parseFloat(document.getElementById('NI-DISC').value)||0,sale_price:parseFloat(document.getElementById('NI-SALE').value)||0,sale_price_aud:parseFloat(document.getElementById('NI-AUD').value)||0,india_available:document.getElementById('NI-IN-AVAIL').checked,au_available:document.getElementById('NI-AU-AVAIL').checked,photos,hero_photo:photos[0]||null,updated_at:new Date().toISOString()};
   const ok=await sbUpd('inventory_skus',`?id=eq.${editIdx}`,data);
   if(!ok){toast('❌ Save failed — check your connection and try again','var(--red)');return;}
   skus=await sbQ('inventory_skus','?order=sku_code');closeMo('MO-ITEM');renderInvStats();renderInv();populateFabFilter();toast('✅ SKU saved','#27ae60');
