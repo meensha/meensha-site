@@ -47,9 +47,8 @@ window.mshTheme = item => {
   bar.setAttribute('role', 'navigation');
   bar.setAttribute('aria-label', 'Quick links');
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-  // data-n is a script name and stays 'Cart'; the shopper reads "Bag".
   bar.innerHTML = [['Home', 'Home', '', 'M4 11l8-7 8 7M6 10v10h12V10'], ['Shop', 'Shop', '#open-shop', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
-    ['Search', 'Search', '#open-search', 'M11 5a6 6 0 1 0 0 12a6 6 0 0 0 0-12zM15.5 15.5L20 20'], ['Cart', 'Bag', '#open-cart', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'],
+    ['Search', 'Search', '#open-search', 'M11 5a6 6 0 1 0 0 12a6 6 0 0 0 0-12zM15.5 15.5L20 20'], ['Cart', 'Cart', '#open-cart', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'],
     ['Account', 'Account', '#open-account', 'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM5 20c1-8 13-8 14 0']]
     .map(([n, label, hash, d]) => `<a href="${root}${hash}" data-n="${n}">${icon(d)}<span>${label}</span>${n === 'Cart' ? '<b class="msh-count"></b>' : ''}</a>`).join('');
   document.body.appendChild(bar);
@@ -88,7 +87,7 @@ window.mshTheme = item => {
   // The bag shows an icon and a number only, so screen readers are told in words. Page scripts write the number.
   document.querySelectorAll('.msh-count').forEach(el => {
     const a = el.closest('a');
-    const say = () => { const n = Number(el.textContent) || 0; if (a) a.setAttribute('aria-label', n ? `Bag, ${n} ${n === 1 ? 'piece' : 'pieces'}` : 'Bag'); };
+    const say = () => { const n = Number(el.textContent) || 0; if (a) a.setAttribute('aria-label', n ? `Cart, ${n} ${n === 1 ? 'piece' : 'pieces'}` : 'Cart'); };
     say();
     new MutationObserver(say).observe(el, { childList: true });
   });
