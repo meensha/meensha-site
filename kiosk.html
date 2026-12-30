@@ -1838,7 +1838,11 @@ async function leaveKiosk(what){
   }
   return true;
 }
-async function openAdmin(){ if(await leaveKiosk('Open Admin?'))staffOpen('admin'); }
+// A browser opens Admin in a new tab, so the bill stays here. The installed app has one window, so it asks first.
+async function openAdmin(){
+  if(!staffApp()){closeSidebar();staffOpen('admin',true);}
+  else if(await leaveKiosk('Open Admin?'))staffOpen('admin');
+}
 async function confirmLogout(){
   if(!S.cart.length&&!confirm('Log out of the kiosk and Admin?'))return;
   if(await leaveKiosk('Log out?'))staffLogout();

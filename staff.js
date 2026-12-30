@@ -37,10 +37,12 @@ async function staffEnd(){
   }catch{}
 }
 async function staffLogout(){ await staffEnd(); staffLogin('out'); }
+const staffApp=()=>matchMedia('(display-mode:standalone)').matches||!!navigator.standalone; // installed on the home screen
 // The visible switch between the two pages. The choice is remembered on this device.
-function staffOpen(page){
+function staffOpen(page,newTab){
   try{localStorage.setItem(STAFF_HOME,page);}catch{}
-  location.href=STAFF_PAGES[page];
+  if(newTab)window.open(STAFF_PAGES[page],'_blank','noopener');
+  else location.href=STAFF_PAGES[page];
 }
 
 async function sha256(text){

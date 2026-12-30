@@ -161,7 +161,7 @@ function go(){
   if(!has(page))page=saved;
   if(!has(page)){
     const phone=matchMedia('(max-width:767px),(pointer:coarse) and (max-height:500px)').matches; // the second is a phone held sideways
-    const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+    const app=staffApp();
     page=phone||app?'kiosk':'admin';
   }
   const extra=STAFF_PARAM[page], v=extra&&Q.get(extra);
