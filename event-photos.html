@@ -7,23 +7,23 @@
 <title>Share Your Photos — Meensha</title>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
-  :root{--gold:#3a0f28;--gold-light:#3a0f28;--gold-dim:#6d6673;--cream:#17131a;--bg:#fbf8f5;}
+  :root{--gold:#2a1f0e;--gold-light:#2a1f0e;--gold-dim:#665a45;--cream:#1a1208;--bg:#f7f3ec;}
   body{margin:0;font-family:'Anek Latin','Tiro Devanagari Hindi',system-ui,sans-serif;background:var(--bg);color:var(--cream);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
-  .card{max-width:420px;width:100%;background:#fff;border:1px solid #d9d5dc;border-top:3px solid var(--gold);border-radius:2px;padding:24px;}
+  .card{max-width:420px;width:100%;background:#fff;border:1px solid #e0d5c0;border-top:3px solid var(--gold);border-radius:2px;padding:24px;}
   h1{font:400 24px/1.2 'Tiro Devanagari Hindi',Georgia,serif;color:var(--gold-light);margin:0 0 4px;}
-  p.sub{font-size:16px;color:#4a444f;margin:0 0 18px;}
+  p.sub{font-size:16px;color:#665a45;margin:0 0 18px;}
   input,select{width:100%;box-sizing:border-box;margin-bottom:8px;padding:11px 10px;font-family:inherit;font-size:16px;min-height:48px;border:1px solid var(--gold-dim);background:#fff;color:var(--cream);border-radius:4px;}
   .row{display:flex;gap:6px;}
-  .row select{flex:0 0 92px;}
+  .row select{flex:0 0 46%;}
   .row input{flex:1;}
-  button{width:100%;min-height:48px;padding:10px;font-family:inherit;font-size:16px;background:var(--gold);color:#fbeee4;border:none;border-radius:2px;cursor:pointer;font-weight:600;margin-top:4px;}
+  button{width:100%;min-height:48px;padding:10px;font-family:inherit;font-size:16px;background:var(--gold);color:#f7f3ec;border:none;border-radius:2px;cursor:pointer;font-weight:600;margin-top:4px;}
   button:disabled{opacity:.5;cursor:default;}
   .msg{font-size:14px;color:#8c2a1f;margin-top:8px;min-height:14px;}
   .link{font-size:14px;text-align:center;margin-top:14px;}
   .link a{color:var(--gold-light);text-decoration:none;}
   .step{display:none;}
   .step.active{display:block;}
-  .closed{text-align:center;color:#4a444f;font-size:16px;}
+  .closed{text-align:center;color:#665a45;font-size:16px;}
   .photo-item{display:flex;gap:8px;align-items:center;margin:8px 0;}
   .photo-item img{width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--gold-dim);flex:0 0 auto;}
   .photo-item input{margin-bottom:0;}
@@ -50,18 +50,18 @@
     <input id="su-name" placeholder="Your name">
     <div class="row">
       <select id="su-cc">
-        <option value="91" selected>+91</option>
-        <option value="61">+61</option>
-        <option value="1">+1</option>
-        <option value="44">+44</option>
-        <option value="971">+971</option>
-        <option value="65">+65</option>
-        <option value="60">+60</option>
-        <option value="94">+94</option>
-        <option value="977">+977</option>
-        <option value="49">+49</option>
-        <option value="33">+33</option>
-        <option value="64">+64</option>
+        <option value="91" selected>India +91</option>
+        <option value="61">Australia +61</option>
+        <option value="1">US, Canada +1</option>
+        <option value="44">UK +44</option>
+        <option value="971">UAE +971</option>
+        <option value="65">Singapore +65</option>
+        <option value="60">Malaysia +60</option>
+        <option value="94">Sri Lanka +94</option>
+        <option value="977">Nepal +977</option>
+        <option value="49">Germany +49</option>
+        <option value="33">France +33</option>
+        <option value="64">New Zealand +64</option>
       </select>
       <input id="su-wa" placeholder="Mobile number" inputmode="numeric">
     </div>

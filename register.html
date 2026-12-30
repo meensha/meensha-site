@@ -8,10 +8,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
   :root {
-    --gold: #3a0f28;
-    --gold-light: #3a0f28;
-    --cream: #17131a;
-    --dark: #fbf8f5;
+    --gold: #2a1f0e;
+    --gold-light: #2a1f0e;
+    --cream: #1a1208;
+    --dark: #f7f3ec;
     --dark2: #fff;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -29,7 +29,7 @@
     max-width: 420px;
     width: 100%;
     background: var(--dark2);
-    border: 1px solid #d9d5dc;
+    border: 1px solid #e0d5c0;
     border-top: 3px solid var(--gold);
     border-radius: 2px;
     padding: 32px 28px;
@@ -42,13 +42,13 @@
     color: var(--gold-light);
     margin-bottom: 4px;
   }
-  .sub { font-size: 14px; color: #4a444f; margin-bottom: 24px; }
+  .sub { font-size: 14px; color: #665a45; margin-bottom: 24px; }
   input {
     width: 100%;
     padding: 12px 14px;
     margin-bottom: 12px;
     background: #fff;
-    border: 1px solid #6d6673;
+    border: 1px solid #665a45;
     border-radius: 6px;
     color: var(--cream);
     font-family: inherit;
@@ -59,7 +59,7 @@
     width: 100%;
     padding: 13px;
     background: var(--gold);
-    color: #fbeee4;
+    color: #f7f3ec;
     border: none;
     min-height: 48px;
     border-radius: 2px;
@@ -69,7 +69,7 @@
     cursor: pointer;
     margin-top: 6px;
   }
-  button:hover { background: #4f1736; }
+  button:hover { background: #1a1208; }
   button:disabled { opacity: 0.6; cursor: default; }
   .error { color: #8c2a1f; font-size: 14px; margin-top: 8px; display: none; }
   .result { display: none; }
@@ -82,8 +82,8 @@
     font-family: monospace;
   }
   .result .discount { font-size: 18px; margin-bottom: 8px; }
-  .result .expiry { font-size: 13px; color: #4a444f; margin-bottom: 16px; }
-  .result .note { font-size: 13px; color: #4a444f; border-top: 1px solid #d9d5dc; padding-top: 16px; }
+  .result .expiry { font-size: 13px; color: #665a45; margin-bottom: 16px; }
+  .result .note { font-size: 13px; color: #665a45; border-top: 1px solid #e0d5c0; padding-top: 16px; }
   img.logo { display: block; width: 160px; max-width: 60%; margin: 0 auto 16px; }
   .wa-row { display: flex; align-items: center; margin-bottom: 10px; }
   .pfx { padding: 12px; border: 1px solid var(--gold); border-right: none; border-radius: 6px 0 0 6px; background: var(--dark2); color: var(--gold-light); font-weight: 700; }
@@ -96,13 +96,13 @@
   a.ig-btn {
     display: block; width: 100%; padding: 13px; margin-bottom: 14px;
     background: var(--gold);
-    color: #fbeee4; border-radius: 2px; text-decoration: none; font-weight: 600;
+    color: #f7f3ec; border-radius: 2px; text-decoration: none; font-weight: 600;
     box-sizing: border-box;
   }
-  .ig-panel .hint { font-size: 13px; color: #4a444f; margin-bottom: 16px; }
+  .ig-panel .hint { font-size: 13px; color: #665a45; margin-bottom: 16px; }
   .save-btn {
     display: block; box-sizing: border-box; width: 100%; margin: 12px 0 16px; padding: 13px;
-    background: var(--gold); color: #fbeee4; border-radius: 2px; text-decoration: none;
+    background: var(--gold); color: #f7f3ec; border-radius: 2px; text-decoration: none;
     font-weight: 600; text-align: center;
   }
 </style>
@@ -110,17 +110,17 @@
 <body>
 <div class="card">
   <div id="form-view">
-    <img class="logo" src="meensha_rotating_logo.webp" alt="Meensha">
+    <img class="logo" src="badge_176.webp" alt="Meensha">
     <div class="sub">Register now and get an exclusive discount code</div>
-    <input id="reg-name" placeholder="Your name" autocomplete="name">
-    <div class="wa-row"><span class="pfx">+91</span><input id="reg-wa" placeholder="10-digit mobile number" autocomplete="tel-national" inputmode="numeric" maxlength="14"></div>
+    <input id="reg-name" aria-label="Your name" placeholder="Your name" autocomplete="name">
+    <div class="wa-row"><span class="pfx">+91</span><input id="reg-wa" aria-label="10-digit mobile number, India +91" placeholder="10-digit mobile number" autocomplete="tel-national" inputmode="numeric" maxlength="14"></div>
     <input id="reg-ig" placeholder="Your Instagram handle (e.g. @yourname)" autocomplete="off" style="display:none">
     <button id="reg-submit" onclick="submitRegistration()">Get My Code</button>
     <div class="error" id="reg-error"></div>
   </div>
   <div id="ig-overlay" class="ig-overlay" style="display:none;">
     <div class="ig-panel" id="ig-step-follow">
-      <img class="logo" src="meensha_rotating_logo.webp" alt="Meensha">
+      <img class="logo" src="badge_176.webp" alt="Meensha">
       <p class="hint">Follow us on Instagram to unlock your code.</p>
       <a class="ig-btn" href="https://instagram.com/meensha_fabrics" target="_blank" rel="noopener">Follow @meensha_fabrics</a>
       <button onclick="showIgHandleStep()">I've followed — continue</button>
@@ -198,7 +198,7 @@ async function initEventMode() {
   const ev = await res.json().catch(() => null);
   if (!ev || !ev.id || ev.active === false) {
     const msg = isCurrent ? 'No offer is running right now — please check back soon.' : 'This event link is no longer active.';
-    document.getElementById('form-view').innerHTML = '<img class="logo" src="meensha_rotating_logo.webp" alt="Meensha"><div class="sub">' + msg + '</div>';
+    document.getElementById('form-view').innerHTML = '<img class="logo" src="badge_176.webp" alt="Meensha"><div class="sub">' + msg + '</div>';
     return;
   }
   eventId = ev.id;
