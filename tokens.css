@@ -18,7 +18,7 @@
   /* current cloth: ground, text, accent, text on accent. Colour never follows the saree. */
   --msh-g:#2a1f0e; --msh-t:#f7f3ec; --msh-a:#e3c878; --msh-on:#1a1208;
   /* glass, for floating controls only; the solid colour replaces it where asked for */
-  --msh-glass:rgba(42,31,14,.82); --msh-blur:blur(18px) saturate(1.7);
+  --msh-glass:rgba(42,31,14,.92); --msh-blur:blur(18px) saturate(1.7);
 }
 /* the six cloth themes scripts still set: all resolve to the brand colours */
 [data-msh-theme=muga],[data-msh-theme=leaf],[data-msh-theme=indigo],[data-msh-theme=rani],[data-msh-theme=madder],[data-msh-theme=kora]{--msh-g:#2a1f0e;--msh-t:#f7f3ec;--msh-a:#e3c878;--msh-on:#1a1208}
@@ -47,7 +47,7 @@
 .msh-head .msh-tools svg{width:22px;height:22px;flex:none}
 .msh-head .msh-tools a[href$="#open-cart"] svg{width:26px;height:26px}
 .msh-head .msh-tools a[href$="#open-cart"]>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* bag: icon only */
-.msh-head .msh-tools .msh-count:not(:empty){position:absolute;top:2px;left:50%;margin-left:4px;min-width:1.25rem;border-radius:var(--msh-r-pill);padding:0 5px;background:var(--msh-zari);color:var(--msh-home);font:600 var(--msh-f-xs)/1.25rem var(--msh-font);text-align:center}
+.msh-head .msh-tools .msh-count:not(:empty){position:absolute;top:2px;left:50%;margin-left:4px;min-width:18px;border-radius:var(--msh-r-pill);padding:0 5px;background:var(--msh-zari);color:var(--msh-home);font:600 min(var(--msh-f-xs),15px)/18px var(--msh-font);text-align:center}
 .msh-head .msh-word{order:4;margin-left:auto;text-align:right;font-family:var(--msh-font-name);line-height:1.2}
 .msh-head .msh-tools~.msh-word{margin-left:0}
 .msh-head .msh-word b{display:block;font-weight:400;font-size:2rem;line-height:1.1;white-space:nowrap}
