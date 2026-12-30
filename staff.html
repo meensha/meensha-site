@@ -234,7 +234,7 @@ form('change',async()=>{
   if(!u)return show('login','You have been logged out. Log in again.',true);
   if(!pw)return;
   if(cur===pw)return say('change','The new password must be different from the current one.');
-  const right=await rpc('verify_password',{p_user_id:u.id,p_password:cur});
+  const right=await rpc('verify_password',{p_user_id:u.id,p_password:cur},AHDR());
   if(!right.ok)return say('change',NO_NET);
   if(!right.data)return say('change','The current password is wrong.');
   const saved=await rpc('set_user_password',{p_user_id:u.id,p_new_password:pw},AHDR());

@@ -1841,8 +1841,8 @@ async function toggleKioskOfferAdmin(id,enabled){
 }
 async function deleteVoucherEvent(id){
   if(!confirm('Delete this event/promotion? Coupons already issued to registrants stay valid.'))return;
-  await sbDel('voucher_events',`?id=eq.${id}`);
-  toast('Deleted','var(--red)');
+  const gone=await sdDelete(`voucher_events?id=eq.${id}`);
+  toast(gone?'Deleted':'Could not delete this event. Nothing was changed.','var(--red)');
   renderVoucherEvents();
 }
 // Hands the registration link off to admin-voucher.html via sessionStorage
@@ -3243,7 +3243,8 @@ async function generateResetForUser(reqId,username){
   try{
     const target=users.find(x=>x.username===username);
     if(!target){toast('User not found','var(--red)');return;}
-    await fetch(`${SB}/rest/v1/rpc/set_user_password`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_user_id:target.id,p_new_password:newPw})});
+    const r=await fetch(`${SB}/rest/v1/rpc/set_user_password`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_user_id:target.id,p_new_password:newPw})}).catch(()=>null);
+    if(!r?.ok||await r.json().catch(()=>null)!==true){toast('The password was not changed. Check the connection, or log in again.','var(--red)');return;}
     await sbUpd('users',`?username=eq.${encodeURIComponent(username)}`,{must_change_password:true,last_password_change:new Date().toISOString(),password_updated_via:'rachnakar_reset'});
     await sbUpd('password_reset_requests',`?id=eq.${reqId}`,{status:'fulfilled',fulfilled_by:CU?.username||'',fulfilled_at:new Date().toISOString(),generated_pw:newPw});
     // Show modal
@@ -4522,7 +4523,7 @@ function buildInvHTML(s){
 }
 function buildStockHTML(s){
   if(!s.items?.length)return'';
-  const rows=s.items.map(it=>{const i2=inv.find(x=>x.id===it.itId||x.name===it.name);const av=i2?((i2.qty||0)-(i2.sold||0)):0;const pending=it.cost===null||it.cost===undefined;const costTd=pending?'Pending':'₹'+fmt(it.cost*it.qty);const profitTd=pending?'Pending':'₹'+fmt(it.amount-it.cost*it.qty);const profitColor=pending?'#888':((it.amount-(it.cost||0)*it.qty)>=0?'#27ae60':'#e74c3c');return`<tr><td style="padding:5px 8px;">${it.name}${it.subtype?' ('+it.subtype+')':''}</td><td style="padding:5px 8px;text-align:center;">${it.qty}</td><td style="padding:5px 8px;text-align:right;">${costTd}</td><td style="padding:5px 8px;text-align:right;">₹${fmt(it.amount)}</td><td style="padding:5px 8px;text-align:right;color:${profitColor};font-weight:700;">${profitTd}</td><td style="padding:5px 8px;text-align:center;color:${av<=2?'#e74c3c':'#27ae60'};font-weight:700;">${av} left</td></tr>`;}).join('');
+  const rows=s.items.map(it=>{const i2=inv.find(x=>x.id===it.itId||x.name===it.name);const av=i2?((i2.qty||0)-(i2.sold||0)):0;const pending=it.cost===null||it.cost===undefined;const costTd=pending?'Pending':'₹'+fmt(it.cost*it.qty);const profitTd=pending?'Pending':'₹'+fmt(it.amount-it.cost*it.qty);const profitColor=pending?'#888':((it.amount-(it.cost||0)*it.qty)>=0?'#27ae60':'#e74c3c');return`<tr><td style="padding:5px 8px;">${it.name}${it.subtype?' ('+it.subtype+')':''}</td><td style="padding:5px 8px;text-align:center;">${it.qty??1}</td><td style="padding:5px 8px;text-align:right;">${costTd}</td><td style="padding:5px 8px;text-align:right;">₹${fmt(it.amount)}</td><td style="padding:5px 8px;text-align:right;color:${profitColor};font-weight:700;">${profitTd}</td><td style="padding:5px 8px;text-align:center;color:${av<=2?'#e74c3c':'#27ae60'};font-weight:700;">${av} left</td></tr>`;}).join('');
   return`<div style="margin-top:14px;background:#f0fff4;border:1px solid #a7f3d0;border-radius:8px;padding:12px;font-family:Georgia,serif;font-size:12px;"><div style="font-weight:700;color:#065f46;margin-bottom:7px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;">📦 Stock Balance After This Sale (Internal)</div><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#d1fae5;"><th style="padding:5px 8px;text-align:left;font-size:9px;text-transform:uppercase;">Item</th><th style="padding:5px 8px;text-align:center;">Sold</th><th style="padding:5px 8px;text-align:right;">Cost</th><th style="padding:5px 8px;text-align:right;">Revenue</th><th style="padding:5px 8px;text-align:right;">Profit</th><th style="padding:5px 8px;text-align:center;">Remaining</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function previewInv(){
