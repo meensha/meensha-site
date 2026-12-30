@@ -61,7 +61,7 @@ a{color:inherit;text-underline-offset:4px}
 [hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .link{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0;border:0;background:none;color:inherit;text-decoration:underline;text-align:left}
-.sec{padding:28px 16px 0}
+.sec{padding:22px 16px 0}
 .sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-bottom:8px}
 .sec-head h2{min-width:0;overflow-wrap:anywhere}
 .arrows{display:none;gap:8px;margin-left:auto}
@@ -78,10 +78,12 @@ a{color:inherit;text-underline-offset:4px}
 
 /* the opening: one cloth per screen, drawn sideways; the counter (name, price, buttons) never moves */
 body{--msh-buybar-h:146px}
+body:has(.msh-buybar:not([hidden])) .msh-foot{box-shadow:0 160px 0 var(--msh-home)} /* the footer runs on behind the bar */
 #hero{position:relative}
-.rail{display:flex;height:calc(100svh - 170px);min-height:420px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rail{display:flex;height:calc(100svh - 171px);min-height:400px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .rail:focus-visible{outline-offset:-4px}
+@media(max-width:374px){.rail{height:calc(100svh - 216px)}} /* the header takes two rows here */
 .slide{flex:0 0 100%;display:grid;grid-template-columns:24px minmax(0,1fr);overflow:hidden;overflow:clip;scroll-snap-align:start;scroll-snap-stop:always;background:#efe6d6}
 .slide>span{position:relative;overflow:hidden;overflow:clip}
 .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -113,23 +115,23 @@ body{--msh-buybar-h:146px}
 .xmas-slim{margin-bottom:12px;border-radius:var(--msh-r)}
 
 /* shop by weave: two rows that go on sideways */
-#weave-strip{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:calc((100% - 30px)/3.16);gap:12px 10px}
+#weave-strip{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:calc((100% - 30px)/3.4);gap:8px 10px}
 .weave{min-width:0;text-decoration:none;font-size:.9375rem;line-height:1.3}
 .weave span{display:block;aspect-ratio:1;margin-bottom:4px;overflow:hidden;overflow:clip;border-radius:var(--msh-r-s);background:#efe6d6}
 .weave img{width:100%;height:100%;object-fit:cover}
 .weave b{display:block;overflow:hidden;font:400 1.25rem/1.4 var(--msh-font-name);color:var(--msh-home);text-overflow:ellipsis;white-space:nowrap}
 .links{display:flex;flex-wrap:wrap;gap:0 20px}
-#catalogue>.links{padding:0 16px}
+#weaves .links{gap:0 14px;font-size:.9375rem}
 
 /* events, reviews, Instagram: only when there is something to show */
 #home .sec~.sec h2{font-size:1.375rem}
-.event-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 16px;padding:10px 0;border-top:1px solid var(--msh-line);overflow-wrap:anywhere}
+.event-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 16px;padding:8px 0;border-top:1px solid var(--msh-line);overflow-wrap:anywhere}
 .event-row>:nth-child(2){grid-column:1/-1;grid-row:2}
 .event-row h3{font-size:1.0625rem}
 .event-when{font-family:var(--msh-font-name);font-size:1.25rem;line-height:1.2}
 #events-past-wrap summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .event-live{display:inline-block;padding:2px 10px;background:var(--msh-ok);color:#fff;border-radius:var(--msh-r-pill);font:600 .875rem/1.5 var(--msh-font)}
-.rv-card{display:block;width:280px;max-width:86%;padding:14px 16px;border:1px solid var(--msh-line);border-radius:var(--msh-r);background:var(--msh-paper);text-decoration:none;cursor:pointer}
+.rv-card{display:block;width:280px;max-width:86%;padding:10px 16px;border:1px solid var(--msh-line);border-radius:var(--msh-r);background:var(--msh-paper);text-decoration:none;cursor:pointer}
 .rv-stars,#rv-pop .rv-big{color:#8a5a00;letter-spacing:2px}
 .rv-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;margin:4px 0 8px}
 .rv-name{font-weight:600;overflow-wrap:anywhere}
@@ -158,16 +160,16 @@ body{--msh-buybar-h:146px}
 #rv-pop .rv-says h3{margin-top:16px}
 #rv-pop .rv-shop{display:flex;width:100%;margin-top:12px}
 #rv-pop .rv-count{position:absolute;bottom:20px;left:0;right:0;pointer-events:none}
-.insta-card{display:block;width:132px;font-size:.9375rem;text-decoration:none;line-height:1.35}
+.insta-card{display:block;width:108px;font-size:.9375rem;text-decoration:none;line-height:1.35}
 .insta-card img,.insta-card i{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--msh-r-s);background:#efe6d6}
 .insta-card p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;margin-top:6px}
 
-#story{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 16px;padding-bottom:28px}
+#story{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 14px;padding-bottom:22px}
 .duo{display:grid;gap:8px;align-content:start}
 .duo img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:var(--msh-r-s)}
 .duo figcaption{margin-top:4px;font-size:.875rem;line-height:1.3}
 .duo figcaption span{display:block;color:var(--msh-ink-2)}
-#story p{margin:8px 0 12px;font-size:1rem}
+#story p{margin:6px 0 10px;font-size:.9375rem;line-height:1.4}
 
 /* the shop */
 #shop-page{max-width:1264px;margin:0 auto;padding:16px 16px 32px}
@@ -311,7 +313,6 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
   .to-cart{display:none}
   #weave-strip{grid-auto-columns:calc((100% - 32px)/3);gap:20px 16px}
   .weave b{font-size:1.5rem}
-  #catalogue>.links{padding:0 24px}
   .insta-card{width:180px}
   #story{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;padding-bottom:40px}
   .duo{grid-template-columns:1fr 1fr}
@@ -403,8 +404,8 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
       <a class="weave" data-weave="katan" href="sarees/katan/"><span></span><b lang="hi">कतान</b>Katan</a>
       <a class="weave" data-weave="georgette" href="sarees/georgette/"><span></span><b lang="hi">जॉर्जेट</b>Georgette</a>
     </div>
+    <p class="links"><a class="link" href="#open-shop">By fabric</a><button type="button" class="link" onclick="openRequestModal()">Looking for something else? Tell us</button></p>
   </section>
-  <p class="links"><a class="link" href="#open-shop">By fabric</a><button type="button" class="link" onclick="openRequestModal()">Looking for something else? Tell us</button></p>
 </div>
 
 <section class="sec" id="events">
@@ -962,7 +963,7 @@ let eventsShown = [], eventGalleryPhotos = [], eventGalleryIndex = 0;
 function eventRowHtml(ev, i, today) {
   const place = !ev.location ? '' : /^https?:/.test(ev.location_url || '') ? `<a href="${esc(ev.location_url)}" target="_blank" rel="noopener">${esc(ev.location)}</a>` : esc(ev.location);
   return `<div class="event-row"><p class="event-when">${esc(ev.dates)}${isUpcoming(ev, today) && isEventLive(ev, today) ? ' <span class="event-live">Live Now</span>' : ''}</p>
-    <div><h3>${esc(ev.title)}</h3><p>${[place, esc(ev.timings), esc(ev.writeup)].filter(Boolean).join('<br>')}</p></div>
+    <div><h3>${esc(ev.title)}</h3><p>${[[place, esc(ev.timings)].filter(Boolean).join(' · '), esc(ev.writeup)].filter(Boolean).join('<br>')}</p></div>
     ${(ev.photos || []).length ? `<button type="button" class="link" onclick="openEventGallery(eventsShown[${i}].photos, eventsShown[${i}].title)">See photos</button>` : ''}</div>`;
 }
 function openEventGallery(photos, title) {
