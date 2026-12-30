@@ -13,7 +13,7 @@ the piece list in llms.txt, and google-products.xml for Google Merchant Center.
 Visitors still get live price and stock: the pages' own scripts refresh them.
 Run it again after stock, names or prices change. Same data = no file changes.
 """
-import datetime, glob, html, io, json, os, re, shutil, sys, urllib.request
+import datetime, glob, html, io, json, os, re, shutil, sys, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://meensha.in/"
@@ -110,6 +110,9 @@ free = {}
 for u in units:
     free[u["sku_id"]] = free.get(u["sku_id"], 0) + 1
 weaves = json.loads("{" + re.sub(r"(\w+): \['([^']*)', '([^']*)'\]", r'"\1": ["\2", "\3"]', re.search(r"MSH_WEAVES = \{(.*?)\};", read("shop-nav.js"))[1]) + "}")
+# Hindi weave names, by folder (MSH_HINDI in shop-nav.js).
+_hindi = dict(re.findall(r"(\w+): '([^']+)'", re.search(r"MSH_HINDI = \{(.*?)\};", read("shop-nav.js"))[1]))
+hindi = {weaves[k][0]: v for k, v in _hindi.items()}
 text_of = lambda it: " ".join(str(it.get(k) or "") for k in ("name", "display_variant", "display_material", "pattern")).lower()
 for it in skus:
     for k in ("name", "display_variant", "display_material"):
@@ -199,19 +202,46 @@ def offer(it):
 OTHER_FIBRE = {"kota-doria": "viscose", "mangalgiri": "silk"}
 
 
+def mini(url):
+    """A 240 px copy for the three small tiles, cut from the 400 px one; else that copy or the original."""
+    src = small(url, 400)
+    out = src.replace("-400.webp", "-240.webp")
+    if out != src and not os.path.exists(path(out)):
+        try:
+            from PIL import Image
+            photo = Image.open(path(src)).convert("RGB")
+            photo.thumbnail((240, 720))
+            photo.save(path(out), "WEBP", quality=45, method=6)
+            changed.append(out)
+        except ImportError:
+            pass
+    return out if os.path.exists(path(out)) else src
+
+
+def tile(x):
+    url = (x["photos"] or [""])[0]
+    ph = (f'<img src="{esc(mini(url))}" data-full="{esc(url)}" alt="{esc(name(x))}" width="3" height="4" loading="lazy" decoding="async"'
+          ' onerror="this.onerror=null;this.src=this.dataset.full">') if url else "<i>Photo coming soon</i>"
+    price = f"<b>{rupees(x['inr'])}</b>" if x["inr"] else "<b>Price on request</b>"
+    return f'<a href="saree/{x["slug"]}/">{ph}<span>{esc(pretty(name(x)))}</span>{price}</a>'
+
+
 def about(it):
     if not it["weave"]:
         return '<section class="wv-copy pd-about"><p><a href="sarees/">Browse all weaves</a></p></section>'
     folder, plural = it["weave"]
+    weave = esc(plural[:-7])
     copy = re.search(r'<section class="wv-copy">(.*?)</section>', read(f"sarees/{folder}/index.html"), re.S)[1]
-    paras = "\n".join(re.findall(r"<p>.*?</p>", copy, re.S)[:2])
+    paras = re.findall(r"<p>.*?</p>", copy, re.S)[:2]
     if OTHER_FIBRE.get(folder, "\n") in text_of(it):
-        paras = ""
+        paras = []
+    text = "".join(paras[:1]) + (f'\n<details class="wv-fold"><summary>Read more about {weave}</summary>{paras[1]}</details>' if paras[1:] else "")
     more = [x for x in in_stock if x["weave"] == it["weave"] and x is not it][:6]
-    links = "".join(f'<a href="saree/{x["slug"]}/">{esc(pretty(name(x)))}</a>' for x in more)
-    return (f'<section class="wv-copy pd-about"><h2>About {esc(plural[:-7])}</h2>\n{paras}\n'
+    links = "".join(f'<a href="saree/{x["slug"]}/">{esc(pretty(name(x)))}</a>' for x in more[3:])
+    return (f'<section class="wv-copy pd-about msh-thread"><h2>About {weave}</h2>\n{text}\n'
             f'<p><a href="sarees/{folder}/">All {esc(plural)}</a></p></section>'
-            + (f'<section class="wv-more"><h2>More in {esc(plural[:-7])}</h2><div class="wv-links">{links}</div></section>' if links else ""))
+            + (f'<section class="wv-more pd-rel"><h2>More in {weave}</h2><div class="pd-trio">{"".join(map(tile, more[:3]))}</div>'
+               + (f'<div class="wv-links">{links}</div>' if links else "") + '</section>' if more else ""))
 
 
 def item_page(it):
@@ -235,21 +265,29 @@ def item_page(it):
     big = img_tag(ph[0], 720, "", alt, ' id="pd-img" fetchpriority="high"' + sharp(ph[0])) if ph else ""
     main = f'<a class="pd-zoom" href="{esc(ph[0])}" aria-label="Open the whole photo">{big}</a>' if ph else ""
     buy = it["free"] and it["inr"]
+    sku = it.get("sku_code") or it["id"][:8]
+    ask = urllib.parse.quote(f"Hi Meensha! Interested in: {nm} — {sku}\nCould you share details?", safe="-_.!~*'()")
+    views = ('<div class="pd-views msh-glass" role="group" aria-label="Photo view"><button type="button" aria-pressed="false">Whole saree</button>'
+             '<button type="button" aria-pressed="true">Close up</button></div>') if ph else ""
+    kind = f'<p class="pd-weave"><b lang="hi">{hindi[it["weave"][0]]}</b> {esc(it["weave"][1][:-7])}</p>' if it["weave"] else ""
     body = f"""<div class="pd">
       <div>
-        <div class="pd-main">{main}</div>
+        <div class="pd-stage"><i class="msh-selv" aria-hidden="true"></i><div class="pd-main msh-closer msh-sheen">{main or '<span>Photo coming soon</span>'}</div>{views}</div>
         {f'<div class="pd-thumbs">{strip}</div>' if strip else ''}
       </div>
       <div>
-        <h1>{esc(nm)}</h1>
-        {f'<p class="pd-meta">Material: {esc(it["display_material"])}</p>' if it.get("display_material") else ''}
-        <p class="pd-price">{price_html(it, 'span')}</p>
-        {'' if it["free"] else '<p class="pd-sold">Sold out — ask us about similar pieces</p>'}
-        <div class="pd-btns">
-          {f'<a class="pd-btn primary" rel="nofollow" href="./?buy={it["id"]}">Add to bag</a>' if buy else ''}
-          <a class="pd-btn" href="https://wa.me/918709525218" target="_blank" rel="noopener">{'Order' if buy else 'Ask'} on WhatsApp</a>
+        <div class="pd-bar msh-buybar msh-glass">
+          {kind}
+          <h1>{esc(nm)}</h1>
+          <p class="pd-price">{price_html(it, 'span')}</p>
+          {'' if it["free"] else '<p class="pd-sold">Sold out — ask us about similar pieces</p>'}
+          <div class="pd-btns">
+            {f'<a class="pd-btn primary" rel="nofollow" href="./?buy={it["id"]}">Add to Cart</a>' if buy else ''}
+            <a class="pd-btn" href="https://wa.me/918709525218?text={ask}" target="_blank" rel="noopener">Ask on WhatsApp</a>
+          </div>
+          {f'<p class="pd-note"><strong>Pre-book.</strong> {esc(note)}</p>' if 'prebook' in tags else ''}
         </div>
-        {f'<p class="pd-meta"><strong>Pre-book.</strong> {esc(note)}</p>' if 'prebook' in tags else ''}
+        {f'<p class="pd-meta">Material: {esc(it["display_material"])}</p>' if it.get("display_material") else ''}
       </div>
     </div>"""
     p = read("product.html")
@@ -286,8 +324,8 @@ write("saree/pages.js", "// Made by tools/build_pages.py: each item's own page. 
 def card(i, it):
     alt = name(it) + (f" – {it['display_material']}" if it.get("display_material") else "")
     load = ' fetchpriority="high"' if i < 2 else ' loading="lazy"'
-    img = img_tag(it["photos"][0], 400, "../../", alt, f' width="400" height="533"{load} decoding="async"') if it["photos"] else "<span>No photo yet</span>"
-    btn = f'<a class="wv-btn" href="../../?buy={it["id"]}" rel="nofollow">Add to bag</a>' if it["inr"] else '<a class="wv-btn" href="https://wa.me/918709525218" target="_blank" rel="noopener">Ask on WhatsApp</a>'
+    img = img_tag(it["photos"][0], 400, "../../", alt, f' width="400" height="533"{load} decoding="async"') if it["photos"] else "<span>Photo coming soon</span>"
+    btn = f'<a class="wv-btn" href="../../?buy={it["id"]}" rel="nofollow">Add to Cart</a>' if it["inr"] else '<a class="wv-btn" href="https://wa.me/918709525218" target="_blank" rel="noopener">Ask on WhatsApp</a>'
     return (f'<div class="wv-item"><a href="../../saree/{it["slug"]}/"><div class="wv-img">{img}</div><div class="wv-nm">{esc(name(it))}</div>'
             f'<div class="wv-fab">{esc(it.get("display_material"))}</div><div class="wv-pr">{price_html(it, "s")}</div></a>{btn}</div>')
 
@@ -301,6 +339,15 @@ for folder, _ in weaves.values():
     listing = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "url": it["url"], "name": name(it)} for i, it in enumerate(items)]}
     p = between(p, '<script type="application/ld+json" id="wv-ld">', "</script>", ld(listing) if items else "{}")
+    # the large Hindi name above the English heading, and the craft text folded after its first paragraph
+    p = re.sub(r'(?:<p class="wv-hi"[^>]*>[^<]*</p>\s*)?<h1>', lambda m: f'<p class="wv-hi" lang="hi" aria-hidden="true">{hindi[folder]}</p>\n  <h1>', p)
+    copy = re.search(r'<section class="wv-copy">(.*?)</section>', p, re.S)[1]
+    flat = re.sub(r'<details class="wv-fold"><summary>[^<]*</summary>\n|\n</details>', "", copy)
+    first = flat.index("</p>") + 4
+    if "<p>" in flat[first:]:
+        flat = (flat[:first] + f'\n<details class="wv-fold"><summary>Read more about {esc(re.search(r"<h1>(.*?) Sarees</h1>", p)[1])}</summary>'
+                + flat[first:].rstrip() + "\n</details>\n  ")
+    p = p.replace(copy, flat)
     write(f, p)
 
 # ── all weaves: one photo of a real piece each ──
@@ -312,7 +359,7 @@ def cover(url, folder):
         try:
             from PIL import Image, ImageOps
             data = io.BytesIO()
-            ImageOps.fit(Image.open(path(src)).convert("RGB"), (200, 267)).save(data, "WEBP", quality=28, method=6)
+            ImageOps.fit(Image.open(path(src)).convert("RGB"), (168, 224)).save(data, "WEBP", quality=21, method=6)
             f = path("sarees", out)
             if not os.path.exists(f) or open(f, "rb").read() != data.getvalue():
                 open(f, "wb").write(data.getvalue())
@@ -335,16 +382,23 @@ for folder, _ in weaves.values():  # MSH_WEAVES order: the narrower name (khaddi
         used.add(it["photos"][0])
 tiles = []
 for i, (folder, plural) in enumerate(sorted(weaves.values())):
-    it, img = picks.get(folder), ""
+    img = ""
+    it = picks.get(folder)
     if it:
         url = it["photos"][0]
         src = cover(url, folder)
         back = f' data-full="{esc(url)}" onerror="this.onerror=null;this.src=this.dataset.full"' if src != url else ""
         load = "" if i < 6 else ' loading="lazy"'
-        img = f'<img src="{esc(src)}" alt="{esc(name(it))}" width="200" height="267"{load} decoding="async"{back}>'
-    tiles.append(f'<a class="wv-weave" href="{folder}/"><div class="msh-themed">{img or "<span>Ask us</span>"}</div><h2>{esc(plural[:-7])}</h2></a>')
+        img = f'<img src="{esc(src)}" alt="{esc(name(it))}" width="168" height="224"{load} decoding="async"{back}>'
+    tiles.append(f'<a class="wv-weave" href="{folder}/"><div class="msh-themed">{img or "<span>Photo coming soon</span>"}</div><h2><b lang="hi">{hindi[folder]}</b> {esc(plural[:-7])}</h2></a>')
 grid = "".join(tiles)
 p = between(p, "<!--weaves-->", "<!--/weaves-->", grid)
+# one folded line about each weave: the first paragraph of its own page
+folds = ""
+for folder, plural in sorted(weaves.values()):
+    first = re.search(r'<section class="wv-copy">.*?<p>(.*?)</p>', read(f"sarees/{folder}/index.html"), re.S)[1]
+    folds += f'<details class="wv-fold"><summary><b>{esc(plural[:-7])}</b><span>{first}</span></summary><p>{first}</p><p><a href="{folder}/">All {esc(plural)}</a></p></details>\n'
+p = between(p, "<!--about-->", "<!--/about-->", folds)
 write("sarees/index.html", p)
 for f in glob.glob(path("sarees", "*", "*.webp")):
     if f'"{os.path.relpath(f, path("sarees"))}"' not in grid:
