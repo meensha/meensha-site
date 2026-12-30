@@ -114,6 +114,22 @@ window.mshTheme = item => {
   const read = (store, key) => { try { return window[store].getItem(key); } catch (e) { return null; } };
   const shown = () => read('localStorage', 'msh_currency') || (read('sessionStorage', 'msh_geo') === 'AU' ? 'AU' : 'IN');
 
+  // Visitors in Australia see the English logo and Meenakshi as curator (shop-nav.css); everyone else
+  // the Hindi logo and Shalini. It follows where the visitor is, not the currency they chose.
+  const from = c => {
+    if (c !== 'AU') return c;
+    document.documentElement.classList.add('msh-from-au');
+    document.querySelectorAll('img[src$="badge_176.webp"]').forEach(i => { i.src = root + 'badge_en_176.webp'; });
+    const at = location.hash && el(location.hash.slice(1));
+    if (at && at.matches('.from-au')) at.scrollIntoView(); // a link to her part of Our Story
+    return c;
+  };
+  const kept = read('sessionStorage', 'msh_geo');
+  window.mshCountry = kept ? Promise.resolve(from(kept)) : fetch('https://ipapi.co/json/').then(r => r.json()).then(j => {
+    if (j.country_code) sessionStorage.setItem('msh_geo', j.country_code);
+    return from(j.country_code);
+  }).catch(() => null);
+
   // Signed in: the first name takes the word under the account icon (header and bar).
   const accounts = [...document.querySelectorAll('a[href$="#open-account"]')];
   const who = () => {
@@ -187,6 +203,5 @@ window.mshTheme = item => {
   cur.addEventListener('click', () => { try { localStorage.setItem('msh_currency', shown() === 'AU' ? 'IN' : 'AU'); } catch (e) {} location.reload(); });
   // Weave and product pages look the country up themselves; only the weave list needs it done here.
   setTimeout(label, 1500);
-  if (cur.dataset.msh === 'lookup' && !read('localStorage', 'msh_currency') && !read('sessionStorage', 'msh_geo'))
-    fetch('https://ipapi.co/json/').then(r => r.json()).then(j => { sessionStorage.setItem('msh_geo', j.country_code); label(); }).catch(() => {});
+  if (cur.dataset.msh === 'lookup') window.mshCountry.then(label);
 })();

@@ -89,4 +89,6 @@
   .msh-js body:has(.msh-buybar:not([hidden])) .msh-head .msh-tools{display:flex}
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.msh-bar{background:var(--msh-home,#2a1f0e);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* one curator: Meenakshi for visitors in Australia, Shalini for everyone else (shop-nav.js) */
+html.msh-from-au .from-in,html:not(.msh-from-au) .from-au{display:none}
 @media print{.msh-bar,.msh-buybar{display:none}}

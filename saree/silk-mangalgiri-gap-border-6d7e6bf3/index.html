@@ -145,12 +145,7 @@
   };
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return notFound();
   // Country lookup: capped at 1.2 s so a slow service never holds up prices, cached for the session.
-  const lookupCountry = () => Promise.race([(async () => {
-    try { const c = sessionStorage.getItem('msh_geo'); if (c) return c; } catch (e) {}
-    const c = (await (await fetch('https://ipapi.co/json/')).json()).country_code;
-    try { if (c) sessionStorage.setItem('msh_geo', c); } catch (e) {}
-    return c;
-  })(), new Promise(done => setTimeout(done, 1200))]).catch(() => null);
+  const lookupCountry = () => Promise.race([window.mshCountry, new Promise(done => setTimeout(done, 1200))]); // asked once, in shop-nav.js
   // Same currency as index.html: the shopper's choice, else detected from country.
   let chosen = null;
   try { chosen = localStorage.getItem('msh_currency'); } catch (e) {}

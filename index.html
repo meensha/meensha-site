@@ -27,8 +27,8 @@
   "alternateName": "Meensha Fabrics",
   "description": "Authentic handloom sarees sourced weaver-direct from artisans across India — Kalamkari, Ikkat, Ajrakh, Kota Doria, Madhubani and more.",
   "url": "https://meensha.in/",
-  "logo": "https://meensha.in/meensha_logo_eng.png",
-  "image": "https://meensha.in/meensha_logo_eng.png",
+  "logo": "https://meensha.in/hindi_logo_main.png",
+  "image": "https://meensha.in/hindi_logo_main.png",
   "sameAs": ["https://instagram.com/meensha_fabrics", "https://www.youtube.com/@meensha_Fabrics", "https://www.facebook.com/people/Meensha/61595683163344/"],
   "email": "meensha.fabrics@gmail.com",
   "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+91-8709525218", "email": "meensha.fabrics@gmail.com", "availableLanguage": ["English", "Hindi"]},
@@ -124,13 +124,13 @@ body:has(#hero-dock.away){padding-bottom:0}
 .to-cart .msh-count{position:absolute;top:2px;right:0;min-width:18px;padding:0 4px;border-radius:9px;background:var(--msh-home-t);color:var(--msh-home);font:600 .8125rem/18px var(--msh-font);text-align:center}
 .msh-btn:disabled{opacity:.6;cursor:default}
 
-/* festive band (renderXmas) */
-.xmas{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 16px;padding:8px 16px;background:#0f3b29;color:#fff;text-align:center;line-height:1.3}
-.xmas h2{font-size:1.0625rem}
-.xmas-offer{font-size:.9375rem}
-.xmas-offer b{padding:1px 8px;border:1px dashed currentColor;white-space:nowrap}
-.xmas .link{min-height:44px;font-weight:600}
-.xmas-slim{margin-bottom:12px;border-radius:var(--msh-r)}
+/* festive band (renderFestive) */
+.festive{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 16px;padding:8px 16px;background:var(--msh-zari);color:var(--msh-ink);text-align:center;line-height:1.3}
+.festive h2{font-size:1.0625rem}
+.festive-offer{font-size:.9375rem}
+.festive-offer b{padding:1px 8px;border:1px dashed currentColor;white-space:nowrap}
+.festive .link{min-height:44px;font-weight:600}
+.festive-slim{margin-bottom:12px;border-radius:var(--msh-r)}
 
 /* shop by weave: two rows that go on sideways */
 #weave-strip{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:calc((100% - 30px)/3.4);gap:8px 10px}
@@ -356,8 +356,7 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
   #weave-strip{grid-auto-columns:calc((100% - 48px)/4);gap:20px 16px}
   .weave b{font-size:1.5rem}
   .insta-card{width:180px}
-  #story{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;padding-bottom:40px}
-  .duo{grid-template-columns:1fr 1fr}
+  #story{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0 24px;padding-bottom:40px}
   .duo img{aspect-ratio:4/5}
   #shop-page{padding:28px 24px 48px}
   .shop-head h2,#sp-hi{font-size:clamp(2.25rem,4vw,3.25rem)}
@@ -420,10 +419,10 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
   <div class="turn msh-glass"><div id="hero-story"><p id="hero-tags"></p><p><span id="hero-hi" lang="hi" aria-hidden="true">बाटिक</span><span id="hero-where">Bhagalpur, Bihar and West Bengal</span></p><b>Drawn in wax, layered in colour</b><p>In batik, molten wax keeps parts of the cloth undyed, and every dyeing lays one more colour over the last.</p></div><div><button type="button" id="hero-prev" aria-label="Previous saree" onclick="turnCloth(-1)" disabled>‹</button><span id="hero-pos"></span><button type="button" id="hero-next" aria-label="Next saree" onclick="turnCloth(1)" disabled>›</button></div><a class="link" id="hero-more" href="sarees/batik/" aria-label="The story of Batik">Its story</a><a class="link" href="#open-shop" id="see-all">All sarees</a></div>
 </section>
 
-<section class="xmas" hidden>
-  <h2>Christmas at Meensha: give a gift made by hand</h2>
-  <p class="xmas-offer" hidden></p>
-  <a class="link" href="#open-shop">Shop Christmas gifts</a>
+<section class="festive" hidden>
+  <h2>New Year at Meensha: begin it in something made by hand</h2>
+  <p class="festive-offer" hidden></p>
+  <a class="link" href="#open-shop">Shop for the New Year</a>
 </section>
 
 <div id="catalogue">
@@ -481,12 +480,14 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
 
 <section id="story" class="sec">
   <div class="duo">
-    <figure><img data-later="founder_shalini_560.webp" alt="Shalini Bharti" width="800" height="1067"><figcaption>Shalini Bharti<span>India</span></figcaption></figure>
-    <figure><img data-later="founder_meenakshi_560.webp" alt="Meenakshi Ranjan" width="800" height="1736"><figcaption>Meenakshi Ranjan<span>Perth, Australia</span></figcaption></figure>
+    <figure class="from-in"><img data-later="founder_shalini_560.webp" alt="Shalini Bharti" width="800" height="1067"><figcaption>Shalini Bharti<span>India</span></figcaption></figure>
+    <figure class="from-au"><img data-later="founder_meenakshi_560.webp" alt="Meenakshi Ranjan" width="800" height="1736"><figcaption>Meenakshi Ranjan<span>Perth, Australia</span></figcaption></figure>
   </div>
   <div>
-    <h2>Separated by an ocean, united by one purpose</h2>
-    <p>Shalini, an engineer and Army wife, has spent two decades living across India. Meenakshi, from Joda in Odisha, lives in Perth. Together they run Meensha, to stand behind the artisans, especially the women, whose hands keep these weaves alive.</p>
+    <h2 class="from-in">Two decades across India, one purpose</h2>
+    <h2 class="from-au">From Odisha to Perth, one purpose</h2>
+    <p class="from-in">Shalini, an engineer and Army wife, has spent two decades living across India. She curates Meensha's sarees to stand behind the artisans, especially the women, whose hands keep these weaves alive.</p>
+    <p class="from-au">Meenakshi, from Joda in Odisha, lives in Perth. She curates Meensha in Australia to stand behind the artisans, especially the women, whose hands keep these weaves alive.</p>
     <a class="msh-btn line" href="about.html">Our Story</a>
   </div>
 </section>
@@ -505,7 +506,7 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
 <section id="shop">
 <div id="shop-page" style="display:none">
   <div class="shop-head"><b id="sp-hi" lang="hi" aria-hidden="true">साड़ियाँ</b><h2 id="sp-title" tabindex="-1">All Collections</h2><p id="sp-count" role="status"></p></div>
-  <div class="xmas xmas-slim" hidden><p>Christmas at Meensha</p><p class="xmas-offer" hidden></p></div>
+  <div class="festive festive-slim" hidden><p>New Year at Meensha</p><p class="festive-offer" hidden></p></div>
   <div class="sp-tools" id="sp-side">
     <input type="search" id="sp-search" placeholder="Filter by word" aria-label="Filter these pieces by a word" autocomplete="off" oninput="onShopSearch(this.value)">
     <select id="sp-sort" aria-label="Sort" onchange="firstPieces()"><option value="">Newest first</option><option value="1">Price: low to high</option><option value="-1">Price: high to low</option></select>
@@ -805,13 +806,7 @@ if (/^#open-shop$/.test(location.hash) || /[?&](shop|coupon)=/.test(location.sea
 }
 
 // Country lookup: capped at 1.2 s so a slow service never holds up prices, cached for the session.
-const lookupCountry = () => Promise.race([(async () => {
-  const kept = session.getItem('msh_geo');
-  if (kept) return kept;
-  const c = (await (await fetch('https://ipapi.co/json/')).json()).country_code;
-  if (c) session.setItem('msh_geo', c);
-  return c;
-})(), new Promise(done => setTimeout(done, 1200))]).catch(() => null);
+const lookupCountry = () => Promise.race([window.mshCountry, new Promise(done => setTimeout(done, 1200))]); // asked once, in shop-nav.js
 async function detectCurrency() {
   if (currency) return;
   const found = await lookupCountry() === 'AU' ? 'AU' : 'IN';
@@ -1484,7 +1479,7 @@ function renderHome() {
     paintHero(it);
     if (rail.clientWidth && Math.round(rail.scrollLeft / rail.clientWidth) !== heroAt()) drape(it.id, 'instant');
   }
-  document.querySelector('#home .xmas .link').hidden = !spSkus.some(it => market(it) && sellPrice(it) && inShop(it)); // no way into an empty shop
+  document.querySelector('#home .festive .link').hidden = !spSkus.some(it => market(it) && sellPrice(it) && inShop(it)); // no way into an empty shop
   // Weaves in stock here, each with one of its own photos; the links work without this.
   const used = new Set(), here = spSkus.filter(it => market(it) && it.avail > 0);
   let any = false;
@@ -2427,25 +2422,25 @@ function leaveShop() {
   if (s.pushed) history.back(); else history.replaceState(null, '', location.pathname + location.search);
 }
 
-// Christmas banners: visible until XMAS_END. The offer line shows only while
-// XMAS_CODE is a live coupon, with the discount read from the coupon itself,
+// New Year banners: visible until FESTIVE_END. The offer line shows only while
+// FESTIVE_CODE is a live coupon, with the discount read from the coupon itself,
 // so the banner never advertises a code that checkout would reject.
-const XMAS_END = new Date('2027-01-02T00:00:00+05:30');
-const XMAS_CODE = 'CHRISTMAS10';
-async function renderXmas() {
-  if (new Date() >= XMAS_END) return;
-  document.querySelector('#home .xmas').hidden = false;
+const FESTIVE_END = new Date('2027-01-16T00:00:00+05:30');
+const FESTIVE_CODE = 'NEWYEAR10';
+async function renderFestive() {
+  if (new Date() >= FESTIVE_END) return;
+  document.querySelector('#home .festive').hidden = false;
   let c;
-  try { c = await spPostRPC('validate_coupon', { p_code: XMAS_CODE, p_wa: '', p_region: 'india' }); } catch(e) { return; }
+  try { c = await spPostRPC('validate_coupon', { p_code: FESTIVE_CODE, p_wa: '', p_region: 'india' }); } catch(e) { return; }
   if (!c || !c.valid) return;
   const off = c.discount_type === 'percent' ? `${c.discount_value}% off` : `₹${c.discount_value} off`;
-  document.querySelector('.xmas-slim').hidden = false;
-  document.querySelectorAll('.xmas-offer').forEach(o => {
-    o.innerHTML = `${off} one piece per order in India. Use code <b>${XMAS_CODE}</b> in your cart.`;
+  document.querySelector('.festive-slim').hidden = false;
+  document.querySelectorAll('.festive-offer').forEach(o => {
+    o.innerHTML = `${off} one piece per order in India. Use code <b>${FESTIVE_CODE}</b> in your cart.`;
     o.hidden = false;
   });
 }
-renderXmas();
+renderFestive();
 
 // Home, from anywhere: the logo and the phone bar.
 function goHome() {
