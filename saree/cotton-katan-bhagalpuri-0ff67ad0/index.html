@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#2a1f0e">
 <title>Cotton Katan (Bhagalpuri) Saree | Meensha</title>
-<meta name="description" content="Cotton Katan (Bhagalpuri) Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.">
+<meta name="description" content="Cotton Katan (Bhagalpuri) Saree: Plum cotton scattered with small golden motifs, with striped bands across the pallu. Quiet, graceful and ready for every…">
 <link rel="canonical" href="https://meensha.in/saree/cotton-katan-bhagalpuri-0ff67ad0/">
 <meta property="og:url" content="https://meensha.in/saree/cotton-katan-bhagalpuri-0ff67ad0/">
-<meta property="og:description" content="Cotton Katan (Bhagalpuri) Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.">
+<meta property="og:description" content="Cotton Katan (Bhagalpuri) Saree: Plum cotton scattered with small golden motifs, with striped bands across the pallu. Quiet, graceful and ready for every…">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="Meensha">
 <meta property="og:title" content="Cotton Katan (Bhagalpuri) Saree | Meensha">
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="sarees/weave.css">
 <link rel="stylesheet" href="shop-nav.css">
-<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Cotton Katan (Bhagalpuri)", "sku": "KTN-COT-BGP", "description": "Cotton Katan (Bhagalpuri) Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.", "brand": {"@type": "Brand", "name": "Meensha"}, "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784397996880-ph.jpg"], "material": "Cotton", "offers": {"@type": "Offer", "url": "https://meensha.in/saree/cotton-katan-bhagalpuri-0ff67ad0/", "priceCurrency": "INR", "price": "1400.00", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Katan Sarees", "item": "https://meensha.in/sarees/katan/"}, {"@type": "ListItem", "position": 4, "name": "Cotton Katan (Bhagalpuri)", "item": "https://meensha.in/saree/cotton-katan-bhagalpuri-0ff67ad0/"}]}]</script>
+<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Cotton Katan (Bhagalpuri)", "sku": "KTN-COT-BGP", "description": "Cotton Katan (Bhagalpuri) Saree: Plum cotton scattered with small golden motifs, with striped bands across the pallu. Quiet, graceful and ready for every day. Order online or on WhatsApp from Meensha.", "brand": {"@type": "Brand", "name": "Meensha"}, "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784397996880-ph.jpg"], "material": "Cotton", "offers": {"@type": "Offer", "url": "https://meensha.in/saree/cotton-katan-bhagalpuri-0ff67ad0/", "priceCurrency": "INR", "price": "1400.00", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Katan Sarees", "item": "https://meensha.in/sarees/katan/"}, {"@type": "ListItem", "position": 4, "name": "Cotton Katan (Bhagalpuri)", "item": "https://meensha.in/saree/cotton-katan-bhagalpuri-0ff67ad0/"}]}]</script>
 </head>
 <body data-id="0ff67ad0-aa4c-4c83-9202-dfdb4c86fe4d">
 <header class="msh-head wv-nav">
@@ -145,6 +145,8 @@
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m);
     root.innerHTML = '<p class="wv-empty">This piece isn\'t available. <a href="sarees/">Browse all weaves</a>.</p>';
   };
+  // An old address of a saree that has its own page: go there (Google reads this as a move).
+  if (!made && window.MSH_ITEMS?.[id]) return location.replace(window.mshItem(id));
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return notFound();
   // Country lookup: capped at 1.2 s so a slow service never holds up prices, cached for the session.
   const lookupCountry = () => Promise.race([window.mshCountry, new Promise(done => setTimeout(done, 1200))]); // asked once, in shop-nav.js

@@ -2365,6 +2365,392 @@
     "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Muga_maiking_process.jpg"
    }
+  },
+  "chinnon": {
+   "name": "Chinnon",
+   "timeline": [],
+   "facts_heading": "Heard about chinnon",
+   "facts": [
+    {
+     "title": "A French town?",
+     "text": "The name may come from the town of Chinon in France, but nobody seems sure.",
+     "src": [
+      "https://fabriclore.com/resources/fabric-wiki/chinon-fabric"
+     ]
+    },
+    {
+     "title": "One name, many cloths.",
+     "text": "Chinon may be pure silk, a silk blend, or wholly polyester or nylon.",
+     "src": [
+      "https://fabriclore.com/resources/fabric-wiki/chinon-fabric"
+     ]
+    },
+    {
+     "title": "Smooth or satin.",
+     "text": "It can be woven plain, or in a satin weave for extra shine.",
+     "src": [
+      "https://fabriclore.com/resources/fabric-wiki/chinon-fabric"
+     ]
+    }
+   ],
+   "people": [],
+   "steps": [
+    {
+     "icon": "thread",
+     "title": "Choose the yarn",
+     "text": "Long, continuous threads of silk, polyester, nylon or rayon are picked.",
+     "src": [
+      "https://fabriclore.com/resources/fabric-wiki/chinon-fabric"
+     ]
+    },
+    {
+     "icon": "loom",
+     "title": "Make the cloth",
+     "text": "The yarn is woven, or sometimes knitted, into a light fabric.",
+     "src": [
+      "https://fabriclore.com/resources/fabric-wiki/chinon-fabric"
+     ]
+    },
+    {
+     "icon": "wash",
+     "title": "Finish the feel",
+     "text": "Steaming, softening, sand washing or other treatments refine the touch and sheen.",
+     "src": [
+      "https://fabriclore.com/resources/fabric-wiki/chinon-fabric"
+     ]
+    },
+    {
+     "icon": "pot",
+     "title": "Colour it",
+     "text": "The cloth may be dyed or printed, by digital or rotary printing.",
+     "src": [
+      "https://fabriclore.com/resources/fabric-wiki/chinon-fabric"
+     ]
+    }
+   ],
+   "seen": null,
+   "heritage_line": "A light modern cloth with a soft sheen, made in silk as well as factory fibres.",
+   "note": "This is how the cloth is usually made today, much of it on machines. Ask us how a saree you like was made."
+  },
+  "cotton-linen": {
+   "name": "Cotton Linen",
+   "timeline": [
+    {
+     "when": "3482 to 3102 BC",
+     "text": "A linen garment now called the Tarkhan dress dates to this span. It is among the oldest woven clothes known.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Linen"
+     ]
+    },
+    {
+     "when": "1949",
+     "text": "Jaya Shree Textiles set up linen making at Rishra, West Bengal, bringing in flax from Europe. The company says it introduced linen to India.",
+     "src": [
+      "https://www.adityabirla.com/media/stories/the-linen-lineage-from-rishra-to-paris/"
+     ]
+    },
+    {
+     "when": "1958",
+     "text": "In Phulia, West Bengal, 52 weavers founded a cooperative society. Its members later took up linen along with their older crafts.",
+     "src": [
+      "https://www.wanderingsilk.org/handloom-linen-artisans-process"
+     ]
+    },
+    {
+     "when": "2011",
+     "text": "Designer Anavila Misra showed a first collection of linen sarees made with weavers of Phulia. In Mumbai, the sarees sold out quickly.",
+     "src": [
+      "https://eshe.in/2017/07/25/anavila-misra-and-the-sari-renaissance/"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Phulia",
+   "facts": [
+    {
+     "title": "A newcomer to the loom.",
+     "text": "Linen is not traditionally woven in India, and only some weavers have taken it up.",
+     "src": [
+      "https://www.wanderingsilk.org/handloom-linen-artisans-process",
+      "https://www.textileschool.com/?p=8760"
+     ]
+    },
+    {
+     "title": "A touchy thread.",
+     "text": "Linen strains the loom and breaks more easily in weaving, so the lengthwise threads need close control.",
+     "src": [
+      "https://homegrown.co.in/amp/story/homegrown-creators/indian-label-acid-moons-is-bringing-bengals-phulia-weaving-heritage-to-modern-fashion"
+     ]
+    },
+    {
+     "title": "Better when wet.",
+     "text": "Linen threads grow stronger when wet. That is why linen was once used for sails, ropes and nets.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Linen"
+     ]
+    },
+    {
+     "title": "An old name for the pair.",
+     "text": "A cloth with a cotton warp and linen weft has been called union cloth.",
+     "src": [
+      "https://www.textileglossary.com/terms/union-cloth.html"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "<b>The weavers of Phulia</b> include many families who came from Tangail, now in Bangladesh, after 1947 and 1971. They brought their saree weaving with them, and some now work with linen too.",
+     "src": [
+      "https://homegrown.co.in/amp/story/homegrown-creators/indian-label-acid-moons-is-bringing-bengals-phulia-weaving-heritage-to-modern-fashion",
+      "https://www.wanderingsilk.org/handloom-linen-artisans-process"
+     ]
+    },
+    {
+     "text": "<b>In Bhagalpur</b>, Bihar, linen is woven in family homes. Men mostly work the looms, while women and other family members do much of the preparing.",
+     "src": [
+      "https://www.textileschool.com/?p=8760"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "soak",
+     "title": "Ret the flax",
+     "text": "Pulled from the field, flax stalks are left in dew or water until the fibres loosen from the woody stem.",
+     "src": [
+      "https://www.vam.ac.uk/articles/linen-the-original-sustainable-material",
+      "https://www.nps.gov/jame/learn/historyculture/flax-production-in-the-seventeenth-century.htm"
+     ]
+    },
+    {
+     "icon": "press",
+     "title": "Break and beat",
+     "text": "The dry stalks are broken and beaten, a step called scutching, to knock away the woody bits.",
+     "src": [
+      "https://www.vam.ac.uk/articles/linen-the-original-sustainable-material",
+      "https://www.nps.gov/jame/learn/historyculture/flax-production-in-the-seventeenth-century.htm"
+     ]
+    },
+    {
+     "icon": "needle",
+     "title": "Comb",
+     "text": "Metal combs draw out short fibres and leave the long ones lying straight.",
+     "src": [
+      "https://www.nps.gov/jame/learn/historyculture/flax-production-in-the-seventeenth-century.htm"
+     ]
+    },
+    {
+     "icon": "thread",
+     "title": "Spin",
+     "text": "The long fibres are spun into linen yarn. Traditionally the spinner keeps the flax damp.",
+     "src": [
+      "https://www.nps.gov/jame/learn/historyculture/flax-production-in-the-seventeenth-century.htm",
+      "https://www.wanderingsilk.org/handloom-linen-artisans-process"
+     ]
+    },
+    {
+     "icon": "vat",
+     "title": "Dye the yarn",
+     "text": "Weaving centres often take mill spun linen yarn, soak it, dye it and dry it.",
+     "src": [
+      "https://www.textileschool.com/?p=8760",
+      "https://www.wanderingsilk.org/handloom-linen-artisans-process"
+     ]
+    },
+    {
+     "icon": "roll",
+     "title": "Set the warp",
+     "text": "Yarn is wound on bobbins and the long threads are set on the loom. For a mix, the warp may be cotton.",
+     "src": [
+      "https://www.textileschool.com/?p=8760",
+      "https://www.textileglossary.com/terms/union-cloth.html"
+     ]
+    },
+    {
+     "icon": "loom",
+     "title": "Weave",
+     "text": "The weaver passes the weft across. Linen is slow work and needs a steady hand.",
+     "src": [
+      "https://www.wanderingsilk.org/handloom-linen-artisans-process",
+      "https://homegrown.co.in/amp/story/homegrown-creators/indian-label-acid-moons-is-bringing-bengals-phulia-weaving-heritage-to-modern-fashion"
+     ]
+    },
+    {
+     "icon": "wash",
+     "title": "Finish",
+     "text": "The finished cloth is washed, then ironed or pressed smooth to soften it and add a little shine.",
+     "src": [
+      "https://www.wanderingsilk.org/handloom-linen-artisans-process",
+      "https://www.textileschool.com/?p=8760"
+     ]
+    }
+   ],
+   "seen": null,
+   "heritage_line": "Cotton and flax, two plant fibres, meet in a cloth that is soft, airy and happy to show its texture."
+  },
+  "tissue-silk": {
+   "name": "Tissue Silk",
+   "timeline": [
+    {
+     "when": "1600s",
+     "text": "Silk brocade weaving likely takes root in Banaras, after silk weavers move there from Gujarat during a famine. This is the ground from which its zari silks grow.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Banarasi_sari"
+     ]
+    },
+    {
+     "when": "1851",
+     "text": "Fine silk and zari brocades from Banaras are made for the Great Exhibition in London.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "when": "1910",
+     "text": "In Chanderi, another weaving town, gold thread enters its fine cotton sarees under the Scindia rulers of Gwalior.",
+     "src": [
+      "https://www.incredibleindia.gov.in/en/madhya-pradesh/chanderi-fabric",
+      "https://www.outlooktraveller.com/destinations/india/the-lure-of-lustre-how-chanderi-weavers-are-keeping-indian-fashion-alive-with-modern-touches"
+     ]
+    },
+    {
+     "when": "2009",
+     "text": "Banaras brocades and sarees receive a Geographical Indication, a mark that ties the name to the region.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Banarasi_sari",
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Banaras",
+   "facts": [
+    {
+     "title": "A cloth like gold.",
+     "text": "The zari weavers of Banaras worked out a way to make tissue that looked like golden cloth.",
+     "src": [
+      "https://digibunai.dic.gov.in/index.php/references/weaving"
+     ]
+    },
+    {
+     "title": "Turmeric gold.",
+     "text": "An older trick gave silver thread a golden colour by soaking it in turmeric water. The colour faded.",
+     "src": [
+      "https://inditales.com/?p=34306"
+     ]
+    },
+    {
+     "title": "Thread from Paris.",
+     "text": "Zari made in Banaras was once topped up with supplies from Paris. Today it is made locally or bought from Surat.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "title": "A French word.",
+     "text": "Tissue comes from the French <i>tissu</i>, which simply means fabric.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Tissue_(cloth)"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "<b>Banaras brocade</b> has mostly been woven by Muslim weavers, with a smaller number of Hindus. Women of weaving families prepare the warp, and young helpers learn beside the weaver.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "text": "<b>The weavers of Chanderi</b>, in Madhya Pradesh, are known for sheer, light cloth with zari. Many are small scale weavers who still work by hand.",
+     "src": [
+      "https://www.outlooktraveller.com/destinations/india/the-lure-of-lustre-how-chanderi-weavers-are-keeping-indian-fashion-alive-with-modern-touches",
+      "https://www.incredibleindia.gov.in/en/madhya-pradesh/chanderi-fabric"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "fire",
+     "title": "Draw the silver",
+     "text": "For real zari, silver is melted into rods and drawn through finer and finer holes into wire.",
+     "src": [
+      "https://inditales.com/?p=34306",
+      "https://en.wikipedia.org/wiki/Zari"
+     ]
+    },
+    {
+     "icon": "press",
+     "title": "Flatten",
+     "text": "Rollers press the wire into a thin flat strip.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Zari",
+      "https://inditales.com/?p=34306"
+     ]
+    },
+    {
+     "icon": "thread",
+     "title": "Wrap",
+     "text": "The strip is wound around a core thread, often silk, and may be coated with gold. Imitation zari uses copper or plastic.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Zari",
+      "https://esamskriti.com/e/Culture/Traditional-Textiles-India/Banarasi-Saree-~-The-Opulent-Intricacy-1.aspx"
+     ]
+    },
+    {
+     "icon": "vat",
+     "title": "Dye the silk",
+     "text": "The silk is stripped of its natural gum, bleached and dyed to match the design.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "icon": "pen",
+     "title": "Plan the design",
+     "text": "A designer draws the pattern, which is then set out to guide the loom, today often with punched cards.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras",
+      "https://esamskriti.com/e/Culture/Traditional-Textiles-India/Banarasi-Saree-~-The-Opulent-Intricacy-1.aspx"
+     ]
+    },
+    {
+     "icon": "roll",
+     "title": "Lay the warp",
+     "text": "The long silk threads are prepared, traditionally by women of the weaver's family.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "icon": "loom",
+     "title": "Weave the glow",
+     "text": "Zari goes across as the weft over the silk warp. Extra threads add motifs.",
+     "src": [
+      "https://digibunai.dic.gov.in/index.php/references/weaving",
+      "https://esamskriti.com/e/Culture/Traditional-Textiles-India/Banarasi-Saree-~-The-Opulent-Intricacy-1.aspx"
+     ]
+    },
+    {
+     "icon": "needle",
+     "title": "Trim",
+     "text": "Loose threads are cut away from the finished fabric.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    }
+   ],
+   "seen": {
+    "text": "<b>Aditi Rao Hydari</b> wore a champagne silk tissue saree at the Cannes Film Festival, May 2026.",
+    "src": "https://www.desiblitz.com/content/aditi-rao-hydari-turns-heads-at-cannes-film-festival-2026",
+    "src_name": "DesiBlitz"
+   },
+   "heritage_line": "Silk one way and zari the other give tissue its glow, a look long prized by the brocade weavers of Banaras.",
+   "photo": {
+    "alt": "A silk loom at work in Varanasi",
+    "by": "Ramón",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:A_jacquard_loom_in_Varanasi.jpg"
+   }
   }
  },
  "note": "This is the traditional way. Workshops differ, and some cloth today is made with fewer steps or on machines. Ask us how a saree you like was made."

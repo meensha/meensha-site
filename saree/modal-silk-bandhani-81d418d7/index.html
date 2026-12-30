@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#2a1f0e">
 <title>Modal Silk Bandhani Saree in Modal and silk | Meensha</title>
-<meta name="description" content="Modal Silk Bandhani Saree in Modal and silk from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.">
+<meta name="description" content="Modal Silk Bandhani Saree in Modal and silk: Bandhani dots drift from lime to blue to violet, with a deep blue end and tassels. A soft modal silk blend…">
 <link rel="canonical" href="https://meensha.in/saree/modal-silk-bandhani-81d418d7/">
 <meta property="og:url" content="https://meensha.in/saree/modal-silk-bandhani-81d418d7/">
-<meta property="og:description" content="Modal Silk Bandhani Saree in Modal and silk from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.">
+<meta property="og:description" content="Modal Silk Bandhani Saree in Modal and silk: Bandhani dots drift from lime to blue to violet, with a deep blue end and tassels. A soft modal silk blend…">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="Meensha">
 <meta property="og:title" content="Modal Silk Bandhani Saree in Modal and silk | Meensha">
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="sarees/weave.css">
 <link rel="stylesheet" href="shop-nav.css">
-<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Modal Silk Bandhani", "sku": "BANDH-MOD-BA", "description": "Modal Silk Bandhani Saree in Modal and silk from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.", "brand": {"@type": "Brand", "name": "Meensha"}, "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784400624857-ph.jpg"], "material": "Modal and silk", "offers": {"@type": "Offer", "url": "https://meensha.in/saree/modal-silk-bandhani-81d418d7/", "priceCurrency": "INR", "price": "3200.00", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Bandhani Sarees", "item": "https://meensha.in/sarees/bandhani/"}, {"@type": "ListItem", "position": 4, "name": "Modal Silk Bandhani", "item": "https://meensha.in/saree/modal-silk-bandhani-81d418d7/"}]}]</script>
+<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Modal Silk Bandhani", "sku": "BANDH-MOD-BA", "description": "Modal Silk Bandhani Saree in Modal and silk: Bandhani dots drift from lime to blue to violet, with a deep blue end and tassels. A soft modal silk blend full of playful colour. Order online or on WhatsApp from Meensha.", "brand": {"@type": "Brand", "name": "Meensha"}, "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784400624857-ph.jpg"], "material": "Modal and silk", "offers": {"@type": "Offer", "url": "https://meensha.in/saree/modal-silk-bandhani-81d418d7/", "priceCurrency": "INR", "price": "3200.00", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Bandhani Sarees", "item": "https://meensha.in/sarees/bandhani/"}, {"@type": "ListItem", "position": 4, "name": "Modal Silk Bandhani", "item": "https://meensha.in/saree/modal-silk-bandhani-81d418d7/"}]}]</script>
 </head>
 <body data-id="81d418d7-08b2-4c95-9585-08fdb8c4143c">
 <header class="msh-head wv-nav">
@@ -145,6 +145,8 @@
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m);
     root.innerHTML = '<p class="wv-empty">This piece isn\'t available. <a href="sarees/">Browse all weaves</a>.</p>';
   };
+  // An old address of a saree that has its own page: go there (Google reads this as a move).
+  if (!made && window.MSH_ITEMS?.[id]) return location.replace(window.mshItem(id));
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return notFound();
   // Country lookup: capped at 1.2 s so a slow service never holds up prices, cached for the session.
   const lookupCountry = () => Promise.race([window.mshCountry, new Promise(done => setTimeout(done, 1200))]); // asked once, in shop-nav.js

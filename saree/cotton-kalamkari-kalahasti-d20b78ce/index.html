@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#2a1f0e">
 <title>Cotton Kalamkari (Kalahasti) Saree | Meensha</title>
-<meta name="description" content="Cotton Kalamkari (Kalahasti) Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.">
+<meta name="description" content="Cotton Kalamkari (Kalahasti) Saree: Figures and flowers in fine black line on bright blue and cream. A cotton kalamkari that tells its story across the…">
 <link rel="canonical" href="https://meensha.in/saree/cotton-kalamkari-kalahasti-d20b78ce/">
 <meta property="og:url" content="https://meensha.in/saree/cotton-kalamkari-kalahasti-d20b78ce/">
-<meta property="og:description" content="Cotton Kalamkari (Kalahasti) Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.">
+<meta property="og:description" content="Cotton Kalamkari (Kalahasti) Saree: Figures and flowers in fine black line on bright blue and cream. A cotton kalamkari that tells its story across the…">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="Meensha">
 <meta property="og:title" content="Cotton Kalamkari (Kalahasti) Saree | Meensha">
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="sarees/weave.css">
 <link rel="stylesheet" href="shop-nav.css">
-<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Cotton Kalamkari (Kalahasti)", "sku": "KLM-COT-KHSTI", "description": "Cotton Kalamkari (Kalahasti) Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.", "brand": {"@type": "Brand", "name": "Meensha"}, "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784405552120-ph.jpg"], "material": "Cotton", "offers": {"@type": "Offer", "url": "https://meensha.in/saree/cotton-kalamkari-kalahasti-d20b78ce/", "priceCurrency": "INR", "price": "1900.00", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Kalamkari Sarees", "item": "https://meensha.in/sarees/kalamkari/"}, {"@type": "ListItem", "position": 4, "name": "Cotton Kalamkari (Kalahasti)", "item": "https://meensha.in/saree/cotton-kalamkari-kalahasti-d20b78ce/"}]}]</script>
+<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Cotton Kalamkari (Kalahasti)", "sku": "KLM-COT-KHSTI", "description": "Cotton Kalamkari (Kalahasti) Saree: Figures and flowers in fine black line on bright blue and cream. A cotton kalamkari that tells its story across the whole drape. Order online or on WhatsApp from Meensha.", "brand": {"@type": "Brand", "name": "Meensha"}, "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784405552120-ph.jpg"], "material": "Cotton", "offers": {"@type": "Offer", "url": "https://meensha.in/saree/cotton-kalamkari-kalahasti-d20b78ce/", "priceCurrency": "INR", "price": "1900.00", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Kalamkari Sarees", "item": "https://meensha.in/sarees/kalamkari/"}, {"@type": "ListItem", "position": 4, "name": "Cotton Kalamkari (Kalahasti)", "item": "https://meensha.in/saree/cotton-kalamkari-kalahasti-d20b78ce/"}]}]</script>
 </head>
 <body data-id="d20b78ce-bc3a-4dd2-82aa-d4fc3ed98b6f">
 <header class="msh-head wv-nav">
@@ -145,6 +145,8 @@
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m);
     root.innerHTML = '<p class="wv-empty">This piece isn\'t available. <a href="sarees/">Browse all weaves</a>.</p>';
   };
+  // An old address of a saree that has its own page: go there (Google reads this as a move).
+  if (!made && window.MSH_ITEMS?.[id]) return location.replace(window.mshItem(id));
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return notFound();
   // Country lookup: capped at 1.2 s so a slow service never holds up prices, cached for the session.
   const lookupCountry = () => Promise.race([window.mshCountry, new Promise(done => setTimeout(done, 1200))]); // asked once, in shop-nav.js

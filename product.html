@@ -115,6 +115,8 @@
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m);
     root.innerHTML = '<p class="wv-empty">This piece isn\'t available. <a href="sarees/">Browse all weaves</a>.</p>';
   };
+  // An old address of a saree that has its own page: go there (Google reads this as a move).
+  if (!made && window.MSH_ITEMS?.[id]) return location.replace(window.mshItem(id));
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return notFound();
   // Country lookup: capped at 1.2 s so a slow service never holds up prices, cached for the session.
   const lookupCountry = () => Promise.race([window.mshCountry, new Promise(done => setTimeout(done, 1200))]); // asked once, in shop-nav.js

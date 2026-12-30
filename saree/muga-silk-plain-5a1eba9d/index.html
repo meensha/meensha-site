@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#2a1f0e">
 <title>Muga Silk (Plain) Saree | Meensha</title>
-<meta name="description" content="Muga Silk (Plain) Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.">
+<meta name="description" content="Muga Silk (Plain) Saree: Slate grey Muga silk crossed with broad bands of soft gold. Understated, modern and quietly festive. Order online or on WhatsApp…">
 <link rel="canonical" href="https://meensha.in/saree/muga-silk-plain-5a1eba9d/">
 <meta property="og:url" content="https://meensha.in/saree/muga-silk-plain-5a1eba9d/">
-<meta property="og:description" content="Muga Silk (Plain) Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.">
+<meta property="og:description" content="Muga Silk (Plain) Saree: Slate grey Muga silk crossed with broad bands of soft gold. Understated, modern and quietly festive. Order online or on WhatsApp…">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="Meensha">
 <meta property="og:title" content="Muga Silk (Plain) Saree | Meensha">
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="sarees/weave.css">
 <link rel="stylesheet" href="shop-nav.css">
-<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Muga Silk (Plain)", "sku": "MUG-SLK-PLAIN", "description": "Muga Silk (Plain) Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.", "brand": {"@type": "Brand", "name": "Meensha"}, "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784398003710-ph.jpg"], "material": "Muga silk", "offers": {"@type": "Offer", "url": "https://meensha.in/saree/muga-silk-plain-5a1eba9d/", "priceCurrency": "INR", "price": "4100.00", "availability": "https://schema.org/OutOfStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Muga Silk Sarees", "item": "https://meensha.in/sarees/muga-silk/"}, {"@type": "ListItem", "position": 4, "name": "Muga Silk (Plain)", "item": "https://meensha.in/saree/muga-silk-plain-5a1eba9d/"}]}]</script>
+<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Muga Silk (Plain)", "sku": "MUG-SLK-PLAIN", "description": "Muga Silk (Plain) Saree: Slate grey Muga silk crossed with broad bands of soft gold. Understated, modern and quietly festive. Order online or on WhatsApp from Meensha.", "brand": {"@type": "Brand", "name": "Meensha"}, "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784398003710-ph.jpg"], "material": "Muga silk", "offers": {"@type": "Offer", "url": "https://meensha.in/saree/muga-silk-plain-5a1eba9d/", "priceCurrency": "INR", "price": "4100.00", "availability": "https://schema.org/OutOfStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Muga Silk Sarees", "item": "https://meensha.in/sarees/muga-silk/"}, {"@type": "ListItem", "position": 4, "name": "Muga Silk (Plain)", "item": "https://meensha.in/saree/muga-silk-plain-5a1eba9d/"}]}]</script>
 </head>
 <body data-id="5a1eba9d-198d-4a94-9b85-95f1b52238cd">
 <header class="msh-head wv-nav">
@@ -145,6 +145,8 @@
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m);
     root.innerHTML = '<p class="wv-empty">This piece isn\'t available. <a href="sarees/">Browse all weaves</a>.</p>';
   };
+  // An old address of a saree that has its own page: go there (Google reads this as a move).
+  if (!made && window.MSH_ITEMS?.[id]) return location.replace(window.mshItem(id));
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return notFound();
   // Country lookup: capped at 1.2 s so a slow service never holds up prices, cached for the session.
   const lookupCountry = () => Promise.race([window.mshCountry, new Promise(done => setTimeout(done, 1200))]); // asked once, in shop-nav.js

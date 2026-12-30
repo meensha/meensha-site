@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#2a1f0e">
 <title>Cotton Chiffon (Red) Saree | Meensha</title>
-<meta name="description" content="Cotton Chiffon (Red) Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.">
+<meta name="description" content="Cotton Chiffon (Red) Saree: Bright red with small shining flower motifs and a woven golden border. Order online or on WhatsApp from Meensha.">
 <link rel="canonical" href="https://meensha.in/saree/cotton-chiffon-red-23f6b63f/">
 <meta property="og:url" content="https://meensha.in/saree/cotton-chiffon-red-23f6b63f/">
-<meta property="og:description" content="Cotton Chiffon (Red) Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.">
+<meta property="og:description" content="Cotton Chiffon (Red) Saree: Bright red with small shining flower motifs and a woven golden border. Order online or on WhatsApp from Meensha.">
 <meta property="og:type" content="product">
 <meta property="og:site_name" content="Meensha">
 <meta property="og:title" content="Cotton Chiffon (Red) Saree | Meensha">
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="sarees/weave.css">
 <link rel="stylesheet" href="shop-nav.css">
-<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Cotton Chiffon (Red)", "sku": "CHIFF-RED", "description": "Cotton Chiffon (Red) Saree from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct.", "brand": {"@type": "Brand", "name": "Meensha"}, "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1793453990930-1793453937834301209818070990635.jpg"], "material": "Cotton", "offers": {"@type": "Offer", "url": "https://meensha.in/saree/cotton-chiffon-red-23f6b63f/", "priceCurrency": "INR", "price": "7500.00", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Chiffon Sarees", "item": "https://meensha.in/sarees/chiffon/"}, {"@type": "ListItem", "position": 4, "name": "Cotton Chiffon (Red)", "item": "https://meensha.in/saree/cotton-chiffon-red-23f6b63f/"}]}]</script>
+<script type="application/ld+json" id="pd-ld">[{"@context": "https://schema.org", "@type": "Product", "name": "Cotton Chiffon (Red)", "sku": "CHIFF-RED", "description": "Cotton Chiffon (Red) Saree: Bright red with small shining flower motifs and a woven golden border. Order online or on WhatsApp from Meensha.", "brand": {"@type": "Brand", "name": "Meensha"}, "image": ["https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1793453990930-1793453937834301209818070990635.jpg"], "material": "Cotton", "offers": {"@type": "Offer", "url": "https://meensha.in/saree/cotton-chiffon-red-23f6b63f/", "priceCurrency": "INR", "price": "7500.00", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition", "seller": {"@type": "Organization", "name": "Meensha"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://meensha.in/"}, {"@type": "ListItem", "position": 2, "name": "Sarees", "item": "https://meensha.in/sarees/"}, {"@type": "ListItem", "position": 3, "name": "Chiffon Sarees", "item": "https://meensha.in/sarees/chiffon/"}, {"@type": "ListItem", "position": 4, "name": "Cotton Chiffon (Red)", "item": "https://meensha.in/saree/cotton-chiffon-red-23f6b63f/"}]}]</script>
 </head>
 <body data-id="23f6b63f-0d38-43a5-845b-0cc453ce73b7">
 <header class="msh-head wv-nav">
@@ -145,6 +145,8 @@
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m);
     root.innerHTML = '<p class="wv-empty">This piece isn\'t available. <a href="sarees/">Browse all weaves</a>.</p>';
   };
+  // An old address of a saree that has its own page: go there (Google reads this as a move).
+  if (!made && window.MSH_ITEMS?.[id]) return location.replace(window.mshItem(id));
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return notFound();
   // Country lookup: capped at 1.2 s so a slow service never holds up prices, cached for the session.
   const lookupCountry = () => Promise.race([window.mshCountry, new Promise(done => setTimeout(done, 1200))]); // asked once, in shop-nav.js

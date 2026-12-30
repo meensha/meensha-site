@@ -13,7 +13,7 @@ the piece list in llms.txt, and google-products.xml for Google Merchant Center.
 Visitors still get live price and stock: the pages' own scripts refresh them.
 Run it again after stock, names or prices change. Same data = no file changes.
 """
-import datetime, glob, html, io, json, os, re, shutil, sys, urllib.parse, urllib.request
+import datetime, glob, html, io, json, os, re, shutil, sys, textwrap, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://meensha.in/"
@@ -252,10 +252,9 @@ def story_html(folder):
     row = lambda items, f: "".join(f"\n    <li>{f(x)}</li>" for x in items)
     n = iter(range(1, 99))
     pic = lambda x: f'<svg viewBox="0 0 96 72" aria-hidden="true">{stories["pictures"][x["icon"]]}</svg>'
-    return (f'<div class="ws">\n  <h2>The story of {s["name"]}</h2>\n  <ol class="ws-time">'
-            + row(s["timeline"], lambda x: f'<b>{x["when"]}</b><p>{x["text"]}</p>')
-            + f'\n  </ol>\n  <h2>{s["facts_heading"]}</h2>\n  <ul class="ws-facts">' + row(s["facts"], lambda x: f'<b>{x["title"]}</b> {x["text"]}')
-            + '\n  </ul>\n  <h2>The people</h2>' + "".join(f'\n  <p>{x["text"]}</p>' for x in s["people"])
+    past = (f'\n  <h2>The story of {s["name"]}</h2>\n  <ol class="ws-time">' + row(s["timeline"], lambda x: f'<b>{x["when"]}</b><p>{x["text"]}</p>') + '\n  </ol>') if s["timeline"] else ""
+    return ('<div class="ws">' + past + f'\n  <h2>{s["facts_heading"]}</h2>\n  <ul class="ws-facts">' + row(s["facts"], lambda x: f'<b>{x["title"]}</b> {x["text"]}')
+            + '\n  </ul>' + ('\n  <h2>The people</h2>' if s["people"] else "") + "".join(f'\n  <p>{x["text"]}</p>' for x in s["people"])
             + '\n  <h2 id="making">How it is made</h2>\n  <ol class="ws-steps" tabindex="0">' + row(s["steps"], lambda x: f'{pic(x)}<b>{next(n)}. {x["title"]}</b><p>{x["text"]}</p>')
             + f'\n  </ol>\n  <p class="ws-note">{s.get("note") or stories["note"]}</p>'
             + '\n  </div>')
@@ -294,12 +293,19 @@ def about(it):
                + (f'<div class="wv-links">{links}</div>' if links else "") + '</section>' if more else ""))
 
 
+def own_words(it):
+    """What sets this saree apart, for search results: the admin description, else its design line."""
+    said = it.get("description") or re.sub(r"<[^>]+>", "", lines3["design"].get(it.get("sku_code") or "") or "")
+    return " ".join(f"{title(it)}: {said or 'photos, price and availability.'} Order online or on WhatsApp from Meensha.".split())
+
+
 def item_page(it):
     nm, t, ph = name(it), title(it), it["photos"]
     alt = nm + (f" – {it['display_material']}" if it.get("display_material") else "")
-    desc = f"{t} from Meensha. See photos, price and availability, and order online or on WhatsApp. Handloom and heritage sarees sourced weaver-direct."
+    full = own_words(it)
+    desc = textwrap.shorten(full, 155, placeholder="…")
     trail = [("Home", ""), ("Sarees", "sarees/")] + ([(it["weave"][1], f"sarees/{it['weave'][0]}/")] if it["weave"] else []) + [(nm, f"saree/{it['slug']}/")]
-    prod = {"@context": "https://schema.org", "@type": "Product", "name": nm, "sku": it.get("sku_code") or it["id"][:8], "description": desc,
+    prod = {"@context": "https://schema.org", "@type": "Product", "name": nm, "sku": it.get("sku_code") or it["id"][:8], "description": full,
             "brand": {"@type": "Brand", "name": "Meensha"}}
     if ph:
         prod["image"] = ph
@@ -343,10 +349,11 @@ def item_page(it):
     </div>"""
     p = read("product.html")
     p = once(p, '<meta charset="UTF-8">', '<meta charset="UTF-8">\n<!-- Made by tools/build_pages.py from product.html: edit those, not this file. -->\n<base href="../../">')
-    p = once(p, "<title>Saree — Meensha</title>", f"<title>{esc(t)} | Meensha</title>")
+    head = t if len(t) <= 55 else t.split(" in ")[0]  # search results cut long titles
+    p = once(p, "<title>Saree — Meensha</title>", f"<title>{esc(head)} | Meensha</title>")
     p = once(p, '<meta name="description" content="Handloom and heritage sarees from Meensha, sourced weaver-direct.">',
              f'<meta name="description" content="{esc(desc)}">\n<link rel="canonical" href="{it["url"]}">\n<meta property="og:url" content="{it["url"]}">\n<meta property="og:description" content="{esc(desc)}">')
-    p = once(p, '<meta property="og:title" content="Saree — Meensha">', f'<meta property="og:title" content="{esc(t)} | Meensha">')
+    p = once(p, '<meta property="og:title" content="Saree — Meensha">', f'<meta property="og:title" content="{esc(head)} | Meensha">')
     if ph:
         p = once(p, 'content="https://meensha.in/og-image.jpg"', f'content="{esc(ph[0])}"')
     p = once(p, "</head>", f'<script type="application/ld+json" id="pd-ld">{ld([prod, crumbs])}</script>\n</head>')
@@ -402,6 +409,9 @@ for folder, _ in weaves.values():
     p = between(p, "<!--story-->", "<!--/story-->", story_html(folder))
     p = between(p, "<!--seen-->", "<!--/seen-->", seen_html(folder))
     p = between(p, "<!--photo-->", "<!--/photo-->", photo_html(folder))
+    share = next((it["photos"][0] for it in items if it["photos"]), None)
+    if share:  # shared links show a saree of this weave
+        p = between(p, '<meta property="og:image" content="', '"', esc(share))
     write(f, p)
 
 # ── all weaves: one photo of a real piece each ──
@@ -413,7 +423,7 @@ def cover(url, folder):
         try:
             from PIL import Image, ImageOps
             data = io.BytesIO()
-            ImageOps.fit(Image.open(path(src)).convert("RGB"), (168, 224)).save(data, "WEBP", quality=21, method=6)
+            ImageOps.fit(Image.open(path(src)).convert("RGB"), (168, 224)).save(data, "WEBP", quality=16, method=6)
             f = path("sarees", out)
             if not os.path.exists(f) or open(f, "rb").read() != data.getvalue():
                 open(f, "wb").write(data.getvalue())
@@ -469,7 +479,7 @@ feed = []
 for it in in_stock:
     if not it["inr"] or not it["photos"] or "prebook" in (it.get("tags") or []):
         continue
-    g = [("id", it["id"]), ("title", title(it)), ("description", f"{title(it)} from Meensha."), ("link", it["url"]), ("image_link", it["photos"][0])]
+    g = [("id", it["id"]), ("title", title(it)), ("description", own_words(it)), ("link", it["url"]), ("image_link", it["photos"][0])]
     g += [("additional_image_link", p) for p in it["photos"][1:10]]
     g += [("availability", "in_stock"), ("price", f"{it['inr']:.2f} INR"), ("brand", "Meensha"), ("condition", "new"), ("identifier_exists", "no"),
           ("google_product_category", "177" if is_dupatta(it) else "8248"), ("gender", "female"), ("age_group", "adult")]
