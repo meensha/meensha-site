@@ -71,8 +71,8 @@ a{color:inherit;text-underline-offset:4px}
 .strip>*{flex:none;scroll-snap-align:start}
 
 /* notices from admin: one line at a time, no moving text */
-#promo-bar{display:grid;align-items:center;min-height:44px;background:var(--msh-ink);color:#fff;font-size:.9375rem;line-height:1.25;text-align:center}
-#promo-bar>*{grid-area:1/1;padding:0 16px;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+#promo-bar{display:grid;align-items:center;min-height:44px;background:var(--msh-ink);color:#fff;font-size:.9375rem;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+#promo-bar>*{grid-area:1/1;min-width:0;padding:0 16px;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
 #promo-bar>.on{opacity:1;visibility:visible;transition:opacity .4s}
 #promo-bar a{display:inline-flex;align-items:center;min-height:44px}
 
@@ -665,6 +665,9 @@ async function spPost(t,d){return fetch(`${_SB}/rest/v1/${t}`,{method:'POST',hea
 async function spPostRPC(fn,args={}){const r=await fetch(`${_SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'apikey':_SK,'Authorization':'Bearer '+_SK,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok)return null;try{return await r.json();}catch{return null;}}
 
 /* ── HELPERS ── */
+// For things a shopper is waiting for: a lost connection comes back as an answer, not as silence.
+const OFFLINE = { ok: false, offline: true, error: 'No connection. Please check it and try again.', message: 'No connection. Please check it and try again.' };
+const askRPC = (fn, args) => spPostRPC(fn, args).catch(() => OFFLINE);
 const $id = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Browser storage that never throws: when it is blocked or full, the value is kept for this page only.
@@ -1785,7 +1788,7 @@ async function applyCoupon() {
   if (appliedCoupons.length >= cart.length) { msg.textContent = 'Every item in your cart already has a discount applied.'; return null; }
   const region = currency === 'AU' ? 'australia' : 'india';
   msg.textContent = 'Checking...';
-  const res = await spPostRPC('validate_coupon', { p_code: code, p_wa: wa, p_region: region });
+  const res = await askRPC('validate_coupon', { p_code: code, p_wa: wa, p_region: region });
   if (res && res.valid) {
     appliedCoupons.push({ code: res.code, discount_type: res.discount_type, discount_value: parseFloat(res.discount_value), region, wa, category_filter: res.category_filter || null });
     session.setItem('msh_coupons', JSON.stringify(appliedCoupons));
@@ -1910,7 +1913,7 @@ async function createRazorpayLink() {
     }
     statusEl.textContent = '';
     statusEl.style.display = 'none';
-    window.open(data.short_url, '_blank');
+    if (!window.open(data.short_url, '_blank')) location.href = data.short_url; // a blocked window (iPhone does this) must not end in silence
   } catch (e) {
     statusEl.textContent = (e && e.fromServer) ? e.message : 'Payment link failed — please try WhatsApp instead, or retry.';
     if (e && e.fromServer && /address|Name and WhatsApp/i.test(e.message)) showCheckoutContactForm();
@@ -1996,9 +1999,9 @@ async function loginCustomer() {
   const msg = $id('li-msg');
   if (!identifier || !password) { msg.textContent = 'Enter your WhatsApp number/email and password.'; return; }
   msg.textContent = 'Logging in…';
-  const res = await spPostRPC('login_customer', { p_identifier: identifier, p_password: password });
+  const res = await askRPC('login_customer', { p_identifier: identifier, p_password: password });
   if (!res || !res.ok) {
-    msg.textContent = res && res.error === 'email_not_verified' ? 'Please verify your email first — check your inbox for the code.'
+    msg.textContent = res === OFFLINE ? OFFLINE.error : res && res.error === 'email_not_verified' ? 'Please verify your email first — check your inbox for the code.'
       : 'Incorrect WhatsApp number/email or password.';
     return;
   }
@@ -2112,8 +2115,8 @@ async function loadMyAccount() {
   const el = $id('acct-orders');
   if (!el || !customerSession) return;
   el.innerHTML = '<p>Loading your orders…</p>';
-  const res = await spPostRPC('get_my_orders', { p_token: customerSession.token });
-  if (!res) { el.innerHTML = '<p>Could not load orders.</p>'; return; }
+  const res = await askRPC('get_my_orders', { p_token: customerSession.token });
+  if (!res || res.offline) { el.innerHTML = '<p>Could not load orders.</p>'; return; }
   const rows = [...(res.pending||[]), ...(res.completed||[])];
   if (!rows.length) { el.innerHTML = '<p>To see your orders, please message us on WhatsApp.</p>'; return; }
   el.innerHTML = rows.map(o => `<div class="order"><b>${esc(o.inv || o.id.slice(0,8))}</b><br>${esc((o.items||[]).map(i=>i.name).join(', '))}<br>${esc(o.status ? 'Status: '+o.status : (o.shipping_status ? 'Shipping: '+o.shipping_status : 'Completed'))}</div>`).join('');
@@ -2126,7 +2129,8 @@ async function openReviewForm() {
   if (!box) return;
   box.hidden = false;
   box.innerHTML = '<p>Loading your delivered orders…</p>';
-  const res = await spPostRPC('get_my_orders', { p_token: customerSession.token });
+  const res = await askRPC('get_my_orders', { p_token: customerSession.token });
+  if (res?.offline) { box.innerHTML = `<p>${OFFLINE.error}</p>`; return; }
   const delivered = (res && res.completed || []).filter(s => s.shipping_status === 'delivered' || s.delivery_mode !== 'shipping');
   if (!delivered.length) { box.innerHTML = '<p>To review a saree you bought, please message us on WhatsApp.</p>'; return; }
   const opts = delivered.map(s => `<option value="${esc(s.id)}">${esc(s.inv || s.id.slice(0,8))} — ${esc((s.items||[]).map(i=>i.name).join(', '))}</option>`).join('');
@@ -2146,7 +2150,7 @@ async function submitReview() {
   const msg = $id('rev-msg');
   if (!text) { msg.textContent = 'Please write a few words about your experience.'; return; }
   msg.textContent = 'Submitting…';
-  const res = await spPostRPC('submit_review', { p_token: customerSession.token, p_sale_id: saleId, p_item_snapshot: null, p_rating: rating, p_review_text: text, p_photo_url: null, p_photo_url_2: null });
+  const res = await askRPC('submit_review', { p_token: customerSession.token, p_sale_id: saleId, p_item_snapshot: null, p_rating: rating, p_review_text: text, p_photo_url: null, p_photo_url_2: null });
   if (res && res.ok) {
     $id('review-form-box').innerHTML = '<p>Thank you! Your review has been submitted for approval.</p>';
   } else {
@@ -2244,7 +2248,7 @@ async function resumePendingRequestDraft() {
 async function finalizeRequestSubmit(draft) {
   const msg = $id('req-msg');
   if (msg) msg.textContent = 'Submitting…';
-  const res = await spPostRPC('submit_saree_request', {
+  const res = await askRPC('submit_saree_request', {
     p_token: customerSession.token,
     p_item_id: draft.item_id,
     p_item_name: draft.item_name,
@@ -2254,7 +2258,7 @@ async function finalizeRequestSubmit(draft) {
     p_instagram_handle: draft.instagram_handle,
     p_region: draft.region,
   });
-  session.removeItem('msh_request_draft');
+  if (!res || !res.offline) session.removeItem('msh_request_draft');
   if (!res || !res.ok) {
     if (msg) msg.textContent = (res && res.error) || 'Could not submit your request — please try again.';
     return;

@@ -383,6 +383,7 @@ span > .ic,p > .ic{margin-right:8px;}
       <div class="sidebar-children">
         <button class="sidebar-item" onclick="startNewSale();"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>New sale</button>
         <button class="sidebar-item" onclick="closeSidebar();openSalesHistory();"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>Sales history</button>
+        <button class="sidebar-item" onclick="closeSidebar();openItemEdit();"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Edit item or price</button>
         <button class="sidebar-item" onclick="shStart();"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Gift / Ship</button>
         <button class="sidebar-item" id="sb-toship" onclick="shOpen();"><svg class="ic" aria-hidden="true"><use href="#i-truck"/></svg><span id="sb-toship-label">To ship</span></button>
         <button class="sidebar-item" onclick="shSaved();"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Saved addresses</button>
@@ -395,7 +396,6 @@ span > .ic,p > .ic{margin-right:8px;}
         <span><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>Stock</span><span class="chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
       </button>
       <div class="sidebar-children">
-        <button class="sidebar-item" onclick="closeSidebar();openItemEdit();"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Edit item or price</button>
         <button class="sidebar-item" onclick="closeSidebar();openItemGuide(false);"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>How to add items</button>
         <button class="sidebar-item" onclick="closeSidebar();startSiManualEntry();"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Vendor Purchase</button>
         <button class="sidebar-item" onclick="closeSidebar();startStockIntake();"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Stock Intake</button>
@@ -2336,7 +2336,7 @@ async function printKioskStockSheet(){
 // this is a reusable in-memory list, not a stateless Telegram reply.
 // ═══════════════════════════════════════════════
 let itemPickerData=null;
-let itemEditMode=false; // Sidebar → Stock → Edit item or price: a tap opens the item instead of adding it
+let itemEditMode=false; // Sidebar → Sell → Edit item or price: a tap opens the item instead of adding it
 let itemsScroll=0;
 let lastRelease=null;   // the newest unreserve call, so a fresh list does not miss a piece just given back
 async function loadItemPicker(){
@@ -5865,7 +5865,7 @@ Here is exactly how the real, finalized kiosk app works today:
 
 CORE SALE FLOW: On the Items screen (search box filters by name/material/variant) tap an item: one piece goes on the bill straight away. If two or more pieces are in stock, a list of piece codes opens; tap the code on the saree being sold. Tap an item again, or the plus beside it on the bill, for another piece. The bar at the bottom shows the number of pieces and the total; tap "Checkout" there → enter the customer's WhatsApp number and name, tap Continue → the Bill screen shows every piece with its code, the customer (with "Change"), discounts and the total. The bin beside a piece takes it off. For a discount, type an amount in "Overall discount on the whole bill", or under "Offers and codes" pick a listed coupon/event offer, enter a code (or scan the customer's QR), or give a custom ₹/A$ amount; each of those applies to the single highest-priced piece still undiscounted. No discount: just carry on → tap Confirm → Payment mode: Cash; UPI Direct (shows the saved UPI QR code plus a WhatsApp draft); Card link (saves the sale as unpaid and makes a payment link to send on WhatsApp; the sale is marked paid by itself once the customer pays; India/All only); Other (free text for bank transfer/cheque etc); or Request payment (saves the sale as unpaid and asks the customer to pay by UPI) → for Cash, UPI Direct and Other tap "Full amount received", or type a different amount and tap "Use this amount" for a part payment. "Payment mode" on that screen goes back to choose another way to pay. → The sale is saved with an invoice number (MSH-####). Tap "Send invoice"; the WhatsApp link and view/print are under "More". Then tap "Next sale".
 
-EDIT ITEM OR PRICE — Sidebar → Stock → Edit item or price: tap an item to change its price, MRP, name, material, SKU code or category. Also "Edit item" on the list of piece codes during a sale.
+EDIT ITEM OR PRICE — Sidebar → Sell → Edit item or price: tap an item to change its price, MRP, name, material, SKU code or category. Also "Edit item" on the list of piece codes during a sale.
 
 BILL & TOP BAR: the topbar bag icon shows how many pieces are on the bill and opens it. The topbar also has a Help icon (this chat), a notes icon and, for Shalini/Meenakshi logins, the visiting-card icon described below. Sidebar → Sell → New sale clears the bill (with a confirm) and starts over; "Cancel this sale" at the end of the Bill does the same. Picking a piece holds it for 15 minutes (shown on the Bill as "Reserved for you · M:SS remaining") so it can't be sold to someone else in the meantime; if the hold lapses before the sale is saved, that one piece is taken off the bill and released back to stock, with a message to pick it again if it's still wanted.
 

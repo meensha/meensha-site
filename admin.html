@@ -4372,8 +4372,8 @@ function resolveSaleItem(val){
 }
 function addSARow(){
   const tb=document.getElementById('SA-BODY'),idx=tb.rows.length;
-  const skuOpts=skus.map(s=>`<option value="sku:${s.id}">${s.sku_code} – ${s.name} [${skuAvail(s.id)} avail]</option>`).join('');
-  const legOpts=inv.map((it,i)=>`<option value="leg:${i}">${it.item_id} – ${it.name}${it.subtype?' ('+it.subtype+')':''} [${(it.qty||0)-(it.sold||0)} avail]</option>`).join('');
+  const skuOpts=skus.map(s=>`<option value="sku:${s.id}">${esc(s.sku_code)} – ${esc(s.name)} [${skuAvail(s.id)} avail]</option>`).join('');
+  const legOpts=inv.map((it,i)=>`<option value="leg:${i}">${esc(it.item_id)} – ${esc(it.name)}${it.subtype?' ('+esc(it.subtype)+')':''} [${(it.qty||0)-(it.sold||0)} avail]</option>`).join('');
   const row=tb.insertRow();
   row.innerHTML=`<td style="color:var(--gy);font-weight:700;">${idx+1}</td><td><select onchange="fillSARow(this)" style="min-width:210px;"><option value="">— Select —</option>${skuOpts}${legOpts}</select></td><td><input placeholder="Notes" style="min-width:90px;"></td><td class="ac">₹ 0</td><td><input type="number" placeholder="0" min="0" oninput="calcSATot()" style="width:80px;"></td><td><input type="number" placeholder="1" min="1" value="1" oninput="calcSATot()" style="width:50px;"></td><td><input type="number" placeholder="0" min="0" value="0" oninput="calcSATot()" style="width:70px;"></td><td class="ac">₹ 0</td><td><button class="btn bgy xs" onclick="showItPh(this)">📷</button></td><td><button class="btn bgy xs" onclick="applyCouponToRow(this)" title="Apply a coupon code to this item">🎟️</button></td><td><button class="btn br xs" onclick="this.closest('tr').remove();calcSATot();">✕</button></td>`;
 }
@@ -4426,11 +4426,20 @@ function rzpFee(){
   const tt=parseFloat((document.getElementById('SA-TOT').textContent||'').replace(/[^\d.]/g,''))||0;
   return Math.round(tt*0.02);
 }
+let savingSale=false,unsureSale=null; // unsureSale: sent, but no answer came back, so it is looked up before anything is sent again
 async function saveSale(){
+  if(savingSale)return;
+  const b=document.getElementById('SA-SAVEBTN');
+  savingSale=b.disabled=true;
+  try{await saveSaleInner();}finally{savingSale=b.disabled=false;}
+}
+// The saved sale, null when it is not there; throws when that cannot be checked.
+async function findSale(s){return (await sdRead(`sales?inv=eq.${s.inv}&select=*`)).find(r=>r.created_by===s.created_by&&r.customer?.name===s.customer.name&&Number(r.total)===s.total&&r.items?.map(i=>i.itId).join()===s.items.map(i=>i.itId).join())||null;}
+async function saveSaleInner(){
   const nm=document.getElementById('SA-NM').value.trim(),dt=document.getElementById('SA-DT').value;
   if(!nm||!dt){toast('Name and date required','var(--red)');return;}
   const rows=document.querySelectorAll('#SA-BODY tr');if(!rows.length){toast('Add at least one item','var(--red)');return;}
-  const rowInfo=[];
+  let rowInfo=[];
   for(const r of rows){
     const sel=r.querySelector('select');const it=resolveSaleItem(sel?.value);
     const nums=r.querySelectorAll('input[type="number"]');const sp2=parseFloat(nums[0]?.value)||0,qty=parseFloat(nums[1]?.value)||1,d=parseFloat(nums[2]?.value)||0;
@@ -4462,16 +4471,41 @@ async function saveSale(){
     showTab('sum',document.getElementById('tb-sum'));
     return;
   }
-  invCtr++;await sbUpd('settings','?key=eq.inv_counter',{value:String(invCtr)});
-  const inv2='MSH-'+invCtr;document.getElementById('SA-INV').value=inv2;
+  const noCheck=inv=>toast(`Not sure if ${inv} was saved. Keep this form open, check the connection and press Save again: it will not be recorded twice.`,'var(--red)');
+  let saved=null;
+  if(unsureSale){
+    try{saved=await findSale(unsureSale);}catch{noCheck(unsureSale.inv);return;}
+    if(saved)rowInfo=unsureSale.rowInfo; // finish the sale that was sent, whatever the form says now
+  }
+  if(!saved){
+    // Read again: the kiosk or another person may have used the next number since this page was opened.
+    let ctr=null;try{ctr=(await sdRead('settings?key=eq.inv_counter&select=value'))[0];}catch{}
+    const next=(parseInt(ctr?.value)||1000)+1;
+    if(!ctr||!await sbUpd('settings','?key=eq.inv_counter',{value:String(next)})){toast('Could not get an invoice number. Nothing was saved.','var(--red)');return;}
+    invCtr=next;
+  }
+  const inv2=saved?.inv||'MSH-'+invCtr;document.getElementById('SA-INV').value=inv2;
   const tt=parseFloat((document.getElementById('SA-TOT').textContent||'').replace(/[^\d.]/g,''))||0,pd=parseFloat(document.getElementById('SA-PAID').value)||0;
   const dm=document.querySelector('input[name="DM"]:checked')?.value||'offline';
   const sub=items.reduce((a,it)=>a+it.amount,0);
   const gstOn=document.getElementById('SA-GST').checked,gstPct=gstOn?(parseFloat(document.getElementById('SA-GSTP').value)||0):0,gstAmt=gstOn?sub*gstPct/100:0;
   const taxes=gstOn?[{name:'GST',pct:gstPct,amount:gstAmt}]:[];
-  const saleData={inv:inv2,date:dt,customer:{name:nm,wa:document.getElementById('SA-WA').value},items,subtotal:sub,taxes,total:tt,paid:pd,balance:Math.max(0,tt-pd),pay_mode:document.getElementById('SA-MD').value,razorpay_fee:rzpFee(),notes:document.getElementById('SA-NOT').value,delivery_mode:dm,shipping_status:dm==='shipping'?'pending':'na',shipping_address:document.getElementById('SA-ADDR')?.value||'',created_by:CU.username,source:'manual'};
-  const saved=await sbIns('sales',saleData);
-  if(saved&&saved[0])saleData.id=saved[0].id;
+  let edited=false; // the form was changed after the sale went out
+  let saleData={inv:inv2,date:dt,customer:{name:nm,wa:document.getElementById('SA-WA').value},items,subtotal:sub,taxes,total:tt,paid:pd,balance:Math.max(0,tt-pd),pay_mode:document.getElementById('SA-MD').value,razorpay_fee:rzpFee(),notes:document.getElementById('SA-NOT').value,delivery_mode:dm,shipping_status:dm==='shipping'?'pending':'na',shipping_address:document.getElementById('SA-ADDR')?.value||'',created_by:CU.username,source:'manual'};
+  if(!saved){
+    unsureSale={...saleData,rowInfo};
+    saved=(await sbIns('sales',saleData))?.[0];
+    if(!saved){ // no answer does not mean not saved
+      try{saved=await findSale(saleData);}catch{noCheck(inv2);return;}
+    }
+    if(!saved){unsureSale=null;toast('The sale was not saved. Your entries are kept: check the connection and press Save again.','var(--red)');return;}
+  }else{
+    edited=nm!==saved.customer?.name||items.map(i=>i.itId).join()!==saved.items.map(i=>i.itId).join()||tt!==Number(saved.total);
+    saleData=saved;
+  }
+  unsureSale=null;
+  saleData.id=saved.id;
+  const short=[];
   if(saleData.id){try{const pr=await fetch(`${SB}/functions/v1/generate-invoice-pdf`,{method:'POST',headers:HDR(),body:JSON.stringify({sale_id:saleData.id})});const pj=await pr.json();if(pj?.ok)saleData.invoice_pdf_path=pj.path;}catch{}}
   for(const {it,qty} of rowInfo){
     if(!it)continue;
@@ -4481,18 +4515,21 @@ async function saveSale(){
     }else if(it.source==='sku'){
       const availUnits=units.filter(u=>u.sku_id===it.skuId&&u.status==='available').slice(0,qty);
       for(const u of availUnits){
-        const rr=await fetch(`${SB}/rest/v1/rpc/claim_unit`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_unit_id:u.id,p_sale_id:saleData.id})});
-        if(rr.ok){u.status='sold';u.sold_in_sale_id=saleData.id;}
+        const rr=await fetch(`${SB}/rest/v1/rpc/claim_unit`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_unit_id:u.id,p_sale_id:saleData.id})}).catch(()=>null); // the sale is saved by now: carry on and say what is missing
+        if(rr?.ok&&await rr.json().catch(()=>null)!==false){u.status='sold';u.sold_in_sale_id=saleData.id;}else short.push(it.name);
       }
     }
   }
   renderInvStats();renderInv();
   for(const r of rows){
     if(r.dataset.couponCode){
-      await fetch(`${SB}/rest/v1/rpc/consume_coupon`,{method:'POST',headers:HDR(),body:JSON.stringify({p_code:r.dataset.couponCode,p_wa:r.dataset.couponWa})});
+      await fetch(`${SB}/rest/v1/rpc/consume_coupon`,{method:'POST',headers:HDR(),body:JSON.stringify({p_code:r.dataset.couponCode,p_wa:r.dataset.couponWa})}).catch(()=>{});
     }
   }
-  sales.unshift(saleData);toast('✅ Sale saved! Invoice: '+inv2,'#27ae60');
+  sales.unshift(saleData);
+  if(edited)toast(`${inv2} for ${saleData.customer?.name||''} had already been saved, before you changed this form. If this is another sale, press Save again.`,'var(--red)');
+  else if(short.length)toast(`Sale saved as ${inv2}, but this piece could not be marked sold: ${short.join(', ')}. It may already be sold; check the stock.`,'var(--red)');
+  else toast('✅ Sale saved! Invoice: '+inv2,'#27ae60');
   previewInvData(saleData);
 }
 function clearSA(){['SA-NM','SA-WA','SA-DT','SA-PAID','SA-BAL','SA-NOT','SA-ADDR'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('SA-BODY').innerHTML='';document.getElementById('SA-GST').checked=false;document.getElementById('SA-GSTB').classList.remove('on');document.getElementById('DM-OFF').checked=true;toggleDM();document.getElementById('SA-INV').value='MSH-'+(invCtr+1);calcSATot();addSARow();exitSaleEditMode();}
@@ -4681,7 +4718,7 @@ function payShare(p,who){return p?.payment?.[who]??p?.payment?.split?.[who]??0;}
 function renderPurch(){const tb=document.getElementById('PU-BODY');tb.innerHTML='';purch.forEach(p=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${p.date}</td><td>${p.seller}</td><td>${p.place||'—'}</td><td style="font-size:11px;">${(p.items||[]).map(i=>i.name).join(', ')}</td><td style="font-weight:700;">₹${fmt(p.total)}</td><td style="color:var(--grn);">${payText(p,'₹')}</td><td>₹${fmt(payShare(p,'shalini'))}</td><td>₹${fmt(payShare(p,'meenakshi'))}</td>`;tb.appendChild(tr);});}
 function viewSaleInv(id){const s=sales.find(x=>x.id===id);if(s)previewInvData(s);}
 function reWA(id){const s=sales.find(x=>x.id===id);if(s)sendWAFor(s);}
-async function delSale(id){if(!confirm('Delete this sale?'))return;await sbDel('sales',`?id=eq.${id}`);sales=sales.filter(s=>s.id!==id);renderSumStats();renderSales();toast('Deleted','var(--red)');}
+async function delSale(id){if(!confirm('Delete this sale?'))return;if(!await sdDelete(`sales?id=eq.${id}`)){toast('Could not delete this. Nothing was changed.','var(--red)');return;}sales=sales.filter(s=>s.id!==id);renderSumStats();renderSales();toast('Deleted','var(--red)');}
 async function activateReturn(id){
   const s=sales.find(x=>x.id===id);if(!s)return;
   if(!confirm(`Activate a return for ${s.inv}?`))return;
@@ -4760,7 +4797,7 @@ function openShipMo(id){shipSaleId=id;document.getElementById('SH-COU').value=''
 function updateTrackURL(){const cou=document.getElementById('SH-COU').value,trk=document.getElementById('SH-TRK').value;const base=COUR[cou]||'';document.getElementById('SH-URL').value=(base&&trk)?base+trk:base;updateWAPrev();}
 function updateWAPrev(){const s=sales.find(x=>x.id===shipSaleId);if(!s)return;const cou=document.getElementById('SH-COU').value,trk=document.getElementById('SH-TRK').value,url=document.getElementById('SH-URL').value;const items=(s.items||[]).map(i=>i.name+(i.subtype?' ('+i.subtype+')':'')).join(', ');document.getElementById('WA-PREV').value=`🙏 Dear ${s.customer?.name||''},\n\nYour Meensha order is on its way! 🎁\n\nOrder: ${s.inv}\nItems: ${items}\n\nCourier: ${cou||'—'}\nTracking: ${trk||'—'}\n${url?'Track: '+url+'\n':''}\nWe will follow up on delivery 🙏\n— Meensha · meensha.in`;}
 async function confirmShipped(){const cou=document.getElementById('SH-COU').value,trk=document.getElementById('SH-TRK').value;if(!cou||!trk){toast('Enter courier and tracking number','var(--red)');return;}const url=document.getElementById('SH-URL').value,msg=document.getElementById('WA-PREV').value;await sbUpd('sales',`?id=eq.${shipSaleId}`,{courier:cou,tracking:trk,tracking_url:url,shipping_status:'shipped',shipped_at:new Date().toISOString()});const s=sales.find(x=>x.id===shipSaleId);if(s){s.courier=cou;s.tracking=trk;s.tracking_url=url;s.shipping_status='shipped';s.shipped_at=new Date().toISOString();}const wa=(s?.customer?.wa||'918709525218').replace(/\D/g,'');window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`,'_blank');closeMo('MO-SHIP');renderSales();toast('✅ Marked shipped!','#27ae60');}
-async function markDelivered(id){if(!confirm('Mark delivered?'))return;await sbUpd('sales',`?id=eq.${id}`,{shipping_status:'delivered',delivered_at:new Date().toISOString()});const s=sales.find(x=>x.id===id);if(s){s.shipping_status='delivered';s.delivered_at=new Date().toISOString();const wa=(s.customer?.wa||'').replace(/\D/g,'');if(wa){const msg=encodeURIComponent(`🙏 Dear ${s.customer?.name||''},\n\nWe hope your Meensha order ${s.inv} reached you safely!\n\nShare your experience: meensha.in/review.html?inv=${s.inv}&wa=${s.customer?.wa||''}\n— Meensha`);window.open(`https://wa.me/${wa}?text=${msg}`,'_blank');}}renderHome();toast('✅ Marked delivered!','#27ae60');}
+async function markDelivered(id){if(!confirm('Mark delivered?'))return;if(!await sbUpd('sales',`?id=eq.${id}`,{shipping_status:'delivered',delivered_at:new Date().toISOString()})){toast('Not saved. Check the connection and try again.','var(--red)');return;}const s=sales.find(x=>x.id===id);if(s){s.shipping_status='delivered';s.delivered_at=new Date().toISOString();const wa=(s.customer?.wa||'').replace(/\D/g,'');if(wa){const msg=encodeURIComponent(`🙏 Dear ${s.customer?.name||''},\n\nWe hope your Meensha order ${s.inv} reached you safely!\n\nShare your experience: meensha.in/review.html?inv=${s.inv}&wa=${s.customer?.wa||''}\n— Meensha`);window.open(`https://wa.me/${wa}?text=${msg}`,'_blank');}}renderHome();toast('✅ Marked delivered!','#27ae60');}
 
 // ═══════════════════════════════════════════════
 // P&L
@@ -4808,7 +4845,7 @@ function calcOHTot(){const u=parseFloat(document.getElementById('OH-UNIT').value
 function calcOHSplit(){const t=parseFloat(document.getElementById('OH-TOT').value)||0,by=document.getElementById('OH-BY').value;if(by==='Shalini'){document.getElementById('OH-SH').value=t;document.getElementById('OH-ME').value=0;}else if(by==='Meenakshi'){document.getElementById('OH-SH').value=0;document.getElementById('OH-ME').value=t;}else{const h=Math.round(t/2*100)/100;document.getElementById('OH-SH').value=h;document.getElementById('OH-ME').value=t-h;}}
 async function addOH(){if(CU.role!=='super_admin'){toast('Only Rachnakar can add expenses','var(--red)');return;}const dt=document.getElementById('OH-DT').value,desc=document.getElementById('OH-DESC').value.trim();if(!dt||!desc){toast('Date and description required','var(--red)');return;}const unit=parseFloat(document.getElementById('OH-UNIT').value)||0,qty=parseFloat(document.getElementById('OH-QTY').value)||1,tot=parseFloat(document.getElementById('OH-TOT').value)||unit*qty,by=document.getElementById('OH-BY').value,sh=parseFloat(document.getElementById('OH-SH').value)||0,me2=parseFloat(document.getElementById('OH-ME').value)||0;await sbIns('overheads',{date:dt,cat:document.getElementById('OH-CAT').value,description:desc,unit_price:unit,qty,total:tot,paid_by:by,shalini:sh,meenakshi:me2});ohs=await sbQ('overheads','?order=created_at.desc');toast('✅ Expense added','#27ae60');renderPnL();renderOH();}
 function renderOH(){const cat=document.getElementById('OH-FCAT').value;const isSuperAdmin=CU.role==='super_admin';const tb=document.getElementById('OH-BODY');tb.innerHTML='';ohs.filter(o=>!cat||o.cat===cat).forEach(o=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${o.date}</td><td style="font-size:11px;">${o.cat}</td><td>${o.description}</td><td>₹${fmt(o.total)}</td><td><span class="bx ${o.paid_by==='Shalini'?'bb2':o.paid_by==='Meenakshi'?'bp':'bg2'}">${o.paid_by}</span></td><td>₹${fmt(o.shalini)}</td><td>₹${fmt(o.meenakshi)}</td><td>${isSuperAdmin?`<button class="btn br xs" onclick="delOH('${o.id}')">🗑️</button>`:''}</td>`;tb.appendChild(tr);});}
-async function delOH(id){if(CU.role!=='super_admin'){toast('Only Rachnakar can delete expenses','var(--red)');return;}if(!confirm('Delete?'))return;await sbDel('overheads',`?id=eq.${id}`);ohs=ohs.filter(o=>o.id!==id);renderPnL();renderOH();}
+async function delOH(id){if(CU.role!=='super_admin'){toast('Only Rachnakar can delete expenses','var(--red)');return;}if(!confirm('Delete?'))return;if(!await sdDelete(`overheads?id=eq.${id}`)){toast('Could not delete this. Nothing was changed.','var(--red)');return;}ohs=ohs.filter(o=>o.id!==id);renderPnL();renderOH();}
 
 // ═══════════════════════════════════════════════
 // REVIEWS
@@ -4958,7 +4995,7 @@ async function addIgReview(){
 function copyReviewShare(id){const u='https://meensha.in/review-share.html?id='+encodeURIComponent(id);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('🔗 Share link copied','#27ae60'),()=>prompt('Copy this link:',u));}
 async function delIgReview(id){const up=!!igPhoto[id];if(!confirm(up?'Delete this review? Its share link will stop working.':'Delete this Instagram review? Its share link will stop working.'))return;let ok=false;try{const r=await fetch(`${SB}/rest/v1/reviews?id=eq.${encodeURIComponent(id)}&source=in.(instagram_link,story_upload)`,{method:'DELETE',headers:AHDR()});if(r.ok){const j=await r.json();ok=Array.isArray(j)&&j.length>0;}}catch{}if(ok){deleteReviewMedia(igPhoto[id]);deleteReviewMedia(igThumb[id]);}toast(ok?'Deleted':'Could not delete (try Hide instead)',ok?'#27ae60':'var(--red)');renderRevs();}
 async function syncIgReviews(){const b=document.getElementById('RV-IGSYNC');b.disabled=true;try{const r=await fetch(`${SB}/functions/v1/sync-instagram-reviews`,{method:'POST',headers:HDR(),body:'{}'});const j=await r.json();if(j.error)toast(j.error,'var(--red)');else toast(j.skipped?'Just synced — try again in a minute':`📸 ${j.found} post(s) found, ${j.added} new for approval`,'#27ae60');}catch{toast('Could not reach Instagram sync','var(--red)');}b.disabled=false;renderRevs();}
-async function modRev(id,status){await sbUpd('reviews',`?id=eq.${id}`,{status,approved_at:status==='approved'?new Date().toISOString():null});toast(status==='approved'?'✅ Approved':'Rejected',status==='approved'?'#27ae60':'var(--red)');renderRevs();}
+async function modRev(id,status){if(!await sbUpd('reviews',`?id=eq.${id}`,{status,approved_at:status==='approved'?new Date().toISOString():null})){toast('Not saved. Check the connection and try again.','var(--red)');return;}toast(status==='approved'?'✅ Approved':'Rejected',status==='approved'?'#27ae60':'var(--red)');renderRevs();}
 
 // ═══════════════════════════════════════════════
 // USERS
@@ -4991,7 +5028,7 @@ let editUsrId=null;
 function openUsrModal(){editUsrId=null;document.getElementById('USR-TITLE').textContent='➕ Add User';['U-UN','U-PW','U-NM','U-WA','U-EM'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('U-RL').value='sales';document.getElementById('U-AC').value='true';document.getElementById('MO-USR').classList.remove('hi');}
 function editUsr(id){const u=users.find(x=>x.id===id);if(!u)return;editUsrId=id;document.getElementById('USR-TITLE').textContent='✏️ Edit User';document.getElementById('U-UN').value=u.username;document.getElementById('U-PW').value='';document.getElementById('U-NM').value=u.display_name||'';document.getElementById('U-RL').value=u.role;document.getElementById('U-WA').value=u.wa||'';const em=document.getElementById('U-EM');if(em)em.value=u.email||'';document.getElementById('U-AC').value=String(u.active);document.getElementById('MO-USR').classList.remove('hi');}
 async function saveUsr(){const un=document.getElementById('U-UN').value.trim(),nm=document.getElementById('U-NM').value.trim();if(!un||!nm){toast('Username and name required','var(--red)');return;}const data={username:un,display_name:nm,role:document.getElementById('U-RL').value,wa:document.getElementById('U-WA').value,active:document.getElementById('U-AC').value==='true'};const pw=document.getElementById('U-PW').value;try{let uid=editUsrId;if(editUsrId){if(!await sbUpd('users',`?id=eq.${editUsrId}`,data)){toast('Could not save this user. Nothing was changed.','var(--red)');return;}}else{const ins=await sbIns('users',data);if(!ins||!ins.length){toast('Error creating user','var(--red)');return;}uid=ins[0].id;}const pwOk=!pw||await rpcA('set_user_password',{p_user_id:uid,p_new_password:pw})===true;users=await sbQ('users','?order=created_at');renderUsers();if(!pwOk){editUsrId=uid;toast('User saved, but the password was not. Try saving again.','var(--red)');return;}closeMo('MO-USR');toast('✅ User saved','#27ae60');}catch(e){toast('Error: '+e.message,'var(--red)');}}
-async function delUsr(id){if(!confirm('Delete user?'))return;await sbDel('users',`?id=eq.${id}`);users=users.filter(u=>u.id!==id);renderUsers();toast('Deleted','var(--red)');}
+async function delUsr(id){if(!confirm('Delete user?'))return;if(!await sdDelete(`users?id=eq.${id}`)){toast('Could not delete this. Nothing was changed.','var(--red)');return;}users=users.filter(u=>u.id!==id);renderUsers();toast('Deleted','var(--red)');}
 
 // ═══════════════════════════════════════════════
 // EVENTS
@@ -5014,7 +5051,7 @@ async function saveEv(){
   const data={title:nm,location:loc,location_url:document.getElementById('EV-LOCURL').value.trim()||null,dates:document.getElementById('EV-DT').value,date_from:dateFrom,date_to:dateTo,timings:document.getElementById('EV-TM').value,writeup:document.getElementById('EV-WU').value,status:document.getElementById('EV-ST').value,photos};
   try{if(editEvId){await sbUpd('popups',`?id=eq.${editEvId}`,data);}else{await sbIns('popups',data);}popups=await sbQ('popups','?order=display_order,created_at.desc');renderHome();closeMo('MO-EV');toast('✅ Event saved','#27ae60');}catch(e){toast('Error: '+e.message,'var(--red)');}
 }
-async function delEv(id){if(!confirm('Delete event?'))return;await sbDel('popups',`?id=eq.${id}`);popups=popups.filter(p=>p.id!==id);renderHome();toast('Deleted','var(--red)');}
+async function delEv(id){if(!confirm('Delete event?'))return;if(!await sdDelete(`popups?id=eq.${id}`)){toast('Could not delete this. Nothing was changed.','var(--red)');return;}popups=popups.filter(p=>p.id!==id);renderHome();toast('Deleted','var(--red)');}
 
 // ── Pop-Up Event prep checklist ──────────────────────────────────────────
 // Per-popup SNAPSHOT of the editable template below (see
@@ -5481,7 +5518,7 @@ async function editOV(id){
 async function delOV2(id){
   if(CU.role!=='super_admin'){toast('Only Rachnakar can delete','var(--red)');return;}
   if(!confirm('Delete this expense?'))return;
-  await sbDel('overheads',`?id=eq.${id}`);ohs=ohs.filter(o=>o.id!==id);renderOVList();toast('Deleted','var(--red)');
+  if(!await sdDelete(`overheads?id=eq.${id}`)){toast('Could not delete this. Nothing was changed.','var(--red)');return;}ohs=ohs.filter(o=>o.id!==id);renderOVList();toast('Deleted','var(--red)');
 }
 function renderOVList(){
   const cat=document.getElementById('OV-FCAT')?.value||'',wh=document.getElementById('OV-FWH')?.value||'';
