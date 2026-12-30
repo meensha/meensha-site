@@ -124,6 +124,27 @@ body:has(#hero-dock.away){padding-bottom:0}
 .to-cart .msh-count{position:absolute;top:2px;right:0;min-width:18px;padding:0 4px;border-radius:9px;background:var(--msh-home-t);color:var(--msh-home);font:600 .8125rem/18px var(--msh-font);text-align:center}
 .msh-btn:disabled{opacity:.6;cursor:default}
 
+/* the opening: a gold thread runs in and circles the logo while the page loads. With no script it still ends by itself. */
+#opening{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:var(--msh-home);cursor:pointer;animation:open-end .4s 3.6s both}
+#opening[hidden]{display:none}
+#opening svg{grid-area:1/1;width:240px;height:240px;overflow:visible;fill:none;stroke:var(--msh-zari);stroke-width:1.5;stroke-linecap:round}
+#opening img{grid-area:1/1;width:142px;height:auto;opacity:0}
+#opening .ck{width:84px;height:59px;translate:0 158px;stroke-width:1.8}
+#opening .t{stroke-dasharray:1;animation:open-draw .35s linear both}
+#opening .t2{animation:open-draw .75s .33s cubic-bezier(.3,.2,.4,1) both}
+#opening .t3{animation-duration:.5s;animation-delay:.95s}
+#opening .w{transform-origin:44px 43px;animation:open-turn 1.8s linear infinite}
+#opening .s{transform-origin:21px 58px;animation:open-turn .5s linear infinite}
+#opening.logo img{animation:open-rise .6s .45s var(--msh-ease) both}
+#opening.short .t{animation-duration:.2s;animation-delay:0s}
+#opening.short.logo img{animation-duration:.25s;animation-delay:0s}
+#opening.done{animation:open-end .45s both;pointer-events:none}
+@keyframes open-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes open-turn{to{transform:rotate(360deg)}}
+@keyframes open-rise{from{opacity:0;scale:.86}to{opacity:1}}
+@keyframes open-end{from{opacity:1;visibility:visible}to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#opening{display:none}}
+@media print{#opening{display:none}}
 /* festive band (renderFestive) */
 .festive{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 16px;padding:8px 16px;background:var(--msh-zari);color:var(--msh-ink);text-align:center;line-height:1.3}
 .festive h2{font-size:1.0625rem}
@@ -395,6 +416,18 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
 </style>
 </head>
 <body class="msh" data-msh-shared-search>
+<div id="opening" aria-hidden="true">
+  <svg viewBox="-120 -120 240 240"><path class="t" pathLength="1" d="M-1400 98H-160C-116 98-98 58-98 0"/><path class="t t2" pathLength="1" d="M-98 0A98 98 0 1 1-98 .1"/><path class="t t3" pathLength="1" d="M-98 0C-98-88-20-126 150-126H1400"/></svg>
+  <img class="from-in" src="opening_hi.webp" alt="" width="300" height="290"><img class="from-au" src="opening_en.webp" loading="lazy" alt="" width="300" height="290">
+  <svg class="ck" viewBox="0 0 120 84"><path d="M22 58C10 50 6 30 2 8M44 12L20 53M46 74L22 62M10 78H104M44 43V78M84 78L44 43"/><g class="w"><circle cx="44" cy="43" r="31"/><circle cx="44" cy="43" r="27"/><circle cx="44" cy="43" r="5"/><path d="M49.0 43.0L71.0 43.0M47.5 46.5L63.1 62.1M44.0 48.0L44.0 70.0M40.5 46.5L24.9 62.1M39.0 43.0L17.0 43.0M40.5 39.5L24.9 23.9M44.0 38.0L44.0 16.0M47.5 39.5L63.1 23.9"/></g><g class="s"><circle cx="21" cy="58" r="5"/><path d="M16 58H26"/></g></svg>
+</div>
+<script>
+{
+  const o = document.getElementById('opening');
+  if (location.hash || /[?&](shop|coupon|buy|paid)=/.test(location.search)) o.hidden = true; // a link to one thing goes straight there
+  try { if (sessionStorage.getItem('msh_opened')) o.className = 'short'; } catch (e) {}
+}
+</script>
 
 <!-- Filled by renderTicker() from settings.ticker_messages (admin). The Instagram line shows when there are none. -->
 <div id="promo-bar"><p class="on"><a href="https://instagram.com/meensha_fabrics" target="_blank" rel="noopener">Follow @meensha_fabrics on Instagram</a></p></div>
@@ -817,9 +850,27 @@ async function detectCurrency() {
 function toggleCurrency() {
   currency = currency === 'AU' ? 'IN' : 'AU';
   local.setItem('msh_currency', currency);
+  playOpening(null, true);
   updateCurrencyBtn();
   renderShopCategories();
   redraw();
+}
+
+// The opening screen: on every opening of the home page, on coming back to it from the shop, and when the
+// currency changes. Whole the first time in a visit, short after that. A tap or a key ends it at once.
+const wait = ms => new Promise(done => setTimeout(done, ms));
+function playOpening(ready, again) {
+  const o = $id('opening');
+  if (calm.matches || (!again && o.hidden)) return;
+  const short = again || o.className === 'short';
+  session.setItem('msh_opened', '1');
+  if (again) { o.hidden = true; void o.offsetWidth; o.className = 'short'; o.hidden = false; } // draws afresh
+  const end = () => { o.classList.add('done'); removeEventListener('keydown', end); };
+  o.onclick = end;
+  addEventListener('keydown', end);
+  // the logo waits for the country, so nobody sees the wrong one first
+  const logo = lookupCountry().then(() => { o.classList.add('logo'); return wait(short ? 600 : 1250); });
+  Promise.race([Promise.all([logo, ready, wait(short ? 700 : 1700)]), wait(3500)]).then(end);
 }
 
 const isAu = () => currency === 'AU';
@@ -2444,6 +2495,7 @@ renderFestive();
 
 // Home, from anywhere: the logo and the phone bar.
 function goHome() {
+  if ($id('shop-page').style.display === 'block') playOpening(null, true);
   leaveShop();
   window.scrollTo({ top: 0, behavior: calm.matches ? 'instant' : 'smooth' });
 }
@@ -2451,7 +2503,9 @@ function goHome() {
 // loadShop() covers currency detection + cart badge + the home
 // view in one go, and pre-populates spSkus/spUnits so opening
 // the full shop later feels instant (openShop only re-fetches if empty).
-loadShop().then(() => {
+const shopLoaded = loadShop();
+playOpening(shopLoaded.catch(() => {}));
+shopLoaded.then(() => {
   if (new URLSearchParams(location.search).get('paid') === '1') {
     const u = new URL(location.href);
     u.searchParams.delete('paid');
