@@ -709,8 +709,9 @@ span > .ic,p > .ic{margin-right:8px;}
         <div id="upi-qr-area"></div>
         <div class="field" style="margin-top:22px;">
           <label for="amount-custom-input">Or enter the actual amount received</label>
-          <input type="number" id="amount-custom-input" min="0" inputmode="decimal">
+          <input type="number" id="amount-custom-input" min="0" inputmode="decimal" aria-describedby="amount-err" oninput="amountError('')">
         </div>
+        <div class="err-box" id="amount-err" role="alert"></div>
         <button class="btn btn-outline btn-block" onclick="submitAmountCustom()">Use this amount</button>
       </div>
       <div class="bottombar">
@@ -727,11 +728,11 @@ span > .ic,p > .ic{margin-right:8px;}
     <!-- SALE NOT SAVED -->
     <section class="screen" id="scr-save-fail">
       <div class="success-wrap">
-        <div class="success-inv">Sale not saved</div>
+        <div class="success-inv" id="save-fail-head"></div>
         <div class="success-amt" id="save-fail-msg" role="alert"></div>
         <div class="success-actions">
           <button class="btn btn-primary btn-block" onclick="runFinalizeSale()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Try again</button>
-          <button class="btn btn-ghost btn-block" onclick="goCart()"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>Back to bill</button>
+          <button class="btn btn-ghost btn-block" id="save-fail-back" onclick="goCart()"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>Back to bill</button>
         </div>
       </div>
     </section>
@@ -1678,7 +1679,7 @@ function smallPhoto(url){
   return Array.isArray(widths)&&widths.includes(400)?`saree/img/${file.replace(/\.\w+$/,'')}-400.webp`:url;
 }
 function fmt(n){return (Math.round((n||0)*100)/100).toLocaleString('en-IN');}
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toastT);window.__toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+function toast(msg,ms=2600){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toastT);window.__toastT=setTimeout(()=>t.classList.remove('show'),ms);}
 
 // ═══════════════════════════════════════════════
 // REGION — users.region (from login()) is 'india'/'australia' (locked) or
@@ -1782,9 +1783,10 @@ function updateTopbarRegionLabel(){
 // pattern. Always lands back on the Items screen, freshly rendered for the
 // newly active region (covers the "re-render the open screen" requirement
 // without a per-screen dispatch table).
-function setActiveRegion(r){
+async function setActiveRegion(r){
   if(CU && CU.region)return;
   if(ACTIVE_REGION===r){ closeSidebar(); return; }
+  if(S.pending && !await settleSale())return;
   if(S.cart && S.cart.length && !confirm('Switching region clears the current bill (prices are in a different currency). Continue?'))return;
   releaseCartHolds();
   ACTIVE_REGION=r;
@@ -1801,6 +1803,7 @@ function setActiveRegion(r){
 // SESSION — shared with admin.html; log-in, log-out and expiry are in staff.js
 // ═══════════════════════════════════════════════
 function showScreen(id){
+  if(S.unsure && id!=='scr-wait')id='scr-save-fail'; // a sale may or may not be saved: find out before anything else
   // Leaving the scan screen by any route (topbar/sidebar nav, not just the
   // scanner's own cancel/decode handlers) must stop the camera + decode loop —
   // otherwise it keeps running in the background after the user navigates away.
@@ -1809,7 +1812,7 @@ function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.getElementById('topbar').style.display='flex';
-  document.getElementById('topbar').inert = id==='scr-wait'; // nothing else opens while a sale is being saved
+  document.getElementById('topbar').inert = id==='scr-wait'||!!S.unsure; // nothing else opens while a sale is being saved
   document.getElementById('kiosk-sig').classList.toggle('show',id==='scr-items');
   window.scrollTo(0,0);
   document.querySelector('main').scrollTop=0;
@@ -1829,6 +1832,7 @@ async function boot(){
 // Leaving the kiosk gives the pieces on the bill back to stock, so say so first. False means stay.
 async function leaveKiosk(what){
   closeSidebar();
+  if(S.pending && !await settleSale())return false;
   if(S.cart.length){
     if(!confirm(what+' The current bill is not saved and will be lost.'))return false;
     releaseCartHolds();
@@ -1911,6 +1915,7 @@ function startKiosk(){
   updatePcNewVisibility();
   showScreen('scr-items');
   loadItemPicker();
+  restoreBill();
   rpcP('release_expired_reservations',{}).catch(()=>{});
   pollPrepBanner();
   pollIgAlerts();
@@ -2018,12 +2023,15 @@ const CART_HOLD_MS=15*60*1000;
 // still "reserved", so unreserving them here would wrongly put sold pieces
 // back up for sale).
 function releaseCartHolds(){
-  (S.cart||[]).forEach(c=>releaseUnit(c.unit_id));
+  (S.cart||[]).filter(c=>!holdOver(c)).forEach(c=>releaseUnit(c.unit_id));
 }
+// The server has ended this hold, so someone else may be holding the piece by now: never release it.
+const holdOver=c=>Date.now()-(c.reservedAt||0)>=CART_HOLD_MS;
 function dropExpiredCartUnit(unitId){
   const item=dropCartUnit(unitId);
   if(!item)return;
-  const msg=`Hold on "${item.name}" expired — it's back in stock. Pick it again if you still want it.`;
+  lastRelease=rpcP('release_expired_reservations',{}); // the server frees it, if its own clock agrees
+  const msg=`Hold on "${item.name}" expired, so it is off the bill. Pick it again if you still want it.`;
   // The amount has changed, so a payment screen must not carry on with the old one.
   if(['scr-confirm','scr-payment','scr-amount','scr-save-fail'].some(isActive)){ S.billNote=msg; goConfirm(); }
   else if(isActive('scr-items'))refreshItemCard(item.sku_id);
@@ -2032,7 +2040,7 @@ function dropExpiredCartUnit(unitId){
 function updateCartHoldTimer(){
   const note=document.getElementById('cart-hold-note');
   if(!S.cart || !S.cart.length){ if(note)note.textContent=''; return; }
-  if(finalizing)return; // the sale is being saved: leave its pieces alone
+  if(finalizing||S.unsure)return; // the sale is being saved, or may be: leave its pieces alone
   const soonest=S.cart.reduce((a,b)=>(a.reservedAt||0)<(b.reservedAt||0)?a:b);
   const remain=CART_HOLD_MS-(Date.now()-(soonest.reservedAt||Date.now()));
   if(remain<=0){ dropExpiredCartUnit(soonest.unit_id); return; }
@@ -2041,7 +2049,41 @@ function updateCartHoldTimer(){
     note.textContent=`Reserved for you · ${m}:${String(s).padStart(2,'0')} remaining`;
   }
 }
-setInterval(updateCartHoldTimer,1000);
+setInterval(()=>{ updateCartHoldTimer(); keepBill(); },1000);
+
+// The bill is kept in this tab, so a reload or a log-out in Admin does not lose it while its pieces are held.
+// During a save only the save itself writes (force), so a reload then finds the sale it must ask about.
+const BILL_KEY='MSN_KIOSK_BILL';
+function keepBill(force){
+  if(!CU || !S.cart || (finalizing&&!force))return;
+  try{
+    if(S.cart.length||S.pending)sessionStorage.setItem(BILL_KEY,JSON.stringify({user:CU.username,region:effRegion(),sale:{...S,adding:false,checkingCode:false}}));
+    else sessionStorage.removeItem(BILL_KEY);
+  }catch{}
+}
+addEventListener('pagehide',()=>keepBill());
+async function restoreBill(){
+  let kept=null;
+  try{ kept=JSON.parse(sessionStorage.getItem(BILL_KEY)); }catch{}
+  if(!kept)return;
+  if(kept.user!==CU.username || kept.region!==effRegion()){
+    try{ sessionStorage.removeItem(BILL_KEY); }catch{}
+    // An unanswered save may be a real sale, so its pieces are not given back.
+    if(!kept.sale.pending)kept.sale.cart.filter(c=>!holdOver(c)).forEach(c=>releaseUnit(c.unit_id));
+    toast(kept.sale.pending?`A bill from the other login was closed. Check Sales history for ${kept.sale.pending.body.inv}.`:'The bill from the other login or region was not kept.',7000);
+    return;
+  }
+  const sale=S=kept.sale;
+  renderCartBadge();
+  if(sale.pending && !await settleSale())return;
+  const units=await sbRows('inventory_units',`?id=in.(${sale.cart.map(c=>c.unit_id).join(',')})&select=id,status`);
+  if(S!==sale)return;
+  const lost=sale.cart.filter(c=>holdOver(c)||units&&units.find(u=>u.id===c.unit_id)?.status!=='reserved');
+  lost.forEach(c=>dropCartUnit(c.unit_id,true));
+  if(lost.length)sale.billNote=`No longer held, so off the bill: ${lost.map(c=>c.name).join(', ')}.`;
+  if(sale.cart.length)goCart();
+  else{ resetSale(); showItems(); toast(`The bill was not kept. No longer held: ${lost.map(c=>c.name).join(', ')}.`,7000); }
+}
 // Same periodic server-side sweep index.html runs — flips any abandoned/
 // expired holds back to 'available' even if no client is watching.
 setInterval(()=>{ if(CU)rpcP('release_expired_reservations',{}); },60*1000);
@@ -2471,8 +2513,9 @@ function checkoutFromItems(){
   if(S.customerOk)goDiscountPicker();
   else goCustomerInfo();
 }
-function startNewSale(){
+async function startNewSale(){
   closeSidebar();
+  if(S.pending && !await settleSale())return;
   if(S.cart.length && !confirm('Start a new sale? The current bill will be cleared.'))return;
   releaseCartHolds();
   resetSale();
@@ -2732,6 +2775,7 @@ async function pickUnit(unitId, unitCode){
   // the cart — same reserve_unit() gate index.html's addToCart() uses, so a
   // kiosk sale and a storefront customer can't both walk off with it.
   sale.adding=true;
+  const heldFrom=Date.now(); // before the call, so this clock never runs behind the server's
   let ok=null;
   try{ ok=await rpcA('reserve_unit',{p_unit_id:unitId}); }
   finally{ sale.adding=false; }
@@ -2744,7 +2788,7 @@ async function pickUnit(unitId, unitCode){
     if(avail?.length)renderUnitPicker(avail); else if(avail)leaveUnitPicker();
     return;
   }
-  S.cart.push({unit_id:unitId,unit_code:unitCode,sku_id:sku.id,name:sku.name,variant:sku.display_variant,price:sku[priceField()]??0,reservedAt:Date.now()});
+  S.cart.push({unit_id:unitId,unit_code:unitCode,sku_id:sku.id,name:sku.name,variant:sku.display_variant,price:sku[priceField()]??0,photo:sku.photos?.[0],reservedAt:heldFrom});
   S.billNote='';
   // Pull this unit out of the in-memory available list so the grid updates immediately.
   if(itemPickerData)itemPickerData.units=itemPickerData.units.filter(u=>u.id!==unitId);
@@ -2851,7 +2895,7 @@ async function handleScanResult(text){
 // ═══════════════════════════════════════════════
 function renderBill(){
   const has=S.cart.length>0, known=!!S.customerOk, show=(id,on)=>{document.getElementById(id).style.display=on?'':'none';};
-  const note=S.billNote||(S.pending?`${S.pending.body.inv} may already be saved. Confirm again and the kiosk checks first, so it is not recorded twice.`:'');
+  const note=S.billNote||(S.pending?`${S.pending.body.inv} was not saved. Your bill is kept: confirm it again.`:'');
   document.getElementById('bill-note').textContent=note;
   show('bill-note',note);
   document.getElementById('confirm-customer').textContent=known?`${S.customer_name}  ·  ${S.customer_wa}`+(S.ship?.to?`  ·  to ${S.ship.to.name}, ${S.ship.to.city}`:''):'';
@@ -2866,14 +2910,14 @@ function renderBill(){
 function releaseUnit(unitId){
   lastRelease=rpcP('unreserve_unit',{p_unit_id:unitId}).catch(()=>{});
 }
-// Takes one piece off the bill with its own discount and gives it back to stock.
-function dropCartUnit(unitId){
+// Takes one piece off the bill with its own discount and gives it back to stock while we still hold it.
+function dropCartUnit(unitId,lost){
   const item=S.cart.find(c=>c.unit_id===unitId);
   if(!item)return;
   S.cart=S.cart.filter(c=>c.unit_id!==unitId);
   S.appliedDiscounts=(S.appliedDiscounts||[]).filter(d=>d.unit_id!==unitId);
-  releaseUnit(unitId);
-  if(itemPickerData && !itemPickerData.units.some(u=>u.id===unitId))itemPickerData.units.push({id:unitId,sku_id:item.sku_id,status:'available'});
+  if(!holdOver(item) && !lost)releaseUnit(unitId);
+  if(itemPickerData && !lost && !itemPickerData.units.some(u=>u.id===unitId))itemPickerData.units.push({id:unitId,sku_id:item.sku_id,status:'available'});
   renderCartBadge();
   return item;
 }
@@ -3157,7 +3201,8 @@ function renderConfirmTotals(){
     ${ov?`<div class="ct-row"><span>Overall discount</span><span>-${fmtMoney(ov)}</span></div>`:''}
     <div class="ct-row grand"><span>Total</span><span>${fmtMoney(orderTotal())}</span></div>`;
 }
-function cancelConfirm(){
+async function cancelConfirm(){
+  if(S.pending && !await settleSale())return;
   if(!confirm('Cancel this sale? Nothing has been saved.'))return;
   releaseCartHolds();
   resetSale();
@@ -3239,15 +3284,23 @@ function goAmount(){
   document.getElementById('amount-method').textContent=`Amount received by ${S.pay_mode}`;
   document.getElementById('amount-total-amt').textContent=fmtMoney(orderTotal());
   document.getElementById('amount-custom-input').value='';
+  amountError('');
   showScreen('scr-amount');
 }
 function submitAmountFull(){
   S.amount=orderTotal();
   runFinalizeSale();
 }
+function amountError(msg){
+  const err=document.getElementById('amount-err');
+  err.textContent=msg; err.style.display=msg?'block':'none';
+}
 function submitAmountCustom(){
-  const parsed=parseFloat(document.getElementById('amount-custom-input').value);
-  S.amount=isNaN(parsed)?orderTotal():parsed;
+  const parsed=parseFloat(document.getElementById('amount-custom-input').value), total=orderTotal();
+  if(isNaN(parsed))return amountError('Enter the amount you received, or tap “Full amount received”.');
+  if(parsed<0)return amountError('The amount cannot be less than 0.');
+  if(parsed>round2(total))return amountError(`The amount cannot be more than the total, ${fmtMoney(total)}.`);
+  S.amount=parsed===round2(total)?total:parsed;
   runFinalizeSale();
 }
 
@@ -3265,25 +3318,53 @@ let finalizing=false;
 async function runFinalizeSale(){
   if(finalizing)return;
   finalizing=true;
-  try{ await finalizeSaleInner(); }finally{ finalizing=false; }
+  try{ await finalizeSaleInner(); }finally{ finalizing=false; keepBill(); }
+}
+// Before a bill with an unanswered save is cleared: true = the database says it was not saved.
+// Saved after all: "Sale recorded" is shown instead. No answer: only "Try again".
+async function settleSale(){
+  if(finalizing)return false;
+  finalizing=true;
+  let free=false;
+  try{ free=await finalizeSaleInner(true)===true; }finally{ finalizing=false; keepBill(); }
+  if(free)goConfirm();
+  return free;
+}
+// Looks for a sale whose reply was lost. null = could not be checked; row = the saved sale, if there is one;
+// taken = that invoice number went to another sale.
+async function findSavedSale(body){
+  const rows=await sbRows('sales',`?inv=eq.${encodeURIComponent(body.inv)}&select=*`);
+  if(!rows)return null;
+  const row=rows.find(r=>r.customer?.wa===body.customer.wa && Number(r.total)===body.total && saleUnits(r.items)===saleUnits(body.items));
+  return {row,taken:!row&&rows.length>0};
 }
 // null = the read itself failed (sbGet can't tell that apart from "no rows").
 async function sbRows(table,q){try{const r=await fetch(`${SB}/rest/v1/${table}${q}`,{headers:AHDR()});return r.ok?(await r.json()):null;}catch{return null;}}
 const saleUnits=items=>(items||[]).map(i=>i.sku_code).join();
-function saleSaveFailed(msg){
+function saleSaveFailed(msg,unsure){
+  S.unsure=!!unsure;
+  document.getElementById('save-fail-head').textContent=unsure?'Not sure if the sale was saved':'Sale not saved';
   document.getElementById('save-fail-msg').textContent=msg;
+  document.getElementById('save-fail-back').style.display=unsure?'none':'';
   showScreen('scr-save-fail');
 }
-async function finalizeSaleInner(){
+async function finalizeSaleInner(checkOnly){
   showScreen('scr-wait');
   const S_=S; // this sale, even if a new one is started while we wait
-  let pending=S_.pending, saleRow=null, inv=pending?.body.inv;
+  const cantCheck=inv=>saleSaveFailed(`The connection dropped, so the kiosk can't check yet whether ${inv} was saved. Tap Try again: it will not be recorded twice.`,true);
+  let pending=S_.pending, saleRow=null, inv=pending?.body.inv, changed=false;
 
   if(pending){
-    const rows=await sbRows('sales',`?inv=eq.${encodeURIComponent(inv)}&select=*`);
-    if(!rows)return saleSaveFailed(`Can't check whether ${inv} was saved. Check the connection and try again.`);
-    saleRow=rows.find(r=>r.customer?.wa===pending.body.customer.wa && Number(r.total)===pending.body.total && saleUnits(r.items)===saleUnits(pending.body.items))||null;
-    if(!saleRow && rows.length)inv=null; // that number went to another sale
+    const found=await findSavedSale(pending.body);
+    if(!found)return cantCheck(inv);
+    S_.unsure=false;
+    saleRow=found.row;
+    if(saleRow)changed=S_.pay_mode!==pending.body.pay_mode||S_.customer_wa!==pending.body.customer.wa||S_.cart.map(c=>c.unit_code).join()!==saleUnits(pending.body.items)||orderTotal()!==pending.body.total;
+    else{
+      if(found.taken)inv=null;
+      if(checkOnly)return true;
+      if(S_.cart.some(holdOver)){ goConfirm(); return; } // the hold timer takes the piece off and says so
+    }
   }
 
   if(!saleRow){
@@ -3318,9 +3399,15 @@ async function finalizeSaleInner(){
       source: effRegion()==='australia' ? 'kiosk_pwa_au' : 'kiosk_pwa',
     };
     pending=S_.pending={body:saleBody, cart:S_.cart.slice(), discounts:(S_.appliedDiscounts||[]).slice()};
+    keepBill(true);
     const saved=await sbInsert('sales',saleBody);
     saleRow=saved && saved[0];
-    if(!saleRow)return saleSaveFailed(`The sale was not confirmed as saved (${inv}). Your bill and customer are kept. Try again — it will not be recorded twice. If you give up, check Sales history for ${inv} first.`);
+    if(!saleRow){ // no reply does not mean not saved
+      const found=await findSavedSale(saleBody);
+      if(!found)return cantCheck(inv);
+      saleRow=found.row;
+    }
+    if(!saleRow)return saleSaveFailed(`${inv} was not saved. Your bill and customer are kept. Check the connection and try again.`);
   }
 
   const total=pending.body.total, paid=pending.body.paid;
@@ -3373,7 +3460,8 @@ async function finalizeSaleInner(){
   document.getElementById('success-inv').textContent='Sale recorded — '+inv;
   document.getElementById('success-amt').textContent=`Total ${fmtMoney(total)} · Paid ${fmtMoney(paid)}`+(total-paid>0?` · Balance ${fmtMoney(total-paid)}`:'');
   document.getElementById('success-actions').innerHTML=
-    `<div id="sale-warnings"></div>`
+    (changed?`<div class="warn-box">${ic('warn')}${inv} had already been saved, as shown here. Changes made to the bill after that are not in it.${S_.cart.length?` Still to be billed: ${esc(S_.cart.map(c=>c.name).join(', '))}.`:''}</div>`:'')
+    + `<div id="sale-warnings"></div>`
     // The PDF when there is one, else the link by WhatsApp; the other ways are under More.
     + (pdfUrl?`<button class="btn btn-primary btn-block" id="send-invoice-btn" onclick="shareInvoicePdf(_pdfShare.pdfUrl,_pdfShare.text,_pdfShare.link)">${ic('send')}Send invoice</button>`
       :waLink?`<a class="btn btn-primary btn-block" id="send-invoice-btn" href="${waLink}" target="_blank" rel="noopener">${ic('send')}Send invoice</a>`:'')
@@ -3414,6 +3502,7 @@ async function retrySaleStep(i,btn){
   renderSaleWarnings();
 }
 function afterSuccess(){
+  if(S.cart.length){ goConfirm(); return; } // pieces that were not in the saved sale
   resetSale();
   goItems();
 }
@@ -7453,7 +7542,7 @@ async function checkForUpdate(){
 }
 function refreshKiosk(){
   const idle=!S.cart?.length && isActive('scr-items');
-  if(!idle && !confirm('Refresh now? The current bill and anything not saved will be lost.'))return;
+  if(!idle && !confirm('Refresh now? The bill comes back while its pieces are held. Anything else not saved will be lost.'))return;
   location.reload();
 }
 document.addEventListener('visibilitychange',checkForUpdate);
