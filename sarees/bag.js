@@ -12,6 +12,8 @@
   const get = t => fetch(`${SB}/rest/v1/${t}`, { headers: head }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   const rpc = async (fn, args = {}) => { const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { ...head, 'Content-Type': 'application/json' }, body: JSON.stringify(args) }); if (!r.ok) return null; try { return await r.json(); } catch (e) { return null; } };
   const readCart = () => { try { return JSON.parse(localStorage.getItem('msh_cart') || '[]'); } catch (e) { return []; } };
+  const writeCart = cart => { try { localStorage.setItem('msh_cart', JSON.stringify(cart)); return true; } catch (e) { return false; } };
+  const held = c => Date.now() - (c.reservedAt || Date.now()) < HOLD_MS;
   const prebookNote = it => !(it.tags || []).includes('prebook') ? '' : (((it.tags.find(t => t.startsWith('note:')) || '').slice(5)) || PREBOOK).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const skuOf = a => new URL(a.href).searchParams.get('buy');
 
@@ -27,8 +29,8 @@
   const inBag = a => { a.textContent = 'In Cart · View'; a.href = root + '#open-cart'; a.removeAttribute('aria-disabled'); };
   // Buttons for pieces already held show "In Cart" (also used after the lists redraw).
   const mark = () => {
-    const held = new Set(readCart().filter(c => Date.now() - (c.reservedAt || Date.now()) < HOLD_MS).map(c => c.skuId));
-    document.querySelectorAll('a[href*="?buy="]').forEach(a => { if (held.has(skuOf(a))) inBag(a); });
+    const mine = new Set(readCart().filter(held).map(c => c.skuId));
+    document.querySelectorAll('a[href*="?buy="]').forEach(a => { if (mine.has(skuOf(a))) inBag(a); });
   };
   window.mshMarkBag = mark;
 
@@ -42,10 +44,10 @@
       try { await rpc('release_expired_reservations'); } catch (e) {}
       [skus, units] = await Promise.all([get(`public_skus?id=eq.${encodeURIComponent(skuId)}&select=*`), get('public_units?select=id,sku_id,status')]);
     } catch (e) { location.href = a.href; return; } // the home page's own flow takes over
-    // As index.html's reconcileCart: drop pieces no longer held for us.
+    // Drop pieces no longer held for us. A hold that ran out is not ours, even if the piece is held: it is someone else's.
     let cart = readCart();
-    const kept = cart.filter(c => units.some(u => u.id === c.unitId && u.status === 'reserved'));
-    if (kept.length !== cart.length) { localStorage.setItem('msh_cart', JSON.stringify(kept)); count(); }
+    const kept = cart.filter(c => held(c) && units.some(u => u.id === c.unitId && u.status === 'reserved'));
+    if (kept.length !== cart.length) { writeCart(kept); count(); }
     if (kept.some(c => c.skuId === skuId)) { buys().forEach(inBag); return; }
     const sku = skus[0];
     const unit = sku && units.find(u => u.sku_id === skuId && u.status === 'available');
@@ -61,7 +63,11 @@
     if (!ok) { reset('That did not go through. Please try again.'); return; }
     cart = readCart(); // another tab may have changed the bag while we waited
     cart.push({ unitId: unit.id, skuId: sku.id, sku_code: sku.sku_code, name: sku.name, variant: sku.display_variant || '', photo: (sku.photos || [])[0] || '', price_inr: sku.sale_price || 0, price_aud: sku.sale_price_aud || 0, prebook: prebookNote(sku), reservedAt: Date.now() });
-    localStorage.setItem('msh_cart', JSON.stringify(cart));
+    if (!writeCart(cart)) { // storage full: a held piece nobody can see in the cart helps no one
+      rpc('unreserve_unit', { p_unit_id: unit.id }).catch(() => {});
+      reset('That did not go through. Please try again.');
+      return;
+    }
     sessionStorage.removeItem('msh_wa_pending');
     count();
     buys().forEach(inBag);

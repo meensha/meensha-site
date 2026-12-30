@@ -46,6 +46,8 @@
 .msh-find .msh-hits b{display:block;margin-top:8px;font:400 17px/1.3 var(--msh-font-name,Georgia,serif);overflow-wrap:anywhere}
 .msh-find .msh-none{grid-column:1/-1;padding:16px 0}
 .msh-find .msh-none p{margin-bottom:16px}
+.msh-find .msh-hits a.msh-btn{display:inline-flex;font-size:17px;color:var(--msh-home-t,#f7f3ec)}
+.msh-find .msh-hits a.msh-btn.line{color:inherit}
 @media (max-width:900px){.msh-find{height:100%}.msh-find .msh-hits{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}}`;
   document.head.appendChild(css);
 
@@ -57,7 +59,7 @@
   document.body.appendChild(box);
   const q = box.querySelector('input'), chips = box.querySelector('.msh-chips'), said = box.querySelector('.msh-said'), hits = box.querySelector('.msh-hits');
 
-  let items = null, pending = null, au = false, waNum = '918709525218';
+  let items = null, dupattas = false, pending = null, au = false, waNum = '918709525218';
 
   // Same currency rule as the rest of the shop: the shopper's choice, else the country (1.2 s cap, kept for the session).
   async function shopperAu() {
@@ -87,9 +89,11 @@
     waNum = ((au ? wa.wa_num_au : wa.wa_num_in) || waNum).replace(/\D/g, '');
     const free = new Set(units.map(u => u.sku_id));
     const clean = v => v && v !== '-' ? v : '';
-    return skus.filter(it => free.has(it.id) && (au ? it.au_available : it.india_available)
-      // sarees only: dupattas stay out
-      && !/dupatta/i.test(it.name + ' ' + it.display_variant) && !/-DPT/i.test(it.sku_code))
+    const here = skus.filter(it => free.has(it.id) && (au ? it.au_available : it.india_available));
+    // sarees only: dupattas stay out, with one line that leads to them in the shop
+    const isDupatta = it => /dupatta/i.test(it.name + ' ' + it.display_variant) || /-DPT/i.test(it.sku_code);
+    dupattas = here.some(isDupatta);
+    return here.filter(it => !isDupatta(it))
       .map(it => {
         const variant = clean(it.display_variant);
         return {
@@ -123,6 +127,7 @@
     if (!found.length) {
       hits.innerHTML = `<div class="msh-none"><p>${typed ? `No saree here matches "${esc(typed)}".` : 'No sarees are in stock just now.'} Ask us, we may be able to help.</p><a class="msh-btn ink" target="_blank" rel="noopener" href="https://wa.me/${waNum}?text=${encodeURIComponent(typed ? 'Namaste Meensha, do you have this saree: ' + typed + '?' : 'Namaste Meensha, which sarees do you have?')}">Ask on WhatsApp</a></div>`;
     }
+    if (dupattas && /dupatta|stole/i.test(typed)) hits.insertAdjacentHTML('afterbegin', `<p class="msh-none"><a class="msh-btn ink" href="${root}?shop=dupatta">See dupattas</a></p>`);
     // A missing small copy falls back to the photo itself.
     hits.querySelectorAll('img').forEach(img => img.addEventListener('error', () => { img.src = img.dataset.full; }, { once: true }));
     hits.scrollTop = 0;
