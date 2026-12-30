@@ -1,4 +1,4 @@
-// "Add to bag" on weave and saree pages without leaving them. Same stock hold as index.html's
+// "Add to Cart" on weave and saree pages without leaving them. Same stock hold as index.html's
 // ?buy= flow: release_expired_reservations, the public stock views, reserve_unit (15 minutes),
 // the same msh_cart entry and the same messages. The links keep their ?buy= address, so the
 // home page does the adding if scripts or the stock read fail here.
@@ -24,8 +24,8 @@
     const n = readCart().length;
     document.querySelectorAll('.msh-count').forEach(el => { el.textContent = n || ''; if (el.id) el.style.display = n ? 'flex' : 'none'; });
   };
-  const inBag = a => { a.textContent = 'In bag · View'; a.href = root + '#open-cart'; a.removeAttribute('aria-disabled'); };
-  // Buttons for pieces already held show "In bag" (also used after the lists redraw).
+  const inBag = a => { a.textContent = 'In Cart · View'; a.href = root + '#open-cart'; a.removeAttribute('aria-disabled'); };
+  // Buttons for pieces already held show "In Cart" (also used after the lists redraw).
   const mark = () => {
     const held = new Set(readCart().filter(c => Date.now() - (c.reservedAt || Date.now()) < HOLD_MS).map(c => c.skuId));
     document.querySelectorAll('a[href*="?buy="]').forEach(a => { if (held.has(skuOf(a))) inBag(a); });
@@ -65,7 +65,7 @@
     sessionStorage.removeItem('msh_wa_pending');
     count();
     buys().forEach(inBag);
-    say(a, 'Held in your bag for 15 minutes.');
+    say(a, 'Held for you for 15 minutes.');
   }
 
   let busy = false;
