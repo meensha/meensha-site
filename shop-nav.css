@@ -1,19 +1,21 @@
 /* Shared shop footer, phone bar, buy bar and sticky header (header band, buttons and movements: tokens.css). */
-.msh-foot{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--msh-s5,24px) var(--msh-s4,16px);margin:0;padding:var(--msh-s6,40px) var(--msh-s4,16px) var(--msh-s4,16px);background:var(--msh-home,#2a1f0e);color:var(--msh-home-t,#f7f3ec);border:0;border-top:2px solid var(--msh-zari,#c9a84c);font:400 1rem/1.45 var(--msh-font,system-ui,sans-serif);text-align:left;overflow-wrap:anywhere}
+.msh-foot{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--msh-s3,12px);margin:0;padding:var(--msh-s5,24px) var(--msh-s4,16px) var(--msh-s3,12px);background:var(--msh-home,#2a1f0e);color:var(--msh-home-t,#f7f3ec);border:0;border-top:2px solid var(--msh-zari,#c9a84c);font:400 1rem/1.45 var(--msh-font,system-ui,sans-serif);text-align:left;overflow-wrap:anywhere}
 .msh-foot *{box-sizing:border-box;margin:0;padding:0}
-.msh-foot-brand{flex:1 1 100%}
-.msh-foot-brand img{width:64px;height:auto}
-.msh-foot-brand .msh-foot-name{display:block;font:400 clamp(3.5rem,17vw,8rem)/1.1 var(--msh-font-name,Georgia,serif);overflow-wrap:normal}
+.msh-foot-brand{flex:1 1 100%;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--msh-s3,12px);align-items:center}
+.msh-foot-brand img{grid-row:span 2;width:56px;height:auto}
+.msh-foot-brand .msh-foot-name{display:block;font:400 min(clamp(3rem,15vw,8rem),20vw)/1.1 var(--msh-font-name,Georgia,serif);overflow-wrap:normal}
+.msh-foot-brand .msh-foot-tag,.msh-foot-brand p:last-child{grid-column:1/-1;font-size:.875rem}
 .msh-foot-brand .msh-foot-hi{font:400 1.375rem/1.4 var(--msh-font-name,Georgia,serif);color:var(--msh-zari,#c9a84c)}
-.msh-foot-brand .msh-foot-tag{color:var(--msh-zari-t,#e3c878);margin-bottom:var(--msh-s2,8px)}
+.msh-foot-brand .msh-foot-tag{color:var(--msh-zari-t,#e3c878);margin-top:var(--msh-s2,8px)}
 .msh-foot-brand p:last-child{max-width:40ch}
-.msh-foot-col{flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;position:static;background:none}
+.msh-foot-col{flex:1 0 auto;max-width:100%;display:flex;flex-direction:column;align-items:flex-start;position:static;background:none}
 .msh-foot-col b{font-size:.875rem;font-weight:600;color:var(--msh-zari-t,#e3c878);margin-bottom:var(--msh-s1,4px)}
-.msh-foot-col a{display:inline-flex;align-items:center;gap:var(--msh-s2,8px);min-height:44px;min-width:44px;max-width:100%;color:inherit;font-size:.9375rem;text-decoration:none;text-underline-offset:4px}
+.msh-foot-col a{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;max-width:100%;color:inherit;font-size:.8125rem;text-decoration:none;text-underline-offset:4px}
 .msh-foot-col a[hidden]{display:none}
 .msh-foot-col a:hover{text-decoration:underline}
 .msh-foot-col svg{width:18px;height:18px;flex:none;color:var(--msh-zari,#c9a84c)}
 .msh-foot>.msh-cur{flex:1 1 100%}
+.msh-foot-col a{line-height:1.25}
 .msh-foot .msh-cur button{min-height:44px;min-width:64px;margin-left:var(--msh-s2,8px);padding:0 var(--msh-s3,12px);border:1px solid var(--msh-zari,#c9a84c);border-radius:var(--msh-r-pill,99px);background:none;color:inherit;font:600 1rem/1 var(--msh-font,system-ui,sans-serif);cursor:pointer}
 .msh-foot>.msh-copy,.msh-foot>.msh-legal{align-self:flex-end;font-size:.875rem;border-top:1px solid #5b4a2c;padding-top:var(--msh-s3,12px)}
 .msh-foot>.msh-copy{flex:1 1 12rem}
@@ -21,6 +23,7 @@
 .msh-foot .msh-staff{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:13px;color:rgba(247,243,236,.1);text-decoration:none} /* as faint as on the live site */
 .msh-foot .msh-staff:hover,.msh-foot .msh-staff:focus-visible{color:rgba(201,168,76,.6)}
 @media (min-width:48em){
+  .msh-foot-col a{font-size:.9375rem;gap:var(--msh-s2,8px)}
   .msh-foot{display:grid;grid-template-columns:minmax(0,3fr) auto auto;column-gap:var(--msh-s7,64px);padding-left:var(--msh-s5,24px);padding-right:var(--msh-s5,24px)}
   .msh-foot>.msh-cur{grid-column:1/-1}
   .msh-foot>.msh-copy{grid-column:1}
@@ -29,6 +32,15 @@
 
 .msh-bar{display:none}
 .msh-bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* "Live Now" (shop-nav.js): shown only while an event runs */
+.msh-head .msh-live{order:2;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 var(--msh-s3,12px);border:1px solid var(--msh-zari,#c9a84c);border-radius:var(--msh-r-pill,99px);color:var(--msh-zari-t,#e3c878);font:600 var(--msh-f-s,.875rem)/1 var(--msh-font,system-ui,sans-serif);text-decoration:none;white-space:nowrap}
+.msh-head .msh-live::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+.msh-head .msh-live[hidden]{display:none}
+@media (max-width:47.99em){.msh-head .msh-live{margin:0 auto}}
+.msh-head .msh-tools a[href$="#open-account"]>span,.msh-bar a[data-n=Account] span{max-width:6.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* "Show more" in the shop must not drag the page along with the button */
+#shop-page,#shop-page~.msh-foot{overflow-anchor:none}
 
 /* every button answers the finger */
 :where(button,.msh-btn,.msh-press,.wv-btn,.pd-btn){-webkit-tap-highlight-color:transparent;touch-action:manipulation}

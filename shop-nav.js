@@ -112,10 +112,77 @@ window.mshTheme = item => {
     document.addEventListener('focusout', () => setTimeout(mark));
   }
 
-  const cur = document.querySelector('#currency-toggle[data-msh]');
-  if (!cur) return;
   const read = (store, key) => { try { return window[store].getItem(key); } catch (e) { return null; } };
   const shown = () => read('localStorage', 'msh_currency') || (read('sessionStorage', 'msh_geo') === 'AU' ? 'AU' : 'IN');
+
+  // Signed in: the first name takes the word under the account icon (header and bar).
+  const accounts = [...document.querySelectorAll('a[href$="#open-account"]')];
+  const who = () => {
+    let c = null;
+    try { c = JSON.parse(read('localStorage', 'msh_customer_session')); } catch (e) {}
+    const first = String((c && c.token && c.name) || '').trim().split(/\s+/)[0];
+    accounts.forEach(a => {
+      const s = a.querySelector('span'), text = first || 'Account';
+      if (s && s.textContent !== text) s.textContent = text;
+      if (index) return; // the home page writes its own label
+      const label = first ? 'Account, ' + c.name : null; // write only a change: the label is watched below
+      if (a.getAttribute('aria-label') === label) return;
+      if (label) a.setAttribute('aria-label', label); else a.removeAttribute('aria-label');
+    });
+  };
+  who();
+  addEventListener('storage', who);
+  addEventListener('pageshow', who);
+  // The home page relabels these links after log in and log out.
+  accounts.forEach(a => new MutationObserver(who).observe(a, { attributes: true, attributeFilter: ['aria-label'] }));
+
+  // "Live Now" in the header while an event runs, on pages that already list events (no request of its own).
+  const events = el('events'), main = document.querySelector('.msh-head .msh-main');
+  if (events && main) {
+    const link = document.createElement('a');
+    link.className = 'msh-live';
+    link.href = '#events';
+    link.textContent = 'Live Now';
+    link.hidden = true;
+    main.after(link);
+    const live = () => { link.hidden = !events.querySelector('.event-live'); };
+    live();
+    new MutationObserver(live).observe(events, { childList: true, subtree: true });
+  }
+
+  // Fixed WhatsApp links follow the visitor's market, with the numbers from admin's settings.
+  // The number written in the page stays when a setting is empty or cannot be read.
+  const FIXED = '918709525218';
+  let nums = null;
+  try { nums = JSON.parse(read('sessionStorage', 'msh_wa_nums')); } catch (e) {}
+  const point = a => {
+    if (!nums) return;
+    const n = String((shown() === 'AU' && nums.wa_num_au) || nums.wa_num_in || FIXED).replace(/\D/g, '') || FIXED;
+    const href = a.getAttribute('href').replace(/wa\.me\/\d+/, 'wa.me/' + n);
+    a.dataset.mshWa = '';
+    if (a.getAttribute('href') !== href) a.setAttribute('href', href);
+  };
+  const FIXED_LINKS = `a[href*="wa.me/${FIXED}"], a[data-msh-wa]`;
+  const pointAll = () => document.querySelectorAll(FIXED_LINKS).forEach(point);
+  // Links drawn later are set as they are used.
+  ['pointerdown', 'focusin', 'click'].forEach(t => document.addEventListener(t, e => { const a = e.target.closest && e.target.closest(FIXED_LINKS); if (a) point(a); }, true));
+  document.addEventListener('click', e => { if (e.target.closest('#currency-toggle')) setTimeout(pointAll); });
+  addEventListener('pageshow', pointAll);
+  pointAll();
+  [1500, 3000].forEach(ms => setTimeout(pointAll, ms)); // once the page's own country lookup has answered
+  if (!nums) {
+    const key = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnbGFubWhoY2Njc3VoYnh5d3VhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4Nzc2MDQsImV4cCI6MjA5MDQ1MzYwNH0.0qjzkMVVajqMkx7SM-hhd6J62zVVFduVDbdr6juiNgo'; // the public (anon) key the pages use
+    fetch('https://eglanmhhcccsuhbxywua.supabase.co/rest/v1/settings?key=in.(wa_num_in,wa_num_au)&select=key,value', { headers: { apikey: key, Authorization: 'Bearer ' + key } })
+      .then(r => r.ok ? r.json() : Promise.reject()).then(rows => {
+        nums = {};
+        rows.forEach(x => { nums[x.key] = x.value; });
+        try { sessionStorage.setItem('msh_wa_nums', JSON.stringify(nums)); } catch (e) {}
+        pointAll();
+      }).catch(() => {});
+  }
+
+  const cur = document.querySelector('#currency-toggle[data-msh]');
+  if (!cur) return;
   const label = () => { const au = shown() === 'AU'; cur.textContent = au ? 'AUD' : 'INR'; cur.setAttribute('aria-label', au ? 'Prices in AUD. Switch to INR' : 'Prices in INR. Switch to AUD'); };
   label();
   cur.addEventListener('click', () => { try { localStorage.setItem('msh_currency', shown() === 'AU' ? 'IN' : 'AU'); } catch (e) {} location.reload(); });
