@@ -83,8 +83,6 @@ body:has(.msh-buybar:not([hidden])) .msh-foot{box-shadow:0 160px 0 var(--msh-hom
 .rail{display:flex;height:calc(100svh - 171px);min-height:340px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .rail:focus-visible{outline-offset:-4px}
-@media(max-width:374px){.rail{height:calc(100svh - 216px)}} /* the header takes two rows here */
-@media(max-width:47.99em){body:has(.event-live) .rail{height:calc(100svh - 216px)}} /* and with "Live Now" in it */
 .slide{flex:0 0 100%;display:grid;grid-template-columns:24px minmax(0,1fr);overflow:hidden;overflow:clip;scroll-snap-align:start;scroll-snap-stop:always;background:#efe6d6}
 .slide>span{position:relative;overflow:hidden;overflow:clip}
 .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

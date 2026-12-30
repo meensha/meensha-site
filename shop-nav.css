@@ -38,11 +38,19 @@
 .msh-head .msh-live{order:2;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 var(--msh-s3,12px);border:1px solid var(--msh-zari,#c9a84c);border-radius:var(--msh-r-pill,99px);color:var(--msh-zari-t,#e3c878);font:600 var(--msh-f-s,.875rem)/1 var(--msh-font,system-ui,sans-serif);text-decoration:none;white-space:nowrap}
 .msh-head .msh-live::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
 .msh-head .msh-live[hidden]{display:none}
-@media (max-width:47.99em){.msh-head .msh-live{margin:0 auto}}
+@media (max-width:47.99em){.msh-head .msh-live{padding:0 6px;border:0}} /* a fourth link in the menu row, so the name stays beside the logo */
 @media (min-width:48em) and (max-width:56em){.msh-head:has(.msh-live:not([hidden])),.msh-head:has(.msh-live:not([hidden])) .msh-main{column-gap:var(--msh-s2,8px)}} /* keeps the name on the first row */
 .msh-head .msh-tools a[href$="#open-account"]>span,.msh-bar a[data-n=Account] span{max-width:6.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* "Show more" in the shop must not drag the page along with the button */
 #shop-page,#shop-page~.msh-foot{overflow-anchor:none}
+
+/* small phones: beside a buy bar the header carries Search, Bag and Account too; keep it on two rows */
+@media (max-width:374px){
+  body:has(.msh-buybar) .msh-head{column-gap:4px}
+  body:has(.msh-buybar) .msh-head .msh-tools a{min-width:44px}
+  body:has(.msh-buybar) .msh-head .msh-word b{font-size:1.25rem}
+  body:has(.msh-buybar) .msh-head .msh-word span{font-size:.8125rem}
+}
 
 /* every button answers the finger */
 :where(button,.msh-btn,.msh-press,.wv-btn,.pd-btn){-webkit-tap-highlight-color:transparent;touch-action:manipulation}

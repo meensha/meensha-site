@@ -144,7 +144,7 @@ window.mshTheme = item => {
     link.href = '#events';
     link.textContent = 'Live Now';
     link.hidden = true;
-    main.after(link);
+    main.append(link);
     const live = () => { link.hidden = !events.querySelector('.event-live'); };
     live();
     new MutationObserver(live).observe(events, { childList: true, subtree: true });
