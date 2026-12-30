@@ -105,6 +105,10 @@ body:has(.msh-buybar:not([hidden])) .msh-foot{box-shadow:0 160px 0 var(--msh-hom
 #hero-dock.msh-thread::before{left:28px;right:28px}
 .dock-line,.dock-weave,#hero-open,#hero-fold{display:none}
 /* once the opening cloth is out of view the bar folds to a bag button at the side; a tap opens it */
+/* it rides at the foot of the screen inside #home, so it stops above the footer */
+#dock-spot:has(.away){position:sticky;bottom:0;z-index:800;height:0}
+#dock-spot>.away{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom))}
+body:has(#hero-dock.away){padding-bottom:0}
 #hero-dock.folded{left:auto;right:12px;width:auto;padding:4px;border-radius:var(--msh-r-pill)}
 #hero-dock.folded>*,#hero-dock.folded::before{display:none}
 #hero-dock.folded>#hero-open{display:flex;align-items:center;gap:10px;min-height:48px;padding:2px 14px 2px 2px;border:0;border-radius:inherit;background:none;color:inherit;font:600 1.0625rem/1 var(--msh-font);cursor:pointer}
@@ -344,8 +348,7 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
   .acts .msh-btn,.acts .msh-btn.line{font-size:1.0625rem}
   .to-cart{display:none}
   /* past the cloth: a bag button in the corner, or, opened, a small card there */
-  body:has(#hero-dock.away) .msh-foot{padding-bottom:88px} /* the last links clear the button */
-  #hero-dock.away{position:fixed;inset:auto 24px 24px auto;z-index:800;height:auto;background:var(--msh-glass);-webkit-backdrop-filter:var(--msh-blur);backdrop-filter:var(--msh-blur);box-shadow:inset 0 0 0 1px #ffffff33,0 8px 28px #1a120838}
+  #hero-dock.away{inset:auto 24px 24px auto;height:auto;background:var(--msh-glass);-webkit-backdrop-filter:var(--msh-blur);backdrop-filter:var(--msh-blur);box-shadow:inset 0 0 0 1px #ffffff33,0 8px 28px #1a120838}
   #hero-dock.away:not(.folded){width:400px;padding:20px;border-radius:var(--msh-r-l)}
   #hero-dock.away>:is(.dock-line,.dock-weave){display:none}
   #hero-dock.away h2{padding-right:44px;font-size:1.375rem}
@@ -489,14 +492,14 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
 </section>
 </div>
 
-<aside id="hero-dock" class="msh-buybar msh-glass msh-sheen msh-thread" aria-label="This saree">
+<div id="dock-spot"><aside id="hero-dock" class="msh-buybar msh-glass msh-sheen msh-thread" aria-label="This saree">
   <button type="button" id="hero-open" aria-expanded="false" aria-label="Show this saree"><i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></i><span></span></button>
   <button type="button" id="hero-fold" aria-label="Fold away">×</button>
   <p class="dock-line"><b lang="hi">करघों की विरासत</b>Meensha was built to revive a fading heritage and stand behind the artisans, especially the women, whose hands keep it alive.</p>
   <p class="dock-weave msh-thread" id="hero-weave"><b lang="hi">बाटिक</b><span>Batik</span></p>
   <div class="dock-what" aria-live="polite"><h2><a id="hero-name" href="saree/cotton-batik-bhagalpuri-a7bf6af8/">Cotton Batik (Bhagalpuri)</a></h2><p id="hero-price"></p></div>
   <div class="acts"><button type="button" class="msh-btn" id="hero-add" disabled>Add to Cart</button><a class="msh-btn line" id="hero-wa" href="https://wa.me/918709525218?text=Hi%20Meensha!%20Interested%20in%3A%20Cotton%20Batik%20(Bhagalpuri)%0ACould%20you%20share%20details%3F" target="_blank" rel="noopener">Ask on WhatsApp</a><a class="to-cart" id="hero-cart" href="#open-cart" hidden><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><b class="msh-count"></b></a></div>
-</aside>
+</aside></div>
 </div>
 
 <section id="shop">
