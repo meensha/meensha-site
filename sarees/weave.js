@@ -1,6 +1,12 @@
 // Live product grid for the static /sarees/<slug>/ pages. Same data and
 // same substring match as the homepage's ?shop=<term> (matchSearch in
 // index.html), so a weave page lists exactly what ?shop= would.
+// A link to a part of the folded story (…/#making) opens the fold first.
+(function open() {
+  const el = location.hash && document.getElementById(location.hash.slice(1)), fold = el && el.closest('details');
+  if (fold) { fold.open = true; el.scrollIntoView(); }
+  if (!open.on) { open.on = true; addEventListener('hashchange', open); }
+})();
 (async function () {
   const SB = 'https://eglanmhhcccsuhbxywua.supabase.co';
   const SK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnbGFubWhoY2Njc3VoYnh5d3VhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4Nzc2MDQsImV4cCI6MjA5MDQ1MzYwNH0.0qjzkMVVajqMkx7SM-hhd6J62zVVFduVDbdr6juiNgo';

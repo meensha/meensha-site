@@ -1,0 +1,49 @@
+/* top of a weave page: the words, with the craft at work bleeding in from the side */
+.wv-top { position:relative; margin-bottom:8px; }
+.wv-top .wv-copy { max-width:none; }
+.wv-top .wv-copy > p, .wv-fold > p { max-width:720px; }
+.wv-pic { position:relative; margin:-69px -16px -28px; }
+.wv-pic img { width:100%; height:41svh; min-height:260px; object-fit:cover; -webkit-mask:linear-gradient(#000 62%,transparent); mask:linear-gradient(#000 62%,transparent); }
+.wv-pic figcaption { position:absolute; right:8px; top:8px; max-width:calc(100% - 16px); padding:2px 8px; border-radius:var(--msh-r-s); background:rgba(42,30,16,.72); color:#fff; font-size:13px; line-height:1.5; }
+.wv-pic a { color:inherit; }
+@media (max-width:47.99em) { .wv-pic figcaption span { display:none; } .wv-main:has(.wv-pic) .wv-crumbs { margin-top:20px; } .wv-pic { margin-top:-61px; } }
+@media (max-width:47.99em) and (max-height:740px) { .wv-pic img { height:25svh; min-height:160px; } }
+.wv-main:has(.wv-pic) .wv-crumbs { position:relative; z-index:1; width:max-content; max-width:100%; padding:4px 10px; border-radius:var(--msh-r-s); background:var(--msh-ground); }
+@media (min-width:48em) {
+  .wv-top:has(.wv-pic) { box-sizing:border-box; min-height:408px; padding-top:12px; }
+  .wv-top:has(.wv-pic) > :not(.wv-pic, .wv-copy), .wv-top:has(.wv-pic) .wv-copy > p { max-width:calc(50% - 32px); }
+  .wv-pic { position:absolute; margin:0; top:-76px; left:46%; right:calc(50% - 50vw); }
+  .wv-pic img { height:480px; -webkit-mask:linear-gradient(90deg,transparent,#000 34%),linear-gradient(#000 78%,transparent); -webkit-mask-composite:source-in; mask:linear-gradient(90deg,transparent,#000 34%),linear-gradient(#000 78%,transparent); mask-composite:intersect; }
+  .wv-pic figcaption { top:auto; bottom:4px; right:16px; background:none; color:var(--msh-ink-2); font-size:13px; }
+  .wv-top:has(.wv-pic) .wv-copy { min-height:210px; }
+  .wv-top:has(.wv-pic) .wv-fold summary { width:max-content; }
+  .wv-top:has(.wv-pic)::before { content:""; float:right; width:calc(50% + 32px); height:404px; } /* opened text stays clear of the photo */
+  .wv-top .ws { clear:both; }
+}
+/* the story of a weave */
+.ws { margin-top:8px; }
+.ws > p { max-width:720px; margin-bottom:12px; color:var(--msh-ink-2); }
+.ws b { color:var(--msh-ink); font-weight:600; }
+.ws-time { list-style:none; display:grid; gap:18px; padding-left:20px; border-left:2px solid var(--msh-zari); }
+.ws-time li { position:relative; }
+.ws-time li::before { content:""; position:absolute; left:-27px; top:7px; width:12px; height:12px; border-radius:50%; background:var(--msh-zari); }
+.ws-time li > b { font:400 1.25rem/1.3 var(--msh-font-name); }
+.ws-time p, .ws-facts li, .ws-steps p { color:var(--msh-ink-2); }
+.ws-facts { list-style:none; display:grid; gap:12px; }
+.ws-facts li { padding:14px 16px; border:1px solid var(--msh-line); border-radius:var(--msh-r); background:var(--msh-paper); }
+.ws-facts li > b:first-child { display:block; }
+.ws-steps { list-style:none; display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; }
+.ws-steps li { flex:0 0 210px; scroll-snap-align:start; padding:16px; border-radius:var(--msh-r); background:var(--msh-home); }
+.ws-steps b { color:var(--msh-home-t); }
+.ws-steps p { margin-top:4px; color:#e6dcc8; font-size:.9375rem; line-height:1.4; }
+.ws-steps svg, .ws-seen svg { fill:none; stroke:var(--msh-zari); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.ws-steps svg { display:block; width:96px; height:72px; margin-bottom:10px; }
+.ws .ws-note { margin-top:10px; font-size:var(--msh-f-s); }
+.ws-seen { display:flex; gap:16px; align-items:flex-start; margin-top:32px; padding:18px; border:1px solid var(--msh-line); border-radius:var(--msh-r); background:var(--msh-paper); }
+.ws-seen svg { flex:none; width:52px; stroke:var(--msh-zari-ink); }
+.ws-seen h2 { margin:0 0 4px; font-size:1.375rem; }
+@media (min-width:48em) {
+  .ws-time { grid-template-columns:repeat(4,1fr); gap:20px; padding:22px 0 0; border-left:0; border-top:2px solid var(--msh-zari); }
+  .ws-time li::before { left:0; top:-29px; }
+  .ws-facts { grid-template-columns:1fr 1fr; }
+}

@@ -226,6 +226,56 @@ def tile(x):
     return f'<a href="saree/{x["slug"]}/">{ph}<span>{esc(pretty(name(x)))}</span>{price}</a>'
 
 
+# ── the story of each weave, and material, design and heritage for each saree ──
+# Words and sources: tools/weave_stories.json and tools/saree_lines.json. Every fact there has its source.
+stories = json.loads(read("tools/weave_stories.json"))
+lines3 = json.loads(read("tools/saree_lines.json"))
+
+
+def three(it):
+    folder, plural = it["weave"] or ("", "")
+    story = stories["weaves"].get(folder)
+    code = it.get("sku_code") or ""
+    fibre = it.get("display_material") or ""
+    past = lines3["heritage"].get(code) or (story["heritage_line"] if story else "")
+    if story:
+        past += f'<br><a href="sarees/{folder}/#making">See how {esc(plural[:-7])} is made</a>'
+    rows = [("Material", esc(lines3["material"].get(fibre) or fibre)), ("Design", esc(lines3["design"].get(code))), ("Heritage", past)]
+    body = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows if v)
+    return f'<dl class="pd-three">{body}</dl>' if body else ""
+
+
+def story_html(folder):
+    s = stories["weaves"].get(folder)
+    if not s:
+        return ""
+    row = lambda items, f: "".join(f"\n    <li>{f(x)}</li>" for x in items)
+    n = iter(range(1, 99))
+    pic = lambda x: f'<svg viewBox="0 0 96 72" aria-hidden="true">{stories["pictures"][x["icon"]]}</svg>'
+    return (f'<div class="ws">\n  <h2>The story of {s["name"]}</h2>\n  <ol class="ws-time">'
+            + row(s["timeline"], lambda x: f'<b>{x["when"]}</b><p>{x["text"]}</p>')
+            + f'\n  </ol>\n  <h2>{s["facts_heading"]}</h2>\n  <ul class="ws-facts">' + row(s["facts"], lambda x: f'<b>{x["title"]}</b> {x["text"]}')
+            + '\n  </ul>\n  <h2>The people</h2>' + "".join(f'\n  <p>{x["text"]}</p>' for x in s["people"])
+            + '\n  <h2 id="making">How it is made</h2>\n  <ol class="ws-steps" tabindex="0">' + row(s["steps"], lambda x: f'{pic(x)}<b>{next(n)}. {x["title"]}</b><p>{x["text"]}</p>')
+            + f'\n  </ol>\n  <p class="ws-note">{s.get("note") or stories["note"]}</p>'
+            + '\n  </div>')
+
+
+def seen_html(folder):
+    seen = stories["weaves"].get(folder, {}).get("seen")
+    return f"""<aside class="ws-seen">
+    <svg viewBox="0 0 48 44" aria-hidden="true"><rect x="4" y="13" width="40" height="26" rx="4"/><path d="M15 3l9 10 9-10M16 43h16"/><path d="M21 20v12l10-6z"/></svg>
+    <div><h2>As seen on</h2><p>{seen["text"]}</p><p class="ws-note">Not a Meensha saree. <a href="{esc(seen["src"])}" target="_blank" rel="noopener nofollow">Read the report</a></p></div>
+  </aside>""" if seen else ""
+
+
+def photo_html(folder):
+    """The craft at work, beside the opening words. The credit is part of the photo's free licence."""
+    ph = stories["weaves"].get(folder, {}).get("photo")
+    return (f'<figure class="wv-pic"><img src="../../craft/{folder}.webp" alt="{esc(ph["alt"])}" width="1000" height="750" fetchpriority="high">'
+            f'<figcaption><span>{esc(ph["alt"])}. </span>Photo: <a href="{esc(ph["page"])}" target="_blank" rel="noopener nofollow">{esc(ph["by"])}</a>, <a href="{esc(ph["licence_url"])}" target="_blank" rel="noopener nofollow">{esc(ph["licence"])}</a>, cropped</figcaption></figure>' if ph else "")
+
+
 def about(it):
     if not it["weave"]:
         return '<section class="wv-copy pd-about"><p><a href="sarees/">Browse all weaves</a></p></section>'
@@ -288,7 +338,7 @@ def item_page(it):
           {f'<p class="pd-note"><strong>Pre-book.</strong> {esc(note)}</p>' if 'prebook' in tags else ''}
         </div>
         {f'<p class="pd-desc">{esc(it["description"])}</p>' if it.get("description") else ''}
-        {f'<p class="pd-meta">Material: {esc(it["display_material"])}</p>' if it.get("display_material") else ''}
+        {three(it)}
       </div>
     </div>"""
     p = read("product.html")
@@ -349,6 +399,9 @@ for folder, _ in weaves.values():
         flat = (flat[:first] + f'\n<details class="wv-fold"><summary>Read more about {esc(re.search(r"<h1>(.*?) Sarees</h1>", p)[1])}</summary>'
                 + flat[first:].rstrip() + "\n</details>\n  ")
     p = p.replace(copy, flat)
+    p = between(p, "<!--story-->", "<!--/story-->", story_html(folder))
+    p = between(p, "<!--seen-->", "<!--/seen-->", seen_html(folder))
+    p = between(p, "<!--photo-->", "<!--/photo-->", photo_html(folder))
     write(f, p)
 
 # ── all weaves: one photo of a real piece each ──

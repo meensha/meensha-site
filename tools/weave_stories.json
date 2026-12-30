@@ -1,0 +1,2371 @@
+{
+ "pictures": {
+  "wash": "<path d=\"M30 10c10 6 26-6 36 0v32c-10-6-26 6-36 0z\"/><path d=\"M8 50q8-6 16 0t16 0 16 0 16 0 16 0M8 59q8-6 16 0t16 0 16 0 16 0 16 0\"/>",
+  "soak": "<path d=\"M14 34h68c0 18-14 28-34 28S14 52 14 34z\"/><circle cx=\"36\" cy=\"20\" r=\"6\"/><circle cx=\"50\" cy=\"14\" r=\"6\"/><circle cx=\"61\" cy=\"22\" r=\"6\"/>",
+  "block": "<path d=\"M30 12h36v10H30zM26 22h44v20H26zM40 12V5h16v7\"/><path d=\"M34 42v5M42 42v5M50 42v5M58 42v5M66 42v5M12 58h72\"/>",
+  "pot": "<path d=\"M22 28h52l-5 34H27zM18 28h60M34 28c0-14 28-14 28 0\"/><path d=\"M36 42l8 8M52 40v12M60 46h-6\"/>",
+  "press": "<path d=\"M30 12h36v10H30zM26 22h44v20H26zM40 12V5h16v7\"/><path d=\"M34 42v5M42 42v5M50 42v5M58 42v5M66 42v5M12 58h72M20 65h56\"/>",
+  "vat": "<path d=\"M20 34h56v30H20z\"/><path d=\"M36 6h24v36c-8 5-16-5-24 0z\"/><path d=\"M20 48q7-5 14 0t14 0 14 0 14 0\"/>",
+  "fire": "<path d=\"M20 22h56l-6 28H26zM14 22h68\"/><path d=\"M34 66c-6-6 2-8 2-13 6 4 6 9 2 13M50 66c-6-6 2-8 2-13 6 4 6 9 2 13M64 66c-6-6 2-8 2-13 6 4 6 9 2 13\"/>",
+  "sun": "<path d=\"M6 24q42 10 84 0M20 27v34c8 4 16-4 24 0V29M52 29v32c8 4 16-4 24 0V27\"/><circle cx=\"48\" cy=\"11\" r=\"6\"/>",
+  "loom": "<path d=\"M16 10h64v52H16zM16 20h64M16 52h64\"/><path d=\"M28 20v32M38 20v32M48 20v32M58 20v32M68 20v32M22 36h52\"/>",
+  "thread": "<path d=\"M34 12h28M34 60h28M38 12v48M58 12v48\"/><path d=\"M38 22l20 6M38 32l20 6M38 42l20 6M58 48q14 6 24 14\"/>",
+  "knot": "<path d=\"M12 54q20-4 30-20M84 54q-20-4-30-20\"/><path d=\"M42 34q-10-20 6-24 16 4 6 24M40 34h16M41 39h14\"/>",
+  "pen": "<path d=\"M62 8l10 8-34 38-12 4 3-12zM54 18l10 8\"/><path d=\"M14 64q12-8 24 0t24 0 20-2\"/>",
+  "wax": "<path d=\"M24 34h38v18q0 10-10 10H34q-10 0-10-10zM62 40h12v10H62\"/><path d=\"M34 26q-4-8 2-14M48 26q-4-8 2-14\"/>",
+  "cocoon": "<ellipse cx=\"38\" cy=\"38\" rx=\"22\" ry=\"15\" transform=\"rotate(-20 38 38)\"/><path d=\"M24 36q14-10 28-4M26 46q14-8 30-6M58 30q14-4 26 10\"/>",
+  "leaf": "<path d=\"M20 58Q18 18 74 12 74 58 34 56M20 62q14-26 40-38M36 44l-2-12M46 34l-1-10M42 40l14 2\"/>",
+  "needle": "<path d=\"M18 60L70 12M70 12q8-4 6 4-2 6-8 2M66 16q-26-10-34 6t14 16-8 22\"/>",
+  "fold": "<path d=\"M18 22l36-10 24 10-36 12zM18 22v12l24 12 36-12V22M18 34v12l24 12 36-12V34\"/>",
+  "checks": "<path d=\"M18 8h60v56H18zM33 8v56M48 8v56M63 8v56M18 22h60M18 36h60M18 50h60\"/>",
+  "roll": "<path d=\"M22 24h48M22 48h48\"/><ellipse cx=\"22\" cy=\"36\" rx=\"7\" ry=\"12\"/><path d=\"M70 24q8 0 8 12t-8 12M70 48q-2 8 12 12M34 24l8 24M48 24l8 24\"/>"
+ },
+ "weaves": {
+  "ajrakh": {
+   "name": "Ajrakh",
+   "timeline": [
+    {
+     "when": "1200s to 1300s",
+     "text": "Block-printed cottons linked to Gujarat reach Egypt by sea. Pieces found in Old Cairo are now in museums, among them the Metropolitan Museum in New York.",
+     "src": [
+      "https://www.metmuseum.org/perspectives/indian-block-printed-textiles"
+     ]
+    },
+    {
+     "when": "Around 1600",
+     "text": "Rao Bharmalji I, ruler of Kutch, invites Khatri cloth printers from Sindh. He gives them land and frees them from tax. Dhamadka, by the river Saran, becomes a centre of the craft.",
+     "src": [
+      "https://www.sahapedia.org/ajrakh-introduction-0"
+     ]
+    },
+    {
+     "when": "2001",
+     "text": "An earthquake nearly destroys Dhamadka. Khatri families build a new printing village and name it after the cloth: Ajrakhpur.",
+     "src": [
+      "https://www.sahapedia.org/ajrakh-introduction-0"
+     ]
+    },
+    {
+     "when": "2024",
+     "text": "Kutch Ajrakh receives its Geographical Indication, India's mark for a craft that belongs to one place.",
+     "src": [
+      "https://search.ipindia.gov.in/GIRPublicSearch/Application/Details/1050"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Kutch",
+   "facts": [
+    {
+     "title": "\"Keep it for today.\"",
+     "text": "Some say the name comes from <i>aaj rakh do</i>, because the cloth must rest between stages. Others trace it to the Arabic word for blue.",
+     "src": [
+      "https://www.sahapedia.org/ajrakh-introduction-0"
+     ]
+    },
+    {
+     "title": "Indigo by taste.",
+     "text": "Older printers could judge the quality of indigo with the tongue.",
+     "src": [
+      "https://exhibitions-khamir.org/ajrakh/art-of-ajrakh"
+     ]
+    },
+    {
+     "title": "Black from scrap.",
+     "text": "The black begins as old iron and jaggery left in water.",
+     "src": [
+      "https://thebetterindia.com/culture/ajrakh-block-printing-kutch-chemistry-dyeing-process-12898964"
+     ]
+    },
+    {
+     "title": "Two right sides.",
+     "text": "The finest Ajrakh is printed on both faces, evenly enough to wear either way.",
+     "src": [
+      "https://thebetterindia.com/culture/ajrakh-block-printing-kutch-chemistry-dyeing-process-12898964"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "The printers are the <b>Khatris</b>, who pass the work from parent to child. Mohammed Siddique Khatri of Dhamadka was among the first to bring natural dyes back, and won a national award in 1981.",
+     "src": [
+      "https://exhibitions-khamir.org/ajrakh/art-of-ajrakh"
+     ]
+    },
+    {
+     "text": "The first wearers were the <b>Maldharis</b>, the animal herders of Kutch, who wore Ajrakh as a turban and a sarong. Many still keep it for weddings.",
+     "src": [
+      "https://www.sahapedia.org/ajrakh-introduction-0"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "wash",
+     "title": "Wash",
+     "text": "The cotton is washed well, so that starch and wax are gone and colour can hold.",
+     "src": [
+      "https://thebetterindia.com/culture/ajrakh-block-printing-kutch-chemistry-dyeing-process-12898964"
+     ]
+    },
+    {
+     "icon": "soak",
+     "title": "Harda",
+     "text": "It is soaked in harda, a dried fruit (myrobalan). Its tannins help the dyes take.",
+     "src": [
+      "https://thebetterindia.com/culture/ajrakh-block-printing-kutch-chemistry-dyeing-process-12898964"
+     ]
+    },
+    {
+     "icon": "block",
+     "title": "Lime and gum",
+     "text": "Wooden blocks print a paste of lime and gum. Dye cannot enter there, so these lines stay white.",
+     "src": [
+      "https://thebetterindia.com/culture/ajrakh-block-printing-kutch-chemistry-dyeing-process-12898964"
+     ]
+    },
+    {
+     "icon": "pot",
+     "title": "Iron black",
+     "text": "Scrap iron and jaggery are left to soak together. Printed on harda cloth, the liquor turns dark.",
+     "src": [
+      "https://thebetterindia.com/culture/ajrakh-block-printing-kutch-chemistry-dyeing-process-12898964"
+     ]
+    },
+    {
+     "icon": "press",
+     "title": "Alum",
+     "text": "Alum is printed where the red will come. It fixes the red to the cloth.",
+     "src": [
+      "https://thebetterindia.com/culture/ajrakh-block-printing-kutch-chemistry-dyeing-process-12898964"
+     ]
+    },
+    {
+     "icon": "vat",
+     "title": "Indigo",
+     "text": "From the vat the cloth comes out greenish. In the air it turns blue.",
+     "src": [
+      "https://thebetterindia.com/culture/ajrakh-block-printing-kutch-chemistry-dyeing-process-12898964"
+     ]
+    },
+    {
+     "icon": "fire",
+     "title": "Red",
+     "text": "The cloth goes into a red bath, of madder root or of alizarin. Only the alum parts turn red.",
+     "src": [
+      "https://thebetterindia.com/culture/ajrakh-block-printing-kutch-chemistry-dyeing-process-12898964"
+     ]
+    },
+    {
+     "icon": "sun",
+     "title": "Sun",
+     "text": "Between the rounds it is washed and dried, a dozen stages or more in all.",
+     "src": [
+      "https://thebetterindia.com/culture/ajrakh-block-printing-kutch-chemistry-dyeing-process-12898964"
+     ]
+    }
+   ],
+   "seen": {
+    "text": "<b>Alia Bhatt</b> wore a red Ajrakh saree by Abu Jani Sandeep Khosla at the Joy Awards in Riyadh, January 2024.",
+    "src": "https://editorji.com/lifestyle-news/fashion-and-beauty/alia-bhatt-shines-in-ajrakh-print-saree-at-the-joy-awards-know-more-about-this-traditional-block-print-1705911305946",
+    "src_name": "Editorji"
+   },
+   "heritage_line": "From the Khatri printers' tradition of Kutch, brought from Sindh about 400 years ago.",
+   "photo": {
+    "alt": "Printing Ajrakh by hand at Dhamadka, Kutch",
+    "by": "Nevil Zaveri",
+    "licence": "CC BY 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://www.flickr.com/photos/nevilzaveri/3346259692/"
+   }
+  },
+  "bandhani": {
+   "name": "Bandhani",
+   "timeline": [
+    {
+     "when": "6th century",
+     "text": "Wall paintings at Ajanta show women in bodices with simple dotted patterns, often read as early tie and dye.",
+     "src": [
+      "https://origin-gi.com/wp-content/uploads/2017/06/2-jamnagari-bandhani.pdf",
+      "https://gaatha.org/Craft-of-India/research-kutch-bandhani-textile/"
+     ]
+    },
+    {
+     "when": "7th century",
+     "text": "Bana's life of King Harsha describes a royal wedding where women were skilled at tying cloth, which was then carefully dyed.",
+     "src": [
+      "https://origin-gi.com/wp-content/uploads/2017/06/2-jamnagari-bandhani.pdf",
+      "https://gaatha.org/Craft-of-India/research-kutch-bandhani-textile/"
+     ]
+    },
+    {
+     "when": "1867",
+     "text": "A London museum paid 300 rupees, then a large sum, for a long turban that included very fine knotted cotton, typical of Jamnagar and nearby centres.",
+     "src": [
+      "https://collections.vam.ac.uk/item/O71134"
+     ]
+    },
+    {
+     "when": "2024",
+     "text": "Kutch Bandhani received its certificate as a registered Geographical Indication, after an association of Khatri craftspeople in Bhuj applied for it.",
+     "src": [
+      "https://search.ipindia.gov.in/GIRPublicSearch/Application/Details/756"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Kutch",
+   "facts": [
+    {
+     "title": "Knots as proof.",
+     "text": "Bandhani is often sold with its ties still on. They show the buyer it is not a print. A firm crosswise pull opens them.",
+     "src": [
+      "https://origin-gi.com/wp-content/uploads/2017/06/2-jamnagari-bandhani.pdf",
+      "https://gaatha.org/Craft-of-India/research-kutch-bandhani-textile/"
+     ]
+    },
+    {
+     "title": "The useful fingernail.",
+     "text": "To lift each tiny point of cloth, a tyer may grow one pointed nail or wear a metal or plastic one.",
+     "src": [
+      "https://origin-gi.com/wp-content/uploads/2017/06/2-jamnagari-bandhani.pdf",
+      "https://gaatha.org/Craft-of-India/research-kutch-bandhani-textile/"
+     ]
+    },
+    {
+     "title": "Red from the water.",
+     "text": "Jamnagar was known for its bright red. It was said the local water brought out the colour during dyeing.",
+     "src": [
+      "https://artsandculture.google.com/asset/bandhani-sari-silk/jAFn4f-X4i5YJw"
+     ]
+    },
+    {
+     "title": "Like the moon.",
+     "text": "Chandrokhani, a fine black and red veil, means roughly like the moon. A Muslim bride receives it from her mother in law.",
+     "src": [
+      "https://exhibitions-khamir.org/bandhani/bhuj"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "Khatri families, both Hindu and Muslim, are the main makers of bandhani in Gujarat. Much of the tying is done by women, often at home, between household work.",
+     "src": [
+      "https://khamir.org/node/39",
+      "https://gaatha.org/Craft-of-India/research-kutch-bandhani-textile/",
+      "https://origin-gi.com/wp-content/uploads/2017/06/2-jamnagari-bandhani.pdf"
+     ]
+    },
+    {
+     "text": "<b>Gulamhusen Khatri</b>, a master of Kutch bandhani, received the Shilp Guru Award from the President of India in December 2025, for a lifetime of practising and teaching the craft.",
+     "src": [
+      "https://pib.gov.in/PressReleasePage.aspx?PRID=2204638"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "wash",
+     "title": "Wash",
+     "text": "Traditionally, the cloth is washed to remove starch or bleached, then dried, so it takes colour well.",
+     "src": [
+      "https://origin-gi.com/wp-content/uploads/2017/06/2-jamnagari-bandhani.pdf"
+     ]
+    },
+    {
+     "icon": "block",
+     "title": "Mark",
+     "text": "The cloth is folded, and dots are marked with blocks or a pierced stencil, using a washable earthy red called geru.",
+     "src": [
+      "https://origin-gi.com/wp-content/uploads/2017/06/2-jamnagari-bandhani.pdf",
+      "https://gaatha.org/Craft-of-India/research-kutch-bandhani-textile/"
+     ]
+    },
+    {
+     "icon": "knot",
+     "title": "Tie",
+     "text": "A tyer pinches up each point, often through several layers, and winds cotton thread tightly around it, moving on without cutting the thread.",
+     "src": [
+      "https://origin-gi.com/wp-content/uploads/2017/06/2-jamnagari-bandhani.pdf",
+      "https://gaatha.org/Craft-of-India/research-kutch-bandhani-textile/"
+     ]
+    },
+    {
+     "icon": "pot",
+     "title": "First dye",
+     "text": "The tied cloth is soaked and dyed, starting with the lightest colour, often yellow. The knots keep their spots untouched.",
+     "src": [
+      "https://origin-gi.com/wp-content/uploads/2017/06/2-jamnagari-bandhani.pdf",
+      "https://gaatha.org/Craft-of-India/research-kutch-bandhani-textile/"
+     ]
+    },
+    {
+     "icon": "vat",
+     "title": "Tie and dye again",
+     "text": "For more colours, new knots go on and the cloth returns to darker dye baths, sometimes after an earlier shade is bleached out.",
+     "src": [
+      "https://origin-gi.com/wp-content/uploads/2017/06/2-jamnagari-bandhani.pdf",
+      "https://gaatha.org/Craft-of-India/research-kutch-bandhani-textile/"
+     ]
+    },
+    {
+     "icon": "sun",
+     "title": "Dry",
+     "text": "The cloth is rinsed and dried well, with the knots still in place.",
+     "src": [
+      "https://origin-gi.com/wp-content/uploads/2017/06/2-jamnagari-bandhani.pdf",
+      "https://gaatha.org/Craft-of-India/research-kutch-bandhani-textile/"
+     ]
+    },
+    {
+     "icon": "fold",
+     "title": "Open",
+     "text": "The cloth is pulled crosswise, the threads give way, and the pattern of dots appears.",
+     "src": [
+      "https://origin-gi.com/wp-content/uploads/2017/06/2-jamnagari-bandhani.pdf",
+      "https://gaatha.org/Craft-of-India/research-kutch-bandhani-textile/"
+     ]
+    }
+   ],
+   "seen": {
+    "text": "<b>Nita Ambani</b> wore an aqua blue bandhani saree with a golden border at her family's Janmashtami celebrations, September 2026.",
+    "src": "https://www.freepressjournal.in/lifestyle/nita-ambanis-janmashtami-look-exudes-royalty-in-aqua-blue-bandhani-saree-diamond-jewellery",
+    "src_name": "The Free Press Journal"
+   },
+   "heritage_line": "Traditionally tied dot by dot and then dyed, bandhani is a festive and wedding favourite in Gujarat.",
+   "photo": {
+    "alt": "Tied and dyed cloth drying in Jaipur",
+    "by": "Jon Connell",
+    "licence": "CC BY 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bandhani,_Tie_dye_dresses_drying_in_Jaipur.jpg"
+   }
+  },
+  "batik": {
+   "name": "Batik",
+   "timeline": [
+    {
+     "when": "Around 1923",
+     "text": "Santiniketan revived batik. Pratima Devi, Rabindranath Tagore's daughter in law, had learnt the technique in Paris and started workshops there.",
+     "src": [
+      "https://artsandculture.google.com/asset/batik-sari/IwFyD2PkB0FTrA?hl=en",
+      "https://www.selvedge.org/blogs/selvedge/batik-in-santiniketan-west-bengal"
+     ]
+    },
+    {
+     "when": "1927",
+     "text": "Tagore travelled to Java with the artist Surendranath Kar, who learnt batik there. Tagore brought batik textiles home, and Santiniketan's work gained new energy.",
+     "src": [
+      "https://www.jnanapravaha.org/download/research/man01.pdf",
+      "https://www.selvedge.org/blogs/selvedge/batik-in-santiniketan-west-bengal",
+      "https://researchonline.jcu.edu.au/60774/"
+     ]
+    },
+    {
+     "when": "Around 1940",
+     "text": "Nandalal Bose designed a silk batik saree for a performance before Tagore. His daughter Gauri Bhanja made it. A Mumbai museum now holds it.",
+     "src": [
+      "https://www.jnanapravaha.org/download/research/man01.pdf",
+      "https://artsandculture.google.com/asset/batik-sari/IwFyD2PkB0FTrA?hl=en"
+     ]
+    },
+    {
+     "when": "2026",
+     "text": "Shantiniketan Batik was registered as a Geographical Indication, with a certificate dated 27 March 2026.",
+     "src": [
+      "https://search.ipindia.gov.in/GIRPublicSearch/Application/Details/865"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Santiniketan",
+   "facts": [
+    {
+     "title": "A brush, please.",
+     "text": "Java's makers draw wax with a small spouted tool. Santiniketan artists took to the brush, or tuli, so the style is called Tuli batik.",
+     "src": [
+      "https://www.jnanapravaha.org/download/research/man01.pdf"
+     ]
+    },
+    {
+     "title": "Worn for Tagore.",
+     "text": "Sushila Asher wore Nandalal Bose's batik saree in the dance drama Shyama and in Natir Puja in 1940, with Tagore watching.",
+     "src": [
+      "https://artsandculture.google.com/asset/batik-sari/IwFyD2PkB0FTrA?hl=en"
+     ]
+    },
+    {
+     "title": "A prize for a purse.",
+     "text": "The artists' guild Karusangha, which made batik among other things, seeded its shared fund with a hundred rupee poster prize.",
+     "src": [
+      "https://debracollege.ac.in/antarvidya/Journal/Vol1Issue2/1.%20Moumita%20Biswas.pdf"
+     ]
+    },
+    {
+     "title": "Borrowed from the floor.",
+     "text": "Lotus, peacock and fish designs in this batik draw on alpana, the patterns painted on floors with rice paste.",
+     "src": [
+      "https://www.jnanapravaha.org/download/research/man01.pdf"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "<b>Gauri Bhanja</b> and <b>Jamuna Sen</b>, daughters of Nandalal Bose, led batik work in the revived Karu Sangha from the 1960s, where women of different ages designed, dyed and finished sarees and scarves.",
+     "src": [
+      "https://debracollege.ac.in/antarvidya/Journal/Vol1Issue2/1.%20Moumita%20Biswas.pdf"
+     ]
+    },
+    {
+     "text": "From an art school subject, batik grew over the decades into a local cottage industry in and around Santiniketan, employing several thousand people.",
+     "src": [
+      "https://researchonline.jcu.edu.au/60774/"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "wash",
+     "title": "Wash",
+     "text": "The cloth is washed to remove finishes that would stop the dye, then dried and stretched.",
+     "src": [
+      "https://www.gitagregistry.com/products/santiniketan-batik/",
+      "https://www.dharmatrading.com/info/batik-wax-tub-dye-method.html"
+     ]
+    },
+    {
+     "icon": "pen",
+     "title": "Draw",
+     "text": "The design is planned on the cloth. In Santiniketan, floral creepers, peacocks and fish are familiar choices.",
+     "src": [
+      "https://www.jnanapravaha.org/download/research/man01.pdf",
+      "https://www.gitagregistry.com/products/santiniketan-batik/"
+     ]
+    },
+    {
+     "icon": "wax",
+     "title": "Wax",
+     "text": "Hot wax is drawn on with a brush or spouted tool. Wherever it sits, the dye cannot reach.",
+     "src": [
+      "https://www.gitagregistry.com/products/santiniketan-batik/",
+      "https://www.jnanapravaha.org/download/research/man01.pdf"
+     ]
+    },
+    {
+     "icon": "pot",
+     "title": "Dye",
+     "text": "The cloth goes into the lightest colour first.",
+     "src": [
+      "https://www.gitagregistry.com/products/santiniketan-batik/",
+      "https://www.dharmatrading.com/info/batik-wax-tub-dye-method.html"
+     ]
+    },
+    {
+     "icon": "vat",
+     "title": "Wax and dye again",
+     "text": "More wax protects what should keep that colour. Then comes a darker bath, repeated for each shade.",
+     "src": [
+      "https://www.gitagregistry.com/products/santiniketan-batik/",
+      "https://www.dharmatrading.com/info/batik-wax-tub-dye-method.html"
+     ]
+    },
+    {
+     "icon": "fire",
+     "title": "Remove the wax",
+     "text": "The wax is boiled out, or ironed out between sheets of absorbent paper.",
+     "src": [
+      "https://www.gitagregistry.com/products/santiniketan-batik/",
+      "https://www.dharmatrading.com/info/batik-wax-tub-dye-method.html"
+     ]
+    },
+    {
+     "icon": "sun",
+     "title": "Finish",
+     "text": "Fine veins show where the wax cracked and a little dye slipped in. The cloth is washed and dried.",
+     "src": [
+      "https://www.gitagregistry.com/products/santiniketan-batik/",
+      "https://www.dharmatrading.com/info/batik-wax-tub-dye-method.html"
+     ]
+    }
+   ],
+   "seen": null,
+   "heritage_line": "Batik draws with wax against dye, a craft Santiniketan made its own with brush and flowing motifs.",
+   "photo": {
+    "alt": "Drawing with hot wax on cloth in Cirebon, Java",
+    "by": "Ahaetulla",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pengrajin_batik_Trusmi_01.jpg"
+   }
+  },
+  "chiffon": {
+   "name": "Chiffon",
+   "timeline": [
+    {
+     "when": "After 1922",
+     "text": "The story goes that Indira Devi, the widowed Maharani of Cooch Behar, met chiffon in Lyon, France, and had it made up as sarees. Many call her the first, though proof is thin.",
+     "src": [
+      "https://www.shethepeople.tv/womens-firsts/maharani-indira-devi-of-cooch-behar-chiffon-saree-4418143",
+      "https://news24online.com/newsroom/maharani-gayatri-devi-when-amitabh-bachchan-admired-rajmata-of-jaipur-who-redefined-royal-elegance-with-chiffon-sarees/537368/",
+      "https://en.wikipedia.org/wiki/Indira_Devi_of_Cooch_Behar"
+     ]
+    },
+    {
+     "when": "1938",
+     "text": "Chiffon had long been a costly silk cloth. Then a nylon version was invented, the first step towards cheaper chiffon.",
+     "src": [
+      "https://www.contrado.com/blog/what-is-chiffon/",
+      "https://en.wikipedia.org/wiki/Chiffon_(fabric)"
+     ]
+    },
+    {
+     "when": "1958",
+     "text": "Polyester chiffon arrived. It was tough and low in price, and it became very popular.",
+     "src": [
+      "https://www.contrado.com/blog/what-is-chiffon/",
+      "https://en.wikipedia.org/wiki/Chiffon_(fabric)"
+     ]
+    },
+    {
+     "when": "1989",
+     "text": "Sridevi's chiffon sarees in Yash Chopra's film <i>Chandni</i> turned the drape into a Hindi cinema favourite.",
+     "src": [
+      "https://www.harpersbazaar.in/fashion/story/on-sridevis-birthday-we-look-back-at-how-her-iconic-saris-became-an-irreplaceable-part-of-bollywoods-legacy-630070-2023-08-13"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Cooch Behar",
+   "facts": [
+    {
+     "title": "A grand name for a rag.",
+     "text": "Chiffon comes from the French word <i>chiffe</i>, meaning a cloth or a rag.",
+     "src": [
+      "https://www.contrado.com/blog/what-is-chiffon/",
+      "https://www.elledecoration.co.uk/decorating/materials/a65424432/how-to-chiffon-home-decorating/"
+     ]
+    },
+    {
+     "title": "Spotted at polo.",
+     "text": "Amitabh Bachchan once recalled slipping into Jaipur polo ground as a student, where he would see Gayatri Devi in chiffon sarees.",
+     "src": [
+      "https://news24online.com/newsroom/maharani-gayatri-devi-when-amitabh-bachchan-admired-rajmata-of-jaipur-who-redefined-royal-elegance-with-chiffon-sarees/537368/"
+     ]
+    },
+    {
+     "title": "A saree becomes a gown.",
+     "text": "At the 2026 Met Gala, Gauravi Kumari of Jaipur wore a gown remade from a pink chiffon saree of her grandmother, Gayatri Devi.",
+     "src": [
+      "https://www.tribuneindia.com/news/entertainment/in-tribute-to-gayatri-devi-jaipur-royals-spotlight-rajasthani-heritage-at-met-gala-2026/"
+     ]
+    },
+    {
+     "title": "White was hard work.",
+     "text": "Designer Neeta Lulla says she used several white chiffon and georgette sarees to build Sridevi's floating white dress in the film <i>Lamhe</i>.",
+     "src": [
+      "https://ianslive.in/sridevis-iconic-white-dress-in-lamhe-song-took-four-chiffon-sarees-to-create--20260727094041"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "<b>Indira Devi</b>, born a princess of Baroda in 1892, ruled Cooch Behar as regent for her young son. She spent long spells in Europe, and is remembered for making the chiffon saree fashionable.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Indira_Devi_of_Cooch_Behar",
+      "https://www.tribuneindia.com/news/trending/the-stylish-baroda-princess-who-rejected-gwaliors-scindias-to-marry-maharaja-of-cooch-behar",
+      "https://www.shethepeople.tv/womens-firsts/maharani-indira-devi-of-cooch-behar-chiffon-saree-4418143"
+     ]
+    },
+    {
+     "text": "<b>Gayatri Devi</b>, her daughter and later Maharani of Jaipur, made soft pastel chiffons with pearls her signature. She said her mother taught her all about style.",
+     "src": [
+      "https://news24online.com/newsroom/maharani-gayatri-devi-when-amitabh-bachchan-admired-rajmata-of-jaipur-who-redefined-royal-elegance-with-chiffon-sarees/537368/"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "thread",
+     "title": "Choose the yarn",
+     "text": "Chiffon can be silk, nylon, polyester or rayon. Today it is mostly a factory cloth, and polyester is the common choice.",
+     "src": [
+      "https://www.contrado.com/blog/what-is-chiffon/",
+      "https://en.wikipedia.org/wiki/Chiffon_(fabric)"
+     ]
+    },
+    {
+     "icon": "knot",
+     "title": "Twist it hard",
+     "text": "The yarn is twisted very tightly, some clockwise and some the other way. Makers call these Z and S twists.",
+     "src": [
+      "https://www.elledecoration.co.uk/decorating/materials/a65424432/how-to-chiffon-home-decorating/",
+      "https://en.wikipedia.org/wiki/Chiffon_(fabric)"
+     ]
+    },
+    {
+     "icon": "fire",
+     "title": "Hold the twist",
+     "text": "With man made yarn, heat can set the twist for a while, and a size coating helps keep it steady for weaving.",
+     "src": [
+      "https://patents.google.com/patent/US2906000A/en"
+     ]
+    },
+    {
+     "icon": "loom",
+     "title": "Weave it open",
+     "text": "A simple over and under weave, alternating the two twists, leaves tiny gaps. That is why you can see through it.",
+     "src": [
+      "https://www.elledecoration.co.uk/decorating/materials/a65424432/how-to-chiffon-home-decorating/",
+      "https://www.contrado.com/blog/what-is-chiffon/"
+     ]
+    },
+    {
+     "icon": "wash",
+     "title": "Wash and pucker",
+     "text": "Washing removes the size. The twisted yarns pull, and the cloth gets its faint crinkle and slight stretch.",
+     "src": [
+      "https://patents.google.com/patent/US2906000A/en",
+      "https://en.wikipedia.org/wiki/Chiffon_(fabric)"
+     ]
+    },
+    {
+     "icon": "pot",
+     "title": "Colour it",
+     "text": "The cloth is dyed or printed. Silk takes colour richly, and polyester allows a wide, repeatable range.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Chiffon_(fabric)",
+      "https://jinfengapparel.com/polyester-chiffon"
+     ]
+    },
+    {
+     "icon": "needle",
+     "title": "Finish with care",
+     "text": "Chiffon frays and slips easily, so edges are usually given a narrow rolled hem or an enclosed seam.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Chiffon_(fabric)",
+      "https://jinfengapparel.com/polyester-chiffon"
+     ]
+    }
+   ],
+   "seen": {
+    "text": "<b>Sridevi</b> wore chiffon sarees in Yash Chopra's film <i>Chandni</i>, 1989.",
+    "src": "https://www.harpersbazaar.in/fashion/story/on-sridevis-birthday-we-look-back-at-how-her-iconic-saris-became-an-irreplaceable-part-of-bollywoods-legacy-630070-2023-08-13",
+    "src_name": "Harper's Bazaar India"
+   },
+   "heritage_line": "A French name, a royal wardrobe and the silver screen made chiffon at home in the Indian saree.",
+   "note": "This is how the cloth is usually made today, much of it on machines. Ask us how a saree you like was made.",
+   "photo": {
+    "alt": "Twisting silk yarn at the Government Silk Factory, Mysore",
+    "by": "Public.Resource.Org",
+    "licence": "CC BY 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://www.flickr.com/photos/publicresourceorg/26832988843/"
+   }
+  },
+  "dola-silk": {
+   "name": "Dola Silk",
+   "timeline": [
+    {
+     "when": "1892",
+     "text": "In England, chemists Cross, Bevan and Beadle found the route to viscose, a fibre made from plant cellulose that came to be used in silk like cloth.",
+     "src": [
+      "https://www.mcgill.ca/oss/article/history-you-asked/what-rayon"
+     ]
+    },
+    {
+     "when": "1935 to 1937",
+     "text": "Heavy duty on imported artificial silk gave a boost to Surat's household textile work.",
+     "src": [
+      "https://www.txcindia.gov.in/html/D_%20Surat.pdf"
+     ]
+    },
+    {
+     "when": "1955",
+     "text": "Surat's art silk weavers formed an association that helped small units get yarns, including viscose and nylon.",
+     "src": [
+      "https://www.mantrasurat.org/contributing-society.html"
+     ]
+    },
+    {
+     "when": "Today",
+     "text": "Dola silk is a shop name for soft, gently shining sarees, usually viscose or polyester blends, sometimes with a little silk.",
+     "src": [
+      "https://moolchandmill.com/blogs/news/silk-saree-names-explained",
+      "https://mayinindia.com/blogs/news/dola-silk-saree"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Surat",
+   "facts": [
+    {
+     "title": "No home village.",
+     "text": "We looked for a dola town or a community of dola weavers and found none. It is a city fabric, and nobody seems sure where the name came from.",
+     "src": [
+      "https://moolchandmill.com/blogs/news/silk-saree-names-explained",
+      "https://mayinindia.com/blogs/news/dola-silk-saree"
+     ]
+    },
+    {
+     "title": "Silk in name.",
+     "text": "The label alone does not promise silk. The fibre written on the listing or bill tells you what you are buying.",
+     "src": [
+      "https://moolchandmill.com/blogs/news/silk-saree-names-explained",
+      "https://mayinindia.com/blogs/news/dola-silk-saree"
+     ]
+    },
+    {
+     "title": "Look for the mark.",
+     "text": "Silk Mark is a label for pure silk, run by an organisation sponsored by the Central Silk Board.",
+     "src": [
+      "https://pib.gov.in/PressReleasePage.aspx?PRID=1853577"
+     ]
+    },
+    {
+     "title": "A synthetics city.",
+     "text": "A government textile note puts it plainly: Surat means synthetics. Its powerlooms and processing houses turn out sarees in great numbers.",
+     "src": [
+      "https://www.txcindia.gov.in/html/D_%20Surat.pdf"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "This is mill and powerloom cloth, not a village craft. In Surat, many decentralised powerloom units weave man made fabrics, and mostly small and medium processing units dye and print them.",
+     "src": [
+      "https://www.txcindia.gov.in/html/D_%20Surat.pdf"
+     ]
+    },
+    {
+     "text": "The viscose story starts with chemists, not weavers: <b>Charles Cross</b>, <b>Edward Bevan</b> and <b>Clayton Beadle</b> in England, who were working on improving paper and cotton thread.",
+     "src": [
+      "https://www.mcgill.ca/oss/article/history-you-asked/what-rayon"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "soak",
+     "title": "Pulp",
+     "text": "For viscose kinds, wood pulp is soaked in caustic soda. Polyester kinds start from petroleum instead.",
+     "src": [
+      "https://www.azom.com/article.aspx?ArticleID=24624",
+      "https://mayinindia.com/blogs/news/dola-silk-saree"
+     ]
+    },
+    {
+     "icon": "vat",
+     "title": "Dissolve",
+     "text": "In the factory the treated pulp becomes a thick solution.",
+     "src": [
+      "https://www.azom.com/article.aspx?ArticleID=24624",
+      "https://www.mcgill.ca/oss/article/history-you-asked/what-rayon"
+     ]
+    },
+    {
+     "icon": "thread",
+     "title": "Spin",
+     "text": "The solution is pushed through tiny holes into a bath, where it sets into smooth filaments.",
+     "src": [
+      "https://www.azom.com/article.aspx?ArticleID=24624"
+     ]
+    },
+    {
+     "icon": "loom",
+     "title": "Weave",
+     "text": "The yarn is woven into cloth, in Surat largely on powerlooms, sometimes with zari motifs.",
+     "src": [
+      "https://www.txcindia.gov.in/html/D_%20Surat.pdf",
+      "https://mayinindia.com/blogs/news/dola-silk-saree"
+     ]
+    },
+    {
+     "icon": "pot",
+     "title": "Dye and print",
+     "text": "Mechanised units dye or print the fabric into sarees.",
+     "src": [
+      "https://www.txcindia.gov.in/html/D_%20Surat.pdf",
+      "https://mayinindia.com/blogs/news/dola-silk-saree"
+     ]
+    }
+   ],
+   "seen": null,
+   "heritage_line": "A modern saree fabric linked with the mills of Surat, chosen for its shine and soft fall.",
+   "note": "This is how the cloth is usually made today, much of it on machines. Ask us how a saree you like was made."
+  },
+  "georgette": {
+   "name": "Georgette",
+   "timeline": [
+    {
+     "when": "1910s",
+     "text": "A light, crinkly crepe takes its name from <b>Georgette de la Plante</b>, a French dressmaker. It was first made in silk.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Georgette_(fabric)",
+      "https://tissura.com/articles/georgette-fabrics"
+     ]
+    },
+    {
+     "when": "1912",
+     "text": "The Maharaja of Mysore sets up a silk weaving factory. It still runs today, and georgette sarees are among the things it sells.",
+     "src": [
+      "https://pib.gov.in/PressReleasePage.aspx?PRID=2180643",
+      "https://thefederal.com/category/the-eighth-column/mysore-silk-saree-karnataka-silk-board-karnataka-silk-industries-corporation-gi-tag-tipu-sultan-krishnaraja-wadiyar-iv-212565",
+      "https://www.ksicsilk.com/"
+     ]
+    },
+    {
+     "when": "1950s",
+     "text": "India pushes hard to industrialise its textiles, and mill made sarees are advertised as smart, modern dress.",
+     "src": [
+      "https://www.vam.ac.uk/blog/fabric-of-india/textiles-for-every-use"
+     ]
+    },
+    {
+     "when": "Today",
+     "text": "Surat, a huge centre for man made fabric, turns out polyester sarees on power looms. Much everyday georgette is machine made.",
+     "src": [
+      "https://texfash.com/special/on-the-edge-can-india-s-synthetic-hub-weave-scale-with-sustainability",
+      "https://en.wikipedia.org/wiki/Georgette_(fabric)"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Jaipur",
+   "facts": [
+    {
+     "title": "A village of gold ribbon.",
+     "text": "Nayla, a village in Jaipur district, is known for <i>gota patti</i>, ribbon work often stitched on georgette. Bill Clinton visited Nayla in March 2000.",
+     "src": [
+      "https://gaatha.org/?p=6214",
+      "https://en.wikipedia.org/wiki/Gota_work"
+     ]
+    },
+    {
+     "title": "Sun and moon.",
+     "text": "Local lore links gold trim to the sun and Goddess Lakshmi, and silver trim to the moon.",
+     "src": [
+      "https://gaatha.org/?p=6214"
+     ]
+    },
+    {
+     "title": "Not always gold.",
+     "text": "Gota was once woven with real gold and silver wire. Cheaper metallic yarns and coated film have largely taken over.",
+     "src": [
+      "https://gaatha.org/?p=6214",
+      "https://en.wikipedia.org/wiki/Gota_work"
+     ]
+    },
+    {
+     "title": "Leaf shaped.",
+     "text": "<i>Patti</i> means leaf, and small diamond like leaves are a favourite shape. Peacocks and other birds appear too.",
+     "src": [
+      "https://gaatha.org/?p=6214",
+      "https://en.wikipedia.org/wiki/Gota_work"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "Gota workers in Rajasthan cut and fold shining ribbon into leaves, flowers and birds, then stitch each piece down. Traditionally their work is worn at weddings and festivals such as Teej and Gangaur.",
+     "src": [
+      "https://gaatha.org/?p=6214",
+      "https://en.wikipedia.org/wiki/Gota_work"
+     ]
+    },
+    {
+     "text": "At the <b>Karnataka Silk Industries Corporation</b> in Mysuru, dyers and weavers turn mulberry silk into sarees. The government factory uses power looms, and its range includes georgette.",
+     "src": [
+      "https://pib.gov.in/PressReleasePage.aspx?PRID=2180643",
+      "https://thefederal.com/category/the-eighth-column/mysore-silk-saree-karnataka-silk-board-karnataka-silk-industries-corporation-gi-tag-tipu-sultan-krishnaraja-wadiyar-iv-212565",
+      "https://www.ksicsilk.com/"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "thread",
+     "title": "Twist the yarn",
+     "text": "Silk or man made yarn is twisted very tightly. In silk, two raw strands may get thousands of turns a metre.",
+     "src": [
+      "https://mytextilenotes.blogspot.com/2026/05/silk-fabric-terms-explained-part-3.html",
+      "https://en.wikipedia.org/wiki/Georgette_(fabric)"
+     ]
+    },
+    {
+     "icon": "knot",
+     "title": "Pair the twists",
+     "text": "Yarns twisted in opposite directions, called S and Z, are arranged in turn, both lengthwise and across.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Georgette_(fabric)",
+      "https://mytextilenotes.blogspot.com/2026/05/silk-fabric-terms-explained-part-3.html"
+     ]
+    },
+    {
+     "icon": "loom",
+     "title": "Weave",
+     "text": "Most georgette is a plain weave. The grain comes from the twist, not from a complicated pattern on the loom.",
+     "src": [
+      "https://mytextilenotes.blogspot.com/2026/05/silk-fabric-terms-explained-part-3.html"
+     ]
+    },
+    {
+     "icon": "wash",
+     "title": "Finish",
+     "text": "In finishing, the tight yarns try to spring back. This gives georgette its grainy, crinkled surface and bounce.",
+     "src": [
+      "https://mytextilenotes.blogspot.com/2026/05/silk-fabric-terms-explained-part-3.html",
+      "https://en.wikipedia.org/wiki/Georgette_(fabric)"
+     ]
+    },
+    {
+     "icon": "pot",
+     "title": "Dye or print",
+     "text": "The cloth is dyed a solid colour or printed, ready to be worn plain or decorated.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Georgette_(fabric)"
+     ]
+    },
+    {
+     "icon": "pen",
+     "title": "Mark the design",
+     "text": "For gota patti, the pattern is first traced on to the cloth with chalk paste.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Gota_work"
+     ]
+    },
+    {
+     "icon": "needle",
+     "title": "Stitch the gota",
+     "text": "Ribbon is cut and folded into shapes, then hemmed or back stitched in place.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Gota_work",
+      "https://gaatha.org/?p=6214"
+     ]
+    }
+   ],
+   "seen": {
+    "text": "<b>Alia Bhatt</b> wore an ivory georgette saree at Manish Malhotra's Mijwan fashion show, reported October 2026.",
+    "src": "https://www.bollywoodhungama.com/?p=2169718",
+    "src_name": "Bollywood Hungama"
+   },
+   "heritage_line": "Named for a French dressmaker, georgette has long been at home in Indian sarees and Jaipur gota work.",
+   "note": "This is how the cloth is usually made today, much of it on machines. Ask us how a saree you like was made.",
+   "photo": {
+    "alt": "Twisting silk yarn at the Government Silk Factory, Mysore",
+    "by": "Public.Resource.Org",
+    "licence": "CC BY 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+    "page": "https://www.flickr.com/photos/publicresourceorg/27406232656/"
+   }
+  },
+  "kalamkari": {
+   "name": "Kalamkari",
+   "timeline": [
+    {
+     "when": "13th to 14th century",
+     "text": "Surviving cloth from the Coromandel Coast goes back this far. The word kalamkari means work done with a pen.",
+     "src": [
+      "https://sahapedia.org/kalamkari-introduction"
+     ]
+    },
+    {
+     "when": "15th to 17th century",
+     "text": "Machilipatnam was a busy port. Its printed cloth mixed local designs with Persian and European ones, while Srikalahasti painted hangings for temple use.",
+     "src": [
+      "https://sahapedia.org/kalamkari-introduction"
+     ]
+    },
+    {
+     "when": "1957",
+     "text": "Kamaladevi Chattopadhyay visited Srikalahasti and encouraged a local teacher, Jonnalagadda Lakshmaiah, to pass on the craft. This visit is credited with its revival.",
+     "src": [
+      "https://deccanchronicle.com/southern-states/andhra-pradesh/two-faces-of-kalamkari-in-srikalahasti-balancing-livelihood-and-legacy-1889387",
+      "https://thehansindia.com/featured/sunday-hans/kalamkari-art-makes-a-visual-feast-709205"
+     ]
+    },
+    {
+     "when": "2006 and 2013",
+     "text": "Srikalahasti kalamkari received its Geographical Indication tag in 2006. The block printed kalamkari of the Machilipatnam side followed in 2013.",
+     "src": [
+      "https://deccanchronicle.com/southern-states/andhra-pradesh/two-faces-of-kalamkari-in-srikalahasti-balancing-livelihood-and-legacy-1889387",
+      "https://ruralindiaonline.org/articles/a-muted-maggam-a-bleeding-block-print"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Srikalahasti and Pedana",
+   "facts": [
+    {
+     "title": "Ink from rusty iron.",
+     "text": "The black outline liquid, called kasim, is made from jaggery, palm jaggery, rusted iron and water. It rests for about three weeks.",
+     "src": [
+      "https://sahapedia.org/kalamkari-introduction"
+     ]
+    },
+    {
+     "title": "Cat's footsteps.",
+     "text": "One border band on Srikalahasti cloth is called pilli adugu, meaning the footsteps of a cat.",
+     "src": [
+      "https://sahapedia.org/kalamkari-introduction"
+     ]
+    },
+    {
+     "title": "Sniff for milk.",
+     "text": "One crafts writer offers a test for the real painted cloth: see if it smells of milk.",
+     "src": [
+      "https://thehansindia.com/featured/sunday-hans/the-diary-of-a-dairy-fabricsrikalahasti-kalamkari-764685"
+     ]
+    },
+    {
+     "title": "Printers watch the sky.",
+     "text": "In Pedana, printing work waits for sunshine, because drying is such an important part of the process.",
+     "src": [
+      "https://ruralindiaonline.org/articles/a-muted-maggam-a-bleeding-block-print"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "<b>The Jonnalagadda family</b> of Srikalahasti carried the art across generations. J. Gurappa Chetty, son of the teacher Lakshmaiah, received the Padma Shri in 2008. His son J. Niranjan continues the work.",
+     "src": [
+      "https://deccanchronicle.com/southern-states/andhra-pradesh/two-faces-of-kalamkari-in-srikalahasti-balancing-livelihood-and-legacy-1889387",
+      "https://thehansindia.com/featured/sunday-hans/kalamkari-art-makes-a-visual-feast-709205"
+     ]
+    },
+    {
+     "text": "<b>Pedana</b>, near Machilipatnam, is home to block printers, many of them former handloom weavers. A report from the town found more women than men in the workshops, often for lower pay.",
+     "src": [
+      "https://ruralindiaonline.org/articles/a-muted-maggam-a-bleeding-block-print"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "wash",
+     "title": "Wash the cloth",
+     "text": "Cotton is traditionally washed well to remove starch and oils, then dried.",
+     "src": [
+      "https://sahapedia.org/kalamkari-introduction"
+     ]
+    },
+    {
+     "icon": "soak",
+     "title": "Milk bath",
+     "text": "The cloth is dipped in buffalo milk mixed with powdered myrobalan fruit, squeezed and dried.",
+     "src": [
+      "https://sahapedia.org/kalamkari-introduction",
+      "https://thehansindia.com/featured/sunday-hans/the-diary-of-a-dairy-fabricsrikalahasti-kalamkari-764685"
+     ]
+    },
+    {
+     "icon": "pen",
+     "title": "Draw",
+     "text": "In Srikalahasti the design is sketched with burnt tamarind twigs, then outlined with a bamboo pen dipped in kasim.",
+     "src": [
+      "https://sahapedia.org/kalamkari-introduction"
+     ]
+    },
+    {
+     "icon": "pot",
+     "title": "Apply alum",
+     "text": "Where red is wanted, the artist first paints on alum water with a blunt pen.",
+     "src": [
+      "https://sahapedia.org/kalamkari-introduction"
+     ]
+    },
+    {
+     "icon": "vat",
+     "title": "Boil for red",
+     "text": "The cloth goes into hot alizarin dye for about 45 minutes. The red appears where alum was painted.",
+     "src": [
+      "https://sahapedia.org/kalamkari-introduction"
+     ]
+    },
+    {
+     "icon": "leaf",
+     "title": "Add colours",
+     "text": "Yellow comes from myrobalan with alum, and blue from indigo.",
+     "src": [
+      "https://sahapedia.org/kalamkari-introduction"
+     ]
+    },
+    {
+     "icon": "sun",
+     "title": "Wash and dry",
+     "text": "The cloth is rinsed, traditionally in running water such as the Swarnamukhi river, and dried.",
+     "src": [
+      "https://sahapedia.org/kalamkari-introduction"
+     ]
+    },
+    {
+     "icon": "block",
+     "title": "The block print way",
+     "text": "Around Machilipatnam, carved teak blocks print the design instead, with a separate block for each colour.",
+     "src": [
+      "https://sahapedia.org/kalamkari-introduction"
+     ]
+    }
+   ],
+   "seen": null,
+   "heritage_line": "Kalamkari means pen work, a craft of Andhra Pradesh drawn by hand or printed from carved blocks.",
+   "photo": {
+    "alt": "Drawing kalamkari by hand",
+    "by": "Sneha G Gupta",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kalamkari_painting_in_progress.jpg"
+   }
+  },
+  "katan": {
+   "name": "Katan",
+   "timeline": [
+    {
+     "when": "1300s",
+     "text": "Brocade, cloth patterned with extra threads, was most likely being made in India by this time, perhaps learnt from Iranian craftsmen. Its start in Banaras is less clear.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "when": "Around 1603",
+     "text": "Some accounts say silk weavers came from Gujarat during a famine, and that Banaras silk brocade likely grew from the 1600s.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Banarasi_sari",
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "when": "1851",
+     "text": "Fine silk and zari brocades from Banaras are shown at the Great Exhibition in London.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "when": "2009",
+     "text": "Banaras Brocades and Sarees receive a Geographical Indication, won by weavers' groups and others.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Silk_industry_in_Varanasi",
+      "https://varanasi.nic.in/district-produce/banarasi-saree/"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Banaras",
+   "facts": [
+    {
+     "title": "A thread, not a pattern.",
+     "text": "<i>Katan</i> is silk thread made by twisting filaments together. It gives the cloth a firm body.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Banarasi_sari",
+      "https://tilfi.com/pages/fabrics"
+     ]
+    },
+    {
+     "title": "Sari George.",
+     "text": "Banaras sarees are sought after in Nigeria, where they go by the name <i>Sari George</i>.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "title": "Looms for monasteries.",
+     "text": "Muslim weavers of Banaras have long woven <i>gyaser</i>, a rich brocade used by Tibetan Buddhist monasteries.",
+     "src": [
+      "https://artsandculture.google.com/exhibit/banarasi-sarees-and-textiles/GwLyn7fQMm9ELA"
+     ]
+    },
+    {
+     "title": "Ask the man on the mattress.",
+     "text": "Saree sellers are called <i>gaddidars</i>, after the <i>gaddi</i>, the thick white covered mattress they sit on to show their pieces.",
+     "src": [
+      "https://artsandculture.google.com/exhibit/how-to-make-a-varanasi-brocade/1QJyDEsK-qpcKg"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "Most Banaras weavers are Muslims of the <b>Ansari</b> community, with a smaller number of Hindu weavers. The craft has traditionally passed down within families, on room sized looms.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Silk_industry_in_Varanasi",
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "text": "<b>Kabir</b>, the 15th century weaver poet of Banaras, is still tied to the city's craft. A well known painting shows him at a pit loom, a kind still in use.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "thread",
+     "title": "Twist the katan",
+     "text": "Fine silk filaments are twisted together. More or fewer are used, depending on the cloth wanted.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Banarasi_sari"
+     ]
+    },
+    {
+     "icon": "soak",
+     "title": "Remove the gum",
+     "text": "The raw yarn is boiled to take off the silkworm's natural gum, until it turns soft and floss like.",
+     "src": [
+      "https://artsandculture.google.com/exhibit/how-to-make-a-varanasi-brocade/1QJyDEsK-qpcKg",
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "icon": "pot",
+     "title": "Dye",
+     "text": "Dyers colour the hanks, often in small workshops or courtyards near the weavers.",
+     "src": [
+      "https://artsandculture.google.com/exhibit/how-to-make-a-varanasi-brocade/1QJyDEsK-qpcKg"
+     ]
+    },
+    {
+     "icon": "pen",
+     "title": "Plan the motifs",
+     "text": "A naqshaband plots the design on graph paper, and it is punched on to cards for the loom.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras",
+      "https://artsandculture.google.com/exhibit/how-to-make-a-varanasi-brocade/1QJyDEsK-qpcKg"
+     ]
+    },
+    {
+     "icon": "knot",
+     "title": "Set the warp",
+     "text": "The long threads are prepared and set on the loom, traditionally with much help from women.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras",
+      "https://artsandculture.google.com/exhibit/how-to-make-a-varanasi-brocade/1QJyDEsK-qpcKg"
+     ]
+    },
+    {
+     "icon": "loom",
+     "title": "Weave",
+     "text": "The weaver works a pit loom, adding extra silk or zari threads to build flowers, vines and borders.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras",
+      "https://artsandculture.google.com/exhibit/how-to-make-a-varanasi-brocade/1QJyDEsK-qpcKg"
+     ]
+    },
+    {
+     "icon": "needle",
+     "title": "Trim",
+     "text": "Stray threads on the back are cut away by hand, often by women of the household.",
+     "src": [
+      "https://thebetterindia.com/culture/madanpura-women-finish-banarasi-saree-hand-varanasi-weaving-homes-12255246",
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "icon": "press",
+     "title": "Polish",
+     "text": "The finished cloth is calendered, or pressed, to bring up its sheen.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    }
+   ],
+   "seen": null,
+   "heritage_line": "Katan is twisted pure silk, the firm and glowing ground of many Banaras brocades.",
+   "photo": {
+    "alt": "Weaving silk brocade by hand in Varanasi",
+    "by": "Jean-Pierre Dalbéra",
+    "licence": "CC BY 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Weaving_silk_brocade_(Varanasi).jpg"
+   }
+  },
+  "khaddi-georgette": {
+   "name": "Khaddi Georgette",
+   "timeline": [
+    {
+     "when": "Around 1603",
+     "text": "Some accounts say silk weavers moved from Gujarat during a famine, and that silk brocade weaving likely took root in Banaras after this.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Banarasi_sari",
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "when": "After 1947",
+     "text": "A government Weavers' Service Centre in Banaras helps bring new motifs and layouts to the old weaving trade.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "when": "1955",
+     "text": "Banaras brocades are part of an exhibition of Indian textiles and ornaments at the Museum of Modern Art in New York.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    },
+    {
+     "when": "2009",
+     "text": "Banaras Brocades and Sarees receive a Geographical Indication, which ties the name to the region's weaving.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Silk_industry_in_Varanasi",
+      "https://varanasi.nic.in/district-produce/banarasi-saree/"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Banaras",
+   "facts": [
+    {
+     "title": "Khaddi means handwoven.",
+     "text": "In Banaras trade talk, <i>khaddi</i> georgette simply means georgette woven on a handloom.",
+     "src": [
+      "https://tilfi.com/pages/fabrics",
+      "https://weaverstory.com/blogs/news/fiber-to-fabric-weaving-banarasi-georgettes"
+     ]
+    },
+    {
+     "title": "Also called chiffon.",
+     "text": "Do not be puzzled if someone in Banaras calls this cloth chiffon. The two names are often swapped there.",
+     "src": [
+      "https://weaverstory.com/blogs/news/fiber-to-fabric-weaving-banarasi-georgettes",
+      "https://tilfi.com/pages/fabrics"
+     ]
+    },
+    {
+     "title": "Silver in the trunk.",
+     "text": "When zari held real silver, old sarees with worn out silk could be melted down to get the metal back.",
+     "src": [
+      "https://artsandculture.google.com/exhibit/how-to-make-a-varanasi-brocade/1QJyDEsK-qpcKg"
+     ]
+    },
+    {
+     "title": "A hunt on a saree.",
+     "text": "Some Banaras brocades show a whole hunting scene, the <i>shikargah</i>, with riders, elephants, deer and tigers, a style with Persian roots.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "The <b>naqshaband</b> is the pattern maker, who turns a drawing into an exact plan for the loom. One wrong mark can spoil the woven motif, so the job needs a designer's eye and a mathematician's care.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras",
+      "https://artsandculture.google.com/exhibit/how-to-make-a-varanasi-brocade/1QJyDEsK-qpcKg"
+     ]
+    },
+    {
+     "text": "In <b>Madanpura</b>, an old weaving quarter, women of weaving households wind thread, check the cloth, trim loose ends and fold sarees. Much of this happens between cooking and childcare.",
+     "src": [
+      "https://thebetterindia.com/culture/madanpura-women-finish-banarasi-saree-hand-varanasi-weaving-homes-12255246"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "thread",
+     "title": "Twist the silk",
+     "text": "Pure silk yarn is given a high twist. This is what makes the finished cloth light, fluid and slightly crinkly.",
+     "src": [
+      "https://tilfi.com/pages/fabrics",
+      "https://weaverstory.com/blogs/news/fiber-to-fabric-weaving-banarasi-georgettes"
+     ]
+    },
+    {
+     "icon": "pen",
+     "title": "Draw the pattern",
+     "text": "The motif is plotted square by square on graph paper.",
+     "src": [
+      "https://artsandculture.google.com/exhibit/how-to-make-a-varanasi-brocade/1QJyDEsK-qpcKg",
+      "https://tilfi.com/pages/weaving-process"
+     ]
+    },
+    {
+     "icon": "checks",
+     "title": "Punch the cards",
+     "text": "Holes are punched in a chain of cards that tells the jacquard which threads to lift.",
+     "src": [
+      "https://artsandculture.google.com/exhibit/how-to-make-a-varanasi-brocade/1QJyDEsK-qpcKg",
+      "https://tilfi.com/pages/weaving-process"
+     ]
+    },
+    {
+     "icon": "loom",
+     "title": "Weave by hand",
+     "text": "The weaver throws the shuttle on a handloom, often a pit loom, adding zari or silk threads for the motifs.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras",
+      "https://weaverstory.com/blogs/news/fiber-to-fabric-weaving-banarasi-georgettes",
+      "https://tilfi.com/pages/weaving-process"
+     ]
+    },
+    {
+     "icon": "pot",
+     "title": "Colour",
+     "text": "Some handloom georgettes are woven pale and dyed afterwards. Other Banaras cloth is woven from yarn dyed beforehand.",
+     "src": [
+      "https://weaverstory.com/blogs/news/fiber-to-fabric-weaving-banarasi-georgettes",
+      "https://artsandculture.google.com/exhibit/how-to-make-a-varanasi-brocade/1QJyDEsK-qpcKg"
+     ]
+    },
+    {
+     "icon": "needle",
+     "title": "Clip the back",
+     "text": "Where loose threads hang on the reverse, they are trimmed away by hand, one section at a time.",
+     "src": [
+      "https://tilfi.com/pages/weaving-process",
+      "https://thebetterindia.com/culture/madanpura-women-finish-banarasi-saree-hand-varanasi-weaving-homes-12255246"
+     ]
+    },
+    {
+     "icon": "press",
+     "title": "Polish",
+     "text": "Traditionally, a calenderer then presses the finished cloth to bring up its sheen.",
+     "src": [
+      "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
+     ]
+    }
+   ],
+   "seen": null,
+   "heritage_line": "Traditionally, khaddi georgette brings Banaras handloom and zari to a light, flowing silk.",
+   "photo": {
+    "alt": "At a silk handloom in Varanasi",
+    "by": "Dan Ruth",
+    "licence": "CC BY 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Silk_Looms,_Varanasi.jpg"
+   }
+  },
+  "kota-doria": {
+   "name": "Kota Doria",
+   "timeline": [
+    {
+     "when": "Late 1600s",
+     "text": "A popular story says Rao Kishore Singh, a general in the Mughal army, brought weavers from Mysore to Kaithoon. Some link the old name, <b>Kota Masuria</b>, to Mysore.",
+     "src": [
+      "https://thefederal.com/the-eighth-column/how-kaithun-women-weave-together-kota-doria-sarees-delicate-legacy-on-their-looms",
+      "https://gaatha.org/?p=13075"
+     ]
+    },
+    {
+     "when": "1707 to 1720",
+     "text": "Another account gives the credit to Maharao Bhim Singh, who is said to have brought weavers from the Deccan. No one has a firm date for the beginning.",
+     "src": [
+      "https://gaatha.org/?p=13075"
+     ]
+    },
+    {
+     "when": "Turbans to sarees",
+     "text": "The airy cloth first served royal turbans and veils. Narrow dhoti widths came too. When the loom width grew, it became the saree people know today.",
+     "src": [
+      "https://gaatha.org/?p=13075",
+      "https://thefederal.com/the-eighth-column/how-kaithun-women-weave-together-kota-doria-sarees-delicate-legacy-on-their-looms"
+     ]
+    },
+    {
+     "when": "July 2005",
+     "text": "Kota Doria was registered as a <b>Geographical Indication</b>, meant to tell the handwoven cloth of this region apart from powerloom copies.",
+     "src": [
+      "https://search.ipindia.gov.in/GIRPublicSearch/Application/Details/12",
+      "https://cuts-citee.org/pdf/Briefing_Paper10-Geographical_Indications_in_India-A_Case_Study_of_Kota_Doria.pdf"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Kaithoon",
+   "facts": [
+    {
+     "title": "Onions for the thread.",
+     "text": "Sizing traditionally uses juice or paste of a wild onion, often with rice. One account says the onion keeps insects away better than rice does.",
+     "src": [
+      "https://gaatha.org/?p=13075",
+      "https://ift.iift.ac.in/doi/pdf/10.1177/jiift.241276314.pdf"
+     ]
+    },
+    {
+     "title": "Woven face down.",
+     "text": "Weavers have traditionally worked with the back of the cloth facing up, and checked the design underneath with a small mirror.",
+     "src": [
+      "https://ift.iift.ac.in/doi/pdf/10.1177/jiift.241276314.pdf"
+     ]
+    },
+    {
+     "title": "A signature in cloth.",
+     "text": "A Kota Doria mark can be woven into the saree itself, a clue that it came off a handloom. One account says the weaver's name joins it.",
+     "src": [
+      "https://ift.iift.ac.in/doi/pdf/10.1177/jiift.241276314.pdf",
+      "https://thetextileatlas.com/craft-stories/kota-doria-sari-weaving-in-kaithun-rajasthan-india"
+     ]
+    },
+    {
+     "title": "An unusual workplace.",
+     "text": "One account says the sizers in Kota city were given the royal cremation ground, because stretching long warps needs open, dust free space.",
+     "src": [
+      "https://gaatha.org/?p=13075"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "In Kaithoon most weavers are women, many from the Muslim <b>Ansari</b> community. Girls traditionally learn at home beside mothers and relatives, and weaving fits around household work.",
+     "src": [
+      "https://thefederal.com/the-eighth-column/how-kaithun-women-weave-together-kota-doria-sarees-delicate-legacy-on-their-looms",
+      "https://thetextileatlas.com/craft-stories/kota-doria-sari-weaving-in-kaithun-rajasthan-india"
+     ]
+    },
+    {
+     "text": "<b>Badrun Nisha</b>, secretary of the Kota Women Weavers Organisation, helped members source yarn and sell for themselves. A lily patterned saree Badrun wove for a national award took three months.",
+     "src": [
+      "https://thetextileatlas.com/craft-stories/kota-doria-sari-weaving-in-kaithun-rajasthan-india",
+      "https://www.aiacaonline.org/shenaz-bano-kota-weaver-kota-women-weavers-organisation/"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "pot",
+     "title": "Dye",
+     "text": "Cotton and silk hanks are traditionally dyed in hot baths, then hung up to dry.",
+     "src": [
+      "https://gaatha.org/?p=13075"
+     ]
+    },
+    {
+     "icon": "thread",
+     "title": "Lay the warp",
+     "text": "Long lengths of yarn are stretched around pegs, often enough for several sarees at once.",
+     "src": [
+      "https://gaatha.org/?p=13075"
+     ]
+    },
+    {
+     "icon": "roll",
+     "title": "Size",
+     "text": "The cotton is brushed with wild onion paste, again and again, until it is coated and dry. This gives it stiffness and strength.",
+     "src": [
+      "https://gaatha.org/?p=13075"
+     ]
+    },
+    {
+     "icon": "pen",
+     "title": "Draw the design",
+     "text": "An artist maps motifs on graph paper. The weaver follows it square by square.",
+     "src": [
+      "https://gaatha.org/?p=13075",
+      "https://thefederal.com/the-eighth-column/how-kaithun-women-weave-together-kota-doria-sarees-delicate-legacy-on-their-looms"
+     ]
+    },
+    {
+     "icon": "loom",
+     "title": "Set the loom",
+     "text": "Threads are passed through the loom in order, so cotton and silk fall in their places.",
+     "src": [
+      "https://gaatha.org/?p=13075"
+     ]
+    },
+    {
+     "icon": "checks",
+     "title": "Weave the khat",
+     "text": "On a pit loom with a hand thrown shuttle, fine cotton and silk build tiny squares called <b>khat</b>.",
+     "src": [
+      "https://thetextileatlas.com/craft-stories/kota-doria-sari-weaving-in-kaithun-rajasthan-india",
+      "https://gaatha.org/?p=13075"
+     ]
+    },
+    {
+     "icon": "needle",
+     "title": "Add motifs",
+     "text": "For buti and borders, small spindles of coloured or zari thread are worked in by hand as the weaving goes.",
+     "src": [
+      "https://gaatha.org/?p=13075"
+     ]
+    }
+   ],
+   "seen": null,
+   "heritage_line": "Traditionally, Kota Doria's tiny khat squares take shape on handlooms around Kaithoon, near Kota."
+  },
+  "madhubani": {
+   "name": "Madhubani",
+   "timeline": [
+    {
+     "when": "Around the 14th century",
+     "text": "Writings suggest that women of Mithila were already painting walls and floors by this time, above all for weddings and other family rituals.",
+     "src": [
+      "https://orias.berkeley.edu/sites/default/files/the_politics_of_mithila_painting_2-2017.pdf"
+     ]
+    },
+    {
+     "when": "1934",
+     "text": "After a huge earthquake broke walls open, British officer W.G. Archer saw paintings inside homes. He later photographed many and wrote about them.",
+     "src": [
+      "https://orias.berkeley.edu/sites/default/files/the_politics_of_mithila_painting_2-2017.pdf"
+     ]
+    },
+    {
+     "when": "Late 1960s",
+     "text": "During a severe drought, a government scheme helped women move their wall art to paper to earn money. Paintings shown in Delhi in 1967 caused great excitement.",
+     "src": [
+      "https://orias.berkeley.edu/sites/default/files/the_politics_of_mithila_painting_2-2017.pdf"
+     ]
+    },
+    {
+     "when": "Today",
+     "text": "The art now appears on paper, cloth and canvas, sarees included. A free art school in Madhubani, started in 2003, trains new painters.",
+     "src": [
+      "https://www.nios.ac.in/media/documents/244_Folk_art/Folk_Art_Practical_L-1.pdf",
+      "https://artsandculture.google.com/story/ewWBxpjXyNFMJQ",
+      "https://orias.berkeley.edu/sites/default/files/the_politics_of_mithila_painting_2-2017.pdf"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Mithila",
+   "facts": [
+    {
+     "title": "A room for the newlyweds.",
+     "text": "Kohbar is painted in the room for a new couple. Fish, parrots, tortoises, pots and leaves crowd it, leaving no space empty.",
+     "src": [
+      "https://www.nios.ac.in/media/documents/244_Folk_art/Folk_Art_Practical_L-1.pdf"
+     ]
+    },
+    {
+     "title": "Only fallen flowers.",
+     "text": "An old rule told painters to make colours from flowers and leaves that had already fallen. No plucking, and none from a neighbour's garden.",
+     "src": [
+      "https://artsandculture.google.com/story/ewWBxpjXyNFMJQ"
+     ]
+    },
+    {
+     "title": "From Mithila to New York.",
+     "text": "Sita Devi, known for gods and goddesses, also painted the World Trade Center and old New York buildings.",
+     "src": [
+      "https://www.folkartopedia.com/folk-painting/padma-shri-sita-devi-a-legendary-mithila-artist-sk/",
+      "https://orias.berkeley.edu/sites/default/files/the_politics_of_mithila_painting_2-2017.pdf"
+     ]
+    },
+    {
+     "title": "A hero of their own.",
+     "text": "Dusadh painters often show episodes of their epic hero Raja Salhesh, placing him beside the grander epics favoured by upper castes.",
+     "src": [
+      "https://orias.berkeley.edu/sites/default/files/the_politics_of_mithila_painting_2-2017.pdf",
+      "https://artsandculture.google.com/story/lgVRrh-k69BFLw"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "<b>Jagdamba Devi</b> and <b>Sita Devi</b> of Jitwarpur village were among the first well known painters on paper. Both received the Padma Shri. Jagdamba Devi was especially fond of red.",
+     "src": [
+      "https://umsas.org.in/?p=4318",
+      "https://www.folkartopedia.com/folk-painting/padma-shri-sita-devi-a-legendary-mithila-artist-sk/",
+      "https://orias.berkeley.edu/sites/default/files/the_politics_of_mithila_painting_2-2017.pdf"
+     ]
+    },
+    {
+     "text": "<b>Ganga Devi</b> was a master of fine line work. She painted the Ramayana, scenes from her travels in America and her own fight with cancer. She received the Padma Shri.",
+     "src": [
+      "https://blog.artlounge.in/blog/2021/4/8/ganga-devi",
+      "https://inditales.com/madhubani-artist-ganga-devi-mithila/"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "wash",
+     "title": "Ready the surface",
+     "text": "Walls were freshly coated with cow dung or clay. On paper, a light cow dung wash, a method pioneered by Jumuna Devi, recalls the mud wall.",
+     "src": [
+      "https://www.nios.ac.in/media/documents/244_Folk_art/Folk_Art_Practical_L-1.pdf",
+      "https://orias.berkeley.edu/sites/default/files/the_politics_of_mithila_painting_2-2017.pdf"
+     ]
+    },
+    {
+     "icon": "pot",
+     "title": "Make colours",
+     "text": "Traditionally turmeric gives yellow, soot gives black, rice powder gives white, and leaves give green.",
+     "src": [
+      "https://www.nios.ac.in/media/documents/244_Folk_art/Folk_Art_Practical_L-1.pdf",
+      "https://artsandculture.google.com/story/ewWBxpjXyNFMJQ"
+     ]
+    },
+    {
+     "icon": "thread",
+     "title": "Make the brush",
+     "text": "Early brushes were thin sticks with thread wound round one end. Twigs and fingers were used too.",
+     "src": [
+      "https://artsandculture.google.com/story/ewWBxpjXyNFMJQ",
+      "https://www.nios.ac.in/media/documents/244_Folk_art/Folk_Art_Practical_L-1.pdf"
+     ]
+    },
+    {
+     "icon": "checks",
+     "title": "Frame it",
+     "text": "A border of repeating shapes or forms from nature goes around the painting.",
+     "src": [
+      "https://www.nios.ac.in/media/documents/244_Folk_art/Folk_Art_Practical_L-1.pdf"
+     ]
+    },
+    {
+     "icon": "pen",
+     "title": "Draw outlines",
+     "text": "Figures are drawn first, usually in black.",
+     "src": [
+      "https://artsandculture.google.com/story/lgVRrh-k69BFLw"
+     ]
+    },
+    {
+     "icon": "leaf",
+     "title": "Fill every space",
+     "text": "Colour, flowers, animals and fine patterns fill the gaps. Some painters favour rich colour, others fine lines.",
+     "src": [
+      "https://artsandculture.google.com/story/lgVRrh-k69BFLw",
+      "https://www.nios.ac.in/media/documents/244_Folk_art/Folk_Art_Practical_L-1.pdf",
+      "https://www.folkartopedia.com/folk-painting/padma-shri-sita-devi-a-legendary-mithila-artist-sk/"
+     ]
+    },
+    {
+     "icon": "fold",
+     "title": "On to cloth",
+     "text": "For sarees and stoles the same motifs are painted on fabric, often today with fabric colours.",
+     "src": [
+      "https://artsandculture.google.com/story/ewWBxpjXyNFMJQ",
+      "https://www.nios.ac.in/media/documents/244_Folk_art/Folk_Art_Practical_L-1.pdf"
+     ]
+    }
+   ],
+   "seen": {
+    "text": "<b>Nirmala Sitharaman</b> wore a saree with Madhubani art, a gift from painter Dulari Devi, to present the Union Budget, February 2025.",
+    "src": "https://www.tribuneindia.com/news/lifestyle/madhubani-magic-fm-nirmala-sitharamans-saree-honours-bihars-artist-dulari-devi-on-budget-day",
+    "src_name": "The Tribune"
+   },
+   "heritage_line": "Madhubani began as women's wedding paintings on the walls of Mithila and later travelled to paper and cloth.",
+   "photo": {
+    "alt": "A Mithila artist painting",
+    "by": "Abhishek Singh",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mithila_Painting_artist_-_Flickr_-_askmeaks.jpg"
+   }
+  },
+  "mangalgiri": {
+   "name": "Mangalgiri",
+   "timeline": [
+    {
+     "when": "1593",
+     "text": "The weavers' GI application reads a town pillar inscription as telling of heavy Qutb Shahi taxes on handloom. Many weavers left, and taxes were later eased.",
+     "src": [
+      "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
+     ]
+    },
+    {
+     "when": "1807 to 1809",
+     "text": "Raja Vasireddy Venkatadri Naidu built the tall temple tower of Lakshmi Narasimha, which still rises above the weaving town.",
+     "src": [
+      "https://www.thehansindia.com/featured/sunday-hans/a-village-like-no-other-565933",
+      "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
+     ]
+    },
+    {
+     "when": "From 1985",
+     "text": "Weaving had been slipping against powerlooms. Then Mangalagiri cloth found a new life as dress material, which grew into a large part of the trade.",
+     "src": [
+      "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
+     ]
+    },
+    {
+     "when": "Today",
+     "text": "Mangalagiri is known for cotton and silk cotton sarees with Nizam borders, registered as a Geographical Indication.",
+     "src": [
+      "https://handlooms.ap.gov.in/odopdistrict.html",
+      "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Mangalagiri",
+   "facts": [
+    {
+     "title": "Half for you.",
+     "text": "At the hill shrine of Panakala Narasimha, devotees pour jaggery water into the deity's mouth. Legend says only half is accepted.",
+     "src": [
+      "https://www.thehansindia.com/featured/sunday-hans/a-village-like-no-other-565933"
+     ]
+    },
+    {
+     "title": "Not one ant.",
+     "text": "Locals say that despite all that sweet offering, no ant is found there. Some also say the drink keeps an old volcano quiet.",
+     "src": [
+      "https://www.thehansindia.com/featured/sunday-hans/a-village-like-no-other-565933",
+      "https://deccanchronicle.com/150709/nation-current-affairs/article/jaggery-juice-keeps-volcano-dormant-ap"
+     ]
+    },
+    {
+     "title": "Darshan, then a saree.",
+     "text": "By old custom, pilgrims visiting the temple bought a saree from a local weaver before going home.",
+     "src": [
+      "https://www.thehansindia.com/posts/index/Andhra-Pradesh/2014-05-04/Sorry-story-of-saree-makers/93963",
+      "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
+     ]
+    },
+    {
+     "title": "Two colours, one shade.",
+     "text": "One colour in the warp and another in the weft make a third. A weaver showed green and navy giving bottle green.",
+     "src": [
+      "https://www.thehansindia.com/posts/index/Andhra-Pradesh/2014-05-04/Sorry-story-of-saree-makers/93963",
+      "https://handlooms.ap.gov.in/odopdistrict.html"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "<b>The weaving families</b>, many from the Padma Saliya community, work pit looms, often for master weavers or cooperative societies. The town's cooperatives applied together for its GI tag.",
+     "src": [
+      "https://www.thehansindia.com/posts/index/Andhra-Pradesh/2014-05-04/Sorry-story-of-saree-makers/93963",
+      "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
+     ]
+    },
+    {
+     "text": "<b>Sivaramakrishna</b>, a weaver interviewed in 2014 after forty years at the loom, took two days for a saree. He worried that powerlooms and low pay were keeping young people away.",
+     "src": [
+      "https://www.thehansindia.com/posts/index/Andhra-Pradesh/2014-05-04/Sorry-story-of-saree-makers/93963"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "fire",
+     "title": "Boil the yarn",
+     "text": "Cotton yarn is boiled for hours with soap and soda to remove oils and wax, then soaked overnight and rinsed.",
+     "src": [
+      "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
+     ]
+    },
+    {
+     "icon": "vat",
+     "title": "Dye",
+     "text": "Warp and weft are dyed separately, mostly with vat dyes today, then washed to remove the extra colour.",
+     "src": [
+      "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
+     ]
+    },
+    {
+     "icon": "sun",
+     "title": "Dry",
+     "text": "Hanks dry out in the open, with light sensitive colours kept in the shade.",
+     "src": [
+      "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
+     ]
+    },
+    {
+     "icon": "roll",
+     "title": "Wind",
+     "text": "A charkha winds the yarn onto bobbins and small pirns, and the long warp is laid out.",
+     "src": [
+      "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
+     ]
+    },
+    {
+     "icon": "needle",
+     "title": "Starch the warp",
+     "text": "The warp is stretched full length, often on the street, and sprayed with rice starch to strengthen it.",
+     "src": [
+      "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
+     ]
+    },
+    {
+     "icon": "loom",
+     "title": "Weave",
+     "text": "The weaver sits with feet in a pit below the loom and passes the weft across. This helps pack the cloth tightly.",
+     "src": [
+      "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf",
+      "https://www.thehansindia.com/featured/sunday-hans/a-village-like-no-other-565933"
+     ]
+    },
+    {
+     "icon": "checks",
+     "title": "The Nizam border",
+     "text": "Zari is worked into a border of tiny checks and dots, with threads counted carefully. The body traditionally stays free of woven motifs.",
+     "src": [
+      "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
+     ]
+    },
+    {
+     "icon": "fold",
+     "title": "Check and fold",
+     "text": "The cloth is cut, folded and sent to master weavers, who look it over for flaws.",
+     "src": [
+      "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
+     ]
+    }
+   ],
+   "seen": {
+    "text": "<b>Nirmala Sitharaman</b> wore an off-white checked Mangalgiri saree with a purple and gold border to present the Union Budget, July 2024.",
+    "src": "https://www.tribuneindia.com/news/lifestyle/a-toast-to-andhra-642839",
+    "src_name": "The Tribune"
+   },
+   "heritage_line": "Mangalagiri weaves come from an Andhra temple town, known for plain bodies and the zari Nizam border.",
+   "photo": {
+    "alt": "Preparing the warp in a street in Mangalagiri",
+    "by": "Devi Chakradhar Mudili",
+    "licence": "Pexels",
+    "licence_url": "https://www.pexels.com/license/",
+    "page": "https://www.pexels.com/photo/elderly-man-weaving-traditional-fabric-outdoors-34395785/"
+   }
+  },
+  "modal-silk": {
+   "name": "Modal silk",
+   "timeline": [
+    {
+     "when": "1951",
+     "text": "A way of making a stronger kind of rayon, which keeps its strength better when wet, was developed in <b>Japan</b>. This is the start of modal.",
+     "src": [
+      "https://www.sustainablejungle.com/sustainable-fashion/what-is-modal-fabric/"
+     ]
+    },
+    {
+     "when": "Early 1960s",
+     "text": "Researchers at <b>Lenzing</b> in Austria set out to make a fibre like cotton but tougher than ordinary viscose. It was first called Hochmodul 333.",
+     "src": [
+      "https://knittingindustry.com/lenzing-is-celebrating-50-years-of-lenzing-modal"
+     ]
+    },
+    {
+     "when": "By the 1970s",
+     "text": "Lenzing had been selling it since about the mid 1960s. The name Hochmodul 333 gave way, and the world came to know it as modal.",
+     "src": [
+      "https://specialtyfabricsreview.com/2015/09/21/fifty-years-of-lenzing-modal/",
+      "https://knittingindustry.com/lenzing-is-celebrating-50-years-of-lenzing-modal"
+     ]
+    },
+    {
+     "when": "Today",
+     "text": "Block printers in Kutch and Bagru now print modal silk alongside cotton. It is a modern cloth carrying old printing skills.",
+     "src": [
+      "https://itokri.com/products/2023-1366-1-7-natural-dyed-block-print-modal-silk-ajrakh-saree",
+      "https://akrithi.com/products/bagru-hand-block-printed-modal-silk-saree-3"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Kutch",
+   "facts": [
+    {
+     "title": "Potato bags first.",
+     "text": "One of modal's earliest jobs was humble: tapes for closing bags of potatoes.",
+     "src": [
+      "https://specialtyfabricsreview.com/2015/09/21/fifty-years-of-lenzing-modal/",
+      "https://knittingindustry.com/lenzing-is-celebrating-50-years-of-lenzing-modal"
+     ]
+    },
+    {
+     "title": "Softer than cotton.",
+     "text": "Lenzing, a maker of the fibre, says its modal measures about twice as soft as cotton.",
+     "src": [
+      "https://specialtyfabricsreview.com/2015/09/21/fifty-years-of-lenzing-modal/"
+     ]
+    },
+    {
+     "title": "A camel dung wash.",
+     "text": "Traditional ajrakh preparation uses a surprising mix: camel dung, soda ash and castor oil, long before any colour arrives.",
+     "src": [
+      "https://twocircles.net/?p=400810",
+      "https://www.darshkan.com/authentic-ajrakh-history-modal-silk/"
+     ]
+    },
+    {
+     "title": "A village for printers.",
+     "text": "After the 2001 earthquake changed the water at Dhamadka, many Khatri printers built a new village nearby and named it <b>Ajrakhpur</b>.",
+     "src": [
+      "https://exhibitions-khamir.org/ajrakh/adapting"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "The <b>Khatri</b> printers of Kutch are known for ajrakh. <b>Dr. Ismail Khatri</b>, who learnt natural dyeing when many had turned to chemicals, is among the best known voices of Ajrakhpur.",
+     "src": [
+      "https://exhibitions-khamir.org/ajrakh/adapting",
+      "https://twocircles.net/?p=400810"
+     ]
+    },
+    {
+     "text": "At <b>Bagru</b>, near Jaipur, Chhippa families have long printed with carved wooden blocks and mud resist. Their prints now appear on modal silk too, a newer cloth for an older craft.",
+     "src": [
+      "https://uk.daughtersofindia.net/pages/bagru-printing",
+      "https://akrithi.com/products/bagru-hand-block-printed-modal-silk-saree-3"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "leaf",
+     "title": "Start with beech",
+     "text": "Beech wood is chipped and cooked to free its cellulose, then bleached and pressed into sheets of pulp. This is factory work.",
+     "src": [
+      "https://www.sustainablejungle.com/sustainable-fashion/what-is-modal-fabric/",
+      "https://a.storyblok.com/f/306166/x/b3e742f429/focus-paper_pulp-and-fiber-production_en.pdf"
+     ]
+    },
+    {
+     "icon": "vat",
+     "title": "Dissolve",
+     "text": "In the factory the pulp is turned into a thick liquid.",
+     "src": [
+      "https://a.storyblok.com/f/306166/x/b3e742f429/focus-paper_pulp-and-fiber-production_en.pdf"
+     ]
+    },
+    {
+     "icon": "thread",
+     "title": "Spin",
+     "text": "The liquid is pushed through tiny holes into an acid bath, where it sets into fibres. These are stretched, washed and dried.",
+     "src": [
+      "https://a.storyblok.com/f/306166/x/b3e742f429/focus-paper_pulp-and-fiber-production_en.pdf"
+     ]
+    },
+    {
+     "icon": "loom",
+     "title": "Meet silk",
+     "text": "Modal is then combined with silk, giving the soft, glossy cloth sold as modal silk.",
+     "src": [
+      "https://www.darshkan.com/authentic-ajrakh-history-modal-silk/",
+      "https://itokri.com/products/2023-1366-1-7-natural-dyed-block-print-modal-silk-ajrakh-saree"
+     ]
+    },
+    {
+     "icon": "wash",
+     "title": "Prepare",
+     "text": "For ajrakh, printers traditionally wash the cloth and treat it with myrobalan, which helps the dyes hold.",
+     "src": [
+      "https://www.darshkan.com/authentic-ajrakh-history-modal-silk/",
+      "https://exhibitions-khamir.org/ajrakh/adapting"
+     ]
+    },
+    {
+     "icon": "block",
+     "title": "Print",
+     "text": "Carved wooden blocks press on outlines, dye fixers and resist pastes, one layer at a time.",
+     "src": [
+      "https://www.darshkan.com/authentic-ajrakh-history-modal-silk/"
+     ]
+    },
+    {
+     "icon": "pot",
+     "title": "Dye",
+     "text": "In natural dye ajrakh, the cloth takes indigo from a vat and reds from a hot bath of madder or alizarin.",
+     "src": [
+      "https://www.darshkan.com/authentic-ajrakh-history-modal-silk/"
+     ]
+    },
+    {
+     "icon": "sun",
+     "title": "Wash and dry",
+     "text": "The resist is washed away and the cloth dries in the sun.",
+     "src": [
+      "https://www.darshkan.com/authentic-ajrakh-history-modal-silk/"
+     ]
+    }
+   ],
+   "seen": null,
+   "heritage_line": "Modal silk is a modern, beech based cloth that block printers have made a canvas for older crafts.",
+   "note": "This is how the cloth is usually made today, much of it on machines. Ask us how a saree you like was made.",
+   "photo": {
+    "alt": "Block printing at Bagru, near Jaipur",
+    "by": "Anildiggiwal",
+    "licence": "CC0",
+    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Woman_doing_Block_Printing_at_Bagru_village,_Jaipur,_India.jpg"
+   }
+  },
+  "mothra": {
+   "name": "Mothra",
+   "timeline": [
+    {
+     "when": "17th century",
+     "text": "Surviving turban fragments with dots and diagonal stripes date to this time. One Jaipur dyer's account places the start of leheriya, mothra's sister, in Bikaner then.",
+     "src": [
+      "https://artsandculture.google.com/story/leheriya-textiles-from-rajasthan/VQUx10aU1dn0LQ",
+      "https://www.selvedge.org/blogs/journal/romancing-the-rains"
+     ]
+    },
+    {
+     "when": "Around 1862",
+     "text": "A London museum acquired a fine muslin turban cloth, probably from Jaipur, that shows both leheriya waves and mothara checks in many colours.",
+     "src": [
+      "https://collections.vam.ac.uk/item/O67494"
+     ]
+    },
+    {
+     "when": "19th and early 20th century",
+     "text": "Leheriya turbans were everyday wear for men in Rajasthan, and special colours and designs marked festivals.",
+     "src": [
+      "https://en.wikipedia.org/wiki/Leheriya",
+      "https://collections.vam.ac.uk/item/O67494"
+     ]
+    },
+    {
+     "when": "Today",
+     "text": "Jaipur dyers still make leheriya and mothra on cotton, silk and georgette, though they also compete with cheaper printed copies.",
+     "src": [
+      "https://artsandculture.google.com/story/leheriya-textiles-from-rajasthan/VQUx10aU1dn0LQ",
+      "https://artsandculture.google.com/story/XwVxKZ98sexsIA"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Jaipur",
+   "facts": [
+    {
+     "title": "Named after a grain.",
+     "text": "Where the two sets of lines cross, little dots appear. They are called moth, after a grain, and so the cloth is mothra.",
+     "src": [
+      "https://www.selvedge.org/blogs/journal/romancing-the-rains"
+     ]
+    },
+    {
+     "title": "Opened before your eyes.",
+     "text": "In Jaipur shops, leheriya comes in tied bundles and is opened for the buyer, to show it is truly dyed and not printed.",
+     "src": [
+      "https://artsandculture.google.com/story/XwVxKZ98sexsIA"
+     ]
+    },
+    {
+     "title": "Pink for a first Teej.",
+     "text": "A bright pink leheriya saree, called rani pink, is made specially for a bride's first Teej after her wedding.",
+     "src": [
+      "https://artsandculture.google.com/story/leheriya-textiles-from-rajasthan/VQUx10aU1dn0LQ"
+     ]
+    },
+    {
+     "title": "Still half wrapped.",
+     "text": "A London museum holds a partly wrapped leheriya turban, reportedly a favourite style of the Maharaja of Indore.",
+     "src": [
+      "https://collections.vam.ac.uk/item/O72845"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "In Jaipur, much of this work is done by Neelgar Rangrez dyers, many settled around Neelghar Nalla in Ramganj. Jaipur and Jodhpur are the main centres of leheriya.",
+     "src": [
+      "https://artsandculture.google.com/story/leheriya-textiles-from-rajasthan/VQUx10aU1dn0LQ"
+     ]
+    },
+    {
+     "text": "<b>Badshah Mian</b>, a Jaipur dyer from a Rangrez family, is a noted leheriya master with award winning Nagina Mothra work. His sons Shehan Shah and Shah Nawaz now run the family workshop.",
+     "src": [
+      "https://artsandculture.google.com/story/awURiliO6dHEIw",
+      "https://artsandculture.google.com/asset/leheriya-tie-dye-leheriya-textile-badshah-mian/TgFuNpSl5-ca-g"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "soak",
+     "title": "Dampen",
+     "text": "Thin cotton or silk is dipped in water so it can be rolled.",
+     "src": [
+      "https://www.selvedge.org/blogs/journal/romancing-the-rains",
+      "https://en.wikipedia.org/wiki/Leheriya"
+     ]
+    },
+    {
+     "icon": "roll",
+     "title": "Roll",
+     "text": "The damp cloth is rolled on the diagonal, from one corner towards the opposite edge.",
+     "src": [
+      "https://www.selvedge.org/blogs/journal/romancing-the-rains",
+      "https://en.wikipedia.org/wiki/Leheriya"
+     ]
+    },
+    {
+     "icon": "thread",
+     "title": "Tie",
+     "text": "Thread is bound tightly around the roll at planned spaces. These bands will keep the dye out.",
+     "src": [
+      "https://www.selvedge.org/blogs/journal/romancing-the-rains",
+      "https://en.wikipedia.org/wiki/Leheriya"
+     ]
+    },
+    {
+     "icon": "pot",
+     "title": "Dye",
+     "text": "The roll is dyed and washed. For more colours, tying and dyeing repeat from light to dark.",
+     "src": [
+      "https://www.selvedge.org/blogs/journal/romancing-the-rains"
+     ]
+    },
+    {
+     "icon": "fold",
+     "title": "Roll the other way",
+     "text": "The cloth is opened and rolled again from the adjacent side, then tied and dyed once more.",
+     "src": [
+      "https://www.selvedge.org/blogs/journal/romancing-the-rains",
+      "https://en.wikipedia.org/wiki/Leheriya"
+     ]
+    },
+    {
+     "icon": "checks",
+     "title": "Open",
+     "text": "After a final wash and drying, the ties come off and crossing diagonals make small checks.",
+     "src": [
+      "https://www.selvedge.org/blogs/journal/romancing-the-rains",
+      "https://en.wikipedia.org/wiki/Leheriya"
+     ]
+    }
+   ],
+   "seen": null,
+   "heritage_line": "Rolled one way, then the other: mothra is Rajasthan's checked sister of the rain loving leheriya.",
+   "photo": {
+    "alt": "Badshah Miyan, a master dyer, at work in Jaipur",
+    "by": "Anjora Noronha",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Traditional_Indigo_Dyeing,_Jaipur_(Rajasthan,_India).jpg"
+   }
+  },
+  "muga-silk": {
+   "name": "Muga silk",
+   "timeline": [
+    {
+     "when": "Ancient times",
+     "text": "The true beginning is unknown. Some read Kautilya's <i>Arthashastra</i>, written many centuries ago, as speaking of this golden silk.",
+     "src": [
+      "https://www.incredibleindia.gov.in/en/assam/muga-silk-weaving-a-golden-tradition"
+     ]
+    },
+    {
+     "when": "Ahom rule, from 1228",
+     "text": "Under the Ahom kings muga became a royal cloth. The royal stores kept muga garments ready as gifts for foreign courts and important guests.",
+     "src": [
+      "https://www.iiad.edu.in/the-circle/muga-silk-weaving-golden-dreams"
+     ]
+    },
+    {
+     "when": "17th century",
+     "text": "<b>Momai Tamuli Barbarua</b>, an Ahom administrator, is credited with setting up Sualkuchi as a silk weaving village. Some trace its weaving back much further.",
+     "src": [
+      "https://gaatha.com/?p=1580",
+      "https://artsandculture.google.com/story/8gWRJ8z8q_ksLg"
+     ]
+    },
+    {
+     "when": "July 2007",
+     "text": "<b>Muga Silk of Assam</b> was registered as a Geographical Indication.",
+     "src": [
+      "https://search.ipindia.gov.in/GIRPublicSearch/Application/Details/55",
+      "https://ddd.uab.cat/pub/indialogs/indialogs_a2025v12n2/indialogs_a2025v12n2p101.pdf"
+     ]
+    }
+   ],
+   "facts_heading": "Heard in Sualkuchi",
+   "facts": [
+    {
+     "title": "Say it Hualkusi.",
+     "text": "The village spelt Sualkuchi is pronounced Hualkusi. It sits on the bank of the Brahmaputra, not far from Guwahati.",
+     "src": [
+      "https://gaatha.com/?p=1580"
+     ]
+    },
+    {
+     "title": "Tax paid in gold thread.",
+     "text": "In Ahom times, accounts say, people paid tribute to the king in muga, in bundles of the golden silk or cloth.",
+     "src": [
+      "https://ddd.uab.cat/pub/indialogs/indialogs_a2025v12n2/indialogs_a2025v12n2p101.pdf"
+     ]
+    },
+    {
+     "title": "Worms need bodyguards.",
+     "text": "Muga worms feed outdoors on trees, so rearers keep watch and chase off birds, bats and owls.",
+     "src": [
+      "https://ddd.uab.cat/pub/indialogs/indialogs_a2025v12n2/indialogs_a2025v12n2p101.pdf"
+     ]
+    },
+    {
+     "title": "Outlives its owner.",
+     "text": "People say a muga garment can outlast the one who wears it, which is why it is handed down as an heirloom.",
+     "src": [
+      "https://www.iiad.edu.in/the-circle/muga-silk-weaving-golden-dreams",
+      "https://gaatha.com/?p=1580"
+     ]
+    }
+   ],
+   "people": [
+    {
+     "text": "Sualkuchi's early weavers are linked to the <b>Tanti</b> community, whom kings brought in. Accounts say weaving stayed largely with them until the 1930s, when others took it up.",
+     "src": [
+      "https://gaatha.com/?p=1580",
+      "https://artsandculture.google.com/story/8gWRJ8z8q_ksLg"
+     ]
+    },
+    {
+     "text": "Today both women and men weave in Sualkuchi, unlike much of the region where weaving is mostly women's work. Many are family workshops, joined by weavers who travel in for wages.",
+     "src": [
+      "https://artsandculture.google.com/story/zQUxkVtKXY2pLw",
+      "https://artsandculture.google.com/story/8gWRJ8z8q_ksLg"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "icon": "cocoon",
+     "title": "Raise the moths",
+     "text": "Seed cocoons are kept until moths emerge. Females are traditionally tied to sticks to mate and lay eggs.",
+     "src": [
+      "https://ddd.uab.cat/pub/indialogs/indialogs_a2025v12n2/indialogs_a2025v12n2p101.pdf"
+     ]
+    },
+    {
+     "icon": "leaf",
+     "title": "Feed outdoors",
+     "text": "The worms grow on <b>som</b> and <b>sualu</b> trees, eating leaves in the open while rearers guard them.",
+     "src": [
+      "https://ddd.uab.cat/pub/indialogs/indialogs_a2025v12n2/indialogs_a2025v12n2p101.pdf"
+     ]
+    },
+    {
+     "icon": "sun",
+     "title": "Still the cocoons",
+     "text": "Harvested cocoons are traditionally dried in the sun or smoke, which stops the moth from breaking the thread.",
+     "src": [
+      "https://silks.csb.gov.in/cachar/processing-of-muga-cocoons/",
+      "https://ddd.uab.cat/pub/indialogs/indialogs_a2025v12n2/indialogs_a2025v12n2p101.pdf"
+     ]
+    },
+    {
+     "icon": "pot",
+     "title": "Boil",
+     "text": "Cocoons are boiled in water with soda to loosen them, and the fuzzy outer layer is pulled away.",
+     "src": [
+      "https://silks.csb.gov.in/cachar/processing-of-muga-cocoons/"
+     ]
+    },
+    {
+     "icon": "knot",
+     "title": "Reel",
+     "text": "On a traditional device called the <b>bhir</b>, two people draw the filaments into yarn. A day's work gives under 100 grams.",
+     "src": [
+      "https://silks.csb.gov.in/cachar/processing-of-muga-cocoons/"
+     ]
+    },
+    {
+     "icon": "thread",
+     "title": "Prepare the warp",
+     "text": "The yarn is sized and warped. Its natural gold often stays as it is, though some weavers dye it to even the colour.",
+     "src": [
+      "https://silks.csb.gov.in/cachar/processing-of-muga-cocoons/"
+     ]
+    },
+    {
+     "icon": "loom",
+     "title": "Weave",
+     "text": "On handlooms, punched cards or hand skill bring in motifs such as flowers, peacocks, rhinos and the <i>jaapi</i> hat.",
+     "src": [
+      "https://gaatha.com/?p=1580",
+      "https://www.iiad.edu.in/the-circle/muga-silk-weaving-golden-dreams"
+     ]
+    }
+   ],
+   "seen": {
+    "text": "<b>Aimee Baruah</b>, an Assamese actor, wore a muga silk mekhela sador on the red carpet at the Cannes Film Festival, May 2024.",
+    "src": "https://www.morungexpress.com/aimee-baruah-walks-in-the-red-carpet-at-cannes-with-assamese-traditional-attire",
+    "src_name": "The Morung Express (IANS)"
+   },
+   "heritage_line": "Muga's natural gold comes from a silkworm raised in Assam, a cloth once favoured by the Ahom court.",
+   "photo": {
+    "alt": "Drawing out muga silk by hand in Hajo, Assam",
+    "by": "Mayurimdas",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Muga_maiking_process.jpg"
+   }
+  }
+ },
+ "note": "This is the traditional way. Workshops differ, and some cloth today is made with fewer steps or on machines. Ask us how a saree you like was made."
+}
