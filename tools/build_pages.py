@@ -202,8 +202,26 @@ def offer(it):
 OTHER_FIBRE = {"kota-doria": "viscose", "mangalgiri": "silk"}
 
 
+def mini(url):
+    """A 240 px copy for the three small tiles, cut from the 400 px one; else that copy or the original."""
+    src = small(url, 400)
+    out = src.replace("-400.webp", "-240.webp")
+    if out != src and not os.path.exists(path(out)):
+        try:
+            from PIL import Image
+            photo = Image.open(path(src)).convert("RGB")
+            photo.thumbnail((240, 720))
+            photo.save(path(out), "WEBP", quality=45, method=6)
+            changed.append(out)
+        except ImportError:
+            pass
+    return out if os.path.exists(path(out)) else src
+
+
 def tile(x):
-    ph = img_tag(x["photos"][0], 400, "", name(x), ' width="3" height="4" loading="lazy" decoding="async"') if x["photos"] else "<i>Photo coming soon</i>"
+    url = (x["photos"] or [""])[0]
+    ph = (f'<img src="{esc(mini(url))}" data-full="{esc(url)}" alt="{esc(name(x))}" width="3" height="4" loading="lazy" decoding="async"'
+          ' onerror="this.onerror=null;this.src=this.dataset.full">') if url else "<i>Photo coming soon</i>"
     price = f"<b>{rupees(x['inr'])}</b>" if x["inr"] else "<b>Price on request</b>"
     return f'<a href="saree/{x["slug"]}/">{ph}<span>{esc(pretty(name(x)))}</span>{price}</a>'
 
@@ -341,7 +359,7 @@ def cover(url, folder):
         try:
             from PIL import Image, ImageOps
             data = io.BytesIO()
-            ImageOps.fit(Image.open(path(src)).convert("RGB"), (168, 224)).save(data, "WEBP", quality=26, method=6)
+            ImageOps.fit(Image.open(path(src)).convert("RGB"), (168, 224)).save(data, "WEBP", quality=21, method=6)
             f = path("sarees", out)
             if not os.path.exists(f) or open(f, "rb").read() != data.getvalue():
                 open(f, "wb").write(data.getvalue())

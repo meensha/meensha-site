@@ -57,7 +57,8 @@
   <section class="wv-copy pd-about msh-thread"><h2>About Kalamkari</h2>
 <p>Kalamkari means &#x27;pen-work&#x27;. The tradition comes from Andhra Pradesh in two styles: Srikalahasti, where motifs are drawn freehand with a bamboo kalam, and Machilipatnam (Pedana), where they are block-printed.</p>
 <details class="wv-fold"><summary>Read more about Kalamkari</summary><p>Both traditionally use natural dyes fixed with mordants through many rounds of painting, washing and sun-drying. Srikalahasti work often tells stories from the epics; Machilipatnam favours floral and Persian-influenced motifs.</p></details>
-<p><a href="sarees/kalamkari/">All Kalamkari Sarees</a></p></section><section class="wv-more pd-rel"><h2>More in Kalamkari</h2><div class="pd-trio"><a href="saree/silk-kalamkari-all-over-425b810b/"><img src="saree/img/1791098474309-ph-400.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1791098474309-ph.jpg" alt="Silk Kalamkari (All Over)" width="3" height="4" loading="lazy" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.full"><span>Silk Kalamkari (All Over)</span><b>₹1,600</b></a><a href="saree/cotton-kalamkari-dupatta-66c7c54c/"><img src="saree/img/1784407080551-ph-400.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784407080551-ph.jpg" alt="Cotton Kalamkari Dupatta" width="3" height="4" loading="lazy" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.full"><span>Cotton Kalamkari Dupatta</span><b>₹650</b></a><a href="saree/cotton-kalamkari-handblock-14da62e0/"><img src="saree/img/1784405537273-ph-400.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784405537273-ph.jpg" alt="Cotton Kalamkari (Handblock)" width="3" height="4" loading="lazy" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.full"><span>Cotton Kalamkari (Handblock)</span><b>₹1,750</b></a></div><div class="wv-links"><a href="saree/cotton-kalamkari-kalahasti-d20b78ce/">Cotton Kalamkari (Kalahasti)</a><a href="saree/silk-kalamkari-dupatta-nellore-3146ff0c/">Silk Kalamkari Dupatta (Nellore)</a><a href="saree/kota-doria-kalamkari-zari-border-8d563361/">Kota Doria Kalamkari (Zari Border)</a></div></section>
+<p><a href="sarees/kalamkari/">All Kalamkari Sarees</a></p></section><section class="wv-more pd-rel"><h2>More in Kalamkari</h2><div class="pd-trio"><a href="saree/silk-kalamkari-all-over-425b810b/"><img src="saree/img/1791098474309-ph-240.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1791098474309-ph.jpg" alt="Silk Kalamkari (All Over)" width="3" height="4" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.dataset.full"><span>Silk Kalamkari (All Over)</span><b>₹1,600</b></a><a href="saree/cotton-kalamkari-dupatta-66c7c54c/"><img src="saree/img/1784407080551-ph-240.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784407080551-ph.jpg" alt="Cotton Kalamkari Dupatta" width="3" height="4" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.dataset.full"><span>Cotton Kalamkari Dupatta</span><b>₹650</b></a><a href="saree/cotton-kalamkari-handblock-14da62e0/"><img src="saree/img/1784405537273-ph-240.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784405537273-ph.jpg" alt="Cotton Kalamkari (Handblock)" width="3" height="4" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.dataset.full"><span>Cotton Kalamkari (Handblock)</span><b>₹1,750</b></a></div><div class="wv-links"><a href="saree/cotton-kalamkari-kalahasti-d20b78ce/">Cotton Kalamkari (Kalahasti)</a><a href="saree/silk-kalamkari-dupatta-nellore-3146ff0c/">Silk Kalamkari Dupatta (Nellore)</a><a href="saree/kota-doria-kalamkari-zari-border-8d563361/">Kota Doria Kalamkari (Zari Border)</a></div></section>
+  <a class="pd-bag" id="pd-bag" href="./#open-cart" aria-label="Bag" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><b class="msh-count"></b></a>
 </main>
 <footer class="msh-foot wv-foot">
   <div class="msh-foot-brand">
@@ -128,6 +129,10 @@
     document.body.appendChild(d);
     d.showModal();
   });
+  // The buy bar replaces the phone's bottom bar, so it carries the bag (shop-nav.js fills the count).
+  const bag = document.getElementById('pd-bag');
+  const putBag = () => { const bar = root.querySelector('.pd-bar'); if (bar) { bag.hidden = false; bar.appendChild(bag); } };
+  putBag();
   const still = root.querySelector('.pd'); // the ready-made page, before live data
   if (still) still.dataset.mshTheme = window.mshTheme(root.querySelector('h1').textContent);
   const made = document.body.dataset.id; // set on a ready-filled page
@@ -229,6 +234,7 @@
         ${it.display_material ? `<p class="pd-meta">Material: ${esc(it.display_material)}</p>` : ''}
       </div>
     </div>`;
+    putBag();
     if (!still) window.mshWatch(); // the ready-made page has had its sheen already
     // Other pieces of this design (code set in the kiosk's Stock Intake).
     const designOf = x => ((x.photos || []).join(' ').match(/design_([0-9a-f]{8})_/) || [])[1];

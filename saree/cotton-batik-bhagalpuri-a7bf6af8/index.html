@@ -58,6 +58,7 @@
 <p>Batik is a wax-resist technique: molten wax is drawn or stamped onto cloth, the cloth is dyed, and the waxed areas stay undyed. Repeating the process layers colour upon colour.</p>
 <details class="wv-fold"><summary>Read more about Batik</summary><p>In India the craft is closely associated with Santiniketan in West Bengal. It is worked on cotton and on silk.</p></details>
 <p><a href="sarees/batik/">All Batik Sarees</a></p></section>
+  <a class="pd-bag" id="pd-bag" href="./#open-cart" aria-label="Bag" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><b class="msh-count"></b></a>
 </main>
 <footer class="msh-foot wv-foot">
   <div class="msh-foot-brand">
@@ -128,6 +129,10 @@
     document.body.appendChild(d);
     d.showModal();
   });
+  // The buy bar replaces the phone's bottom bar, so it carries the bag (shop-nav.js fills the count).
+  const bag = document.getElementById('pd-bag');
+  const putBag = () => { const bar = root.querySelector('.pd-bar'); if (bar) { bag.hidden = false; bar.appendChild(bag); } };
+  putBag();
   const still = root.querySelector('.pd'); // the ready-made page, before live data
   if (still) still.dataset.mshTheme = window.mshTheme(root.querySelector('h1').textContent);
   const made = document.body.dataset.id; // set on a ready-filled page
@@ -229,6 +234,7 @@
         ${it.display_material ? `<p class="pd-meta">Material: ${esc(it.display_material)}</p>` : ''}
       </div>
     </div>`;
+    putBag();
     if (!still) window.mshWatch(); // the ready-made page has had its sheen already
     // Other pieces of this design (code set in the kiosk's Stock Intake).
     const designOf = x => ((x.photos || []).join(' ').match(/design_([0-9a-f]{8})_/) || [])[1];

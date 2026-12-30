@@ -57,7 +57,8 @@
   <section class="wv-copy pd-about msh-thread"><h2>About Ajrakh</h2>
 <p>Ajrakh is a resist block-printing tradition from Kutch in Gujarat and neighbouring Sindh, practised for centuries by Khatri families in villages such as Ajrakhpur and Dhamadka.</p>
 <details class="wv-fold"><summary>Read more about Ajrakh</summary><p>The cloth passes through a long sequence of washing, mordanting, resist-printing and dyeing, traditionally with natural indigo and madder-based reds. Some pieces are printed on one side and some on both.</p></details>
-<p><a href="sarees/ajrakh/">All Ajrakh Sarees</a></p></section><section class="wv-more pd-rel"><h2>More in Ajrakh</h2><div class="pd-trio"><a href="saree/modal-ajrakh-block-print-293d1b73/"><img src="saree/img/1784400621189-ph-400.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784400621189-ph.jpg" alt="Modal Ajrakh (Block Print)" width="3" height="4" loading="lazy" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.full"><span>Modal Ajrakh (Block Print)</span><b>₹5,600</b></a><a href="saree/modal-ajrakh-mirror-work-e6422ab5/"><img src="saree/img/1784400628197-ph-400.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784400628197-ph.jpg" alt="Modal Ajrakh (Mirror Work)" width="3" height="4" loading="lazy" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.full"><span>Modal Ajrakh (Mirror Work)</span><b>₹7,500</b></a><a href="saree/cotton-mul-ajrakh-print-e877eb45/"><img src="saree/img/1784400630682-ph-400.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784400630682-ph.jpg" alt="Cotton Mul Ajrakh (Print)" width="3" height="4" loading="lazy" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.full"><span>Cotton Mul Ajrakh (Print)</span><b>₹4,500</b></a></div></section>
+<p><a href="sarees/ajrakh/">All Ajrakh Sarees</a></p></section><section class="wv-more pd-rel"><h2>More in Ajrakh</h2><div class="pd-trio"><a href="saree/modal-ajrakh-block-print-293d1b73/"><img src="saree/img/1784400621189-ph-240.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784400621189-ph.jpg" alt="Modal Ajrakh (Block Print)" width="3" height="4" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.dataset.full"><span>Modal Ajrakh (Block Print)</span><b>₹5,600</b></a><a href="saree/modal-ajrakh-mirror-work-e6422ab5/"><img src="saree/img/1784400628197-ph-240.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784400628197-ph.jpg" alt="Modal Ajrakh (Mirror Work)" width="3" height="4" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.dataset.full"><span>Modal Ajrakh (Mirror Work)</span><b>₹7,500</b></a><a href="saree/cotton-mul-ajrakh-print-e877eb45/"><img src="saree/img/1784400630682-ph-240.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784400630682-ph.jpg" alt="Cotton Mul Ajrakh (Print)" width="3" height="4" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.dataset.full"><span>Cotton Mul Ajrakh (Print)</span><b>₹4,500</b></a></div></section>
+  <a class="pd-bag" id="pd-bag" href="./#open-cart" aria-label="Bag" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><b class="msh-count"></b></a>
 </main>
 <footer class="msh-foot wv-foot">
   <div class="msh-foot-brand">
@@ -128,6 +129,10 @@
     document.body.appendChild(d);
     d.showModal();
   });
+  // The buy bar replaces the phone's bottom bar, so it carries the bag (shop-nav.js fills the count).
+  const bag = document.getElementById('pd-bag');
+  const putBag = () => { const bar = root.querySelector('.pd-bar'); if (bar) { bag.hidden = false; bar.appendChild(bag); } };
+  putBag();
   const still = root.querySelector('.pd'); // the ready-made page, before live data
   if (still) still.dataset.mshTheme = window.mshTheme(root.querySelector('h1').textContent);
   const made = document.body.dataset.id; // set on a ready-filled page
@@ -229,6 +234,7 @@
         ${it.display_material ? `<p class="pd-meta">Material: ${esc(it.display_material)}</p>` : ''}
       </div>
     </div>`;
+    putBag();
     if (!still) window.mshWatch(); // the ready-made page has had its sheen already
     // Other pieces of this design (code set in the kiosk's Stock Intake).
     const designOf = x => ((x.photos || []).join(' ').match(/design_([0-9a-f]{8})_/) || [])[1];
