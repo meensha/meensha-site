@@ -39,6 +39,7 @@
 .msh-head .msh-live::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
 .msh-head .msh-live[hidden]{display:none}
 @media (max-width:47.99em){.msh-head .msh-live{margin:0 auto}}
+@media (min-width:48em) and (max-width:56em){.msh-head:has(.msh-live:not([hidden])),.msh-head:has(.msh-live:not([hidden])) .msh-main{column-gap:var(--msh-s2,8px)}} /* keeps the name on the first row */
 .msh-head .msh-tools a[href$="#open-account"]>span,.msh-bar a[data-n=Account] span{max-width:6.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* "Show more" in the shop must not drag the page along with the button */
 #shop-page,#shop-page~.msh-foot{overflow-anchor:none}

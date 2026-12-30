@@ -37,6 +37,8 @@
 }
 </script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Meensha", "alternateName": ["Meensha Fabrics", "meensha.in"], "url": "https://meensha.in/"}</script>
+<script>/* sections that moved to Our Story */
+(f => { f(); addEventListener('hashchange', f); })(() => { if (/^#(heritage|mission|weavers)$/.test(location.hash)) location.replace('about.html' + location.hash); });</script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://eglanmhhcccsuhbxywua.supabase.co" crossorigin>
@@ -45,13 +47,12 @@
 <link rel="stylesheet" href="shop-nav.css">
 <style>
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-padding-top:72px}
 html.lock{overflow:hidden}
 body{margin:0;background:var(--msh-ground);color:var(--msh-ink);overflow-x:clip}
 h1,h2,h3,p,ul,figure,blockquote{margin:0;padding:0}
 h2,h3{font-family:var(--msh-font-name);font-weight:400;line-height:1.15;text-wrap:balance}
-h2{font-size:clamp(27px,3vw,38px)}
-h3{font-size:22px}
+h2{font-size:clamp(1.625rem,1.3rem + 1vw,2.25rem)}
+h3{font-size:1.25rem}
 ul{list-style:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -59,72 +60,81 @@ img{display:block;max-width:100%}
 a{color:inherit;text-underline-offset:4px}
 [hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.link{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;text-decoration:underline;white-space:nowrap}
-.sec{max-width:1400px;margin:0 auto;padding:36px 24px 0}
-.sec-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
-.arrows{display:flex;gap:8px;margin-left:auto}
-.arrows button{width:44px;height:44px;border:1px solid var(--msh-line);border-radius:var(--msh-r);background:#fff;font-size:22px;line-height:1}
-.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding:3px 3px 10px;margin:0 -3px;scroll-padding-left:3px}
+.link{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0;border:0;background:none;color:inherit;text-decoration:underline;text-align:left}
+.sec{padding:22px 16px 0}
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-bottom:8px}
+.sec-head h2{min-width:0;overflow-wrap:anywhere}
+.arrows{display:none;gap:8px;margin-left:auto}
+.arrows button{width:44px;height:44px;border:1px solid var(--msh-line);border-radius:var(--msh-r-pill);background:var(--msh-paper);font-size:1.375rem;line-height:1}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:3px 3px 8px;margin:0 -3px;scroll-padding-left:3px}
+.strip::-webkit-scrollbar{display:none}
 .strip>*{flex:none;scroll-snap-align:start}
 
 /* notices from admin: one line at a time, no moving text */
-#promo-bar{display:grid;align-items:center;min-height:44px;background:var(--msh-ink);color:#fff;font-size:15px;line-height:1.25;text-align:center}
+#promo-bar{display:grid;align-items:center;min-height:44px;background:var(--msh-ink);color:#fff;font-size:.9375rem;line-height:1.25;text-align:center}
 #promo-bar>*{grid-area:1/1;padding:0 16px;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
 #promo-bar>.on{opacity:1;visibility:visible;transition:opacity .4s}
 #promo-bar a{display:inline-flex;align-items:center;min-height:44px}
 
-/* first screen: one saree you can buy */
-#hero{display:grid;grid-template-columns:1fr 1fr;height:calc(100svh - 144px);min-height:520px;max-height:860px;transition:none}
-.hero-pic{position:relative;display:block;overflow:hidden;view-transition-name:cloth}
-.hero-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero-side{display:flex;flex-direction:column;min-width:0;padding:24px 40px}
-.hero-piece{margin:auto 0;max-width:620px}
-.hero-piece h2{font-size:clamp(30px,3.2vw,46px)}
-.hero-piece h2 a{text-decoration:none}
-#hero-sub{margin-top:8px}
-#hero-price{min-height:1.45em;margin:12px 0 20px;font-size:24px;font-variant-numeric:tabular-nums}
+/* the opening: one cloth per screen, drawn sideways; the counter (name, price, buttons) never moves */
+body{--msh-buybar-h:146px}
+body:has(.msh-buybar:not([hidden])) .msh-foot{box-shadow:0 160px 0 var(--msh-home)} /* the footer runs on behind the bar */
+#hero{position:relative}
+.rail{display:flex;height:calc(100svh - 171px);min-height:340px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail:focus-visible{outline-offset:-4px}
+@media(max-width:374px){.rail{height:calc(100svh - 216px)}} /* the header takes two rows here */
+@media(max-width:47.99em){body:has(.event-live) .rail{height:calc(100svh - 216px)}} /* and with "Live Now" in it */
+.slide{flex:0 0 100%;display:grid;grid-template-columns:24px minmax(0,1fr);overflow:hidden;overflow:clip;scroll-snap-align:start;scroll-snap-stop:always;background:#efe6d6}
+.slide>span{position:relative;overflow:hidden;overflow:clip}
+.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.turn{position:absolute;left:32px;right:8px;bottom:calc(var(--msh-buybar-h) + 8px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px 0 4px;border-radius:24px}
+.turn div{display:flex;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.turn button{width:44px;height:44px;padding:0;border:0;background:none;font-size:1.5rem;line-height:1}
+.turn button:disabled{opacity:.35;cursor:default}
+#hero-hi{flex:1;min-width:0;overflow:hidden;padding:0 8px;font:400 1.375rem/1.5 var(--msh-font-name);color:var(--msh-zari-t);text-align:center;white-space:nowrap;text-overflow:ellipsis}
+#hero-dock{--msh-line:#5b4a2c}
+#hero-dock.msh-thread::before{left:28px;right:28px}
+.dock-line,.dock-weave{display:none}
+.dock-what{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px;padding:0 10px 8px}
+#hero-dock h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.6em;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+#hero-dock h2 a{text-decoration:none}
+#hero-price{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
-.hero-pick p{margin-bottom:8px;font-size:15px}
-#hero-sw{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:620px;min-height:86px}
-#hero-sw button{position:relative;height:76px;padding:0;border:0;background:none}
-#hero-sw img{width:100%;height:100%;object-fit:cover}
-#hero-sw [aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 -9px;height:4px;background:var(--msh-a)}
+.acts .msh-btn{flex:1 1 auto;padding:0 12px;background:var(--msh-zari);color:var(--msh-ink)}
+.acts .msh-btn.line{background:none;color:inherit;font-size:.9375rem;font-weight:400;box-shadow:inset 0 0 0 1px currentColor}
+.to-cart{position:relative;display:flex;align-items:center;justify-content:center;width:48px;min-height:48px;color:inherit}
+.to-cart .msh-count{position:absolute;top:2px;right:0;min-width:18px;padding:0 4px;border-radius:9px;background:var(--msh-home-t);color:var(--msh-home);font:600 .8125rem/18px var(--msh-font);text-align:center}
 .msh-btn:disabled{opacity:.6;cursor:default}
-::view-transition{pointer-events:none}
-::view-transition-old(root),::view-transition-new(root){animation-duration:var(--msh-drape);animation-timing-function:var(--msh-ease)}
-::view-transition-group(cloth){overflow:hidden;animation:none}
-::view-transition-old(cloth){animation:var(--msh-drape) var(--msh-ease) both hold}
-::view-transition-new(cloth){animation:var(--msh-drape) var(--msh-ease) both pallu;mix-blend-mode:normal}
-@keyframes hold{to{opacity:.6}}
-@keyframes pallu{from{opacity:0;transform:translateX(-18%)}}
 
 /* festive band (renderXmas) */
-.xmas{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px;padding:14px 24px;background:#0f3b29;color:#fff;text-align:center}
-.xmas h2{font-size:24px}
+.xmas{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 16px;padding:8px 16px;background:#0f3b29;color:#fff;text-align:center;line-height:1.3}
+.xmas h2{font-size:1.0625rem}
+.xmas-offer{font-size:.9375rem}
 .xmas-offer b{padding:1px 8px;border:1px dashed currentColor;white-space:nowrap}
-.xmas .msh-btn{background:#fff;color:#0f3b29}
-.xmas-slim{margin-bottom:16px}
+.xmas .link{min-height:44px;font-weight:600}
+.xmas-slim{margin-bottom:12px;border-radius:var(--msh-r)}
 
-.weave{display:block;width:124px;text-decoration:none;line-height:1.25}
-.weave span{display:block;height:148px;margin-bottom:6px;background:#eadfd3;overflow:hidden}
+/* shop by weave: two rows that go on sideways */
+#weave-strip{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:calc((100% - 30px)/3.4);gap:8px 10px}
+.weave{min-width:0;text-decoration:none;font-size:.9375rem;line-height:1.3}
+.weave span{display:block;aspect-ratio:1;margin-bottom:4px;overflow:hidden;overflow:clip;border-radius:var(--msh-r-s);background:#efe6d6}
 .weave img{width:100%;height:100%;object-fit:cover}
-
-#home-set{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
-.hc{display:flex;flex-direction:column;min-width:0}
-.hc>a{flex:1;text-decoration:none}
-.hc img,.sp-img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;background:#eadfd3}
-.hc h3{margin-top:8px;font-size:18px;line-height:1.25}
-.hc p{margin:2px 0 8px;font-variant-numeric:tabular-nums}
-.hc .msh-btn,.sp-info .msh-btn{width:100%;padding:0 8px;font-size:16px}
+.weave b{display:block;overflow:hidden;font:400 1.25rem/1.4 var(--msh-font-name);color:var(--msh-home);text-overflow:ellipsis;white-space:nowrap}
+.links{display:flex;flex-wrap:wrap;gap:0 20px}
+#weaves .links{gap:0 14px;font-size:.9375rem}
 
 /* events, reviews, Instagram: only when there is something to show */
-.quiet h2{font-size:22px}
-.event-row{display:grid;grid-template-columns:200px 1fr auto;align-items:center;gap:4px 24px;padding:16px 0;border-top:1px solid var(--msh-line)}
-.event-when{font-family:var(--msh-font-name);font-size:22px;line-height:1.2}
-.event-live{display:inline-block;padding:2px 10px;background:var(--msh-ok);color:#fff;font:600 14px/1.5 var(--msh-font)}
-.rv-card{display:block;width:300px;padding:16px;border:1px solid var(--msh-line);background:#fff;text-decoration:none;cursor:pointer}
+#home .sec~.sec h2{font-size:1.375rem}
+.event-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 16px;padding:8px 0;border-top:1px solid var(--msh-line);overflow-wrap:anywhere}
+.event-row>:nth-child(2){grid-column:1/-1;grid-row:2}
+.event-row h3{font-size:1.0625rem}
+.event-when{font-family:var(--msh-font-name);font-size:1.25rem;line-height:1.2}
+#events-past-wrap summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.event-live{display:inline-block;padding:2px 10px;background:var(--msh-ok);color:#fff;border-radius:var(--msh-r-pill);font:600 .875rem/1.5 var(--msh-font)}
+.rv-card{display:block;width:280px;max-width:86%;padding:10px 16px;border:1px solid var(--msh-line);border-radius:var(--msh-r);background:var(--msh-paper);text-decoration:none;cursor:pointer}
 .rv-stars,#rv-pop .rv-big{color:#8a5a00;letter-spacing:2px}
-.rv-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere;margin:4px 0 8px}
+.rv-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;margin:4px 0 8px}
 .rv-name{font-weight:600;overflow-wrap:anywhere}
 .rv-thumb{position:relative;margin-top:8px}
 .rv-thumb img,.rv-card>img{width:100%;aspect-ratio:3/2;object-fit:cover}
@@ -135,8 +145,8 @@ a{color:inherit;text-underline-offset:4px}
 .rv-take{margin-top:8px;font-size:14px}
 #review-form-box{max-width:480px;margin-top:8px}
 #rv-pop{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.75)}
-#rv-pop .rv-box{position:relative;width:100%;max-width:480px;max-height:100%;overflow-y:auto;padding:52px 20px 64px;background:#fff;text-align:center}
-#rv-pop button.rv-x,#rv-pop button.rv-nav{position:absolute;width:44px;height:44px;border:1px solid var(--msh-line);background:#fff;font-size:22px;line-height:1}
+#rv-pop .rv-box{position:relative;width:100%;max-width:480px;max-height:100%;overflow-y:auto;padding:52px 20px 64px;border-radius:var(--msh-r-l);background:var(--msh-ground);text-align:center}
+#rv-pop button.rv-x,#rv-pop button.rv-nav{position:absolute;width:44px;height:44px;border:1px solid var(--msh-line);border-radius:var(--msh-r-pill);background:var(--msh-paper);font-size:1.375rem;line-height:1}
 #rv-pop .rv-x{top:6px;right:6px}
 #rv-pop .rv-nav{bottom:10px}
 #rv-pop .rv-prev{left:10px}#rv-pop .rv-next{right:10px}
@@ -151,155 +161,197 @@ a{color:inherit;text-underline-offset:4px}
 #rv-pop .rv-says h3{margin-top:16px}
 #rv-pop .rv-shop{display:flex;width:100%;margin-top:12px}
 #rv-pop .rv-count{position:absolute;bottom:20px;left:0;right:0;pointer-events:none}
-.insta-card{display:block;width:220px;text-decoration:none;line-height:1.35}
-.insta-card img,.insta-card i{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#eadfd3}
-.insta-card p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:6px}
+.insta-card{display:block;width:108px;font-size:.9375rem;text-decoration:none;line-height:1.35}
+.insta-card img,.insta-card i{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--msh-r-s);background:#efe6d6}
+.insta-card p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;margin-top:6px}
 
-#story{display:grid;grid-template-columns:1fr 1.6fr 1fr;margin-top:40px}
-#story figure{position:relative;height:380px;overflow:hidden}
-#story img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
-#story figcaption{position:absolute;left:0;bottom:0;padding:8px 16px 4px;background:var(--msh-g);line-height:1.3}
-#story>div{align-self:center;padding:24px 40px}
-#story p{margin:12px 0 20px}
+#story{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 14px;padding-bottom:22px}
+.duo{display:grid;gap:8px;align-content:start}
+.duo img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:var(--msh-r-s)}
+.duo figcaption{margin-top:4px;font-size:.875rem;line-height:1.3}
+.duo figcaption span{display:block;color:var(--msh-ink-2)}
+#story p{margin:6px 0 10px;font-size:.9375rem;line-height:1.4}
 
-/* the shop: calm light ground, taller pictures */
-#shop-page{max-width:1400px;margin:0 auto;padding:16px 24px 40px}
-.shop-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px}
-.shop-head h2{outline:0}
-.sp-tools{display:flex;gap:8px;margin:8px 0}
-.field,.sp-tools input,.sp-tools select{min-height:48px;padding:0 12px;border:1px solid #77707d;border-radius:var(--msh-r);background:#fff;font-size:17px}
-.sp-tools input{flex:0 1 340px;min-width:0}
-.sp-tools select{flex:none}
-#sp-cats{position:sticky;top:0;z-index:5;gap:8px;margin:0 -24px 12px;padding:8px 24px;background:var(--msh-ground);scrollbar-width:none;scroll-snap-type:none}
-#sp-cats button{min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--msh-line);border-radius:var(--msh-r);background:#fff;white-space:nowrap}
+/* the shop */
+#shop-page{max-width:1264px;margin:0 auto;padding:16px 16px 32px}
+.shop-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;font-family:var(--msh-font-name)}
+.shop-head h2,#sp-hi{font:400 1.75rem/1.35 var(--msh-font-name);overflow-wrap:anywhere}
+.shop-head h2{min-width:0;outline:0}
+#sp-hi{color:var(--msh-home)}
+#sp-count{font:400 .875rem/1.4 var(--msh-font);color:var(--msh-ink-2)}
+.sp-tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.field,.sp-tools input,.sp-tools select{min-height:48px;padding:0 12px;border:1px solid var(--msh-ink-2);border-radius:var(--msh-r);background:var(--msh-paper);font-size:1.0625rem}
+.sp-tools input,.sp-tools select{flex:1 1 9rem;min-width:0;max-width:100%}
+#sp-cats{position:sticky;top:0;z-index:5;gap:8px;margin:0 -16px 8px;padding:8px 16px;background:var(--msh-ground);scroll-snap-type:none}
+#sp-cats button{min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--msh-line);border-radius:var(--msh-r-pill);background:var(--msh-paper);white-space:nowrap}
 #sp-cats button.on{background:var(--msh-home);border-color:var(--msh-home);color:var(--msh-home-t)}
 #sp-cats button:disabled{opacity:.45}
-#sp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 16px}
+#sp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 8px}
 .sp-none{grid-column:1/-1;padding:32px 0}
 .sp-none p{margin-bottom:12px}
-.sp-card{display:flex;flex-direction:column;min-width:0}
-.sp-img{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sp-card{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.sp-img{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/5;overflow:hidden;border-radius:var(--msh-r);background:#efe6d6}
 .sp-img>a{display:block;width:100%;height:100%}
 .sp-img img{width:100%;height:100%;object-fit:cover}
 .sp-badges{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
-.sp-badge{padding:2px 8px;background:var(--msh-home);color:var(--msh-home-t);font-size:14px}
+.sp-badge{padding:2px 10px;border-radius:var(--msh-r-pill);background:var(--msh-home);color:var(--msh-home-t);font-size:.875rem}
 .sp-badge-new{background:var(--msh-ok);color:#fff}
-.sp-badge-prebook{background:#18213f;color:#fff}
+.sp-badge-prebook{background:var(--msh-zari);color:var(--msh-ink)}
 .sp-badge-limited{background:#8e0535;color:#fff}
-.sp-sold-ov{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:rgba(23,19,26,.92);color:#fff}
+.sp-sold-ov{position:absolute;inset:auto 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px;padding:0 12px;background:rgba(26,18,8,.92);color:#fff}
 .sp-sold-ov a{display:inline-flex;align-items:center;min-height:44px}
 .sp-info{display:flex;flex-direction:column;flex:1;gap:2px;padding-top:8px}
-.sp-nm{font:400 19px/1.25 var(--msh-font-name)}
+.sp-nm{font:400 1.0625rem/1.3 var(--msh-font-name)}
 .sp-nm a{text-decoration:none}
-.sp-sub,.sp-fab,.sp-cross{color:var(--msh-ink-2);font-size:16px;line-height:1.3}
+.sp-sub,.sp-fab,.sp-cross{color:var(--msh-ink-2);font-size:.9375rem;line-height:1.3}
 .sp-pr{font-weight:600;font-variant-numeric:tabular-nums}
-.sp-mrp{margin-left:6px;color:var(--msh-ink-2);text-decoration:line-through;font-size:16px}
-.sp-ainote{font-size:16px;line-height:1.35}
-.sp-info>.msh-btn{margin-top:auto}
+.sp-mrp{margin-left:6px;color:var(--msh-ink-2);text-decoration:line-through;font-size:.9375rem}
+.sp-ainote{font-size:.9375rem;line-height:1.35}
+.sp-info .msh-btn{width:100%;min-height:44px;margin-top:auto;padding:0 8px;font-size:1rem}
+.sp-info .msh-btn.line{box-shadow:inset 0 0 0 1px currentColor;font-weight:400}
 .sp-info>:nth-last-child(2){margin-bottom:8px}
 .sp-deck{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0;border:0;background:none;text-align:left;line-height:1.25}
 .sp-stack{position:relative;flex:none;width:50px;height:50px}
-.sp-stack img{position:absolute;left:4px;top:1px;width:36px;height:48px;border:1px solid #fff}
+.sp-stack img{position:absolute;left:4px;top:1px;width:36px;height:48px;border:1px solid #fff;border-radius:4px;object-fit:cover}
 .sp-stack img:nth-child(1){transform:rotate(12deg) translateX(8px)}
 .sp-stack img:nth-child(2){transform:rotate(5deg) translateX(4px)}
 .sp-stack img:last-child{transform:none}
 .sp-fan{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
-.sp-fan button{min-width:0;padding:0;border:0;background:none;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
-.sp-fan img{width:100%;height:auto;aspect-ratio:3/4;margin-bottom:3px}
+.sp-fan button{min-width:0;padding:0;border:0;background:none;font-size:.875rem;line-height:1.2;overflow-wrap:anywhere}
+.sp-fan img{width:100%;height:auto;aspect-ratio:3/4;margin-bottom:3px;object-fit:cover;border-radius:var(--msh-r-s)}
 .sp-fan .on img{outline:3px solid var(--msh-home)}
 #sp-next{margin-top:28px;text-align:center}
 #sp-next .msh-btn{margin-top:8px;min-width:220px}
 .shop-end{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;margin-top:24px}
+#sp-grid:has(.sp-none)~.shop-end :is(button,[href*='wa.me']){display:none} /* the empty list offers both itself */
 .shop-end label{display:inline-flex;align-items:center;gap:10px;min-height:44px}
 .shop-end input{width:22px;height:22px;accent-color:var(--msh-home)}
+#bagbar{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 10px 10px 22px;line-height:1.3}
+#bagbar p{min-width:0}
+#bagbar b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
+#bagbar .msh-btn{flex:none;background:var(--msh-zari)}
 
-/* bag, account, request: white, large, plain */
-.shade{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.55)}
+/* cart, account, request: sheets that rise from the foot of a phone and stand at the right of a computer */
+.shade{position:fixed;inset:0;z-index:900;background:#1a120899}
 #cart-overlay:not(.on){display:none}
-#cart-drawer,.box{background:#fff;color:var(--msh-ink)}
-#cart-drawer{position:fixed;top:0;right:0;z-index:901;display:flex;flex-direction:column;width:min(460px,100%);height:100%;height:100dvh;transform:translateX(100%);visibility:hidden;transition:transform .3s var(--msh-ease),visibility 0s .3s}
-#cart-drawer.on{transform:none;visibility:visible;transition:transform .3s var(--msh-ease)}
-.cart-head{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 4px 20px;border-bottom:1px solid var(--msh-line)}
-.cart-head h2{font-size:26px}
+#cart-drawer,.box{position:fixed;z-index:901;left:0;right:0;bottom:0;background:var(--msh-ground);color:var(--msh-ink);border-radius:var(--msh-r-l) var(--msh-r-l) 0 0}
+#cart-drawer{display:flex;flex-direction:column;height:calc(100% - 24px);height:calc(100dvh - 24px);overflow:hidden;transform:translateY(105%);visibility:hidden;transition:transform .38s var(--msh-ease),visibility 0s .38s}
+#cart-drawer.on{transform:none;visibility:visible;transition:transform .38s var(--msh-ease)}
+.cart-head{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:6px 12px 6px 20px;border-bottom:1px solid var(--msh-line)}
+.cart-head h2,.box h2{font-size:1.625rem}
 .cart-close,.box-close{min-width:64px;min-height:44px;padding:0 12px;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
-#cart-body{flex:1;min-height:0;overflow-y:auto;padding:0 20px 16px}
-.cart-item{display:grid;grid-template-columns:66px 1fr auto;gap:0 12px;padding:12px 0;border-bottom:1px solid var(--msh-line);line-height:1.3}
-.cart-item img,.cart-item i{display:block;width:66px;height:88px;object-fit:cover;background:#eadfd3}
-.cart-item-nm{font:400 18px/1.25 var(--msh-font-name)}
+#cart-body{flex:1;min-height:0;overflow-y:auto;overflow-wrap:anywhere;padding:0 20px 16px}
+.cart-item{display:grid;grid-template-columns:66px minmax(0,1fr) auto;gap:0 12px;padding:12px 0;border-bottom:1px solid var(--msh-line);line-height:1.3}
+.cart-item img,.cart-item i{display:block;width:66px;height:84px;object-fit:cover;border-radius:var(--msh-r-s);background:#efe6d6}
+.cart-item-nm{font:400 1.125rem/1.25 var(--msh-font-name)}
 .cart-item-pr{margin-top:4px;font-weight:600;font-variant-numeric:tabular-nums}
-.cart-item-rm{align-self:start;min-height:44px;min-width:44px;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:4px;font-size:16px}
+.cart-item-rm{align-self:start;min-height:44px;min-width:44px;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:4px;font-size:1rem}
 .cart-empty{padding:32px 0 16px}
-#cart-paid-note{margin-top:12px;padding:12px;border:2px solid var(--msh-ok)}
+.cart-empty .msh-btn{margin-top:16px}
+#cart-paid-note{margin-top:12px;padding:12px;border:2px solid var(--msh-ok);border-radius:var(--msh-r)}
 .bag-part{margin-top:16px}
-.f{display:block;margin-top:10px;font-size:16px;line-height:1.3}
+.f{display:block;margin-top:10px;font-size:1rem;line-height:1.3}
 .f .field{display:block;width:100%;margin-top:4px}
 textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
 .field[aria-invalid=true]{border:2px solid #8e0535}
 .bad{color:#8e0535;font-weight:600}
 .bad:empty{display:none}
-#cart-coupon-form{display:flex;gap:8px;margin-top:4px}
-#cart-coupon-form .field{flex:1;min-width:0}
+#cart-coupon-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+#cart-coupon-form .field{flex:1 1 9rem;min-width:0}
 .coupon-on{display:flex;align-items:center;justify-content:space-between;gap:12px;line-height:1.3}
-#cart-foot{flex:none;max-height:80%;overflow-y:auto;padding:10px 20px calc(14px + env(safe-area-inset-bottom));border-top:2px solid var(--msh-ink);background:#fff}
-.cart-total-row{display:flex;justify-content:space-between;font-size:24px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
-#cart-subtotal-row{font-size:17px;font-weight:400}
-.cart-hold-note{margin-bottom:8px;font-size:16px}
+.coupon-on span{min-width:0}
+#cart-foot{flex:none;max-height:70%;overflow-y:auto;padding:8px 20px calc(12px + env(safe-area-inset-bottom));border-top:2px solid var(--msh-zari);background:var(--msh-paper)}
+.cart-total-row{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:1.375rem;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
+#cart-subtotal-row{font-size:1.0625rem;font-weight:400}
+.cart-hold-note{font-size:1rem}
 #cart-foot .msh-btn{display:flex;width:100%;margin-top:8px}
 #cart-foot .msh-btn.disabled{pointer-events:none;opacity:.5}
-#cart-wa-confirm h3{font-size:20px}
+#cart-foot .link{width:100%;justify-content:center;margin-top:4px}
+#cart-wa-confirm h3{margin-top:8px}
+.two{display:flex;gap:8px}
 #upi-qr-modal{padding:8px 0;text-align:center}
-#upi-qr-modal img{width:200px;height:200px;object-fit:contain;margin:0 auto 4px}
-.toast,#cart-expiry-notice,#stock-error{position:fixed;z-index:890;left:50%;display:flex;align-items:center;gap:8px 16px;width:max-content;max-width:calc(100% - 24px);padding:6px 8px 6px 16px;background:var(--msh-ink);color:#fff;line-height:1.3;transform:translate(-50%,0)}
-.toast button,#cart-expiry-notice button,#stock-error button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:var(--msh-r);background:#fff;color:var(--msh-ink);font-weight:600}
-.toast{bottom:24px;opacity:0;visibility:hidden;transform:translate(-50%,16px);transition:opacity .2s,transform .2s,visibility 0s .2s}
+#upi-qr-modal img{width:200px;height:200px;object-fit:contain;margin:8px auto}
+.toast,#cart-expiry-notice,#stock-error{position:fixed;z-index:890;left:50%;display:flex;align-items:center;gap:8px 16px;width:max-content;max-width:calc(100% - 24px);padding:6px 8px 6px 20px;border-radius:var(--msh-r-l);background:var(--msh-ink);color:#fff;line-height:1.3;transform:translate(-50%,0)}
+.toast button,#cart-expiry-notice button,#stock-error button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:var(--msh-r-pill);background:var(--msh-zari);color:var(--msh-ink);font-weight:600}
+.toast{bottom:calc(70px + env(safe-area-inset-bottom));min-height:56px;padding-right:20px;opacity:0;visibility:hidden;transform:translate(-50%,16px);transition:opacity .2s,transform .2s,visibility 0s .2s}
+.toast:has(button:not([hidden])){padding-right:6px}
+body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12px + env(safe-area-inset-bottom))}
 .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .2s,transform .2s}
 #cart-expiry-notice{top:12px;z-index:950;visibility:hidden}
 #cart-expiry-notice.cen-show{visibility:visible}
-#stock-error{top:0;z-index:1200;width:100%;max-width:none;justify-content:center;background:#5b1d26}
-.box{position:fixed;top:50%;left:50%;z-index:901;width:calc(100% - 24px);max-width:460px;max-height:calc(100dvh - 24px);overflow-y:auto;padding:12px 20px 20px;transform:translate(-50%,-50%)}
+#stock-error{top:0;z-index:1200;width:100%;max-width:none;justify-content:center;border-radius:0;background:#5b1d26}
+.box{max-height:calc(100dvh - 24px);overflow-y:auto;overflow-wrap:anywhere;padding:12px 20px calc(20px + env(safe-area-inset-bottom))}
 .box-close{position:absolute;top:8px;right:8px}
-.box h2{padding-right:72px;font-size:26px;line-height:44px}
+.box h2{padding-right:72px;line-height:1.3;min-height:44px}
 .box .msh-btn{display:flex;width:100%;margin-top:16px}
-.box .links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}
-.pair{display:flex;gap:8px}
-.pair .f:last-child{flex:1;min-width:0}
-.order{margin-top:8px;padding:10px 12px;border:1px solid var(--msh-line);line-height:1.35}
-#event-gallery-modal{z-index:951;max-width:720px}
+.box .links{margin-top:8px}
+.pair{display:flex;flex-wrap:wrap;gap:0 8px}
+.pair .f{flex:1 1 8rem;min-width:0}
+.order{margin-top:8px;padding:10px 12px;border:1px solid var(--msh-line);border-radius:var(--msh-r);background:var(--msh-paper);line-height:1.35}
+#event-gallery-overlay{z-index:950}
+#event-gallery-modal{z-index:951}
 #event-gallery-modal img{width:100%;max-height:66vh;object-fit:contain}
 
-@media(max-width:1100px){
-  #sp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #home-set{display:flex}
-  .hc{width:220px}
+@media(min-width:48em){
+  .sec{padding:36px 24px 0}
+  .arrows{display:flex}
+  #home>div{min-width:0}
+  #home{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);margin-top:calc(-1*var(--msh-stuck));background:linear-gradient(90deg,transparent 58.333%,var(--msh-home) 58.333%)}
+  .rail{height:calc(100dvh - 44px)}
+  .slide{grid-template-columns:32px minmax(0,1fr)}
+  .turn{left:48px;right:auto;bottom:16px;gap:24px}
+  #hero-hi{display:none}
+  /* the counter stands beside the page: weave, name, price, buttons */
+  #hero-dock{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;justify-content:flex-end;height:calc(100dvh - 44px);min-height:520px;padding:calc(var(--msh-stuck) + 24px) clamp(20px,3.4vw,48px) clamp(20px,3.4vw,48px);background:var(--msh-home);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+  .dock-line{display:block;margin-bottom:auto;max-width:40ch}
+  .dock-line b{display:block;margin-bottom:6px;font:400 1.375rem/1.3 var(--msh-font-name);color:var(--msh-zari-t)}
+  .dock-weave{display:block;margin:16px calc(-1*clamp(20px,3.4vw,48px)) 20px;padding:0 clamp(20px,3.4vw,48px);font:400 clamp(1.5rem,2.4vw,2.25rem)/1.15 var(--msh-font-name);color:var(--msh-zari)}
+  .dock-weave b{display:block;font-weight:400;font-size:clamp(3rem,7vw,7rem);line-height:1.3;color:var(--msh-home-t)}
+  #hero-dock.msh-thread::before{display:none}
+  .dock-what{display:block;padding:0 0 20px}
+  #hero-dock h2{display:block;min-height:0;font-size:clamp(1.375rem,2.4vw,2.25rem);line-height:1.2}
+  #hero-price{margin-top:10px;font-size:1.75rem}
+  .acts .msh-btn,.acts .msh-btn.line{font-size:1.0625rem}
+  .to-cart{display:none}
+  #weave-strip{grid-auto-columns:calc((100% - 32px)/3);gap:20px 16px}
+  .weave b{font-size:1.5rem}
+  .insta-card{width:180px}
+  #story{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;padding-bottom:40px}
+  .duo{grid-template-columns:1fr 1fr}
+  .duo img{aspect-ratio:4/5}
+  #shop-page{padding:28px 24px 48px}
+  .shop-head h2,#sp-hi{font-size:clamp(2.25rem,4vw,3.25rem)}
+  .sp-tools input{flex:0 1 360px}
+  .sp-tools select{flex:none}
+  #sp-cats{margin:0 -24px 12px;padding:8px 24px}
+  #sp-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 16px}
+  .sp-nm{font-size:1.1875rem}
+  #bagbar{position:fixed;right:24px;bottom:24px;z-index:800;width:360px;border-radius:var(--msh-r-l)}
+  .toast,body:has(.msh-buybar:not([hidden])) .toast{bottom:24px}
+  body:has(#bagbar:not([hidden])) .toast{bottom:112px}
+  #cart-drawer,.box{left:auto;right:12px;bottom:12px;width:440px;border-radius:var(--msh-r-l)}
+  #cart-drawer{height:calc(100dvh - 24px);transform:translateX(105%)}
+  .box{padding:20px 28px 28px}
+  .box-close{top:16px;right:16px}
+  #event-gallery-modal{width:min(720px,100% - 24px);right:50%;bottom:50%;transform:translate(50%,50%)}
 }
-@media(max-width:900px){
-  #hero{grid-template-columns:none;grid-template-rows:minmax(250px,1fr) auto;height:auto;min-height:calc(100svh - 144px);max-height:none}
-  .hero-side{padding:12px 16px 14px}
-  .hero-piece{margin:0;max-width:none}
-  .hero-piece h2{font-size:25px}
-  #hero-sub{display:none}
-  #hero-price{margin:2px 0 8px;font-size:21px}
-  .acts{flex-wrap:nowrap}
-  .acts .msh-btn{flex:1 1 auto;padding:0 10px;white-space:nowrap}
-  .hero-pick{margin-top:12px}
-  .hero-pick p{display:none}
-  #hero-sw{min-height:66px;max-width:none}
-  #hero-sw button{height:56px}
-  .sec{padding:28px 16px 0}
-  .event-row{grid-template-columns:1fr auto}
-  .event-row>:nth-child(2){grid-column:1/-1;grid-row:2}
-  #story{grid-template-columns:1fr 1fr;margin-top:28px}
-  #story figure{height:210px}
-  #story>div{grid-column:1/-1;order:-1;padding:28px 16px 20px}
-  #shop-page{padding:12px 16px 32px}
-  #sp-cats{margin:0 -16px 12px;padding:8px 16px}
-}
-@media(max-width:767px){
-  #hero{min-height:calc(100svh - 234px)}
-  .arrows{display:none}
-  .sp-tools input,.sp-tools select{flex:1 1 0;min-width:0}
-  #sp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
-  .toast{bottom:calc(70px + env(safe-area-inset-bottom))}
+@media(min-width:1000px){#sp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* movements of this page (sheen, thread and footer name: tokens.css). Off when the visitor asks for less motion. */
+@media(prefers-reduced-motion:no-preference){
+  .box{animation:rise .38s var(--msh-ease)}
+  @keyframes rise{from{translate:0 40px;opacity:0}}
+  .msh-tools a.bump,.to-cart.bump{animation:bump .5s var(--msh-spring)}
+  @keyframes bump{40%{scale:1.22}}
+  @supports (animation-timeline:view()){
+    /* the next cloth is drawn across; the weave comes nearer as the page goes on */
+    .slide{view-timeline:--cloth inline}
+    .slide img{animation:draw linear both,msh-closer linear both;animation-timeline:--cloth,--msh-stage;animation-range:entry 0% entry 100%,exit 0% exit 80%}
+    @keyframes draw{from{translate:-55% 0}to{translate:0 0}}
+    #weaves{view-timeline:--weaves block}
+    .weave span{animation:unroll linear both;animation-timeline:--weaves;animation-range:entry 0% entry 60%}
+    @keyframes unroll{from{clip-path:inset(0 55% 0 0)}to{clip-path:inset(0)}}
+  }
 }
 </style>
 </head>
@@ -319,59 +371,53 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
 <h1 class="sr-only">Meensha — Handloom &amp; Heritage Sarees, Sourced Weaver-Direct from Indian Artisans</h1>
 
 <div id="home">
-<!-- The saree written here is the first of FEATURED, so the picture shows at once; renderHome() swaps it if it is sold. -->
-<section id="hero" class="msh-themed" data-msh-theme="madder" aria-label="Featured saree">
-  <a class="hero-pic" id="hero-pic" href="saree/cotton-batik-bhagalpuri-a7bf6af8/"><img id="hero-img" src="saree/img/1784397998741-ph-720.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784397998741-ph.jpg" alt="Cotton Batik (Bhagalpuri)" width="720" height="960" fetchpriority="high" onerror="fullPhoto(this)"></a>
-  <div class="hero-side">
-    <div class="hero-piece" aria-live="polite">
-      <h2><a id="hero-name" href="saree/cotton-batik-bhagalpuri-a7bf6af8/">Cotton Batik (Bhagalpuri)</a></h2>
-      <p id="hero-sub">Cotton</p>
-      <p id="hero-price"></p>
-      <div class="acts"><button type="button" class="msh-btn" id="hero-add" disabled>Add to bag</button><a class="msh-btn line" id="hero-wa" href="https://wa.me/918709525218?text=Namaste%20Meensha%2C%20I%20would%20like%20to%20order%3A%20Cotton%20Batik%20(Bhagalpuri)" target="_blank" rel="noopener">Order on WhatsApp</a></div>
-    </div>
-    <div class="hero-pick"><p>Choose a cloth. The page takes its colours.</p><div id="hero-sw" role="group" aria-label="Choose a saree"></div></div>
+<div>
+<!-- The saree written here is the first of FEATURED, so the picture shows at once; renderHome() adds the others, and swaps it if it is sold. -->
+<section id="hero" class="msh-closer" aria-label="Sarees in the shop, one at a time">
+  <div class="rail" id="hero-rail" tabindex="0" role="group" aria-label="Sarees, one beside the other">
+    <a class="slide" data-id="a7bf6af8-0047-453d-bfa5-a3bb57026b92" href="saree/cotton-batik-bhagalpuri-a7bf6af8/"><i class="msh-selv" aria-hidden="true"></i><span><img id="hero-img" src="saree/img/1784397998741-ph-720.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784397998741-ph.jpg" alt="Cotton Batik (Bhagalpuri)" width="720" height="960" fetchpriority="high" onerror="fullPhoto(this)"></span></a>
   </div>
+  <div class="turn msh-glass"><div><button type="button" id="hero-prev" aria-label="Previous saree" onclick="turnCloth(-1)" disabled>‹</button><span id="hero-pos"></span><button type="button" id="hero-next" aria-label="Next saree" onclick="turnCloth(1)" disabled>›</button></div><span id="hero-hi" lang="hi" aria-hidden="true">बाटिक</span><a class="link" href="#open-shop" id="see-all">All sarees</a></div>
 </section>
 
 <section class="xmas" hidden>
   <h2>Christmas at Meensha: give a gift made by hand</h2>
   <p class="xmas-offer" hidden></p>
-  <a class="msh-btn" href="#open-shop">Shop Christmas gifts</a>
+  <a class="link" href="#open-shop">Shop Christmas gifts</a>
 </section>
 
-<section class="sec" id="weaves">
-  <div class="sec-head"><h2>Choose a weave</h2><div class="arrows"><button type="button" aria-label="Earlier weaves" onclick="slide(-1)">‹</button><button type="button" aria-label="More weaves" onclick="slide(1)">›</button></div><a class="link" href="sarees/">All weaves</a></div>
-  <div class="strip" id="weave-strip">
-    <a class="weave" data-weave="ajrakh" href="sarees/ajrakh/"><span></span>Ajrakh</a>
-    <a class="weave" data-weave="kalamkari" href="sarees/kalamkari/"><span></span>Kalamkari</a>
-    <a class="weave" data-weave="madhubani" href="sarees/madhubani/"><span></span>Madhubani</a>
-    <a class="weave" data-weave="bandhani" href="sarees/bandhani/"><span></span>Bandhani</a>
-    <a class="weave" data-weave="batik" href="sarees/batik/"><span></span>Batik</a>
-    <a class="weave" data-weave="muga" href="sarees/muga-silk/"><span></span>Muga Silk</a>
-    <a class="weave" data-weave="kota" href="sarees/kota-doria/"><span></span>Kota Doria</a>
-    <a class="weave" data-weave="mangalgiri" href="sarees/mangalgiri/"><span></span>Mangalgiri</a>
-    <a class="weave" data-weave="modal" href="sarees/modal-silk/"><span></span>Modal Silk</a>
-    <a class="weave" data-weave="mothra" href="sarees/mothra/"><span></span>Mothra</a>
-    <a class="weave" data-weave="khaddi" href="sarees/khaddi-georgette/"><span></span>Khaddi Georgette</a>
-    <a class="weave" data-weave="chiffon" href="sarees/chiffon/"><span></span>Chiffon</a>
-    <a class="weave" data-weave="dola" href="sarees/dola-silk/"><span></span>Dola Silk</a>
-    <a class="weave" data-weave="katan" href="sarees/katan/"><span></span>Katan</a>
-    <a class="weave" data-weave="georgette" href="sarees/georgette/"><span></span>Georgette</a>
-  </div>
-</section>
+<div id="catalogue">
+  <section class="sec" id="weaves">
+    <div class="sec-head"><h2>Shop by weave</h2><div class="arrows"><button type="button" aria-label="Earlier weaves" onclick="slide(-1)">‹</button><button type="button" aria-label="More weaves" onclick="slide(1)">›</button></div><a class="link" href="sarees/">All weaves</a></div>
+    <div class="strip" id="weave-strip">
+      <a class="weave" data-weave="ajrakh" href="sarees/ajrakh/"><span></span><b lang="hi">अजरख</b>Ajrakh</a>
+      <a class="weave" data-weave="kalamkari" href="sarees/kalamkari/"><span></span><b lang="hi">कलमकारी</b>Kalamkari</a>
+      <a class="weave" data-weave="madhubani" href="sarees/madhubani/"><span></span><b lang="hi">मधुबनी</b>Madhubani</a>
+      <a class="weave" data-weave="bandhani" href="sarees/bandhani/"><span></span><b lang="hi">बांधनी</b>Bandhani</a>
+      <a class="weave" data-weave="batik" href="sarees/batik/"><span></span><b lang="hi">बाटिक</b>Batik</a>
+      <a class="weave" data-weave="muga" href="sarees/muga-silk/"><span></span><b lang="hi">मूगा सिल्क</b>Muga Silk</a>
+      <a class="weave" data-weave="kota" href="sarees/kota-doria/"><span></span><b lang="hi">कोटा डोरिया</b>Kota Doria</a>
+      <a class="weave" data-weave="mangalgiri" href="sarees/mangalgiri/"><span></span><b lang="hi">मंगलगिरि</b>Mangalgiri</a>
+      <a class="weave" data-weave="modal" href="sarees/modal-silk/"><span></span><b lang="hi">मोडल सिल्क</b>Modal Silk</a>
+      <a class="weave" data-weave="mothra" href="sarees/mothra/"><span></span><b lang="hi">मोठड़ा</b>Mothra</a>
+      <a class="weave" data-weave="khaddi" href="sarees/khaddi-georgette/"><span></span><b lang="hi">खड्डी जॉर्जेट</b>Khaddi Georgette</a>
+      <a class="weave" data-weave="chiffon" href="sarees/chiffon/"><span></span><b lang="hi">शिफ़ॉन</b>Chiffon</a>
+      <a class="weave" data-weave="dola" href="sarees/dola-silk/"><span></span><b lang="hi">डोला सिल्क</b>Dola Silk</a>
+      <a class="weave" data-weave="katan" href="sarees/katan/"><span></span><b lang="hi">कतान</b>Katan</a>
+      <a class="weave" data-weave="georgette" href="sarees/georgette/"><span></span><b lang="hi">जॉर्जेट</b>Georgette</a>
+    </div>
+    <p class="links"><a class="link" href="#open-shop">By fabric</a><button type="button" class="link" onclick="openRequestModal()">Looking for something else? Tell us</button></p>
+  </section>
+</div>
 
-<section class="sec" id="catalogue">
-  <div class="sec-head"><h2>In the shop now</h2><a class="link" href="#open-shop" id="see-all">See all sarees</a></div>
-  <div class="strip" id="home-set"></div>
-</section>
-
-<section class="sec" id="events" hidden>
-  <h2>Meet us in person</h2>
-  <div id="events-upcoming"></div>
+<section class="sec" id="events">
+  <h2>Pop-Up Store</h2>
+  <div id="events-upcoming"><p>No upcoming events right now — check back soon.</p></div>
+  <details id="events-past-wrap" hidden><summary>Past events</summary><div id="events-past"></div></details>
 </section>
 
 <section class="sec" id="reviews-section" hidden>
-  <div class="sec-head"><h2 id="reviews-title">What customers say</h2><button type="button" class="link" onclick="openReviewForm()">Write a review</button></div>
+  <div class="sec-head"><h2 id="reviews-title">What They're Saying</h2><button type="button" class="link" onclick="openReviewForm()">Write a Review</button></div>
   <div class="strip" id="reviews-grid"></div>
   <div id="review-form-box" hidden></div>
 </section>
@@ -381,20 +427,30 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
   <div class="strip" id="insta-tiles-grid"></div>
 </section>
 
-<section id="story" class="msh-themed" data-msh-theme="madder">
-  <figure><img data-later="founder_shalini_560.webp" alt="Shalini Bharti" width="800" height="1067"><figcaption>Shalini Bharti<br>India</figcaption></figure>
+<section id="story" class="sec">
+  <div class="duo">
+    <figure><img data-later="founder_shalini_560.webp" alt="Shalini Bharti" width="800" height="1067"><figcaption>Shalini Bharti<span>India</span></figcaption></figure>
+    <figure><img data-later="founder_meenakshi_560.webp" alt="Meenakshi Ranjan" width="800" height="1736"><figcaption>Meenakshi Ranjan<span>Perth, Australia</span></figcaption></figure>
+  </div>
   <div>
     <h2>Separated by an ocean, united by one purpose</h2>
     <p>Shalini, an engineer and Army wife, has spent two decades living across India. Meenakshi, from Joda in Odisha, lives in Perth. Together they run Meensha, to stand behind the artisans, especially the women, whose hands keep these weaves alive.</p>
-    <a class="msh-btn line" href="about.html">Read our story</a>
+    <a class="msh-btn line" href="about.html">Our Story</a>
   </div>
-  <figure><img data-later="founder_meenakshi_560.webp" alt="Meenakshi Ranjan" width="800" height="1736"><figcaption>Meenakshi Ranjan<br>Perth, Australia</figcaption></figure>
 </section>
+</div>
+
+<aside id="hero-dock" class="msh-buybar msh-glass msh-sheen msh-thread" aria-label="This saree">
+  <p class="dock-line"><b lang="hi">करघों की विरासत</b>Meensha was built to revive a fading heritage and stand behind the artisans, especially the women, whose hands keep it alive.</p>
+  <p class="dock-weave msh-thread" id="hero-weave"><b lang="hi">बाटिक</b><span>Batik</span></p>
+  <div class="dock-what" aria-live="polite"><h2><a id="hero-name" href="saree/cotton-batik-bhagalpuri-a7bf6af8/">Cotton Batik (Bhagalpuri)</a></h2><p id="hero-price"></p></div>
+  <div class="acts"><button type="button" class="msh-btn" id="hero-add" disabled>Add to Cart</button><a class="msh-btn line" id="hero-wa" href="https://wa.me/918709525218?text=Hi%20Meensha!%20Interested%20in%3A%20Cotton%20Batik%20(Bhagalpuri)%0ACould%20you%20share%20details%3F" target="_blank" rel="noopener">Ask on WhatsApp</a><a class="to-cart" id="hero-cart" href="#open-cart" hidden><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><b class="msh-count"></b></a></div>
+</aside>
 </div>
 
 <section id="shop">
 <div id="shop-page" style="display:none">
-  <div class="shop-head"><h2 id="sp-title" tabindex="-1">All pieces</h2><p id="sp-count" role="status"></p></div>
+  <div class="shop-head"><b id="sp-hi" lang="hi" aria-hidden="true">साड़ियाँ</b><h2 id="sp-title" tabindex="-1">All Collections</h2><p id="sp-count" role="status"></p></div>
   <div class="xmas xmas-slim" hidden><p>Christmas at Meensha</p><p class="xmas-offer" hidden></p></div>
   <div class="sp-tools" id="sp-side">
     <input type="search" id="sp-search" placeholder="Filter by word" aria-label="Filter these pieces by a word" autocomplete="off" oninput="onShopSearch(this.value)">
@@ -407,6 +463,7 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
     <label><input type="checkbox" id="sp-show-sold" onchange="firstPieces()">Show sold out</label>
     <a class="link" href="sarees/">All weaves</a>
     <button type="button" class="link" onclick="openRequestModal()">Looking for something else? Tell us</button>
+    <a class="link" href="https://wa.me/918709525218" target="_blank" rel="noopener">Chat with Us on WhatsApp</a>
   </div>
 </div>
 </section>
@@ -443,20 +500,24 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
   <p class="msh-legal">Trademark pending 2026</p>
 </footer>
 
-<div id="bag-toast" class="toast" role="status"><span></span><button type="button" onclick="openCart()">View bag</button></div>
+<!-- In the shop: what the cart holds, once it holds something -->
+<aside id="bagbar" class="msh-buybar msh-glass" aria-label="Your Selection" hidden><p><span></span><b></b></p><button type="button" class="msh-btn" onclick="openCart()">View</button></aside>
+
+<div id="bag-toast" class="toast" role="status"><span></span><button type="button" onclick="openCart()">View</button></div>
 
 <!-- Shown for the last 30 seconds of a hold -->
-<div id="cart-expiry-notice"><span id="cen-body" role="alert"></span><button type="button" id="cen-btn" onclick="openCart()">Check out</button></div>
+<div id="cart-expiry-notice"><span id="cen-body" role="alert"></span><button type="button" id="cen-btn" onclick="openCart()">Checkout Now</button></div>
 
-<!-- ════ BAG ════ -->
+<!-- ════ CART ════ -->
 <div id="cart-overlay" class="shade" onclick="closeCart()"></div>
 <div id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="bag-title">
-  <div class="cart-head"><h2 id="bag-title">Your bag</h2><button type="button" onclick="closeCart()" class="cart-close">Close</button></div>
+  <div class="cart-head"><h2 id="bag-title">Your Selection</h2><button type="button" onclick="closeCart()" class="cart-close">Close</button></div>
   <div id="cart-body">
     <p id="cart-paid-note" role="status" style="display:none">Payment received? We will confirm on WhatsApp.</p>
     <div id="cart-items"></div>
     <div id="cart-contact-form" class="bag-part">
       <h3>Where should we send it?</h3>
+      <p>Needed to pay online. For a WhatsApp order you may leave it empty.</p>
       <label class="f">Your name<input class="field" id="cart-cust-name" autocomplete="name" maxlength="80"></label>
       <label class="f">WhatsApp number, with country code<input class="field" id="cart-cust-wa" type="tel" autocomplete="tel" maxlength="20"></label>
       <label class="f">Full delivery address with PIN code<textarea class="field" id="cart-cust-addr" rows="2" maxlength="400" autocomplete="street-address"></textarea></label>
@@ -476,23 +537,24 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
     <p class="cart-hold-note" id="cart-hold-note">Items are held for you for 15 minutes.</p>
     <p id="cart-rzp-status" role="status" style="display:none"></p>
     <div id="cart-pay">
-      <a id="cart-razorpay" class="msh-btn ink" href="#" role="button" style="display:none" onclick="payViaRazorpay(); return false;">Pay online (Razorpay)</a>
-      <a id="cart-checkout" class="msh-btn line" href="#" target="_blank" onclick="return onCartCheckout()">Order on WhatsApp</a>
+      <a id="cart-razorpay" class="msh-btn ink" href="#" role="button" style="display:none" onclick="payViaRazorpay(); return false;">Continue to Payment</a>
+      <a id="cart-checkout" class="msh-btn line" href="#" target="_blank" onclick="return onCartCheckout()">Confirm Order on WhatsApp</a>
     </div>
     <div id="cart-wa-confirm" style="display:none">
       <h3>Did you send the order?</h3>
-      <button type="button" onclick="confirmWaOrder(true)" class="msh-btn ink">Yes, sent</button>
-      <button type="button" onclick="confirmWaOrder(false)" class="msh-btn line">Not yet</button>
-      <button type="button" id="cart-upi-qr" class="msh-btn line" style="display:none" aria-expanded="false" aria-controls="upi-qr-modal" onclick="showUpiQrModal()">Pay by UPI now</button>
-      <div id="upi-qr-modal" style="display:none">
-        <img id="upi-qr-modal-img" alt="UPI QR code">
-        <p>Scan to pay <b id="upi-qr-modal-total"></b> by UPI, then tell us in the same WhatsApp chat.</p>
-      </div>
+      <div class="two"><button type="button" onclick="confirmWaOrder(true)" class="msh-btn ink">Yes, sent</button><button type="button" onclick="confirmWaOrder(false)" class="msh-btn line">Not yet</button></div>
+    </div>
+    <button type="button" id="cart-upi-qr" class="link" style="display:none" aria-expanded="false" aria-controls="upi-qr-modal" onclick="showUpiQrModal()">View UPI QR</button>
+    <div id="upi-qr-modal" style="display:none">
+      <h3>Scan to Pay via UPI</h3>
+      <img id="upi-qr-modal-img" alt="UPI QR code">
+      <p>Amount: <b id="upi-qr-modal-total"></b></p>
+      <p>After paying, tap "Confirm Order on WhatsApp" so we can confirm your order.</p>
     </div>
   </div>
 </div>
 
-<div id="stock-error" role="alert" style="display:none"><span>Stock could not be loaded. Your bag is saved.</span><button type="button" onclick="location.reload()">Retry</button></div>
+<div id="stock-error" role="alert" style="display:none"><span>Stock could not be loaded. Your cart is saved.</span><button type="button" onclick="location.reload()">Retry</button></div>
 
 <!-- ════ EVENT PHOTOS ════ -->
 <div id="event-gallery-overlay" class="shade" style="display:none" onclick="closeEventGallery()"></div>
@@ -509,16 +571,16 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
   <button type="button" class="box-close" onclick="closeAccountModal()">Close</button>
 
   <div id="account-step-login">
-    <h2>Log in</h2>
+    <h2>Log In</h2>
     <label class="f">WhatsApp number or email<input class="field" id="li-identifier" autocomplete="username"></label>
     <label class="f">Password<input class="field" id="li-password" type="password" autocomplete="current-password"></label>
-    <button type="button" onclick="loginCustomer()" class="msh-btn ink">Log in</button>
+    <button type="button" onclick="loginCustomer()" class="msh-btn ink">Log In</button>
     <p id="li-msg" class="bad" role="status"></p>
     <p class="links"><button type="button" class="link" onclick="showAccountStep('forgot')">Forgot password?</button><button type="button" class="link" onclick="showAccountStep('signup')">Create an account</button></p>
   </div>
 
   <div id="account-step-signup" style="display:none">
-    <h2>Create account</h2>
+    <h2>Create Account</h2>
     <p>We will email you a code to verify your address.</p>
     <label class="f">Your name<input class="field" id="su-name" autocomplete="name"></label>
     <div class="pair">
@@ -529,50 +591,50 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
     </div>
     <label class="f">Email address<input class="field" id="su-email" type="email" autocomplete="email"></label>
     <label class="f">Password, at least 6 characters<input class="field" id="su-password" type="password" autocomplete="new-password"></label>
-    <button type="button" onclick="startSignup()" class="msh-btn ink">Send verification code</button>
+    <button type="button" onclick="startSignup()" class="msh-btn ink">Send Verification Code</button>
     <p id="su-msg" class="bad" role="status"></p>
     <p class="links"><button type="button" class="link" onclick="showAccountStep('login')">Already have an account? Log in</button></p>
   </div>
 
   <div id="account-step-signup-otp" style="display:none">
-    <h2>Verify your email</h2>
+    <h2>Verify Your Email</h2>
     <label class="f">6-digit code sent to your email<input class="field" id="su-otp" maxlength="6" inputmode="numeric" autocomplete="one-time-code"></label>
-    <button type="button" onclick="verifySignupOtp()" class="msh-btn ink">Verify and create account</button>
+    <button type="button" onclick="verifySignupOtp()" class="msh-btn ink">Verify &amp; Create Account</button>
     <p id="su-otp-msg" class="bad" role="status"></p>
   </div>
 
   <div id="account-step-forgot" style="display:none">
-    <h2>Reset password</h2>
+    <h2>Reset Password</h2>
     <label class="f">Email address, for the reset code<input class="field" id="fp-email" type="email" autocomplete="email"></label>
-    <button type="button" onclick="requestPasswordReset()" class="msh-btn ink">Send reset code</button>
+    <button type="button" onclick="requestPasswordReset()" class="msh-btn ink">Send Reset Code</button>
     <p id="fp-msg" class="bad" role="status"></p>
     <p class="links"><button type="button" class="link" onclick="showAccountStep('login')">Back to log in</button></p>
   </div>
 
   <div id="account-step-forgot-otp" style="display:none">
-    <h2>Set new password</h2>
+    <h2>Set New Password</h2>
     <label class="f">6-digit code sent to your email<input class="field" id="fp-otp" maxlength="6" inputmode="numeric" autocomplete="one-time-code"></label>
     <label class="f">New password, at least 6 characters<input class="field" id="fp-password" type="password" autocomplete="new-password"></label>
-    <button type="button" onclick="verifyPasswordReset()" class="msh-btn ink">Reset password and log in</button>
+    <button type="button" onclick="verifyPasswordReset()" class="msh-btn ink">Reset Password &amp; Log In</button>
     <p id="fp-otp-msg" class="bad" role="status"></p>
   </div>
 
   <div id="account-step-loggedin" style="display:none">
-    <h2>My account</h2>
+    <h2>My Account</h2>
     <p id="acct-wa-display"></p>
     <div id="acct-orders"></div>
-    <button type="button" onclick="logoutCustomer()" class="msh-btn line">Log out</button>
+    <button type="button" onclick="logoutCustomer()" class="msh-btn line">Log Out</button>
   </div>
 </div>
 
 <!-- ════ REQUEST A SAREE ════ -->
 <div id="req-overlay" class="shade" style="display:none" onclick="closeRequestModal()"></div>
-<div id="req-modal" class="box" style="display:none" role="dialog" aria-modal="true" aria-label="Ask for a saree">
+<div id="req-modal" class="box" style="display:none" role="dialog" aria-modal="true" aria-label="Looking For Something Else?">
   <button type="button" class="box-close" onclick="closeRequestModal()">Close</button>
 
   <div id="req-step-form">
-    <h2>Ask for a saree</h2>
-    <p>Tell us what you want and we will do our best to source it. It may take a while; we will message you when we have it.</p>
+    <h2>Looking For Something Else?</h2>
+    <p>Tell us what you're after — we'll do our best to source it. It may take a while to find your favourite piece, but we'll let you know here once it's available.</p>
     <label class="f">Saree name, pattern or colour<input class="field" id="req-item-name"></label>
     <label class="f">Quantity<input class="field" id="req-quantity" type="number" min="1" value="1"></label>
     <label class="f">Anything else, such as by when<textarea class="field" id="req-notes" rows="2"></textarea></label>
@@ -580,14 +642,14 @@ textarea.field{padding:10px 12px;line-height:1.35;resize:vertical}
     <p id="req-photo-status" role="status"></p>
     <label class="f">WhatsApp number, with country code<input class="field" id="req-wa" type="tel" autocomplete="tel"></label>
     <label class="f">Instagram handle (optional)<input class="field" id="req-insta"></label>
-    <button type="button" onclick="submitRequestForm()" class="msh-btn ink">Send request</button>
+    <button type="button" onclick="submitRequestForm()" class="msh-btn ink">Submit Request</button>
     <p id="req-msg" class="bad" role="status"></p>
   </div>
 
   <div id="req-step-done" style="display:none">
-    <h2>Thank you</h2>
-    <p>We will get back to you shortly.</p>
-    <a id="req-wa-secondary" href="#" target="_blank" rel="noopener" class="msh-btn ink">Send on WhatsApp too</a>
+    <h2>Thank You!</h2>
+    <p>Thank you for the interest! We will get back to you shortly.</p>
+    <a id="req-wa-secondary" href="#" target="_blank" rel="noopener" class="msh-btn ink">Send via WhatsApp too</a>
     <button type="button" onclick="closeRequestModal()" class="msh-btn line">Close</button>
   </div>
 </div>
@@ -603,17 +665,27 @@ async function spPostRPC(fn,args={}){const r=await fetch(`${_SB}/rest/v1/rpc/${f
 /* ── HELPERS ── */
 const $id = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Browser storage that never throws: when it is blocked or full, the value is kept for this page only.
+const safeStore = area => {
+  const kept = {};
+  return {
+    getItem(k) { if (k in kept) return kept[k]; try { return window[area].getItem(k); } catch (e) { return null; } },
+    setItem(k, v) { try { window[area].setItem(k, v); delete kept[k]; } catch (e) { kept[k] = String(v); } },
+    removeItem(k) { delete kept[k]; try { window[area].removeItem(k); } catch (e) {} },
+  };
+};
+const local = safeStore('localStorage'), session = safeStore('sessionStorage');
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 // Small copy of a stock photo; the original when a copy is missing.
 function fullPhoto(img) { img.onerror = null; img.src = img.dataset.full; }
 const photo = (url, width, alt = '', attrs = 'loading="lazy"') => `<img src="${esc(mshThumb(url, width))}" data-full="${esc(url)}" alt="${esc(alt)}" width="3" height="4" decoding="async" ${attrs} onerror="fullPhoto(this)">`;
-// Below the first screen a photo is fetched only when it is about to be seen.
-const later = (url, alt) => photo(url, 400, alt, '').replace(' src=', ' data-later=');
+// Off the first screen a photo is fetched only when it is about to be seen.
+const later = (url, alt, width = 400) => photo(url, width, alt, '').replace(' src=', ' data-later=');
 const nearby = new IntersectionObserver(seen => seen.forEach(({ isIntersecting, target: img }) => {
   if (!isIntersecting) return;
   nearby.unobserve(img);
   img.src = img.dataset.later;
-}), { rootMargin: '250px', scrollMargin: '250px' });
+}), { rootMargin: '250px', scrollMargin: '40px' });
 const watchPhotos = () => $id('home').querySelectorAll('img[data-later]:not([src])').forEach(img => nearby.observe(img));
 // Dialogs: focus goes in, Tab stays in, Escape closes the top one, focus goes back where it was.
 const dialogs = [];
@@ -640,34 +712,46 @@ document.addEventListener('keydown', e => {
   else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
 });
-// Home and Shop are two views of this page.
-function showShop(on) { $id('shop-page').style.display = on ? 'block' : 'none'; $id('home').hidden = on; }
+/* ── SHOP ── */
+const fmtR = n => Number(n||0).toLocaleString('en-IN');
+let spSkus = [], spUnits = [], spF = 'all';
+let stockFailed = false, waReceived = false, paidReturn = false;
+const readCart = () => { try { return JSON.parse(local.getItem('msh_cart') || '[]'); } catch (e) { return []; } };
+let cart = readCart();
+let currency = local.getItem('msh_currency') || null;
+let waIn = '918709525218', waAu = '', razorpayEnabled = false, upiQrUrl = null;
+let stockLoad = null;
+let checkoutCustomer = JSON.parse(session.getItem('msh_checkout_customer')||'null');
+// Up to 2 coupons can be applied concurrently (e.g. a promotion + an event
+// code running at the same time) — each one's discount lands on its own
+// highest-priced matching item, never the same item twice. See
+// couponDiscountBase()/renderCart() for how the per-coupon item exclusion works.
+let appliedCoupons = JSON.parse(session.getItem('msh_coupons')||'[]');
+let customerSession = JSON.parse(local.getItem('msh_customer_session')||'null'); // {token, wa, name, customer_id}
+
+// Home and Shop are two views of this page. Each has its own bar at the foot of a phone.
+let homeStocked = true;
+function showShop(on) { $id('shop-page').style.display = on ? 'block' : 'none'; $id('home').hidden = on; showBars(); }
+function showBars() {
+  const shop = $id('home').hidden, bar = $id('bagbar');
+  $id('hero-dock').hidden = shop || !homeStocked;
+  $id('hero-cart').hidden = !cart.length;
+  bar.hidden = !shop || !cart.length;
+  document.body.style.setProperty('--msh-buybar-h', shop ? '84px' : '');
+  bar.querySelector('span').textContent = `${cart.length} ${cart.length === 1 ? 'piece' : 'pieces'} in Your Selection`;
+  bar.querySelector('b').textContent = $id('cart-total').textContent;
+}
 if (/^#open-shop$/.test(location.hash) || /[?&](shop|coupon)=/.test(location.search)) {
   showShop(true);
   $id('sp-count').textContent = 'Loading…';
 }
 
-/* ── SHOP ── */
-const fmtR = n => Number(n||0).toLocaleString('en-IN');
-let spSkus = [], spUnits = [], spF = 'all';
-let stockFailed = false, waReceived = false, paidReturn = false;
-let cart = JSON.parse(localStorage.getItem('msh_cart')||'[]');
-let currency = localStorage.getItem('msh_currency') || null;
-let waIn = '918709525218', waAu = '', razorpayEnabled = false, upiQrUrl = null;
-let stockLoad = null;
-let checkoutCustomer = JSON.parse(sessionStorage.getItem('msh_checkout_customer')||'null');
-// Up to 2 coupons can be applied concurrently (e.g. a promotion + an event
-// code running at the same time) — each one's discount lands on its own
-// highest-priced matching item, never the same item twice. See
-// couponDiscountBase()/renderCart() for how the per-coupon item exclusion works.
-let appliedCoupons = JSON.parse(sessionStorage.getItem('msh_coupons')||'[]');
-let customerSession = JSON.parse(localStorage.getItem('msh_customer_session')||'null'); // {token, wa, name, customer_id}
-
 // Country lookup: capped at 1.2 s so a slow service never holds up prices, cached for the session.
 const lookupCountry = () => Promise.race([(async () => {
-  try { const c = sessionStorage.getItem('msh_geo'); if (c) return c; } catch (e) {}
+  const kept = session.getItem('msh_geo');
+  if (kept) return kept;
   const c = (await (await fetch('https://ipapi.co/json/')).json()).country_code;
-  try { if (c) sessionStorage.setItem('msh_geo', c); } catch (e) {}
+  if (c) session.setItem('msh_geo', c);
   return c;
 })(), new Promise(done => setTimeout(done, 1200))]).catch(() => null);
 async function detectCurrency() {
@@ -679,13 +763,10 @@ async function detectCurrency() {
 
 function toggleCurrency() {
   currency = currency === 'AU' ? 'IN' : 'AU';
-  localStorage.setItem('msh_currency', currency);
+  local.setItem('msh_currency', currency);
   updateCurrencyBtn();
   renderShopCategories();
-  renderShopGrid();
-  renderCart();
-  updateCategoryAvailability();
-  renderHome();
+  redraw();
 }
 
 const isAu = () => currency === 'AU';
@@ -723,13 +804,27 @@ function updateMetaForShopTerm(term) {
   setMeta('meta[name="twitter:description"]', 'content', desc);
 }
 
+// Pieces and who may have them. Holds that ran out are ended by the server first.
+const readUnits = () => spPostRPC('release_expired_reservations').catch(() => {}).then(() => spFetch('public_units', '?select=id,sku_id,status', true));
+const freeUnits = skuId => spUnits.filter(u => u.sku_id === skuId && u.status === 'available').length;
+async function refreshUnits() {
+  try { spUnits = await readUnits(); } catch (e) { return; }
+  spSkus.forEach(s => { s.avail = freeUnits(s.id); });
+  redraw();
+}
+function redraw() {
+  renderShopGrid();
+  renderHome();
+  renderCart();
+  updateCategoryAvailability();
+}
 const loadShop = () => stockLoad = loadStock().finally(() => { stockLoad = null; });
 async function loadStock() {
   const country = detectCurrency();
   try {
     const [sk, un, st] = await Promise.all([
       spFetch('public_skus', '?order=sku_code', true),
-      spPostRPC('release_expired_reservations').catch(() => {}).then(() => spFetch('public_units', '?select=id,sku_id,status', true)),
+      readUnits(),
       spFetch('settings', '?key=in.(wa_num_in,wa_num_au,razorpay_enabled,ticker_messages,shipping_tracking_enabled,shipping_tracking_url,upi_qr_code_url)')
     ]);
     const byKey = {}; st.forEach(s => byKey[s.key] = s.value);
@@ -740,7 +835,7 @@ async function loadStock() {
     renderTicker(byKey.ticker_messages);
     renderTrackOrderCta(byKey.shipping_tracking_enabled === 'true', byKey.shipping_tracking_url);
     spUnits = un;
-    spSkus = sk.map(s => ({ ...s, avail: un.filter(u => u.sku_id === s.id && u.status === 'available').length }));
+    spSkus = sk.map(s => ({ ...s, avail: freeUnits(s.id) }));
     stockFailed = false;
   } catch(e) { spSkus = []; spUnits = []; stockFailed = true; }
   await country;
@@ -750,9 +845,7 @@ async function loadStock() {
   updateCurrencyBtn();
   updateCartBadge();
   renderShopCategories();
-  renderShopGrid();
-  updateCategoryAvailability();
-  renderHome();
+  redraw();
   renderEvents();
   renderInstagramTiles();
   renderReviews();
@@ -800,12 +893,12 @@ async function loadStock() {
       // Empty cart: nothing to validate against yet, so keep the code until a saree is added.
       const have = appliedCoupons.find(c => c.code === couponCode);
       const waiting = !have && !cart.length;
-      if (waiting) sessionStorage.setItem('msh_pending_coupon', couponCode);
+      if (waiting) session.setItem('msh_pending_coupon', couponCode);
       ci.value = couponCode;
       (have ? Promise.resolve({ valid: true, code: couponCode }) : waiting ? Promise.resolve(null) : applyCoupon()).then(res => {
         showShop(true);
-        if (waiting) alert(`Coupon ${couponCode} saved. It will apply when you add a saree to your bag.`);
-        else if (res && res.valid) alert(`Coupon ${res.code} applied. Add a saree to your bag to use it.`);
+        if (waiting) alert(`Coupon ${couponCode} saved. It will apply when you add a saree to your cart.`);
+        else if (res && res.valid) alert(`Coupon ${res.code} applied. Add a saree to your cart to use it.`);
         else alert((res && res.message) || 'Could not validate this coupon code.');
       });
     }
@@ -816,13 +909,13 @@ async function loadStock() {
 // A ?coupon= code kept from an empty-cart visit, validated by the normal
 // applyCoupon() rules once there is something in the cart.
 async function applyPendingCoupon() {
-  const code = sessionStorage.getItem('msh_pending_coupon');
+  const code = session.getItem('msh_pending_coupon');
   if (!code || !cart.length) return;
   if (!appliedCoupons.some(c => c.code === code)) {
     $id('cart-coupon-code').value = code;
     if (!await applyCoupon()) return; // couldn't check (e.g. network): keep it for next time
   }
-  sessionStorage.removeItem('msh_pending_coupon');
+  session.removeItem('msh_pending_coupon');
 }
 
 // Notices come from settings.ticker_messages (admin.html, Connections tab): [{text,link}].
@@ -853,8 +946,8 @@ function renderTrackOrderCta(enabled, url) {
   if (enabled && url) el.href = url;
 }
 
-// Pop-up events, admin-managed (admin.html, Connections tab). Only events still to come or on now
-// are shown: once the end date has passed an event is gone, whatever its status says.
+// Pop-up events, admin-managed (admin.html, Connections tab). Events to come or on now come first; the
+// rest wait folded. "Live" set by the owner counts whatever the date (a stall running an extra day).
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 function eventEnd(ev) {
   if (ev.date_to || ev.date_from) return ev.date_to || ev.date_from;
@@ -865,14 +958,14 @@ function eventEnd(ev) {
 }
 function isUpcoming(ev, today) {
   const end = eventEnd(ev);
-  return (ev.status === 'upcoming' || ev.status === 'live') && (!end || end >= today);
+  return ev.status === 'live' || (ev.status === 'upcoming' && (!end || end >= today));
 }
 const isEventLive = (ev, today) => ev.status === 'live' || !!(ev.date_from && ev.date_to && ev.date_from <= today && today <= ev.date_to);
 let eventsShown = [], eventGalleryPhotos = [], eventGalleryIndex = 0;
 function eventRowHtml(ev, i, today) {
   const place = !ev.location ? '' : /^https?:/.test(ev.location_url || '') ? `<a href="${esc(ev.location_url)}" target="_blank" rel="noopener">${esc(ev.location)}</a>` : esc(ev.location);
-  return `<div class="event-row"><p class="event-when">${esc(ev.dates)}${isEventLive(ev, today) ? ' <span class="event-live">On now</span>' : ''}</p>
-    <div><h3>${esc(ev.title)}</h3><p>${[place, esc(ev.timings), esc(ev.writeup)].filter(Boolean).join('<br>')}</p></div>
+  return `<div class="event-row"><p class="event-when">${esc(ev.dates)}${isUpcoming(ev, today) && isEventLive(ev, today) ? ' <span class="event-live">Live Now</span>' : ''}</p>
+    <div><h3>${esc(ev.title)}</h3><p>${[[place, esc(ev.timings)].filter(Boolean).join(' · '), esc(ev.writeup)].filter(Boolean).join('<br>')}</p></div>
     ${(ev.photos || []).length ? `<button type="button" class="link" onclick="openEventGallery(eventsShown[${i}].photos, eventsShown[${i}].title)">See photos</button>` : ''}</div>`;
 }
 function openEventGallery(photos, title) {
@@ -903,10 +996,11 @@ async function renderEvents() {
   // values in date_from/date_to are actually interpreted.
   const now = new Date();
   const today = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
-  eventsShown = popups.filter(ev => isUpcoming(ev, today));
+  const coming = popups.filter(ev => isUpcoming(ev, today));
+  eventsShown = [...coming, ...popups.filter(ev => !isUpcoming(ev, today))];
   // Event rich results need a real ISO start date — only events with
   // date_from set qualify (the free-text `dates` field can't be parsed).
-  const evLd = eventsShown.filter(e => e.date_from).map(e => ({
+  const evLd = coming.filter(e => e.date_from).map(e => ({
     '@context': 'https://schema.org', '@type': 'Event', name: e.title || 'Meensha Pop-Up Store', image: (e.photos || [])[0] || 'https://meensha.in/og-image.jpg',
     startDate: e.date_from, endDate: e.date_to || e.date_from,
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
@@ -915,8 +1009,10 @@ async function renderEvents() {
     description: e.writeup || 'Meensha pop-up store — handloom and heritage sarees, weaver-direct.'
   }));
   if (evLd.length) { const s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify(evLd); document.head.appendChild(s); }
-  $id('events-upcoming').innerHTML = eventsShown.map((e, i) => eventRowHtml(e, i, today)).join('');
-  $id('events').hidden = !eventsShown.length;
+  const rows = eventsShown.map((e, i) => eventRowHtml(e, i, today));
+  if (coming.length) $id('events-upcoming').innerHTML = rows.slice(0, coming.length).join('');
+  $id('events-past').innerHTML = rows.slice(coming.length).join('');
+  $id('events-past-wrap').hidden = rows.length === coming.length;
 }
 
 // Instagram tiles: admin-curated instagram_posts rows (no live API). Each tile is one link.
@@ -1090,8 +1186,7 @@ async function renderReviews() {
   const section = $id('reviews-section');
   if (!grid || !section) return;
   section.hidden = false;
-  $id('reviews-title').textContent = revs.length ? 'What customers say' : 'Bought from us?';
-  section.classList.toggle('quiet', !revs.length);
+  $id('reviews-title').textContent = revs.length ? "What They're Saying" : 'Bought from us?';
   grid.hidden = !revs.length;
   if (!revs.length) return;
   revList = revs.map(revNormalize);
@@ -1126,9 +1221,8 @@ async function renderReviews() {
 
 // Drop any cart items whose unit is no longer reserved by us (expired / sold / released elsewhere)
 function reconcileCart() {
-  const before = cart.length;
-  cart = cart.filter(c => spUnits.some(u => u.id === c.unitId && u.status === 'reserved'));
-  if (cart.length !== before) saveCart();
+  const held = c => spUnits.some(u => u.id === c.unitId && u.status === 'reserved');
+  if (!readCart().every(held)) changeCart(all => all.filter(held));
 }
 
 // Category = first word of the item name (e.g. "Kalamkari Nellore" ->
@@ -1195,11 +1289,12 @@ function renderShopCategories() {
 const market = it => it[isAu() ? 'au_available' : 'india_available'];
 const priceText = n => isAu() ? 'A$' + Number(n || 0).toLocaleString('en-AU') : '₹' + fmtR(n);
 const itemName = it => it.name + (it.display_variant && it.display_variant !== '-' ? ` (${it.display_variant})` : '');
+const askText = it => `Hi Meensha! Interested in: ${itemName(it)} — ${it.sku_code}\nCould you share details? 🙏`;
 // Pieces the shopper is holding stay in view even when they were the last one.
 const inShop = it => it.avail > 0 || cartHasUnitForSku(it.id);
 const isSaree = it => !/dupatta/i.test(it.name + ' ' + it.display_variant) && !/-DPT/i.test(it.sku_code);
-// First choices for the first screen, by item code; sold ones drop out and the newest pieces take
-// their place, one per cloth theme before any theme comes twice.
+// First choices for the opening, by item code; sold ones drop out and the newest pieces take
+// their place, one per cloth colour before any colour comes twice.
 const FEATURED = ['BTK-COT-BGP', 'AJRAK-MUL-AJ', 'GOLDE-MUG-PL', 'MDHB-TSGH-FULLH', 'KLM-NELR-SLK', 'LINENCOTTO-1225-2322'];
 let heroId = null, heroItems = [];
 const newestFirst = (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0);
@@ -1219,63 +1314,72 @@ function pickFeatured() {
   return out;
 }
 // The picture area is wider than the small copies only on large screens.
-const heroSrc = it => mshThumb(it.photos[0], $id('hero-pic').offsetWidth > 720 ? 9999 : 720);
+const heroWidth = () => $id('hero-rail').offsetWidth > 720 ? 9999 : 720;
+const heroAt = () => Math.max(0, heroItems.findIndex(x => x.id === heroId));
+function heroSlide(it) {
+  const a = document.createElement('a');
+  a.className = 'slide';
+  a.dataset.id = it.id;
+  a.href = mshItem(it.id);
+  a.innerHTML = `<i class="msh-selv" aria-hidden="true"></i><span>${later(it.photos[0], itemName(it), heroWidth())}</span>`;
+  return a;
+}
+// The counter: weave, name, price and buttons of the cloth on screen.
 function paintHero(it) {
   heroId = it.id;
-  const nm = itemName(it), img = $id('hero-img'), price = market(it) && sellPrice(it), src = heroSrc(it);
-  $id('home').querySelectorAll('.msh-themed').forEach(e => { e.dataset.mshTheme = mshTheme(it); });
-  img.onerror = () => fullPhoto(img);
-  img.dataset.full = it.photos[0];
-  if (img.getAttribute('src') !== src) img.src = src;
-  img.alt = nm;
-  $id('hero-pic').href = $id('hero-name').href = mshItem(it.id);
+  const nm = itemName(it), price = market(it) && sellPrice(it), at = heroAt();
+  const words = patternText(it), hindi = mshHindi(words);
+  $id('hero-hi').textContent = hindi;
+  $id('hero-weave').hidden = !hindi;
+  if (hindi) {
+    $id('hero-weave').firstElementChild.textContent = hindi;
+    $id('hero-weave').lastElementChild.textContent = mshWeave(words)[1].replace(/ Sarees$/, '');
+  }
+  $id('hero-pos').textContent = `${at + 1} of ${heroItems.length}`;
+  $id('hero-prev').disabled = !at;
+  $id('hero-next').disabled = at === heroItems.length - 1;
+  $id('hero-name').href = mshItem(it.id);
   $id('hero-name').textContent = nm;
-  $id('hero-sub').textContent = it.display_material || '';
   $id('hero-price').textContent = price ? priceText(price) : isAu() ? 'Not available in Australia yet' : 'Price on request';
-  const add = $id('hero-add'), mine = cartHasUnitForSku(it.id);
+  const add = $id('hero-add');
   add.hidden = !price;
   add.disabled = false;
-  add.textContent = mine ? 'View bag' : 'Add to bag';
-  $id('hero-wa').textContent = price ? 'Order on WhatsApp' : 'Ask on WhatsApp';
-  $id('hero-wa').href = waLink(`Namaste Meensha, ${price ? 'I would like to order' : 'please tell me about'}: ${nm} — ${it.sku_code}${price ? ', ' + priceText(price) : ''}`);
-  document.querySelectorAll('#hero-sw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === it.id));
+  add.textContent = cartHasUnitForSku(it.id) ? 'In Cart · View' : 'Add to Cart';
+  $id('hero-wa').href = waLink(askText(it));
 }
 $id('hero-add').addEventListener('click', e => bagButton(heroId, e.currentTarget));
-// The drape: the new cloth is drawn across and the page takes its colours.
-async function drape(id) {
-  const it = heroItems.find(x => x.id === id);
-  if (!it || id === heroId) return;
-  drape.want = id;
-  const i = new Image();
-  i.src = heroSrc(it);
-  await i.decode().catch(() => {});
-  if (drape.want !== id) return;
-  if (document.startViewTransition && !calm.matches) document.startViewTransition(() => paintHero(it));
-  else paintHero(it);
+// Drawing the next cloth across: by finger, by the arrows, or from code.
+function drape(id, behavior = calm.matches ? 'instant' : 'smooth') {
+  const rail = $id('hero-rail'), i = heroItems.findIndex(x => x.id === id);
+  if (i >= 0) rail.scrollTo({ left: i * rail.clientWidth, behavior });
 }
+function turnCloth(step) { const it = heroItems[heroAt() + step]; if (it) drape(it.id); }
+$id('hero-rail').addEventListener('scroll', e => {
+  const rail = e.currentTarget, it = heroItems[Math.round(rail.scrollLeft / rail.clientWidth)];
+  if (!it || it.id === heroId) return;
+  paintHero(it);
+  mshPlay($id('hero-dock'));
+  mshPlay($id('hero-weave'));
+}, { passive: true });
+addEventListener('resize', () => drape(heroId, 'instant'));
 function renderHome() {
   if (stockFailed) return;
   const was = heroItems.find(x => x.id === heroId), at = heroItems.map(it => it.id).join();
   heroItems = pickFeatured();
   if (was && !heroItems.includes(was) && market(was) && cartHasUnitForSku(was.id)) heroItems.unshift(was);
-  $id('hero').hidden = !heroItems.length;
+  homeStocked = heroItems.length > 0;
+  $id('hero').hidden = !homeStocked;
+  showBars();
   if (heroItems.length) {
-    const sw = $id('hero-sw');
-    if (heroItems.map(it => it.id).join() !== at) {
-      sw.innerHTML = heroItems.map(it => `<button type="button" data-id="${esc(it.id)}" aria-label="${esc(itemName(it))}">${photo(it.photos[0], 400, '', '')}</button>`).join('');
-      sw.querySelectorAll('button').forEach(b => b.addEventListener('click', () => drape(b.dataset.id)));
+    const it = heroItems[heroAt()], rail = $id('hero-rail');
+    if (heroItems.map(x => x.id).join() !== at) {
+      const old = [...rail.children];
+      rail.replaceChildren(...heroItems.map(x => old.find(o => o.dataset.id === x.id) || heroSlide(x)));
     }
-    paintHero(heroItems.find(x => x.id === heroId) || heroItems[0]);
+    paintHero(it);
+    if (rail.clientWidth && Math.round(rail.scrollLeft / rail.clientWidth) !== heroAt()) drape(it.id, 'instant');
   }
-  // A few more pieces, newest first, none of them already on the first screen.
-  const seen = new Set(heroItems.map(it => designOf(it) || it.id));
-  const ready = spSkus.filter(it => isSaree(it) && market(it) && sellPrice(it) && (it.photos || []).length && inShop(it)).sort(newestFirst);
-  let more = ready.filter(it => { const d = designOf(it) || it.id; return !seen.has(d) && seen.add(d); }).slice(0, 6);
-  if (more.length < 2) more = ready.slice(0, 6); // a nearly empty shop: better twice than no list
-  $id('home-set').innerHTML = more.map(it => `<div class="hc"><a href="${mshItem(it.id)}">${later(it.photos[0], itemName(it))}<h3>${esc(itemName(it))}</h3><p>${priceText(sellPrice(it))}</p></a>
-    <button type="button" class="msh-btn ink" data-add="${esc(it.id)}" onclick="bagButton('${esc(it.id)}', this)">${cartHasUnitForSku(it.id) ? 'View bag' : 'Add to bag'}</button></div>`).join('');
-  $id('catalogue').hidden = !more.length;
-  document.querySelector('#home .xmas .msh-btn').hidden = !ready.length; // no way into an empty shop
+  document.querySelector('#home .xmas .link').hidden = !spSkus.some(it => market(it) && sellPrice(it) && inShop(it)); // no way into an empty shop
   // Weaves in stock here, each with one of its own photos; the links work without this.
   const used = new Set(), here = spSkus.filter(it => market(it) && it.avail > 0);
   let any = false;
@@ -1341,8 +1445,7 @@ function onShopSearch(val) {
     spF = 'all';
     document.querySelectorAll('.sp-cb').forEach(b => b.classList.remove('on'));
     document.querySelector('.sp-cb[data-cat="all"]')?.classList.add('on');
-    const t = $id('sp-title');
-    if (t) t.textContent = 'All pieces';
+    shopTitle('All Collections');
   }
   firstPieces();
 }
@@ -1362,7 +1465,7 @@ function renderShopGrid() {
   const av = fl.filter(inShop).length;
   const cnt = $id('sp-count');
   if (cnt) cnt.textContent = av + ' available' + (fl.length > av ? ' · ' + (fl.length-av) + ' sold out' : '');
-  if (!fl.length) { g.innerHTML = `<div class="sp-none"><p>${isAu() && !spSkus.some(market) ? 'Nothing is listed for Australia just now.' : 'Nothing here just now.'} Ask us, we may be able to help.</p><a class="msh-btn ink" href="${waLink('Namaste Meensha, which sarees do you have?')}" target="_blank" rel="noopener">Ask on WhatsApp</a></div>`; return; }
+  if (!fl.length) { g.innerHTML = `<div class="sp-none"><p>${isAu() && !spSkus.some(market) ? 'Nothing is listed for Australia just now.' : 'No items here yet — message us on WhatsApp!'}</p><a class="msh-btn ink" href="${waLink('Namaste Meensha, which sarees do you have?')}" target="_blank" rel="noopener">Chat with Us on WhatsApp</a> <button type="button" class="link" onclick="openRequestModal()">Looking for something else? Tell us</button></div>`; return; }
   const decks = {};
   spSkus.forEach(it => { const d = designOf(it); if (d && it[marketField] && (showSO || inShop(it))) (decks[d] = decks[d] || []).push(it); });
   const shown = new Set();
@@ -1383,7 +1486,7 @@ function renderShopGrid() {
       + ((it.tags||[]).includes('prebook') ? '<span class="sp-badge sp-badge-prebook">Pre-book</span>' : '')
       + ((it.tags||[]).includes('limited') ? '<span class="sp-badge sp-badge-limited">Limited stock</span>' : '');
     const nm = itemName(it), id = esc(it.id);
-    const wam = `Hi Meensha! Interested in: ${nm} — ${it.sku_code}\nCould you share details? 🙏`;
+    const wam = askText(it);
     const som = `Hi Meensha! ${nm} shows as Sold Out — please notify me! 🙏`;
     // Cross-market note: item also available (and priced) in the other market
     let crossNote = '';
@@ -1393,7 +1496,7 @@ function renderShopGrid() {
       <div class="sp-img">
         ${ph.length ? `<a href="${mshItem(it.id)}">${photo(ph[0], 400, nm + (it.display_material ? ' – ' + it.display_material : ''))}</a>` : 'Photo coming soon'}
         ${badgeHtml ? `<div class="sp-badges">${badgeHtml}</div>` : ''}
-        ${sold ? `<div class="sp-sold-ov"><span>Sold out</span><a href="${waLink(som)}" target="_blank" rel="noopener">Notify me</a></div>` : ''}
+        ${sold ? `<div class="sp-sold-ov"><span>Sold Out</span><a href="${waLink(som)}" target="_blank" rel="noopener">Notify Me</a></div>` : ''}
       </div>
       <div class="sp-info">
         <div class="sp-nm"><a href="${mshItem(it.id)}">${esc(it.name)}</a></div>
@@ -1407,7 +1510,7 @@ function renderShopGrid() {
           ${spOpen.has(design) ? `<div class="sp-fan">${deck.map((c, i) => `<button type="button" class="${c.id === it.id ? 'on' : ''}" aria-pressed="${c.id === it.id}" onclick="pickVariety('${design}','${esc(c.id)}')">${photo(c.photos[0], 400)}${esc(c.display_variant || 'Variety ' + (i+1))}</button>`).join('')}</div>` : ''}
         </div>` : ''}
         ${!sold && !sellPrice(it) ? `<a class="sp-cart-btn msh-btn line" href="${waLink(wam)}" target="_blank" rel="noopener">Ask on WhatsApp</a>` : ''}
-        ${!sold && sellPrice(it) || cartHasUnitForSku(it.id) ? `<button type="button" class="sp-cart-btn msh-btn ink" data-add="${id}" onclick="bagButton('${id}', this)">${cartHasUnitForSku(it.id) ? 'View bag' : 'Add to bag'}</button>` : ''}
+        ${!sold && sellPrice(it) || cartHasUnitForSku(it.id) ? `<button type="button" class="sp-cart-btn msh-btn ${cartHasUnitForSku(it.id) ? 'ink' : 'line'}" data-add="${id}" onclick="bagButton('${id}', this)">${cartHasUnitForSku(it.id) ? 'In Cart · View' : 'Add to Cart'}</button>` : ''}
       </div></div>`;
   }).filter(Boolean);
   g.innerHTML = spCards.slice(0, spShown).join('');
@@ -1415,10 +1518,14 @@ function renderShopGrid() {
 }
 
 /* ── BAG ── (ids and saved data keep the name cart) */
-function saveCart(){ localStorage.setItem('msh_cart', JSON.stringify(cart)); updateCartBadge(); }
+function saveCart(){ local.setItem('msh_cart', JSON.stringify(cart)); updateCartBadge(); }
+// Another tab may have changed the cart, so every change starts from what is stored.
+function changeCart(change) { cart = change(readCart()); saveCart(); }
 function cartHasUnitForSku(skuId){ return cart.some(c => c.skuId === skuId); }
 // Back can restore this page as it was; pieces may have been added on a weave or saree page since.
-addEventListener('pageshow', e => { if (e.persisted) { cart = JSON.parse(localStorage.getItem('msh_cart')||'[]'); updateCartBadge(); renderShopGrid(); renderCart(); } });
+const cartChangedElsewhere = () => { cart = readCart(); updateCartBadge(); redraw(); };
+addEventListener('pageshow', e => { if (e.persisted) cartChangedElsewhere(); });
+addEventListener('storage', e => { if (e.key === 'msh_cart') cartChangedElsewhere(); });
 function updateCartBadge(){
   document.querySelectorAll('.msh-count').forEach(el => {
     el.textContent = cart.length || '';
@@ -1428,8 +1535,9 @@ function updateCartBadge(){
 // reserve_unit holds a piece for 15 minutes server-side. One countdown covers the whole bag,
 // tied to the piece reserved first, since its hold lapses first. The bag shows the time left;
 // the notice over the page appears only for the last 30 seconds. On expiry that one piece is
-// dropped and released, and the countdown moves to the next.
+// dropped (the server ends the hold itself), and the countdown moves to the next.
 const CART_HOLD_MS = 15*60*1000;
+const holdLeft = c => CART_HOLD_MS - (Date.now() - (c.reservedAt||Date.now()));
 function updateCartTimers(){
   const notice = $id('cart-expiry-notice'), drawerNote = $id('cart-hold-note');
   if (!cart.length) {
@@ -1438,7 +1546,7 @@ function updateCartTimers(){
     return;
   }
   const soonest = cart.reduce((a,b) => (a.reservedAt||0) < (b.reservedAt||0) ? a : b);
-  const remain = CART_HOLD_MS - (Date.now() - (soonest.reservedAt||Date.now()));
+  const remain = holdLeft(soonest);
   if (remain <= 0) {
     removeFromCart(soonest.unitId);
     notice.classList.remove('cen-show');
@@ -1448,7 +1556,7 @@ function updateCartTimers(){
   const m = Math.floor(remain/60000), s = Math.floor((remain%60000)/1000);
   drawerNote.textContent = `Reserved for you · ${m}:${String(s).padStart(2,'0')} remaining`;
   const show = remain <= 30000 && !$id('cart-drawer').classList.contains('on');
-  if (show && !notice.classList.contains('cen-show')) $id('cen-body').textContent = 'The hold on your bag is about to end.';
+  if (show && !notice.classList.contains('cen-show')) $id('cen-body').textContent = 'Your cart is about to reset. Complete your purchase before these handcrafted sarees return to the collection.';
   notice.classList.toggle('cen-show', show);
 }
 setInterval(updateCartTimers, 1000);
@@ -1472,11 +1580,20 @@ function sellPrice(sku) { return Number(currency === 'AU' ? sku.sale_price_aud :
 async function bagButton(skuId, btn) {
   if (cartHasUnitForSku(skuId)) return openCart();
   if (!await addToCart(skuId, btn)) return;
+  toast('Held for you for 15 minutes.', true);
+  document.querySelectorAll('.msh-tools a[href$="#open-cart"], .to-cart').forEach(a => {
+    a.classList.add('bump');
+    a.addEventListener('animationend', () => a.classList.remove('bump'), { once: true });
+  });
+}
+// A short note at the foot of the page, with a way into the cart when a piece was added.
+function toast(text, added) {
   const t = $id('bag-toast');
-  t.firstElementChild.textContent = 'Added to your bag. Held for you for 15 minutes.';
+  t.firstElementChild.textContent = text;
+  t.lastElementChild.hidden = !added;
   t.classList.add('on');
-  clearTimeout(bagButton.timer);
-  bagButton.timer = setTimeout(() => t.classList.remove('on'), 6000);
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove('on'), 6000);
 }
 // Resolves to true once the piece is held. The page stays where it is.
 async function addToCart(skuId, btn) {
@@ -1487,40 +1604,43 @@ async function addToCart(skuId, btn) {
   const origText = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = 'Adding…'; }
   const avUnit = spUnits.find(u => u.sku_id === skuId && u.status === 'available');
-  if (!avUnit) { if (btn) btn.textContent = 'Sold out'; return; }
-  const ok = await spPostRPC('reserve_unit', { p_unit_id: avUnit.id });
-  if (!ok) { if (btn) { btn.disabled = false; btn.textContent = origText; } renderShopGrid(); return; }
+  if (!avUnit) { if (btn) btn.textContent = 'Sold Out'; return; }
+  let ok = null;
+  try { ok = await spPostRPC('reserve_unit', { p_unit_id: avUnit.id }); } catch (e) {}
+  if (!ok) {
+    if (btn) { btn.disabled = false; btn.textContent = origText; }
+    toast(ok === false ? 'This piece has just been taken by someone else.' : 'That did not go through. Please try again.');
+    if (ok === false) await refreshUnits();
+    return;
+  }
   avUnit.status = 'reserved';
   sku.avail -= 1;
-  cart.push({ unitId: avUnit.id, skuId: sku.id, sku_code: sku.sku_code, name: sku.name, variant: sku.display_variant||'', photo: (sku.photos||[])[0]||'', price_inr: sku.sale_price||0, price_aud: sku.sale_price_aud||0, prebook: prebookNote(sku), reservedAt: Date.now() });
-  saveCart();
-  sessionStorage.removeItem('msh_wa_pending');
+  const piece = { unitId: avUnit.id, skuId: sku.id, sku_code: sku.sku_code, name: sku.name, variant: sku.display_variant||'', photo: (sku.photos||[])[0]||'', price_inr: sku.sale_price||0, price_aud: sku.sale_price_aud||0, prebook: prebookNote(sku), reservedAt: Date.now() };
+  changeCart(all => [...all, piece]);
+  session.removeItem('msh_wa_pending');
   waReceived = false;
-  const view = btn && btn.closest('#sp-grid, #home-set, #hero');
-  renderShopGrid();
-  renderHome();
-  renderCart();
-  updateCategoryAvailability();
+  const view = btn && btn.closest('#sp-grid');
+  redraw();
   if (view && !btn.isConnected) view.querySelector(`[data-add="${skuId}"]`)?.focus({ preventScroll: true });
   await applyPendingCoupon();
   return true;
 }
 async function removeFromCart(unitId) {
-  const idx = cart.findIndex(c => c.unitId === unitId);
-  if (idx < 0) return;
-  const item = cart[idx];
-  cart.splice(idx, 1);
-  saveCart();
-  sessionStorage.removeItem('msh_wa_pending');
+  const item = readCart().find(c => c.unitId === unitId);
+  if (!item) return;
+  changeCart(all => all.filter(c => c.unitId !== unitId));
+  session.removeItem('msh_wa_pending');
+  if (holdLeft(item) <= 0) {
+    // The server has ended this hold and someone else may have the piece now: only read the stock again.
+    redraw();
+    return refreshUnits();
+  }
   spPostRPC('unreserve_unit', { p_unit_id: unitId }).catch(()=>{});
-  const sku = spSkus.find(s => s.id === item.skuId);
-  if (sku) sku.avail += 1;
   const unit = spUnits.find(u => u.id === unitId);
   if (unit) unit.status = 'available';
-  renderShopGrid();
-  renderHome();
-  renderCart();
-  updateCategoryAvailability();
+  const sku = spSkus.find(s => s.id === item.skuId);
+  if (sku) sku.avail = freeUnits(sku.id);
+  redraw();
 }
 // Why a held piece can't be part of an order in the current currency ('' if it can).
 function orderBlocked(c) {
@@ -1542,7 +1662,7 @@ function renderCart() {
   const el = $id('cart-items');
   const isAud = isAu();
   if (!cart.length) {
-    el.innerHTML = `<div class="cart-empty"><p>${waReceived ? 'Order received on WhatsApp, we will confirm.' : 'Your bag is empty.'}</p><a class="link" href="#open-shop">See all sarees</a></div>`;
+    el.innerHTML = `<div class="cart-empty"><p>${waReceived ? 'Order received on WhatsApp, we will confirm.' : 'Your selection is empty.<br>Browse the collection to add pieces.'}</p><a class="msh-btn ink" href="#open-shop">Browse the Catalogue</a></div>`;
   } else {
     el.innerHTML = cart.map(c => `<div class="cart-item">
         ${c.photo ? photo(c.photo, 400) : '<i></i>'}
@@ -1575,22 +1695,25 @@ function renderCart() {
   if (subEl) subEl.textContent = priceText(subtotal);
   const totalEl = $id('cart-total');
   if (totalEl) totalEl.textContent = (blocked && !orderable.length) ? '—' : priceText(total);
+  cartTotal = total;
   $id('upi-qr-modal-total').textContent = priceText(total);
   renderCouponUI(couponResults, region);
   const checkoutBtn = $id('cart-checkout'), rzpBtn = $id('cart-razorpay');
   // Razorpay is India-only and only offered when the super admin has it enabled;
   // Australia always falls back to WhatsApp (no payment gateway there).
-  const showRzp = !isAud && razorpayEnabled && cart.length > 0 && !blocked;
+  // With nothing left to pay (a coupon for the whole price) there is no link to make either.
+  const showRzp = razorpayEnabled && inrPayable();
   rzpBtn.style.display = showRzp ? 'flex' : 'none';
   checkoutBtn.classList.toggle('ink', !showRzp);
   checkoutBtn.classList.toggle('line', showRzp);
-  // Once WhatsApp has been opened the bag asks whether the order was sent, and offers the static
-  // UPI QR (India only, once the owner has uploaded one via the bot's Maintenance menu).
-  const asking = cart.length > 0 && !blocked && !!sessionStorage.getItem('msh_wa_pending');
+  // Once WhatsApp has been opened the cart asks whether the order was sent.
+  const asking = cart.length > 0 && !blocked && !!session.getItem('msh_wa_pending');
   $id('cart-pay').hidden = asking;
   $id('cart-wa-confirm').style.display = asking ? 'block' : 'none';
-  $id('cart-upi-qr').style.display = (!isAud && upiQrUrl && cart.length && !blocked) ? 'flex' : 'none';
-  if (!asking || isAud) closeUpiQrModal();
+  // The static UPI QR: India only, once the owner has uploaded one via the bot's Maintenance menu.
+  const showUpi = upiQrUrl && inrPayable();
+  $id('cart-upi-qr').style.display = showUpi ? 'flex' : 'none';
+  if (!showUpi) closeUpiQrModal();
   orderText = '';
   if (cart.length && !blocked) {
     const lines = cart.map(c => '• ' + c.name + (c.variant ? ' (' + c.variant + ')' : '') + ' — ' + c.sku_code + ', ' + priceText(isAud ? c.price_aud : c.price_inr)).join('\n');
@@ -1600,13 +1723,15 @@ function renderCart() {
     orderText = `Hi Meensha! I'd like to order:\n\n${lines}\n\nSubtotal: ${priceText(subtotal)}${discLine}\nTotal: ${priceText(total)}`;
   }
   updateOrderLink();
+  showBars();
 }
-// The WhatsApp order: pieces and total, then who it is for, as typed in the bag.
-let orderText = '';
+// The WhatsApp order: pieces and total, then who it is for, when that has been typed.
+let orderText = '', cartTotal = 0;
 function updateOrderLink() {
   const a = $id('cart-checkout'), d = typedDetails();
   a.classList.toggle('disabled', !orderText);
-  a.href = !orderText ? '#' : waLink(orderText + (d.name || d.wa || d.address ? `\n\nName: ${d.name}\nWhatsApp: ${d.wa}\nAddress: ${d.address}` : '') + '\n\nCould you confirm availability and next steps? 🙏');
+  const who = [['Name', d.name], ['WhatsApp', d.wa], ['Address', d.address]].filter(x => x[1]).map(x => x.join(': ')).join('\n');
+  a.href = !orderText ? '#' : waLink(orderText + (who && '\n\n' + who) + '\n\nCould you confirm availability and next steps? 🙏');
 }
 // Up to 2 coupons can be applied at once (see appliedCoupons above). Each
 // coupon's discount lands on its own highest-priced matching item — the
@@ -1626,7 +1751,7 @@ function evaluateCoupons(cartItems, coupons, isAud, region) {
       (!coupon.category_filter || (c.name || '').toLowerCase().includes(coupon.category_filter.toLowerCase())));
     const item = pool.reduce((best, c) => (!best || (c[priceField] || 0) > (best[priceField] || 0)) ? c : best, null);
     if (!item) {
-      const why = coupon.category_filter ? `requires a matching item (${coupon.category_filter}) in your bag` : 'needs an item in your bag';
+      const why = coupon.category_filter ? `requires a matching item (${coupon.category_filter}) in your cart` : 'needs an item in your cart';
       return { coupon, item: null, discount: 0, valid: false, msg: `${coupon.code} ${why}` };
     }
     claimed.add(item.unitId);
@@ -1655,13 +1780,13 @@ async function applyCoupon() {
   const msg = $id('cart-coupon-msg');
   if (!code) { msg.textContent = 'Enter a coupon code.'; return null; }
   if (appliedCoupons.some(c => c.code === code)) { msg.textContent = 'That code is already applied.'; return null; }
-  if (appliedCoupons.length >= cart.length) { msg.textContent = 'Every item in your bag already has a discount applied.'; return null; }
+  if (appliedCoupons.length >= cart.length) { msg.textContent = 'Every item in your cart already has a discount applied.'; return null; }
   const region = currency === 'AU' ? 'australia' : 'india';
   msg.textContent = 'Checking...';
   const res = await spPostRPC('validate_coupon', { p_code: code, p_wa: wa, p_region: region });
   if (res && res.valid) {
     appliedCoupons.push({ code: res.code, discount_type: res.discount_type, discount_value: parseFloat(res.discount_value), region, wa, category_filter: res.category_filter || null });
-    sessionStorage.setItem('msh_coupons', JSON.stringify(appliedCoupons));
+    session.setItem('msh_coupons', JSON.stringify(appliedCoupons));
     msg.textContent = '';
     $id('cart-coupon-code').value = '';
     renderCart();
@@ -1673,30 +1798,31 @@ async function applyCoupon() {
 }
 function removeCoupon(code) {
   appliedCoupons = code ? appliedCoupons.filter(c => c.code !== code) : [];
-  sessionStorage.setItem('msh_coupons', JSON.stringify(appliedCoupons));
+  session.setItem('msh_coupons', JSON.stringify(appliedCoupons));
   renderCart();
 }
 // Opening WhatsApp doesn't mean the order was sent: ask, and keep the cart
 // until the shopper says so. Coupons are consumed by staff on recording the sale.
 function onCartCheckout() {
-  if (!cart.length || cart.some(orderBlocked) || !saveDetails()) return false;
+  if (!cart.length || cart.some(orderBlocked)) return false;
+  if (!detailsFault(typedDetails())) saveDetails(); // name and address are optional here
   updateOrderLink();
-  sessionStorage.setItem('msh_wa_pending', '1');
+  session.setItem('msh_wa_pending', '1');
   setTimeout(renderCart); // after the link itself has been followed
 }
 function confirmWaOrder(sent) {
-  sessionStorage.removeItem('msh_wa_pending');
+  session.removeItem('msh_wa_pending');
   // Reservations stay held server-side; just clear the browser-side selection view
-  if (sent) { waReceived = true; cart = []; saveCart(); removeCoupon(); renderShopGrid(); renderHome(); }
+  if (sent) { waReceived = true; changeCart(all => all.filter(c => !cart.some(x => x.unitId === c.unitId))); removeCoupon(); renderShopGrid(); renderHome(); }
   else renderCart();
 }
-// Online payment and the UPI QR are INR only, and never for a cart with a blocked piece.
-function inrPayable() { return cart.length > 0 && currency !== 'AU' && !cart.some(orderBlocked); }
+// Online payment and the UPI QR are INR only, and never for a cart with a blocked piece or nothing to pay.
+function inrPayable() { return cart.length > 0 && currency !== 'AU' && !cart.some(orderBlocked) && cartTotal > 0; }
 function payViaRazorpay() {
   if (!inrPayable()) return;
   if (saveDetails()) createRazorpayLink();
 }
-// Name, WhatsApp number and address: typed once in the bag, used by both ways to order.
+// Name, WhatsApp number and address: typed once in the cart, used by both ways to order.
 const knownDetails = () => !!(checkoutCustomer && checkoutCustomer.name && checkoutCustomer.wa && checkoutCustomer.address);
 let changingDetails = !knownDetails();
 const DETAIL_IDS = { name: 'cart-cust-name', wa: 'cart-cust-wa', address: 'cart-cust-addr' };
@@ -1724,12 +1850,15 @@ function showCheckoutContactForm() {
   showDeliverTo(true);
   $id('cart-cust-name').focus();
 }
-// Keeps the details for this visit; false, with the reason beside the form, when something is missing.
-function saveDetails() {
-  const d = typedDetails();
-  const wrong = !d.name ? ['name', 'Please enter your name.']
+// Which field is missing, and what to say; null when all three are there.
+function detailsFault(d) {
+  return !d.name ? ['name', 'Please enter your name.']
     : d.wa.replace(/\D/g, '').length < 8 ? ['wa', 'Please enter your WhatsApp number.']
     : d.address.length < 10 ? ['address', 'Please enter your full delivery address, at least 10 characters.'] : null;
+}
+// Keeps the details for this visit; false, with the reason beside the form, when something is missing.
+function saveDetails() {
+  const d = typedDetails(), wrong = detailsFault(d);
   if (wrong) {
     changingDetails = true;
     showDeliverTo(true);
@@ -1741,13 +1870,21 @@ function saveDetails() {
     return false;
   }
   checkoutCustomer = d;
-  sessionStorage.setItem('msh_checkout_customer', JSON.stringify(d));
+  session.setItem('msh_checkout_customer', JSON.stringify(d));
   changingDetails = false;
   showDeliverTo(true);
   return true;
 }
+let linkComing = false; // one payment link at a time, however often the button is tapped
+function setLinkComing(on) {
+  linkComing = on;
+  const b = $id('cart-razorpay');
+  b.classList.toggle('disabled', on);
+  if (on) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+}
 async function createRazorpayLink() {
-  if (!inrPayable()) return;
+  if (linkComing || !inrPayable()) return;
+  setLinkComing(true);
   const statusEl = $id('cart-rzp-status');
   statusEl.style.display = 'block';
   statusEl.textContent = 'Preparing your payment link…';
@@ -1767,8 +1904,7 @@ async function createRazorpayLink() {
     if (!res.ok) { const se = new Error(data.error || 'Could not create payment link'); se.fromServer = !!data.error; throw se; }
     // The server now holds these pieces until just after the link expires.
     if (data.hold_until) {
-      cart.forEach(c => { if (unit_ids.includes(c.unitId)) c.reservedAt = Date.parse(data.hold_until) - CART_HOLD_MS; });
-      saveCart();
+      changeCart(all => all.map(c => unit_ids.includes(c.unitId) ? { ...c, reservedAt: Date.parse(data.hold_until) - CART_HOLD_MS } : c));
     }
     statusEl.textContent = '';
     statusEl.style.display = 'none';
@@ -1776,7 +1912,7 @@ async function createRazorpayLink() {
   } catch (e) {
     statusEl.textContent = (e && e.fromServer) ? e.message : 'Payment link failed — please try WhatsApp instead, or retry.';
     if (e && e.fromServer && /address|Name and WhatsApp/i.test(e.message)) showCheckoutContactForm();
-  }
+  } finally { setLinkComing(false); }
 }
 function openCart() {
   // Back closes the drawer instead of leaving the page.
@@ -1820,8 +1956,8 @@ function updateAccountBtn() {
 async function restoreCustomerSession() {
   if (!customerSession || !customerSession.token) return;
   const res = await spPostRPC('validate_customer_session', { p_token: customerSession.token });
-  if (!res) { customerSession = null; localStorage.removeItem('msh_customer_session'); }
-  else { customerSession = { ...customerSession, name: res.name, wa: res.wa, email: res.email, customer_id: res.customer_id }; localStorage.setItem('msh_customer_session', JSON.stringify(customerSession)); fillDetails(); }
+  if (!res) { customerSession = null; local.removeItem('msh_customer_session'); }
+  else { customerSession = { ...customerSession, name: res.name, wa: res.wa, email: res.email, customer_id: res.customer_id }; local.setItem('msh_customer_session', JSON.stringify(customerSession)); fillDetails(); }
   updateAccountBtn();
 }
 const ACCOUNT_STEPS = ['login', 'signup', 'signup-otp', 'forgot', 'forgot-otp', 'loggedin'];
@@ -1847,7 +1983,7 @@ function closeAccountModal() {
 }
 function setCustomerSession(data) {
   customerSession = { token: data.token, wa: data.wa, email: data.email, name: data.name, customer_id: data.customer_id };
-  localStorage.setItem('msh_customer_session', JSON.stringify(customerSession));
+  local.setItem('msh_customer_session', JSON.stringify(customerSession));
   updateAccountBtn();
   fillDetails();
   resumePendingRequestDraft();
@@ -1965,7 +2101,7 @@ async function verifyPasswordReset() {
 }
 function logoutCustomer() {
   customerSession = null;
-  localStorage.removeItem('msh_customer_session');
+  local.removeItem('msh_customer_session');
   updateAccountBtn();
   closeAccountModal();
   renderReviews();
@@ -1998,7 +2134,7 @@ async function openReviewForm() {
       <option value="5">5, excellent</option><option value="4">4, good</option><option value="3">3, okay</option><option value="2">2, poor</option><option value="1">1, very poor</option>
     </select></label>
     <label class="f">Your experience<textarea class="field" id="rev-text" rows="3"></textarea></label>
-    <button type="button" onclick="submitReview()" class="msh-btn ink" style="margin-top:12px">Submit review</button>
+    <button type="button" onclick="submitReview()" class="msh-btn ink" style="margin-top:12px">Submit Review</button>
     <p id="rev-msg" class="bad" role="status"></p>`;
 }
 async function submitReview() {
@@ -2088,7 +2224,7 @@ function submitRequestForm() {
     instagram_handle: $id('req-insta').value.trim() || null,
     region: currency === 'AU' ? 'australia' : 'india',
   };
-  sessionStorage.setItem('msh_request_draft', JSON.stringify(draft));
+  session.setItem('msh_request_draft', JSON.stringify(draft));
   if (!customerSession || !customerSession.token) {
     closeRequestModal();
     openAccountModal();
@@ -2097,7 +2233,7 @@ function submitRequestForm() {
   finalizeRequestSubmit(draft);
 }
 async function resumePendingRequestDraft() {
-  const raw = sessionStorage.getItem('msh_request_draft');
+  const raw = session.getItem('msh_request_draft');
   if (!raw || !customerSession || !customerSession.token) return;
   const draft = JSON.parse(raw);
   openRequestModal(draft.item_id, draft.item_name);
@@ -2116,7 +2252,7 @@ async function finalizeRequestSubmit(draft) {
     p_instagram_handle: draft.instagram_handle,
     p_region: draft.region,
   });
-  sessionStorage.removeItem('msh_request_draft');
+  session.removeItem('msh_request_draft');
   if (!res || !res.ok) {
     if (msg) msg.textContent = (res && res.error) || 'Could not submit your request — please try again.';
     return;
@@ -2134,6 +2270,11 @@ async function finalizeRequestSubmit(draft) {
   $id('req-wa-secondary').href = `https://wa.me/${waNum}?text=${waMsg}`;
 }
 
+// The large title: the weave's Hindi name when it has one, else "sarees".
+function shopTitle(text) {
+  $id('sp-title').textContent = text;
+  $id('sp-hi').textContent = mshHindi(text) || 'साड़ियाँ';
+}
 function filterShop(f, btn) {
   spF = f;
   document.querySelectorAll('.sp-cb').forEach(b => b.classList.remove('on'));
@@ -2143,9 +2284,7 @@ function filterShop(f, btn) {
   spSearch = '';
   const si = $id('sp-search');
   if (si) si.value = '';
-  const titles = {'all':'All pieces'};
-  const t = $id('sp-title');
-  if (t) t.textContent = titles[f] || (f.startsWith('pattern:') ? window.MSH_WEAVES[f.slice(8)][1] : f);
+  shopTitle(f === 'all' ? 'All Collections' : f.startsWith('pattern:') ? window.MSH_WEAVES[f.slice(8)][1] : f);
   firstPieces();
 }
 
@@ -2199,7 +2338,7 @@ async function renderXmas() {
   const off = c.discount_type === 'percent' ? `${c.discount_value}% off` : `₹${c.discount_value} off`;
   document.querySelector('.xmas-slim').hidden = false;
   document.querySelectorAll('.xmas-offer').forEach(o => {
-    o.innerHTML = `${off} one piece per order in India. Use code <b>${XMAS_CODE}</b> in your bag.`;
+    o.innerHTML = `${off} one piece per order in India. Use code <b>${XMAS_CODE}</b> in your cart.`;
     o.hidden = false;
   });
 }
