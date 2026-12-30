@@ -685,7 +685,7 @@ const nearby = new IntersectionObserver(seen => seen.forEach(({ isIntersecting, 
   if (!isIntersecting) return;
   nearby.unobserve(img);
   img.src = img.dataset.later;
-}), { rootMargin: '250px', scrollMargin: '250px' });
+}), { rootMargin: '250px', scrollMargin: '40px' });
 const watchPhotos = () => $id('home').querySelectorAll('img[data-later]:not([src])').forEach(img => nearby.observe(img));
 // Dialogs: focus goes in, Tab stays in, Escape closes the top one, focus goes back where it was.
 const dialogs = [];
