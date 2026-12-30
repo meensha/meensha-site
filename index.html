@@ -222,6 +222,7 @@ body:has(.msh-buybar:not([hidden])) .msh-foot{box-shadow:0 160px 0 var(--msh-hom
 #sp-next{margin-top:28px;text-align:center}
 #sp-next .msh-btn{margin-top:8px;min-width:220px}
 .shop-end{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;margin-top:24px}
+#sp-grid:has(.sp-none)~.shop-end :is(button,[href*='wa.me']){display:none} /* the empty list offers both itself */
 .shop-end label{display:inline-flex;align-items:center;gap:10px;min-height:44px}
 .shop-end input{width:22px;height:22px;accent-color:var(--msh-home)}
 #bagbar{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 10px 10px 22px;line-height:1.3}
