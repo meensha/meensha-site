@@ -18,8 +18,8 @@
 .msh-foot-col a{line-height:1.25}
 .msh-foot .msh-cur button{min-height:44px;min-width:64px;margin-left:var(--msh-s2,8px);padding:0 var(--msh-s3,12px);border:1px solid var(--msh-zari,#c9a84c);border-radius:var(--msh-r-pill,99px);background:none;color:inherit;font:600 1rem/1 var(--msh-font,system-ui,sans-serif);cursor:pointer}
 .msh-foot>.msh-copy,.msh-foot>.msh-legal{align-self:flex-end;font-size:.875rem;border-top:1px solid #5b4a2c;padding-top:var(--msh-s3,12px)}
-.msh-foot>.msh-copy{flex:1 1 12rem}
-.msh-foot>.msh-legal{margin-left:auto;text-align:right;min-height:58px}
+.msh-foot>.msh-copy{flex:1 1 9rem}
+.msh-foot>.msh-legal{margin-left:auto;text-align:right}
 .msh-foot .msh-staff{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:13px;color:rgba(247,243,236,.1);text-decoration:none} /* as faint as on the live site */
 .msh-foot .msh-staff:hover,.msh-foot .msh-staff:focus-visible{color:rgba(201,168,76,.6)}
 @media (min-width:48em){
