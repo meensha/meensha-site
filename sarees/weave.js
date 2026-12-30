@@ -51,7 +51,7 @@
       // bag.js adds in place; the ?buy= address still works without it.
       const btn = !n ? `<a class="wv-btn" href="https://wa.me/${waNum}?text=${encodeURIComponent('Hi Meensha! Interested in: ' + nm + ' — ' + it.sku_code + '\nCould you share details?')}" target="_blank" rel="noopener">Ask on WhatsApp</a>`
         : `<a class="wv-btn" href="../../?buy=${encodeURIComponent(it.id)}" rel="nofollow">Add to Cart</a>`;
-      const img = ph ? `<img src="${esc(window.mshThumb(ph, 400))}" data-full="${esc(ph)}" alt="${esc(alt)}" width="400" height="533"${i < 2 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" onerror="this.onerror=null;this.src=this.dataset.full">` : '<span>No photo yet</span>';
+      const img = ph ? `<img src="${esc(window.mshThumb(ph, 400))}" data-full="${esc(ph)}" alt="${esc(alt)}" width="400" height="533"${i < 2 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" onerror="this.onerror=null;this.src=this.dataset.full">` : '<span>Photo coming soon</span>';
       return `<div class="wv-item"><a href="../../${window.mshItem(it.id)}">
         <div class="wv-img">${img}</div>
         <div class="wv-nm">${esc(nm)}</div><div class="wv-fab">${esc(it.display_material || '')}</div><div class="wv-pr">${price}${mrp}</div></a>${btn}</div>`;
