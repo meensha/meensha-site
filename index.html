@@ -86,14 +86,30 @@ body:has(.msh-buybar:not([hidden])) .msh-foot{box-shadow:0 160px 0 var(--msh-hom
 .slide{flex:0 0 100%;display:grid;grid-template-columns:24px minmax(0,1fr);overflow:hidden;overflow:clip;scroll-snap-align:start;scroll-snap-stop:always;background:#efe6d6}
 .slide>span{position:relative;overflow:hidden;overflow:clip}
 .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.turn{position:absolute;left:32px;right:8px;bottom:calc(var(--msh-buybar-h) + 8px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px 0 4px;border-radius:24px}
-.turn div{display:flex;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.turn{position:absolute;left:32px;right:8px;bottom:calc(var(--msh-buybar-h) + 8px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px 0 4px;border-radius:var(--msh-r-l)}
+.turn>div+div{display:flex;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 .turn button{width:44px;height:44px;padding:0;border:0;background:none;font-size:1.5rem;line-height:1}
 .turn button:disabled{opacity:.35;cursor:default}
-#hero-hi{flex:1;min-width:0;overflow:hidden;padding:0 8px;font:400 1.375rem/1.5 var(--msh-font-name);color:var(--msh-zari-t);text-align:center;white-space:nowrap;text-overflow:ellipsis}
+/* what makes this cloth special (STORY): tags from admin, where the craft is from, the craft in two lines */
+#hero-story{flex:0 0 100%;padding:12px 0 0 12px;line-height:1.35}
+#hero-story p{font-size:.9375rem}
+#hero-story b{display:block;margin:2px 0 4px;font:400 1.5rem/1.15 var(--msh-font-name);text-wrap:balance}
+#hero-tags{display:flex;flex-wrap:wrap;gap:6px}
+#hero-tags:not(:empty){margin-bottom:6px}
+#hero-tags .sp-badge-trend{background:var(--msh-zari);color:var(--msh-ink)}
+#hero-hi{margin-right:10px;font:400 1.25rem/1.3 var(--msh-font-name);color:var(--msh-zari-t)}
+#hero-where{color:var(--msh-zari-t)}
+@media(max-width:47.99em) and (max-height:699px){#hero-story>b+p{display:none}}
 #hero-dock{--msh-line:#5b4a2c}
 #hero-dock.msh-thread::before{left:28px;right:28px}
-.dock-line,.dock-weave{display:none}
+.dock-line,.dock-weave,#hero-open{display:none}
+/* phone: once the opening cloth is out of view the bar folds to a button at the side; a tap opens it */
+@media(max-width:47.99em){
+  #hero-dock.folded{left:auto;right:12px;width:auto;padding:4px;border-radius:var(--msh-r-pill)}
+  #hero-dock.folded>*,#hero-dock.folded::before{display:none}
+  #hero-dock.folded>#hero-open{display:flex;align-items:center;gap:10px;min-height:48px;padding:2px 14px 2px 2px;border:0;border-radius:inherit;background:none;color:inherit;font:600 1.0625rem/1 var(--msh-font)}
+  #hero-open i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--msh-zari);color:var(--msh-ink)}
+}
 .dock-what{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px;padding:0 10px 8px}
 #hero-dock h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.6em;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
 #hero-dock h2 a{text-decoration:none}
@@ -121,6 +137,17 @@ body:has(.msh-buybar:not([hidden])) .msh-foot{box-shadow:0 160px 0 var(--msh-hom
 .weave b{display:block;overflow:hidden;font:400 1.25rem/1.4 var(--msh-font-name);color:var(--msh-home);text-overflow:ellipsis;white-space:nowrap}
 .links{display:flex;flex-wrap:wrap;gap:0 20px}
 #weaves .links{gap:0 14px;font-size:.9375rem}
+
+/* the heritage, five moments: the drawings of the first site */
+#ages{gap:10px}
+.age{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;width:min(86%,460px);height:250px;padding:16px;overflow:hidden;overflow:clip;border-radius:var(--msh-r);background:var(--msh-ink);color:#fff;text-decoration:none}
+.age img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.age::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(rgba(26,18,8,.25),rgba(26,18,8,.86) 62%)}
+.age>:is(span,b){position:relative;z-index:1}
+.age span{color:#e8cf8a;font-size:.9375rem;line-height:1.3}
+.age b{font:400 1.375rem/1.25 var(--msh-font-name);text-wrap:balance}
+@media(max-width:47.99em){.age br{display:none}}
+.age em{font-style:normal;color:#e8cf8a}
 
 /* events, reviews, Instagram: only when there is something to show */
 #home .sec~.sec h2{font-size:1.375rem}
@@ -299,7 +326,10 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
   #home{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);margin-top:calc(-1*var(--msh-stuck));background:linear-gradient(90deg,transparent 58.333%,var(--msh-home) 58.333%)}
   .rail{height:calc(100dvh - 44px)}
   .slide{grid-template-columns:32px minmax(0,1fr)}
-  .turn{left:48px;right:auto;bottom:16px;gap:24px}
+  .turn{left:48px;right:auto;bottom:16px;width:min(440px,100% - 64px)}
+  #hero-story{padding:16px 0 4px 12px}
+  #hero-story b{font-size:2rem}
+  #hero-story p{font-size:1rem}
   #hero-hi{display:none}
   /* the counter stands beside the page: weave, name, price, buttons */
   #hero-dock{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;justify-content:flex-end;height:calc(100dvh - 44px);min-height:520px;padding:calc(var(--msh-stuck) + 24px) clamp(20px,3.4vw,48px) clamp(20px,3.4vw,48px);background:var(--msh-home);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
@@ -377,7 +407,7 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
   <div class="rail" id="hero-rail" tabindex="0" role="group" aria-label="Sarees, one beside the other">
     <a class="slide" data-id="a7bf6af8-0047-453d-bfa5-a3bb57026b92" href="saree/cotton-batik-bhagalpuri-a7bf6af8/"><i class="msh-selv" aria-hidden="true"></i><span><img id="hero-img" src="saree/img/1784397998741-ph-720.webp" data-full="https://eglanmhhcccsuhbxywua.supabase.co/storage/v1/object/public/item-photos/1784397998741-ph.jpg" alt="Cotton Batik (Bhagalpuri)" width="720" height="960" fetchpriority="high" onerror="fullPhoto(this)"></span></a>
   </div>
-  <div class="turn msh-glass"><div><button type="button" id="hero-prev" aria-label="Previous saree" onclick="turnCloth(-1)" disabled>‹</button><span id="hero-pos"></span><button type="button" id="hero-next" aria-label="Next saree" onclick="turnCloth(1)" disabled>›</button></div><span id="hero-hi" lang="hi" aria-hidden="true">बाटिक</span><a class="link" href="#open-shop" id="see-all">All sarees</a></div>
+  <div class="turn msh-glass"><div id="hero-story"><p id="hero-tags"></p><p><span id="hero-hi" lang="hi" aria-hidden="true">बाटिक</span><span id="hero-where">Bhagalpur, Bihar and West Bengal</span></p><b>Drawn in wax, layered in colour</b><p>In batik, molten wax keeps parts of the cloth undyed, and every dyeing lays one more colour over the last.</p></div><div><button type="button" id="hero-prev" aria-label="Previous saree" onclick="turnCloth(-1)" disabled>‹</button><span id="hero-pos"></span><button type="button" id="hero-next" aria-label="Next saree" onclick="turnCloth(1)" disabled>›</button></div><a class="link" id="hero-more" href="sarees/batik/" aria-label="The story of Batik">Its story</a><a class="link" href="#open-shop" id="see-all">All sarees</a></div>
 </section>
 
 <section class="xmas" hidden>
@@ -409,6 +439,17 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
     <p class="links"><a class="link" href="#open-shop">By fabric</a><button type="button" class="link" onclick="openRequestModal()">Looking for something else? Tell us</button></p>
   </section>
 </div>
+
+<section class="sec" id="history">
+  <div class="sec-head"><h2>The Heritage</h2><div class="arrows"><button type="button" aria-label="Earlier times" onclick="slide(-1,'ages')">‹</button><button type="button" aria-label="Later times" onclick="slide(1,'ages')">›</button></div><a class="link" href="about.html#heritage">The full story</a></div>
+  <div class="strip" id="ages">
+    <a class="age" href="about.html#heritage"><img data-later="indus_900.webp" alt="" width="900" height="490" style="object-position:center 40%"><span>3000 BCE — The Indus Valley</span><b>"Before empires rose or fell, <br>the loom was already <em>singing</em>."</b></a>
+    <a class="age" href="about.html#heritage"><img data-later="roman_900.webp" alt="" width="900" height="490" style="object-position:center 30%"><span>100 CE — The Roman Senate</span><b>Gold flows east — and returns as cloth <br>so fine it could be woven <br>from moonlight.</b></a>
+    <a class="age" href="about.html#heritage"><img data-later="mughal_900.webp" alt="" width="900" height="502" style="object-position:center 50%"><span>16th Century — The Mughal Courts</span><b>A weaver's hands hold <br>more art than <br>a painter's brush.</b></a>
+    <a class="age" href="about.html#heritage"><img data-later="weavers_of_india_900.webp" alt="" width="900" height="490" style="object-position:center 50%"><span>Across Centuries — The Hands That Remember</span><b>"In every thread <br>is a memory <br>no book can hold."</b></a>
+    <a class="age" href="about.html#heritage"><img data-later="loom_threads_900.webp" alt="" width="900" height="490" style="object-position:center 50%"><span>Today — The Looms Still Sing</span><b>"Every thread carries <br>a thousand years of knowing. <br>We must not let it fall silent."</b></a>
+  </div>
+</section>
 
 <section class="sec" id="events">
   <h2>Pop-Up Store</h2>
@@ -442,6 +483,7 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
 </div>
 
 <aside id="hero-dock" class="msh-buybar msh-glass msh-sheen msh-thread" aria-label="This saree">
+  <button type="button" id="hero-open" aria-expanded="false" aria-label="Show this saree"><i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></i><span></span></button>
   <p class="dock-line"><b lang="hi">करघों की विरासत</b>Meensha was built to revive a fading heritage and stand behind the artisans, especially the women, whose hands keep it alive.</p>
   <p class="dock-weave msh-thread" id="hero-weave"><b lang="hi">बाटिक</b><span>Batik</span></p>
   <div class="dock-what" aria-live="polite"><h2><a id="hero-name" href="saree/cotton-batik-bhagalpuri-a7bf6af8/">Cotton Batik (Bhagalpuri)</a></h2><p id="hero-price"></p></div>
@@ -1302,6 +1344,28 @@ const isSaree = it => !/dupatta/i.test(it.name + ' ' + it.display_variant) && !/
 // their place, one per cloth colour before any colour comes twice.
 const FEATURED = ['BTK-COT-BGP', 'AJRAK-MUL-AJ', 'GOLDE-MUG-PL', 'MDHB-TSGH-FULLH', 'KLM-NELR-SLK', 'LINENCOTTO-1225-2322'];
 let heroId = null, heroItems = [];
+// The text box on the opening cloth, by weave (keys of MSH_WEAVES): where the craft is from, a line, and why it is
+// special. Facts are those of the weave pages and speak of the craft; a description written in admin comes first.
+const STORY = {
+  ajrakh: ['Kutch, Gujarat and Sindh', 'Centuries of Kutch in one print', 'Ajrakh is a resist block-printing tradition, practised for centuries by the Khatri families of Kutch and Sindh.'],
+  bandhani: ['Gujarat and Rajasthan', 'Tied dot by dot', 'In bandhani, tiny points of cloth are pinched and bound with thread before dyeing. Each dot is one knot.'],
+  batik: ['Bhagalpur, Bihar and West Bengal', 'Drawn in wax, layered in colour', 'In batik, molten wax keeps parts of the cloth undyed, and every dyeing lays one more colour over the last.'],
+  chiffon: ['', 'Light, sheer and floating', 'Chiffon is woven from tightly twisted yarns. That gives it its soft hand and its floating drape.'],
+  dola: ['', 'Soft, with a gentle sheen', 'Dola silk is a soft, light fabric, loved as a ground for prints, embroidery and zari.'],
+  khaddi: ['Varanasi, Uttar Pradesh', 'From the looms of Varanasi', 'Khaddi georgette is the flowing georgette associated with the handlooms of Varanasi.'],
+  georgette: ['', 'Made to flow', 'Georgette is woven from highly twisted yarns: finely crinkled, fuller than chiffon and just as flowing.'],
+  kalamkari: ['Andhra Pradesh', 'Pen-work, on cloth', 'Kalamkari means pen-work. In Andhra Pradesh its motifs are drawn with a bamboo kalam or printed from blocks.'],
+  katan: ['Varanasi and Bihar', 'Strength in a twisted thread', 'Katan is a weave built on twisted yarn. In Varanasi, katan silk is the classic base of the Banarasi saree.'],
+  kota: ['Kota, Rajasthan', 'Almost weightless', 'Kota Doria is known by the khat, the small square check that keeps the cloth light and airy.'],
+  madhubani: ['Mithila, Bihar', 'A painting you can wear', 'The women of Mithila painted walls and floors for festivals and weddings. Madhubani brings that art to cloth.'],
+  mangalgiri: ['Mangalagiri, Andhra Pradesh', 'Crisp cloth, a proud border', 'Mangalgiri handlooms are known for a fine, crisp, plain body and a zari border.'],
+  modal: ['', 'Smooth, cool, softly shining', 'Modal is a soft fibre made from wood. It gives a smooth, cool fabric with a subtle sheen.'],
+  mothra: ['Rajasthan', 'Two diagonals, one pattern', 'For mothra, cloth is rolled, tied and dyed along two diagonals, leaving tiny undyed spots where the lines cross.'],
+  muga: ['Assam', 'Gold that needs no dye', 'Muga silk comes only from Assam. Its golden colour is natural, and it grows more lustrous with age.'],
+};
+const badges = it => (isNewStock(it) ? '<span class="sp-badge sp-badge-new">New stock</span>' : '') + (it.trending ? '<span class="sp-badge sp-badge-trend">Trending</span>' : '')
+  + ((it.tags||[]).includes('prebook') ? '<span class="sp-badge sp-badge-prebook">Pre-book</span>' : '')
+  + ((it.tags||[]).includes('limited') ? '<span class="sp-badge sp-badge-limited">Limited stock</span>' : '');
 const newestFirst = (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0);
 function pickFeatured() {
   const shown = spSkus.filter(it => isSaree(it) && (it.photos || []).length && inShop(it));
@@ -1310,12 +1374,14 @@ function pickFeatured() {
   const rank = it => (FEATURED.indexOf(it.sku_code) + 1) || 99;
   pool.sort((a, b) => rank(a) - rank(b) || newestFirst(a, b));
   const out = [], designs = new Set();
-  const take = fresh => pool.forEach(it => {
+  const tagged = it => it.trending || isNewStock(it) || ['prebook', 'limited'].some(t => (it.tags || []).includes(t));
+  const take = (fresh, only = () => true) => pool.forEach(it => {
     const d = designOf(it) || it.id;
-    if (out.length >= 6 || designs.has(d) || (fresh && out.some(o => mshTheme(o) === mshTheme(it)))) return;
+    if (out.length >= 6 || designs.has(d) || !only(it) || (fresh && out.some(o => mshTheme(o) === mshTheme(it)))) return;
     designs.add(d); out.push(it);
   });
-  take(true); take(false);
+  // The opening cloth, then what is marked in admin as trending, new, limited or pre-book, then the rest.
+  take(false, it => it === pool[0]); take(false, tagged); take(true); take(false);
   return out;
 }
 // The picture area is wider than the small copies only on large screens.
@@ -1333,8 +1399,16 @@ function heroSlide(it) {
 function paintHero(it) {
   heroId = it.id;
   const nm = itemName(it), price = market(it) && sellPrice(it), at = heroAt();
-  const words = patternText(it), hindi = mshHindi(words);
+  const words = patternText(it), hindi = mshHindi(words), weave = mshWeave(words);
   $id('hero-hi').textContent = hindi;
+  const [where, line, why] = STORY[Object.keys(MSH_WEAVES).find(k => MSH_WEAVES[k] === weave)] || [it.display_material || '', 'Handpicked for Meensha', 'Every piece is handpicked, authentically sourced, and arrives with the story of its making.'];
+  const box = $id('hero-story');
+  $id('hero-tags').innerHTML = badges(it);
+  $id('hero-where').textContent = where;
+  box.querySelector('b').textContent = line;
+  box.lastElementChild.textContent = it.description || why;
+  $id('hero-more').href = weave ? `sarees/${weave[0]}/` : 'about.html#heritage';
+  $id('hero-more').setAttribute('aria-label', weave ? 'The story of ' + weave[1].replace(/ Sarees$/, '') : 'The Heritage');
   $id('hero-weave').hidden = !hindi;
   if (hindi) {
     $id('hero-weave').firstElementChild.textContent = hindi;
@@ -1345,6 +1419,8 @@ function paintHero(it) {
   $id('hero-next').disabled = at === heroItems.length - 1;
   $id('hero-name').href = mshItem(it.id);
   $id('hero-name').textContent = nm;
+  $id('hero-open').lastElementChild.textContent = price ? priceText(price) : 'This saree';
+  $id('hero-open').setAttribute('aria-label', 'Show ' + nm);
   $id('hero-price').textContent = price ? priceText(price) : isAu() ? 'Not available in Australia yet' : 'Price on request';
   const add = $id('hero-add');
   add.hidden = !price;
@@ -1353,6 +1429,12 @@ function paintHero(it) {
   $id('hero-wa').href = waLink(askText(it));
 }
 $id('hero-add').addEventListener('click', e => bagButton(heroId, e.currentTarget));
+// The bar is open while the opening cloth is in view. Past it, it folds; opened by a tap, it folds again on scrolling on.
+let openedAt = null;
+function foldDock(on) { $id('hero-dock').classList.toggle('folded', on); $id('hero-open').setAttribute('aria-expanded', !on); }
+new IntersectionObserver(([e]) => { openedAt = null; foldDock(e.boundingClientRect.height > 0 && e.intersectionRatio < .3); }, { threshold: .3 }).observe($id('hero-rail'));
+$id('hero-open').addEventListener('click', () => { openedAt = scrollY; foldDock(false); $id('hero-add').focus({ preventScroll: true }); });
+addEventListener('scroll', () => { if (openedAt !== null && Math.abs(scrollY - openedAt) > 160) { openedAt = null; foldDock(true); } }, { passive: true });
 // Drawing the next cloth across: by finger, by the arrows, or from code.
 function drape(id, behavior = calm.matches ? 'instant' : 'smooth') {
   const rail = $id('hero-rail'), i = heroItems.findIndex(x => x.id === id);
@@ -1402,7 +1484,7 @@ function renderHome() {
   $id('weaves').hidden = !any;
   watchPhotos();
 }
-function slide(dir) { const s = $id('weave-strip'); s.scrollBy({ left: dir * s.clientWidth * .8, behavior: calm.matches ? 'instant' : 'smooth' }); }
+function slide(dir, id = 'weave-strip') { const s = $id(id); s.scrollBy({ left: dir * s.clientWidth * .8, behavior: calm.matches ? 'instant' : 'smooth' }); }
 
 // Live text search over name/variant/material/pattern — combined with the
 // category filter in matchF, but see onShopSearch() for how the two
@@ -1486,10 +1568,7 @@ function renderShopGrid() {
     const isAud = currency === 'AU';
     const sp2 = isAud ? (it.sale_price_aud||0) : (it.sale_price||it.mrp);
     const mrp2 = isAud ? 0 : it.mrp;
-    const isNew = isNewStock(it);
-    const badgeHtml = (isNew ? '<span class="sp-badge sp-badge-new">New stock</span>' : '') + (it.trending ? '<span class="sp-badge sp-badge-trend">Trending</span>' : '')
-      + ((it.tags||[]).includes('prebook') ? '<span class="sp-badge sp-badge-prebook">Pre-book</span>' : '')
-      + ((it.tags||[]).includes('limited') ? '<span class="sp-badge sp-badge-limited">Limited stock</span>' : '');
+    const badgeHtml = badges(it);
     const nm = itemName(it), id = esc(it.id);
     const wam = askText(it);
     const som = `Hi Meensha! ${nm} shows as Sold Out — please notify me! 🙏`;
