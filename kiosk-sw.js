@@ -25,7 +25,9 @@
 // the shell. Files are asked for afresh (not from the browser's 10-minute copy)
 // and kept under their plain address, so one stored copy exists per file and a
 // link's details, such as a reset code, are never stored.
-const CACHE_NAME = 'meensha-kiosk-shell-v4';
+//
+// 2026-12-30 (v5): brown, beige and gold; tokens.css and manifest.json changed, the list of files did not.
+const CACHE_NAME = 'meensha-kiosk-shell-v5';
 const NETWORK_FIRST_ASSETS = ['kiosk.html', 'staff.html', 'staff.js', 'tokens.css', 'upi.js', 'approve.js', 'saree/pages.js'];
 const SHELL_ASSETS = [
   'kiosk.html',
