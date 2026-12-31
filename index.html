@@ -104,15 +104,15 @@ body:has(.msh-buybar:not([hidden])) .msh-foot{box-shadow:0 160px 0 var(--msh-hom
 @media(max-width:47.99em) and (max-height:699px){#hero-story>b+p{display:none}}
 #hero-dock{--msh-line:#5b4a2c}
 #hero-dock.msh-thread::before{left:28px;right:28px}
-.dock-line,.dock-weave,#hero-open,#hero-fold{display:none}
-/* once the opening cloth is out of view the bar folds to a bag button at the side; a tap opens it */
+.dock-line,.dock-weave,#hero-open{display:none}
+/* once the opening cloth is out of view the bar folds to a bag button at the side; a tap goes back up to the saree */
 /* it rides at the foot of the screen inside #home, so it stops above the footer */
 #dock-spot:has(.away){position:sticky;bottom:0;z-index:800;height:0}
 #dock-spot>.away{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom))}
 body:has(#hero-dock.away){padding-bottom:0}
-#hero-dock.folded{left:auto;right:12px;width:auto;padding:4px;border-radius:var(--msh-r-pill)}
-#hero-dock.folded>*,#hero-dock.folded::before{display:none}
-#hero-dock.folded>#hero-open{display:flex;align-items:center;gap:10px;min-height:48px;padding:2px 14px 2px 2px;border:0;border-radius:inherit;background:none;color:inherit;font:600 1.0625rem/1 var(--msh-font);cursor:pointer}
+#hero-dock.away{left:auto;right:12px;width:auto;padding:4px;border-radius:var(--msh-r-pill)}
+#hero-dock.away>*,#hero-dock.away::before{display:none}
+#hero-dock.away>#hero-open{display:block;padding:2px;border:0;border-radius:50%;background:none;cursor:pointer}
 #hero-open i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--msh-zari);color:var(--msh-ink)}
 .dock-what{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px;padding:0 10px 8px}
 #hero-dock h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.6em;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
@@ -165,7 +165,7 @@ body:has(#hero-dock.away){padding-bottom:0}
 
 /* the heritage, five moments: the drawings of the first site */
 #ages{gap:10px}
-.age{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;width:min(86%,460px);height:250px;padding:16px;overflow:hidden;overflow:clip;border-radius:var(--msh-r);background:var(--msh-ink);color:#fff;text-decoration:none}
+.age{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;width:100%;height:340px;padding:16px;overflow:hidden;overflow:clip;border-radius:var(--msh-r);background:var(--msh-ink);color:#fff;text-decoration:none}
 .age img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .age::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(rgba(26,18,8,.25),rgba(26,18,8,.86) 62%)}
 .age>:is(span,b){position:relative;z-index:1}
@@ -369,12 +369,11 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
   #hero-price{margin-top:10px;font-size:1.75rem}
   .acts .msh-btn,.acts .msh-btn.line{font-size:1.0625rem}
   .to-cart{display:none}
-  /* past the cloth: a bag button in the corner, or, opened, a small card there */
-  #hero-dock.away{inset:auto 24px 24px auto;height:auto;background:var(--msh-glass);-webkit-backdrop-filter:var(--msh-blur);backdrop-filter:var(--msh-blur);box-shadow:inset 0 0 0 1px #ffffff33,0 8px 28px #1a120838}
-  #hero-dock.away:not(.folded){width:400px;padding:20px;border-radius:var(--msh-r-l)}
-  #hero-dock.away>:is(.dock-line,.dock-weave){display:none}
-  #hero-dock.away h2{padding-right:44px;font-size:1.375rem}
-  #hero-dock.away:not(.folded)>#hero-fold{display:block;position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;font-size:1.5rem;line-height:1;cursor:pointer}
+  /* past the cloth: a bag button in the corner */
+  #hero-dock.away{inset:auto 24px 24px auto;height:auto;padding:4px;background:var(--msh-glass);-webkit-backdrop-filter:var(--msh-blur);backdrop-filter:var(--msh-blur);box-shadow:inset 0 0 0 1px #ffffff33,0 8px 28px #1a120838}
+  .age{height:clamp(420px,62vh,600px);padding:clamp(24px,3vw,44px)}
+  .age span{font-size:1.0625rem}
+  .age b{font-size:clamp(1.75rem,3vw,2.75rem)}
   #weave-strip{grid-auto-columns:calc((100% - 48px)/4);gap:20px 16px}
   .weave b{font-size:1.5rem}
   .insta-card{width:180px}
@@ -487,7 +486,7 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
 </div>
 
 <section class="sec" id="history">
-  <div class="sec-head"><h2>The Heritage</h2><div class="arrows"><button type="button" aria-label="Earlier times" onclick="slide(-1,'ages')">‹</button><button type="button" aria-label="Later times" onclick="slide(1,'ages')">›</button></div><a class="link" href="about.html#heritage">The full story</a></div>
+  <div class="sec-head"><h2>The Heritage</h2><a class="link" href="about.html#heritage">The full story</a></div>
   <div class="strip" id="ages">
     <a class="age" href="about.html#heritage"><img data-later="indus_900.webp" alt="" width="900" height="490" style="object-position:center 40%"><span>3000 BCE — The Indus Valley</span><b>"Before empires rose or fell, <br>the loom was already <em>singing</em>."</b></a>
     <a class="age" href="about.html#heritage"><img data-later="roman_900.webp" alt="" width="900" height="490" style="object-position:center 30%"><span>100 CE — The Roman Senate</span><b>Gold flows east — and returns as cloth <br>so fine it could be woven <br>from moonlight.</b></a>
@@ -531,8 +530,7 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
 </div>
 
 <div id="dock-spot"><aside id="hero-dock" class="msh-buybar msh-glass msh-sheen msh-thread" aria-label="This saree">
-  <button type="button" id="hero-open" aria-expanded="false" aria-label="Show this saree"><i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></i><span></span></button>
-  <button type="button" id="hero-fold" aria-label="Fold away">×</button>
+  <button type="button" id="hero-open" aria-label="Back to this saree"><i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></i></button>
   <p class="dock-line"><b lang="hi">करघों की विरासत</b>Meensha was built to revive a fading heritage and stand behind the artisans, especially the women, whose hands keep it alive.</p>
   <p class="dock-weave msh-thread" id="hero-weave"><b lang="hi">बाटिक</b><span>Batik</span></p>
   <div class="dock-what" aria-live="polite"><h2><a id="hero-name" href="saree/cotton-batik-bhagalpuri-a7bf6af8/">Cotton Batik (Bhagalpuri)</a></h2><p id="hero-price"></p></div>
@@ -749,6 +747,7 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
 
 <script src="saree/pages.js"></script>
 <script src="shop-nav.js"></script>
+<script src="turns.js"></script>
 <script>/* ── SUPABASE ── */
 const _SB='https://eglanmhhcccsuhbxywua.supabase.co',_SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnbGFubWhoY2Njc3VoYnh5d3VhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4Nzc2MDQsImV4cCI6MjA5MDQ1MzYwNH0.0qjzkMVVajqMkx7SM-hhd6J62zVVFduVDbdr6juiNgo';
 async function spFetch(t,q='',strict){const r=await fetch(`${_SB}/rest/v1/${t}${q}`,{headers:{'apikey':_SK,'Authorization':'Bearer '+_SK}});if(!r.ok){if(strict)throw new Error('HTTP '+r.status);return[];}try{return await r.json();}catch(e){if(strict)throw e;return[];}}
@@ -1486,8 +1485,7 @@ function paintHero(it) {
   $id('hero-next').disabled = at === heroItems.length - 1;
   $id('hero-name').href = mshItem(it.id);
   $id('hero-name').textContent = nm;
-  $id('hero-open').lastElementChild.textContent = price ? priceText(price) : 'This saree';
-  $id('hero-open').setAttribute('aria-label', 'Show ' + nm);
+  $id('hero-open').setAttribute('aria-label', 'Back to ' + nm);
   $id('hero-price').textContent = price ? priceText(price) : isAu() ? 'Not available in Australia yet' : 'Price on request';
   const add = $id('hero-add');
   add.hidden = !price;
@@ -1496,19 +1494,13 @@ function paintHero(it) {
   $id('hero-wa').href = waLink(askText(it));
 }
 $id('hero-add').addEventListener('click', e => bagButton(heroId, e.currentTarget));
-// The bar is open while the opening cloth is in view. Past it, it folds; opened by a tap, it folds again on scrolling on.
-let openedAt = null;
-function foldDock(on) { $id('hero-dock').classList.toggle('folded', on); $id('hero-open').setAttribute('aria-expanded', !on); }
+// The bar is open while the opening cloth is in view. Past it, it folds to a bag button that leads back up to the cloth.
 // On a computer it waits until the cloth is up under the header, since the counter stands beside it until then.
 new IntersectionObserver(([e]) => {
   const away = e.boundingClientRect.height > 0 && e.intersectionRatio < (innerWidth < 768 ? .3 : .14);
-  openedAt = null;
   $id('hero-dock').classList.toggle('away', away);
-  foldDock(away);
 }, { threshold: [.14, .3] }).observe($id('hero-rail'));
-$id('hero-fold').addEventListener('click', () => { openedAt = null; foldDock(true); $id('hero-open').focus({ preventScroll: true }); });
-$id('hero-open').addEventListener('click', () => { openedAt = scrollY; foldDock(false); $id('hero-add').focus({ preventScroll: true }); });
-addEventListener('scroll', () => { if (openedAt !== null && Math.abs(scrollY - openedAt) > 160) { openedAt = null; foldDock(true); } }, { passive: true });
+$id('hero-open').addEventListener('click', () => { scrollTo({ top: 0, behavior: calm.matches ? 'instant' : 'smooth' }); $id('hero-rail').focus({ preventScroll: true }); });
 // Drawing the next cloth across: by finger, by the arrows, or from code.
 function drape(id, behavior = calm.matches ? 'instant' : 'smooth') {
   const rail = $id('hero-rail'), i = heroItems.findIndex(x => x.id === id);
@@ -1558,7 +1550,7 @@ function renderHome() {
   $id('weaves').hidden = !any;
   watchPhotos();
 }
-function slide(dir, id = 'weave-strip') { const s = $id(id); s.scrollBy({ left: dir * s.clientWidth * .8, behavior: calm.matches ? 'instant' : 'smooth' }); }
+function slide(dir) { const s = $id('weave-strip'); s.scrollBy({ left: dir * s.clientWidth * .8, behavior: calm.matches ? 'instant' : 'smooth' }); }
 
 // Live text search over name/variant/material/pattern — combined with the
 // category filter in matchF, but see onShopSearch() for how the two
@@ -2570,6 +2562,8 @@ document.addEventListener('click', e => {
   e.preventDefault();
   open();
 });
+if (innerWidth >= 768) $id('ages').querySelectorAll('img').forEach(i => { i.dataset.later = i.dataset.later.replace('_900', ''); });
+mshTurns($id('ages'));
 watchPhotos();
 updateAccountBtn();
 restoreCustomerSession();

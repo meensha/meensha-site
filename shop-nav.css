@@ -92,3 +92,8 @@
 /* one curator: Meenakshi for visitors in Australia, Shalini for everyone else (shop-nav.js) */
 html.msh-from-au .from-in,html:not(.msh-from-au) .from-au{display:none}
 @media print{.msh-bar,.msh-buybar{display:none}}
+/* the row under a card that turns by itself (turns.js) */
+.msh-turns{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px}
+.msh-turns button{min-width:44px;height:44px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.msh-turns button:nth-of-type(-n+2){border:1px solid var(--msh-line);border-radius:var(--msh-r-pill);background:var(--msh-paper);font-size:1.375rem;line-height:1}
+.msh-turns button:last-child{padding:0 6px;text-decoration:underline;text-underline-offset:4px}
