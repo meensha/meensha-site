@@ -305,6 +305,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 
 /* ───────────────────────── New stock update ───────────────────────── */
 .ns-tabs{display:flex;gap:8px;margin-bottom:14px;}
+#ns-types{overflow-x:auto;}
 .ns-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
 .ns-item{position:relative;display:flex;flex-direction:column;gap:2px;padding:0 0 8px;text-align:left;background:var(--msh-paper);border:2px solid var(--msh-line);border-radius:var(--msh-r);overflow:hidden;cursor:pointer;}
 .ns-item img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;}
@@ -579,6 +580,7 @@ span > .ic,p > .ic{margin-right:8px;}
         <li><b>New stock update</b> (Menu, Events and offers): pick the new pieces once. The kiosk makes the picture and writes the message.</li>
         <li><b>WhatsApp channel:</b> share the picture and message, then choose the Meensha channel in WhatsApp Business.</li>
         <li><b>Invite to WhatsApp channel</b> and <b>Message past customers</b> (Menu, Customers): tap once per person. Their chat opens with the message ready, and you tap send.</li>
+        <li><b>Filters:</b> above the item list, tap <b>New stock</b>, a type such as Cotton, or both together.</li>
         <li><b>Reel:</b> makes a short video for Instagram and YouTube. Add music in the app when you post.</li>
         <li>Nothing is sent by itself. If someone replies STOP, tap <b>Stop</b> beside their name.</li>
       </ul>
@@ -1454,6 +1456,7 @@ span > .ic,p > .ic{margin-right:8px;}
       <div class="scr-body">
         <div class="scr-head"><h1>New stock update</h1><p>Choose up to 9 pieces to show.</p></div>
         <div class="ns-tabs"><button class="chip" id="ns-tab-new" onclick="nsTab(false)">New</button><button class="chip" id="ns-tab-all" onclick="nsTab(true)">All in stock</button></div>
+        <div class="ns-tabs" id="ns-types" role="group" aria-label="Types"></div>
         <div id="ns-grid"></div>
       </div>
       <div class="bottombar">
@@ -2094,7 +2097,7 @@ function startKiosk(){
   checkAddItemsGuide();
   showNews();
 }
-const NEWS_ID='2027-01-01-new-stock', newsKey=()=>'MSN_NEWS_SEEN_'+(CU?.username||'').trim().toLowerCase();
+const NEWS_ID='2027-01-01-filters', newsKey=()=>'MSN_NEWS_SEEN_'+(CU?.username||'').trim().toLowerCase();
 function showNews(){
   try{ if(localStorage.getItem(newsKey())===NEWS_ID)return; }catch{}
   document.getElementById('news-overlay').classList.add('open');
@@ -2475,6 +2478,7 @@ async function printKioskStockSheet(){
 // ═══════════════════════════════════════════════
 let itemPickerData=null;
 let itemEditMode=false; // Sidebar → Sell → Edit item or price: a tap opens the item instead of adding it
+let itemsNew=false; // the New stock button above the list; works together with a type or a search
 let itemsScroll=0;
 let lastRelease=null;   // the newest unreserve call, so a fresh list does not miss a piece just given back
 async function loadItemPicker(){
@@ -2490,9 +2494,9 @@ async function loadItemPicker(){
   renderItemPicker();
 }
 // The same shop tags customers see on the website (index.html .sp-badge).
+const isNewStock=s=>(s.tags||[]).includes('new')||!!s.created_at&&Date.now()-new Date(s.created_at).getTime()<14*24*60*60*1000;
 function itemBadges(s){
-  const isNew=(s.tags||[]).includes('new')||!!s.created_at&&Date.now()-new Date(s.created_at).getTime()<14*24*60*60*1000;
-  const on=[...(isNew?[['new','New stock']]:[]),...(s.trending?[['trend','Trending']]:[]),...SHOP_TAGS.filter(([k])=>k!=='new'&&(s.tags||[]).includes(k))];
+  const on=[...(isNewStock(s)?[['new','New stock']]:[]),...(s.trending?[['trend','Trending']]:[]),...SHOP_TAGS.filter(([k])=>k!=='new'&&(s.tags||[]).includes(k))];
   return on.length?`<span class="item-badges">${on.map(([k,l])=>`<span class="ib-${k}">${l}</span>`).join('')}</span>`:'';
 }
 function renderItemPicker(){
@@ -2511,7 +2515,10 @@ function renderItemPicker(){
   // Items on this bill stay listed with their last piece, so rows don't jump.
   const onBill=new Set(S.cart.map(c=>c.sku_id));
   let list=skus.filter(s=>((availCount[s.id]||0)>0 || onBill.has(s.id)) && (region!=='australia' || s.au_available));
-  renderItemChips(list,q);
+  const fresh=list.filter(isNewStock);
+  if(!fresh.length||photoHits)itemsNew=false; // a photo search looks through everything
+  renderItemChips(itemsNew?fresh:list,q,fresh.length);
+  if(itemsNew)list=fresh;
   if(q){
     list=list.filter(s=>
       (s.name||'').toLowerCase().includes(q) ||
@@ -2525,16 +2532,16 @@ function renderItemPicker(){
 
   const wrap=document.getElementById('item-grid-wrap');
   if(!list.length){
-    wrap.innerHTML=`<div class="empty-state" style="padding:60px 20px;"><p>${q?`No items matched "${esc(q)}".`:photoHits?'The closest items are all sold out.':'Nothing in stock right now.'}</p></div>`;
+    wrap.innerHTML=`<div class="empty-state" style="padding:60px 20px;"><p>${q?`No ${itemsNew?'new ':''}items matched "${esc(q)}".`:photoHits?'The closest items are all sold out.':'Nothing in stock right now.'}</p></div>`;
     return;
   }
   wrap.innerHTML=`<div class="item-grid">${list.map(s=>itemCard(s,availCount[s.id]||0)).join('')}</div>`;
 }
 // One tap instead of typing: the first word of every name in stock, most pieces first. A second tap clears it.
-function renderItemChips(list,q){
+function renderItemChips(list,q,fresh){
   const n={};
   list.forEach(s=>{ const w=categoryOf(s.name); if(w)n[w]=(n[w]||0)+1; });
-  document.getElementById('item-chips').innerHTML=Object.keys(n).sort((a,b)=>n[b]-n[a]).map(w=>
+  document.getElementById('item-chips').innerHTML=(fresh?`<button class="chip" aria-pressed="${itemsNew}" onclick="itemsNew=!itemsNew;onItemSearch()">New stock (${fresh})</button>`:'')+Object.keys(n).sort((a,b)=>n[b]-n[a]).map(w=>
     `<button class="chip" data-w="${esc(w)}" aria-pressed="${w.toLowerCase()===q}" onclick="tapItemChip(this)">${esc(w)}</button>`).join('');
 }
 function tapItemChip(b){
@@ -6183,6 +6190,8 @@ SHARE MY VISITING CARD (the small stacked-card icon in the topbar, only shown fo
 POTENTIAL CUSTOMERS — Sidebar → Customers → Potential customers: everyone whose visiting card has been shared with them (from the kiosk or the Telegram bot), showing their name, WhatsApp number, total purchases so far, whether their card is marked shared, any logged customer "requests" (tap "Requests: N" to expand), and an editable follow-up note per person. Sidebar → Customers → New requests (India login) saves a request: pick a saved customer, a phone contact (Android Chrome only) or type their details, take a photo and/or add comments, then Save request.
 
 NEW STOCK UPDATE — Sidebar → Events and offers → New stock update: choose up to 9 pieces (new ones are ticked already), check the headline and picture, then choose WhatsApp channel (share the picture and message, or save, copy and open the channel), Invite potential customers, Message past customers, or Reel (a short upright video for Instagram and YouTube; add music in the app). Sidebar → Customers → Invite to WhatsApp channel and Message past customers open the customer lists directly. Nothing is sent automatically: each tap opens one customer's WhatsApp chat with the message ready and staff tap send. People opened in the last 7 days are unticked; "Stop" beside a name keeps them off the list on that phone only.
+
+ITEM FILTERS — the buttons above the item list: New stock (added in the last 14 days or tagged new) and types (first word of the name, such as Cotton). They work together; tap again to clear.
 
 SEARCH BY PHOTO — on the Items screen, under the search box: take a photo of a saree and the kiosk shows the closest-looking items in inventory, best match first. It compares colour and pattern only, so check by eye. Items with no catalogue photo can't be found this way. Tap the cross to see all items again.
 

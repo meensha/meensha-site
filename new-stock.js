@@ -11,7 +11,7 @@ const nsEl=id=>document.getElementById(id);
 async function openNewStock(goal=''){
   closeSidebar();
   nsStopReel();
-  const ns=NS={goal,all:false,items:[],sel:[],text:{},people:[],skip:new Set(),files:{}};
+  const ns=NS={goal,all:false,type:'',items:[],sel:[],text:{},people:[],skip:new Set(),files:{}};
   showScreen('scr-ns-pick');
   nsEl('ns-grid').innerHTML='<div class="center-wait" style="padding:30px 0;"><span class="spin"></span> Loading…</div>';
   nsEl('ns-next').disabled=true;
@@ -25,7 +25,7 @@ async function openNewStock(goal=''){
   const n={}; units.forEach(u=>n[u.sku_id]=(n[u.sku_id]||0)+1);
   const here=purchaseRegion()==='australia'?'au_available':'india_available';
   ns.items=skus.filter(s=>n[s.id]&&s[here]&&(s.photos||[]).length)
-    .map(s=>({...s,avail:n[s.id],fresh:(s.tags||[]).includes('new')||Date.now()-new Date(s.created_at).getTime()<14*864e5}))
+    .map(s=>({...s,avail:n[s.id],fresh:isNewStock(s)}))
     .sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
   ns.sel=ns.items.filter(s=>s.fresh).slice(0,NS_MAX).map(s=>s.id);
   ns.all=!ns.sel.length;
@@ -36,7 +36,11 @@ async function openNewStock(goal=''){
 function nsDefaultHead(){ const d=isoDay(); return d.slice(5)<='01-15'?'New Year, new stock':'New stock is in'; }
 function nsPicked(){ return NS.sel.map(id=>NS.items.find(s=>s.id===id)).filter(Boolean); }
 function nsRenderPick(){
-  const list=NS.items.filter(s=>NS.all||s.fresh);
+  const all=NS.items.filter(s=>NS.all||s.fresh), n={};
+  all.forEach(s=>{ const w=categoryOf(s.name); n[w]=(n[w]||0)+1; });
+  if(!n[NS.type])NS.type='';
+  nsEl('ns-types').innerHTML=Object.keys(n).sort((a,b)=>n[b]-n[a]).map(w=>`<button class="chip" data-w="${esc(w)}" aria-pressed="${w===NS.type}" onclick="nsType(this.dataset.w)">${esc(w)}</button>`).join('');
+  const list=all.filter(s=>!NS.type||categoryOf(s.name)===NS.type);
   nsEl('ns-tab-new').setAttribute('aria-pressed',!NS.all);
   nsEl('ns-tab-all').setAttribute('aria-pressed',NS.all);
   nsEl('ns-grid').innerHTML=list.length?`<div class="ns-grid">${list.map(s=>`<button class="ns-item" aria-pressed="${NS.sel.includes(s.id)}" onclick="nsToggle('${s.id}')"><img src="${esc(smallPhoto(s.photos[0]))}" alt="" loading="lazy"><span class="ns-tick">${ic('check')}</span><span class="ns-name">${esc(s.name)}</span><span class="hint">${s.avail} in stock</span></button>`).join('')}</div>`
@@ -45,6 +49,7 @@ function nsRenderPick(){
   nsEl('ns-next').textContent=NS.sel.length?`Continue (${NS.sel.length})`:'Continue';
 }
 function nsTab(all){ NS.all=all; nsRenderPick(); }
+function nsType(w){ NS.type=NS.type===w?'':w; nsRenderPick(); }
 function nsToggle(id){
   const at=NS.sel.indexOf(id);
   if(at>=0)NS.sel.splice(at,1);
