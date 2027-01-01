@@ -211,6 +211,7 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .like-box:not(:empty){margin-top:10px;}
 .like-box .hint{margin:8px 0;}
 .like-opt{justify-content:flex-start;}
+.dup-head{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:16px;font-weight:600;color:var(--k-red);}
 .like-opt img,.like-opt i{flex:none;width:48px;height:64px;object-fit:cover;object-position:top;border-radius:6px;background:var(--msh-line);}
 .like-opt small{display:block;margin-top:2px;font-size:16px;color:var(--msh-ink-2);}
 .like-pics{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:12px;}
@@ -5573,35 +5574,7 @@ async function loadLike(){
   return likeStock=got[0].filter(s=>likeRegion!=='australia'||s.au_available).map(s=>({...s,left:left[s.id]||0}))
     .sort((a,b)=>(a.name||'').localeCompare(b.name||''));
 }
-// "muga  SILK (plain)" → "Muga Silk (Plain)". Codes such as 6.3m, and short capitals inside a mixed name (HB), stay as typed.
-function tidyName(s){
-  const t=String(s||'').trim().replace(/\s+/g,' '), shout=t===t.toUpperCase();
-  return t.replace(/[^\s()\/,&+-]+/g,(w,at)=>/\d/.test(w)||(!shout&&w.length<4&&w===w.toUpperCase())?w
-    :at&&/^(and|with|in|of|on)$/i.test(w)?w.toLowerCase():w[0].toUpperCase()+w.slice(1).toLowerCase());
-}
-const likeWords=s=>String(s||'').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(w=>w&&!/^(sarees?|saris?|and|with|in|of|the)$/.test(w));
-// A word as it sounds, so Jorjet meets Georgette, Shiffon Chiffon and Ajrack Ajrakh.
-const likeSound=w=>w.replace(/g(?=[ei])/g,'j').replace(/eo/g,'o').replace(/ph/g,'f').replace(/ck|q/g,'k').replace(/ch/g,'s').replace(/c/g,'k').replace(/([sktdgb])h/g,'$1')
-  .replace(/ee|y/g,'i').replace(/oo/g,'u').replace(/w/g,'v').replace(/z/g,'j').replace(/(.)\1+/g,'$1');
-// 1 = same word, 0.9 = its beginning or the same sound, 0.8 = a slip of a letter or two, 0 = another word
-function likeWord(a,b){
-  if(a===b)return 1;
-  if(a.length>1&&b.startsWith(a))return .9;
-  a=likeSound(a); b=likeSound(b);
-  if(a===b&&a.length>2)return .9;
-  const far=a.length>6?2:a.length>3?1:0;
-  if(!far||Math.abs(a.length-b.length)>far)return 0;
-  let row=[...Array(b.length+1).keys()], up=[];
-  for(let i=1;i<=a.length;i++){ const r=[i]; for(let j=1;j<=b.length;j++)r[j]=Math.min(row[j]+1,r[j-1]+1,row[j-1]+(a[i-1]!==b[j-1]),i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]?up[j-2]+1:9); up=row; row=r; }
-  return row[b.length]<=far?.8:0;
-}
-// How alike two names are: mostly how much of what was typed is found, then how little else the name has.
-function likeScore(typed,name){
-  const a=likeWords(typed),b=likeWords(name);
-  if(!a.length||!b.length)return 0;
-  const hit=(x,y,f)=>x.reduce((n,w)=>n+Math.max(...y.map(v=>f(w,v))),0)/x.length;
-  return hit(a,b,likeWord)*.75+hit(b,a,(w,v)=>likeWord(v,w))*.25;
-}
+// tidyName() and likeScore() are in approve.js.
 // Where a list stands: under a name box, under a line of the check screen, or on the piece screen (#sic-like).
 const likeInput=box=>box.previousElementSibling?.matches('[data-like]')?box.previousElementSibling:null;
 const likeSku=box=>box.dataset.line?SI.draft.items[box.dataset.line].sku:likeInput(box)?.likeSku;
@@ -5625,8 +5598,9 @@ async function drawLike(box,typed){
   box.innerHTML=!near.length?'':
     (sure&&likeInput(box)?`<button type="button" class="btn btn-outline btn-sm btn-block" onclick="useLikeName(this.closest('.like-box'),'${best.s.id}')">Did you mean “${esc(best.s.name)}”? Use this name</button>`:'')
     +`<div class="hint">${same?'This name is already in stock. Tap to check if it is the same saree:':'Similar sarees in stock. Tap to look:'}</div>`
-    +near.map(({s})=>`<button type="button" class="disc-opt like-opt" onclick="openLike('${s.id}',this)">${s.photos?.[0]?`<img src="${esc(s.photos[0])}" alt="" loading="lazy">`:'<i></i>'}<span>${esc(s.name)}<small>${hasPrice(s)?'Sells at '+fmtMoney(s[priceField()]):'No selling price'} · ${s.left} left</small></span></button>`).join('');
+    +near.map(({s})=>likeRow(s)).join('');
 }
+const likeRow=s=>`<button type="button" class="disc-opt like-opt" onclick="openLike('${s.id}',this)">${s.photos?.[0]?`<img src="${esc(s.photos[0])}" alt="" loading="lazy">`:'<i></i>'}<span>${esc(s.name)}${s.display_variant?' ('+esc(s.display_variant)+')':''}<small>${hasPrice(s)?'Sells at '+fmtMoney(s[priceField()]):'No selling price'} · ${s.left} left</small></span></button>`;
 function openLike(id,btn){
   const s=likeStock.find(x=>x.id===id); likeFor=btn.closest('.like-box');
   const line=(k,v)=>v?`<div class="cl-sub">${k}: ${esc(v)}</div>`:'', vp=likeInput(likeFor)?.id==='vpi-name'; // a vendor purchase always makes a new item
@@ -5634,8 +5608,8 @@ function openLike(id,btn){
     ${s.photos?.length?`<div class="like-pics">${s.photos.map(u=>`<img src="${esc(u)}" alt="${esc(s.name)}">`).join('')}</div>`:'<div class="hint">No photo yet.</div>'}
     <div class="cl-name">${hasPrice(s)?'Selling price '+fmtMoney(s[priceField()]):'No selling price yet'}</div>
     ${line('Code',s.sku_code)}${line('Material',s.display_material)}${line('Variant',s.display_variant)}${line('In stock',String(s.left))}
-    <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="closeLike();${vp?'useLikeName':'setLike'}(likeFor,'${id}')">${vp?'Use this name':'Same saree: add my stock to it'}</button>
-    <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="closeLike()">${ic('back')}Back${vp?'':': mine is different'}</button>`;
+    ${likeFor.dataset.look?'':`<button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="closeLike();${vp?'useLikeName':'setLike'}(likeFor,'${id}')">${vp?'Use this name':'Same saree: add my stock to it'}</button>`}
+    <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="closeLike()">${ic('back')}Back${vp||likeFor.dataset.look?'':': mine is different'}</button>`;
   document.getElementById('like-overlay').classList.add('open');
 }
 function closeLike(){ document.getElementById('like-overlay').classList.remove('open'); popupOpener?.focus({preventScroll:true}); }
@@ -6314,10 +6288,23 @@ function renderPending(){
     return `<div class="cart-line"><div class="cl-name">${esc(p.vendor)} · ${p.pieces} piece${p.pieces===1?'':'s'}</div>
       <div class="cl-sub">Paid: ${pay.mode==='vendor_invoice'?'not recorded':pay.mode==='unpaid'?'not yet':`₹${fmt(pay.amount_paid||0)} (${esc(pay.mode||'—')})`}${pay.bill_date?' · Bill date '+esc(mshDay(pay.bill_date)):''}</div>
       ${p.drafts.map(d=>`<div style="display:flex;gap:10px;align-items:center;margin-top:8px;">${/^https:/.test(d.photo_urls?.[0]||'')?`<img src="${esc(d.photo_urls[0])}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:2px;">`:''}
-        <div class="cl-sub">${esc(d.proposed_name)}${d.proposed_variant?' ('+esc(d.proposed_variant)+')':''} × ${d.qty}${d.is_defective?' · defective':''}<br>Cost ₹${fmt(d.purchase_price||0)}${d.sku_id?' · adds to an existing item':` · sells at ${d.region==='australia'?'A$':'₹'}${fmt(d.proposed_sale_price||0)}`}${draftTagNames(d).length?'<br>'+draftTagNames(d).join(', '):''}</div></div>`).join('')}
+        <div class="cl-sub">${esc(d.proposed_name)}${d.proposed_variant?' ('+esc(d.proposed_variant)+')':''} × ${d.qty}${d.is_defective?' · defective':''}<br>Cost ₹${fmt(d.purchase_price||0)}${d.sku_id?' · adds to an existing item':` · sells at ${d.region==='australia'?'A$':'₹'}${fmt(d.proposed_sale_price||0)}`}${draftTagNames(d).length?'<br>'+draftTagNames(d).join(', '):''}</div></div><div class="like-box" data-look="${esc(d.id)}"></div>`).join('')}
       ${btns(`approveInvoice(this,'${esc(p.id)}')`,`rejectInvoice(this,'${esc(p.id)}')`)}</div>`;
   }).join('')+pendingEdits.map((p,i)=>
     `<div class="cart-line"><div class="cl-name">Item change sent by ${esc(p.by)}</div><div class="cl-sub" style="white-space:pre-line;">${esc(p.summary)}</div>${btns(`decideEdit(this,${i},true)`,`decideEdit(this,${i},false)`)}</div>`).join('');
+}
+// Under each waiting line: what it may repeat. A tap shows that saree; nothing is changed from here.
+async function showRepeats(){
+  likeStock=null;
+  const stock=await loadLike(), all=pendingInvoices.flatMap(p=>p.drafts);
+  document.querySelectorAll('#pending-invoices [data-look]').forEach(box=>{
+    if(!stock){ box.innerHTML='<div class="hint">Could not check for duplicates.</div>'; return; }
+    const d=all.find(x=>x.id===box.dataset.look); let head='';
+    box.innerHTML=(d?draftRepeats(d,all,stock):[]).map(r=>{
+      const h=repeatHead(r), top=h===head?'':`<div class="dup-head">${ic('warn')}${h}</div>`; head=h;
+      return top+(r.sku?likeRow(r.sku):'');
+    }).join('');
+  });
 }
 async function openApprovals(){
   await pollPrepBanner();
@@ -6339,7 +6326,8 @@ async function busyRow(btn,work){
   return ok;
 }
 function addToStock(btn,id,pieces){
-  if(!confirm(`Are you sure you want to add ${pieces} piece${pieces===1?'':'s'} to stock? They go on the website now.`))return false;
+  const all=pendingInvoices.flatMap(p=>p.drafts);
+  if(!confirm(`Are you sure you want to add ${pieces} piece${pieces===1?'':'s'} to stock? They go on the website now.`+repeatsWarning(all.filter(d=>d.batch_id===id),all,likeStock||[])))return false;
   return busyRow(btn,async()=>{
     const res=await approveBatchNow(id,reviewer());
     if(res.error){toast('Not approved: '+res.error);return false;}
@@ -6370,7 +6358,7 @@ function decideEdit(btn,i,yes){
 }
 function openPrepBanner(){
   if(!prepOpenEvents.length && !pendingInvoices.length && !pendingEdits.length)return;
-  renderPending();
+  renderPending(); if(pendingInvoices.length)showRepeats();
   if(prepOpenEvents.length===1 && !pendingInvoices.length && !pendingEdits.length){ openPrepChecklist(prepOpenEvents[0].popup_id); return; }
   document.getElementById('prep-pick-list').innerHTML=prepOpenEvents.map(e=>
     `<button class="disc-opt" onclick="openPrepChecklist('${e.popup_id}')"><span>${esc(e.title)}</span><span class="dtag">${e.open_count} open</span></button>`

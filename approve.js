@@ -84,3 +84,56 @@ async function approveEditNow(e, by) {
   if (!await closeItemEdit(e, 'approved', by)) return 'Items changed, but the request is still listed. Approve again to clear it.';
   return '';
 }
+
+// ── Names: tidied, and compared by spelling and sound ──
+// "muga  SILK (plain)" → "Muga Silk (Plain)". Codes such as 6.3m, and short capitals inside a mixed name (HB), stay as typed.
+function tidyName(s){
+  const t=String(s||'').trim().replace(/\s+/g,' '), shout=t===t.toUpperCase();
+  return t.replace(/[^\s()\/,&+-]+/g,(w,at)=>/\d/.test(w)||(!shout&&w.length<4&&w===w.toUpperCase())?w
+    :at&&/^(and|with|in|of|on)$/i.test(w)?w.toLowerCase():w[0].toUpperCase()+w.slice(1).toLowerCase());
+}
+const likeWords=s=>String(s||'').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(w=>w&&!/^(sarees?|saris?|and|with|in|of|the)$/.test(w));
+// A word as it sounds, so Jorjet meets Georgette, Shiffon Chiffon and Ajrack Ajrakh.
+const likeSound=w=>w.replace(/g(?=[ei])/g,'j').replace(/eo/g,'o').replace(/ph/g,'f').replace(/ck|q/g,'k').replace(/ch/g,'s').replace(/c/g,'k').replace(/([sktdgb])h/g,'$1')
+  .replace(/ee|y/g,'i').replace(/oo/g,'u').replace(/w/g,'v').replace(/z/g,'j').replace(/(.)\1+/g,'$1');
+// 1 = same word, 0.9 = its beginning or the same sound, 0.8 = a slip of a letter or two, 0 = another word
+function likeWord(a,b){
+  if(a===b)return 1;
+  if(a.length>1&&b.startsWith(a))return .9;
+  a=likeSound(a); b=likeSound(b);
+  if(a===b&&a.length>2)return .9;
+  const far=a.length>6?2:a.length>3?1:0;
+  if(!far||Math.abs(a.length-b.length)>far)return 0;
+  let row=[...Array(b.length+1).keys()], up=[];
+  for(let i=1;i<=a.length;i++){ const r=[i]; for(let j=1;j<=b.length;j++)r[j]=Math.min(row[j]+1,r[j-1]+1,row[j-1]+(a[i-1]!==b[j-1]),i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]?up[j-2]+1:9); up=row; row=r; }
+  return row[b.length]<=far?.8:0;
+}
+// How alike two names are: mostly how much of what was typed is found, then how little else the name has.
+function likeScore(typed,name){
+  const a=likeWords(typed),b=likeWords(name);
+  if(!a.length||!b.length)return 0;
+  const hit=(x,y,f)=>x.reduce((n,w)=>n+Math.max(...y.map(v=>f(w,v))),0)/x.length;
+  return hit(a,b,likeWord)*.75+hit(b,a,(w,v)=>likeWord(v,w))*.25;
+}
+
+// What a line waiting for approval may repeat: {same, sku} for stock, {same, other} for another waiting line.
+// same = name and variety match; otherwise the names are close. Nearest first, three at most.
+const alike = (a, b) => (likeScore(a, b) + likeScore(b, a)) / 2;
+const draftFull = d => d.proposed_name + ' ' + (d.proposed_variant || '');
+function draftRepeats(d, waiting, stock) {
+  if (d.sku_id || d.is_defective) return []; // it already goes into an existing item, or not into stock
+  const full = draftFull(d), same = (n, other) => n >= .94 && likeWords(full).length === likeWords(other).length;
+  const inStock = stock.map(s => {
+    const other = s.name + ' ' + (s.display_variant || ''), n = alike(full, other);
+    return { sku: s, n: Math.max(n, alike(d.proposed_name, s.name) - .05), same: same(n, other) };
+  }).filter(x => x.same || x.n >= .74);
+  const others = waiting.filter(o => o !== d && o.id !== d.id && !o.sku_id && !o.is_defective && same(alike(full, draftFull(o)), draftFull(o)))
+    .slice(0, 1).map(o => ({ other: o, n: 1, same: true, here: o.batch_id === d.batch_id }));
+  return [...others, ...inStock.sort((x, y) => y.same - x.same || y.n - x.n)].slice(0, 3);
+}
+const repeatHead = r => r.sku ? (r.same ? 'Possible duplicate: already in stock' : 'Name is close to one in stock') : 'Possible duplicate: same name ' + (r.here ? 'twice in this bill' : 'in another waiting bill');
+// The sentence added to the "are you sure" question.
+function repeatsWarning(drafts, waiting, stock) {
+  const n = drafts.filter(d => draftRepeats(d, waiting, stock).length).length;
+  return n ? `\n\nCheck first: ${n} of ${drafts.length} line${drafts.length === 1 ? '' : 's'} may already be in stock or entered twice. See the notice on each.` : '';
+}

@@ -2496,6 +2496,7 @@ async function renderApprovals(){
   el.innerHTML='<p style="color:var(--gy);font-style:italic;">Loading…</p>';
   const r=await fetch(`${SB}/rest/v1/rpc/admin_list_stock_intake_drafts`,{method:'POST',headers:AHDR(),body:JSON.stringify({p_status:'pending'})});
   const rows=r.ok?(await r.json()):[];
+  apprRows=rows;
   if(!rows.length){el.innerHTML='<p style="color:var(--gy);font-style:italic;">Nothing pending approval ✅</p>';return;}
   const byBatch={};rows.forEach(d=>{(byBatch[d.batch_id]=byBatch[d.batch_id]||[]).push(d);});
   el.innerHTML=Object.entries(byBatch).map(([batchId,items])=>{
@@ -2511,7 +2512,7 @@ async function renderApprovals(){
       <div class="tw"><table><thead><tr><th>Photos</th><th>Item</th><th>Material</th><th>Variant</th><th>Qty</th><th>Cost</th><th>Sale ₹</th><th></th></tr></thead><tbody>
         ${items.map(d=>`<tr${d.is_defective?' style="background:#fff5f0;"':''}>
           <td>${apprPhotos(d.photo_urls)}</td>
-          <td>${sanitise(d.proposed_name||'—')}${d.sku_id?apprRestock(d.sku_id):''}${apprTags(d)}</td>
+          <td>${sanitise(d.proposed_name||'—')}${d.sku_id?apprRestock(d.sku_id):''}${apprTags(d)}${apprRepeats(d)}</td>
           <td>${sanitise(d.proposed_material||'—')}</td>
           <td>${sanitise(d.proposed_variant||'—')}</td>
           <td>${d.qty}</td>
@@ -2534,6 +2535,15 @@ function apprRestock(id){
   return `<div style="font-size:11px;color:var(--grn);">♻️ Adds to existing item: ${s?sanitise(s.name)+' ('+sanitise(s.sku_code)+')':'(not found, reload)'}</div>`;
 }
 
+// What this line may repeat, in stock or in another waiting line (rules in approve.js)
+let apprRows=[];
+function apprRepeats(d){
+  let head='';
+  return draftRepeats(d,apprRows,skus).map(r=>{
+    const h=repeatHead(r),top=h===head?'':`<div style="font-size:11px;font-weight:700;color:var(--red);margin-top:5px;">⚠️ ${h}</div>`,s=r.sku;head=h;
+    return top+(s?`<div style="display:flex;gap:6px;align-items:center;font-size:11px;margin-top:3px;">${apprPhotos((s.photos||[]).slice(0,1))}<span>${sanitise(s.name)}${s.display_variant?' ('+sanitise(s.display_variant)+')':''} · ${sanitise(s.sku_code)}<br>Sells at ₹${fmt(s.sale_price||0)} · ${skuAvail(s.id)} left</span></div>`:'');
+  }).join('');
+}
 function apprPhotos(urls){
   const list=(Array.isArray(urls)?urls:[]).filter(u=>typeof u==='string'&&/^https?:\/\//i.test(u));
   return list.map(u=>`<img src="${esc(u)}" alt="Draft photo" loading="lazy" onclick="zoomApprPhoto(this)" onerror="this.outerHTML='<span title=&quot;Photo could not be loaded&quot; style=&quot;font-size:10px;color:var(--red);&quot;>⚠️ no photo</span>'" style="width:44px;height:44px;object-fit:cover;border-radius:4px;margin:1px;cursor:zoom-in;">`).join('')||'—';
@@ -2545,7 +2555,7 @@ function zoomApprPhoto(img){
 }
 
 async function approvePurchaseBatch(batchId){
-  if(!confirm('Approve this batch? This creates the purchase and live inventory (defective lines go to Returns Pending, not stock).'))return;
+  if(!confirm('Approve this batch? This creates the purchase and live inventory (defective lines go to Returns Pending, not stock).'+repeatsWarning(apprRows.filter(d=>d.batch_id===batchId),apprRows,skus)))return;
   const res=await approveBatchNow(batchId,CU.display_name||'admin');
   if(res.error){toast('Approve failed: '+res.error.slice(0,100),'var(--red)');return;}
   toast('✅ Purchase approved — inventory is live','#27ae60');
