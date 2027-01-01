@@ -20,25 +20,25 @@ async function apCall(method, path, body) {
   } catch { return { error: 'no connection' }; }
 }
 
-// Tags and note chosen in Stock Intake travel in the draft's notes, one per line.
+// Tags, note and description from Stock Intake travel in the draft's notes, one per line.
 function draftTags(d) {
   const line = k => (new RegExp('^' + k + ': (.*)$', 'm').exec(d.notes || '') || [])[1] || '';
   const keys = line('Tags').split(',');
-  return { tags: SHOP_TAGS.map(t => t[0]).filter(k => keys.includes(k)), trending: keys.includes('trending'), note: line('Note') };
+  return { tags: SHOP_TAGS.map(t => t[0]).filter(k => keys.includes(k)), trending: keys.includes('trending'), note: line('Note'), desc: line('Description') };
 }
 const draftTagNames = d => { const t = draftTags(d); return [...SHOP_TAGS.filter(([k]) => t.tags.includes(k)).map(([, l]) => l), ...(t.trending ? ['Trending'] : [])]; };
 
 // Approves one purchase batch. Returns {error} when nothing was approved, else
-// {missed}: names whose website tags could not be saved.
+// {missed}: names whose website tags or description could not be saved.
 async function approveBatchNow(batchId, by) {
   const listed = await apCall('POST', 'rpc/admin_list_stock_intake_drafts', { p_status: 'pending' });
   if (listed.error) return { error: 'Could not read the batch: ' + listed.error };
   const drafts = listed.data.filter(d => d.batch_id === batchId);
   const done = await apCall('POST', 'rpc/admin_approve_purchase_batch', { p_batch_id: batchId, p_reviewed_by: by });
   if (done.error) return { error: done.error };
-  // Approval creates the items without tags, so add them now. A new item is
+  // Approval creates the items without tags or description, so add them now. A new item is
   // found by the draft's own photo, which only it has.
-  const tagged = drafts.filter(d => !d.is_defective && draftTagNames(d).length), missed = [];
+  const tagged = drafts.filter(d => !d.is_defective && (draftTagNames(d).length || draftTags(d).desc)), missed = [];
   if (!tagged.length) return { missed };
   const all = (await apCall('GET', 'inventory_skus?select=id,photos,tags')).data || [];
   for (const d of tagged) {
@@ -46,7 +46,7 @@ async function approveBatchNow(batchId, by) {
     const s = d.sku_id ? all.find(x => x.id === d.sku_id) : all.find(x => d.photo_urls?.[0] && (x.photos || []).includes(d.photo_urls[0]));
     let tags = [...new Set([...(s?.tags || []), ...t.tags])];
     if (t.tags.includes('prebook')) tags = withNote(tags, t.note);
-    const saved = s && await apCall('PATCH', 'inventory_skus?id=eq.' + s.id, { tags, ...(t.trending ? { trending: true } : {}), updated_at: new Date().toISOString() });
+    const saved = s && await apCall('PATCH', 'inventory_skus?id=eq.' + s.id, { tags, ...(t.trending ? { trending: true } : {}), ...(t.desc && !d.sku_id ? { description: t.desc } : {}), updated_at: new Date().toISOString() });
     if (saved?.data?.length) s.tags = tags;
     else missed.push(d.proposed_name);
   }
@@ -116,7 +116,8 @@ function likeScore(typed,name){
   return hit(a,b,likeWord)*.75+hit(b,a,(w,v)=>likeWord(v,w))*.25;
 }
 
-// What a line waiting for approval may repeat: {same, sku} for stock, {same, other} for another waiting line.
+// What a line waiting for approval may repeat: {same, sku} for stock, {same, other} for a line in another waiting bill
+// (pieces of one bill line share a name, so lines of the same bill are not compared).
 // same = name and variety match; otherwise the names are close. Nearest first, three at most.
 const alike = (a, b) => (likeScore(a, b) + likeScore(b, a)) / 2;
 const draftFull = d => d.proposed_name + ' ' + (d.proposed_variant || '');
@@ -127,13 +128,13 @@ function draftRepeats(d, waiting, stock) {
     const other = s.name + ' ' + (s.display_variant || ''), n = alike(full, other);
     return { sku: s, n: Math.max(n, alike(d.proposed_name, s.name) - .05), same: same(n, other) };
   }).filter(x => x.same || x.n >= .74);
-  const others = waiting.filter(o => o !== d && o.id !== d.id && !o.sku_id && !o.is_defective && same(alike(full, draftFull(o)), draftFull(o)))
-    .slice(0, 1).map(o => ({ other: o, n: 1, same: true, here: o.batch_id === d.batch_id }));
+  const others = waiting.filter(o => o.batch_id !== d.batch_id && !o.sku_id && !o.is_defective && same(alike(full, draftFull(o)), draftFull(o)))
+    .slice(0, 1).map(o => ({ other: o, n: 1, same: true }));
   return [...others, ...inStock.sort((x, y) => y.same - x.same || y.n - x.n)].slice(0, 3);
 }
-const repeatHead = r => r.sku ? (r.same ? 'Possible duplicate: already in stock' : 'Name is close to one in stock') : 'Possible duplicate: same name ' + (r.here ? 'twice in this bill' : 'in another waiting bill');
+const repeatHead = r => r.sku ? (r.same ? 'Possible duplicate: already in stock' : 'Name is close to one in stock') : 'Possible duplicate: same name in another waiting bill';
 // The sentence added to the "are you sure" question.
 function repeatsWarning(drafts, waiting, stock) {
   const n = drafts.filter(d => draftRepeats(d, waiting, stock).length).length;
-  return n ? `\n\nCheck first: ${n} of ${drafts.length} line${drafts.length === 1 ? '' : 's'} may already be in stock or entered twice. See the notice on each.` : '';
+  return n ? `\n\nCheck first: ${n} of ${drafts.length} line${drafts.length === 1 ? '' : 's'} may already be in stock or in another bill. See the notice on each.` : '';
 }

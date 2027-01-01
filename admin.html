@@ -2512,7 +2512,7 @@ async function renderApprovals(){
       <div class="tw"><table><thead><tr><th>Photos</th><th>Item</th><th>Material</th><th>Variant</th><th>Qty</th><th>Cost</th><th>Sale ₹</th><th></th></tr></thead><tbody>
         ${items.map(d=>`<tr${d.is_defective?' style="background:#fff5f0;"':''}>
           <td>${apprPhotos(d.photo_urls)}</td>
-          <td>${sanitise(d.proposed_name||'—')}${d.sku_id?apprRestock(d.sku_id):''}${apprTags(d)}${apprRepeats(d)}</td>
+          <td>${sanitise(d.proposed_name||'—')}${d.sku_id?apprRestock(d.sku_id):''}${apprTags(d)}${apprDesc(d)}${apprRepeats(d)}</td>
           <td>${sanitise(d.proposed_material||'—')}</td>
           <td>${sanitise(d.proposed_variant||'—')}</td>
           <td>${d.qty}</td>
@@ -2535,6 +2535,8 @@ function apprRestock(id){
   return `<div style="font-size:11px;color:var(--grn);">♻️ Adds to existing item: ${s?sanitise(s.name)+' ('+sanitise(s.sku_code)+')':'(not found, reload)'}</div>`;
 }
 
+// The description written at intake; it goes on the item when the batch is approved
+const apprDesc=d=>draftTags(d).desc?`<div style="font-size:12px;margin-top:4px;max-width:420px;">${sanitise(draftTags(d).desc)}</div>`:'';
 // What this line may repeat, in stock or in another waiting line (rules in approve.js)
 let apprRows=[];
 function apprRepeats(d){
@@ -2560,7 +2562,7 @@ async function approvePurchaseBatch(batchId){
   if(res.error){toast('Approve failed: '+res.error.slice(0,100),'var(--red)');return;}
   toast('✅ Purchase approved — inventory is live','#27ae60');
   purch=await sbQ('purchases','?order=created_at.desc');skus=await sbQ('inventory_skus','?order=sku_code');units=await sbQ('inventory_units','?order=unit_code');
-  if(res.missed.length)alert('Approved, but the website tags were not saved for: '+res.missed.join(', ')+'. Set them in the Inventory tab.');
+  if(res.missed.length)alert('Approved, but the website tags or description were not saved for: '+res.missed.join(', ')+'. Set them in the Inventory tab.');
   renderApprovals();
 }
 
