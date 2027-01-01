@@ -303,6 +303,24 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .pc-req-detail{margin-top:8px;padding-top:8px;border-top:1px solid var(--msh-line);display:flex;flex-direction:column;gap:8px;}
 .pc-req-row{padding:4px 0;}
 
+/* ───────────────────────── New stock update ───────────────────────── */
+.ns-tabs{display:flex;gap:8px;margin-bottom:14px;}
+.ns-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
+.ns-item{position:relative;display:flex;flex-direction:column;gap:2px;padding:0 0 8px;text-align:left;background:var(--msh-paper);border:2px solid var(--msh-line);border-radius:var(--msh-r);overflow:hidden;cursor:pointer;}
+.ns-item img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;}
+.ns-item > span:not(.ns-tick){padding:0 8px;}
+.ns-name{font-size:16px;font-weight:600;line-height:1.25;margin-top:6px;}
+.ns-tick{display:none;position:absolute;top:8px;right:8px;width:32px;height:32px;align-items:center;justify-content:center;border-radius:50%;background:var(--msh-home);color:var(--msh-home-t);}
+.ns-item[aria-pressed=true]{border-color:var(--msh-home);}
+.ns-item[aria-pressed=true] .ns-tick{display:flex;}
+#ns-collage img,#ns-r-view > *{display:block;width:100%;max-width:300px;margin:0 auto 16px;border-radius:var(--msh-r);}
+#ns-dests .btn,#scr-ns-channel .btn-block,#scr-ns-reel .btn-block{margin-bottom:10px;}
+.ns-person{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--msh-line);}
+.ns-person label{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;cursor:pointer;}
+.ns-person label > span{min-width:0;overflow-wrap:anywhere;}
+.ns-person .hint{display:block;}
+.ns-person input{width:24px;height:24px;flex:none;accent-color:var(--msh-home);}
+
 /* ───────────────────────── Help / Ask me (chat) ───────────────────────── */
 .mhw-log{display:flex;flex-direction:column;gap:10px;}
 .mhw-msg{max-width:86%;padding:10px 14px;border-radius:var(--msh-r);line-height:1.4;white-space:pre-wrap;word-break:break-word;}
@@ -345,6 +363,7 @@ span > .ic,p > .ic{margin-right:8px;}
 <script src="qrcode.js"></script>
 <script src="upi.js"></script>
 <script src="approve.js"></script>
+<script src="new-stock.js"></script>
 <script src="saree/pages.js"></script>
 </head>
 <body class="msh">
@@ -424,6 +443,8 @@ span > .ic,p > .ic{margin-right:8px;}
         <button class="sidebar-item" onclick="closeSidebar();openPotentialCustomers();"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Potential customers</button>
         <button class="sidebar-item" id="pc-new-btn" style="display:none;" onclick="closeSidebar();openPcNew();"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>New requests</button>
         <button class="sidebar-item" id="sb-sharecard" onclick="closeSidebar();openMaintShareCard();"><svg class="ic" aria-hidden="true"><use href="#i-card"/></svg>Share visiting card</button>
+        <button class="sidebar-item" onclick="openNewStock('potential')"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Invite to WhatsApp channel</button>
+        <button class="sidebar-item" onclick="openNewStock('existing')"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Message past customers</button>
       </div>
     </div>
 
@@ -432,6 +453,7 @@ span > .ic,p > .ic{margin-right:8px;}
         <span><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Events and offers</span><span class="chev"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></span>
       </button>
       <div class="sidebar-children">
+        <button class="sidebar-item" onclick="openNewStock()"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>New stock update</button>
         <button class="sidebar-item" onclick="closeSidebar();openMaintNewPopup();"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>New Pop-up Event</button>
         <button class="sidebar-item" data-admin-tab="conn" onclick="closeSidebar();openMaintChecklistTemplate();"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>Edit Checklist Template</button>
         <button class="sidebar-item" data-admin-tab="coup" onclick="closeSidebar();openMaintVoucher();"><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg>Create voucher</button>
@@ -554,8 +576,11 @@ span > .ic,p > .ic{margin-right:8px;}
       <button class="vc-close" aria-label="Close" onclick="closeNews()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
       <h2 id="news-title">What's new</h2>
       <ul style="padding-left:20px;color:var(--msh-ink);line-height:1.7;margin-bottom:16px;">
-        <li><b>9 new dupattas renamed.</b> They are now called Cotton Pen Kalamkari Dupatta. Prices and stock are the same.</li>
-        <li><b>Duplicate check.</b> Before a bill is approved, each item shows if a similar one is already in stock.</li>
+        <li><b>New stock update</b> (Menu, Events and offers): pick the new pieces once. The kiosk makes the picture and writes the message.</li>
+        <li><b>WhatsApp channel:</b> share the picture and message, then choose the Meensha channel in WhatsApp Business.</li>
+        <li><b>Invite to WhatsApp channel</b> and <b>Message past customers</b> (Menu, Customers): tap once per person. Their chat opens with the message ready, and you tap send.</li>
+        <li><b>Reel:</b> makes a short video for Instagram and YouTube. Add music in the app when you post.</li>
+        <li>Nothing is sent by itself. If someone replies STOP, tap <b>Stop</b> beside their name.</li>
       </ul>
       <button class="btn btn-primary btn-block" onclick="closeNews()">Got it</button>
     </div>
@@ -1424,6 +1449,81 @@ span > .ic,p > .ic{margin-right:8px;}
       </div>
     </section>
 
+    <!-- NEW STOCK UPDATE (new-stock.js): pick once, then channel, customers or reel -->
+    <section class="screen" id="scr-ns-pick">
+      <div class="scr-body">
+        <div class="scr-head"><h1>New stock update</h1><p>Choose up to 9 pieces to show.</p></div>
+        <div class="ns-tabs"><button class="chip" id="ns-tab-new" onclick="nsTab(false)">New</button><button class="chip" id="ns-tab-all" onclick="nsTab(true)">All in stock</button></div>
+        <div id="ns-grid"></div>
+      </div>
+      <div class="bottombar">
+        <button class="btn btn-ghost btn-flex" onclick="goItems()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Close</button>
+        <button class="btn btn-primary btn-flex" id="ns-next" onclick="nsNext()">Continue</button>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-ns-send">
+      <div class="scr-body">
+        <div class="scr-head"><h1>Where should it go?</h1><p>You check everything before it is sent.</p></div>
+        <div class="field"><label for="ns-head">Headline on the picture</label><input type="text" id="ns-head" maxlength="40" oninput="nsHeadChanged()"></div>
+        <div id="ns-collage"></div>
+        <div id="ns-dests">
+          <button class="btn btn-primary btn-block" onclick="nsChannel()"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp channel</button>
+          <button class="btn btn-outline btn-block" onclick="nsPeople('potential')"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Invite potential customers</button>
+          <button class="btn btn-outline btn-block" onclick="nsPeople('existing')"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Message past customers</button>
+          <button class="btn btn-outline btn-block" onclick="nsReel()"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg>Reel for Instagram and YouTube</button>
+        </div>
+      </div>
+      <div class="bottombar">
+        <button class="btn btn-ghost btn-flex" onclick="showScreen('scr-ns-pick')"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Back</button>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-ns-channel">
+      <div class="scr-body">
+        <div class="scr-head"><h1>WhatsApp channel</h1><p>Post from the phone whose WhatsApp Business runs the Meensha channel.</p></div>
+        <div class="field"><label for="ns-ch-text">Message (edit before posting)</label><textarea id="ns-ch-text" class="vendor-msg-box" rows="11" oninput="NS.text.channel=this.value"></textarea></div>
+        <button class="btn btn-primary btn-block" onclick="nsShare(NS.files.pic,nsEl('ns-ch-text').value)"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Share picture and message</button>
+        <p class="hint" style="margin:6px 0 12px;">Choose WhatsApp Business, then the Meensha channel. If the channel is not in that list, use these three:</p>
+        <button class="btn btn-outline btn-block" onclick="nsSave(NS.files.pic)"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>1. Save picture</button>
+        <button class="btn btn-outline btn-block" onclick="nsCopy('ns-ch-text')"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>2. Copy message</button>
+        <a class="btn btn-outline btn-block" href="https://whatsapp.com/channel/0029VbC1rowCHDyn3aulnS2v" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>3. Open channel</a>
+      </div>
+      <div class="bottombar">
+        <button class="btn btn-ghost btn-flex" onclick="nsSend()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Back</button>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-ns-people">
+      <div class="scr-body">
+        <div class="scr-head"><h1>Message customers</h1><p id="ns-p-about"></p></div>
+        <div class="ns-tabs"><button class="chip" id="ns-tab-pot" onclick="nsPeople('potential')">Potential</button><button class="chip" id="ns-tab-ex" onclick="nsPeople('existing')">Past buyers</button></div>
+        <div class="field"><label for="ns-p-text">Message ({name} becomes each person's name)</label><textarea id="ns-p-text" class="vendor-msg-box" rows="12" oninput="NS.text[NS.kind]=this.value"></textarea></div>
+        <p class="hint" style="margin-bottom:12px;">Tap the button below for each person: their WhatsApp chat opens with the message ready, you tap send and come back. Anyone opened in the last 7 days is unticked.</p>
+        <div id="ns-p-list"></div>
+      </div>
+      <div class="bottombar">
+        <button class="btn btn-ghost btn-flex" onclick="nsSend()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Back</button>
+        <button class="btn btn-primary btn-flex" id="ns-p-go" onclick="nsMessageNext()"></button>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-ns-reel">
+      <div class="scr-body">
+        <div class="scr-head"><h1>New stock reel</h1><p>A short upright video of the chosen pieces.</p></div>
+        <div id="ns-r-view"></div>
+        <p class="hint" id="ns-r-note" style="margin-bottom:12px;" aria-live="off"></p>
+        <button class="btn btn-primary btn-block" id="ns-r-share" onclick="nsShare(NS.files.reel)"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Share to Instagram or YouTube</button>
+        <button class="btn btn-outline btn-block" id="ns-r-save" onclick="nsSave(NS.files.reel)"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg>Save video</button>
+        <button class="btn btn-outline btn-block" id="ns-r-make" onclick="nsMakeReel()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span>Make the reel</span></button>
+        <div class="field"><label for="ns-r-text">Caption</label><textarea id="ns-r-text" class="vendor-msg-box" rows="11" oninput="NS.text.reel=this.value"></textarea></div>
+        <button class="btn btn-outline btn-block" onclick="nsCopy('ns-r-text')"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>Copy caption</button>
+      </div>
+      <div class="bottombar">
+        <button class="btn btn-ghost btn-flex" onclick="nsSend()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Back</button>
+      </div>
+    </section>
+
     <!-- SET UPI QR CODE (mirrors handleMaintenanceQrPhoto) -->
     <section class="screen" id="scr-maint-setqr">
       <div class="scr-body">
@@ -1554,6 +1654,7 @@ span > .ic,p > .ic{margin-right:8px;}
     <section class="screen" id="scr-pc-list">
       <div class="scr-body">
         <div class="scr-head"><h1>Potential Customers</h1><p>Shared visiting cards &amp; follow-ups</p></div>
+        <button class="btn btn-primary btn-block" style="margin-bottom:16px;" onclick="openNewStock('potential')"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Invite all to WhatsApp channel</button>
         <div id="pc-list-body"></div>
       </div>
       <div class="bottombar">
@@ -1993,7 +2094,7 @@ function startKiosk(){
   checkAddItemsGuide();
   showNews();
 }
-const NEWS_ID='2027-01-01', newsKey=()=>'MSN_NEWS_SEEN_'+(CU?.username||'').trim().toLowerCase();
+const NEWS_ID='2027-01-01-new-stock', newsKey=()=>'MSN_NEWS_SEEN_'+(CU?.username||'').trim().toLowerCase();
 function showNews(){
   try{ if(localStorage.getItem(newsKey())===NEWS_ID)return; }catch{}
   document.getElementById('news-overlay').classList.add('open');
@@ -6080,6 +6181,8 @@ OTHER TOOLS — the group is in brackets. For Shalini and Meenakshi, four of the
 SHARE MY VISITING CARD (the small stacked-card icon in the topbar, only shown for Shalini's/Meenakshi's own logins — not a sidebar item): opens that owner's own digital visiting card. "Share" is always offered — it asks for a customer's name, WhatsApp number and optional comments, saves them as a Potential Customer, and opens a prefilled WhatsApp message with the card. If there's an active cart, "Add to invoice" is ALSO offered alongside Share (the card link gets appended to that sale's WhatsApp invoice message) — the two aren't exclusive when a cart is active.
 
 POTENTIAL CUSTOMERS — Sidebar → Customers → Potential customers: everyone whose visiting card has been shared with them (from the kiosk or the Telegram bot), showing their name, WhatsApp number, total purchases so far, whether their card is marked shared, any logged customer "requests" (tap "Requests: N" to expand), and an editable follow-up note per person. Sidebar → Customers → New requests (India login) saves a request: pick a saved customer, a phone contact (Android Chrome only) or type their details, take a photo and/or add comments, then Save request.
+
+NEW STOCK UPDATE — Sidebar → Events and offers → New stock update: choose up to 9 pieces (new ones are ticked already), check the headline and picture, then choose WhatsApp channel (share the picture and message, or save, copy and open the channel), Invite potential customers, Message past customers, or Reel (a short upright video for Instagram and YouTube; add music in the app). Sidebar → Customers → Invite to WhatsApp channel and Message past customers open the customer lists directly. Nothing is sent automatically: each tap opens one customer's WhatsApp chat with the message ready and staff tap send. People opened in the last 7 days are unticked; "Stop" beside a name keeps them off the list on that phone only.
 
 SEARCH BY PHOTO — on the Items screen, under the search box: take a photo of a saree and the kiosk shows the closest-looking items in inventory, best match first. It compares colour and pattern only, so check by eye. Items with no catalogue photo can't be found this way. Tap the cross to see all items again.
 

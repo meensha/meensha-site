@@ -27,8 +27,10 @@
 // link's details, such as a reset code, are never stored.
 //
 // 2026-12-30 (v5): brown, beige and gold; tokens.css and manifest.json changed, the list of files did not.
-const CACHE_NAME = 'meensha-kiosk-shell-v5';
-const NETWORK_FIRST_ASSETS = ['kiosk.html', 'staff.html', 'staff.js', 'tokens.css', 'upi.js', 'approve.js', 'saree/pages.js'];
+//
+// 2027-01-01 (v6): new-stock.js joined the list.
+const CACHE_NAME = 'meensha-kiosk-shell-v6';
+const NETWORK_FIRST_ASSETS = ['kiosk.html', 'staff.html', 'staff.js', 'tokens.css', 'upi.js', 'approve.js', 'new-stock.js', 'saree/pages.js'];
 const SHELL_ASSETS = [
   'kiosk.html',
   'staff.html',
@@ -39,6 +41,7 @@ const SHELL_ASSETS = [
   'tokens.css',
   'upi.js',
   'approve.js',
+  'new-stock.js',
   'saree/pages.js',
   'badge_176.webp',
   'jsqr.js',
