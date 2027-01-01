@@ -459,14 +459,6 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
   <a class="link" href="#open-shop">Shop for the New Year</a>
 </section>
 
-<section class="sec" id="weaves-of-fame" tabindex="-1" aria-labelledby="fame-h" hidden>
-  <h2 id="fame-h">Weaves of Fame</h2>
-  <p>Portraits and heirlooms from India’s weaving past. Select any piece to read the story of its weave.</p>
-  <p class="fame-hint">Tap any piece to reveal the weave, then read its story</p>
-  <div id="fame-grid"></div>
-  <p class="fame-note">Disclaimer: Weaves of Fame is about India’s weaving traditions. Nobody pictured is connected with Meensha or has endorsed it. The sarees in these photographs are not ours and are not sold by us. Photo credits and licences relate to the photographs only, not to any endorsement. If you are pictured, or represent someone who is, write to <a href="mailto:meensha.fabrics@gmail.com">meensha.fabrics@gmail.com</a> to request a correction or removal.</p>
-</section>
-
 <div id="catalogue">
   <section class="sec" id="weaves">
     <div class="sec-head"><h2>Shop by weave</h2><div class="arrows"><button type="button" aria-label="Earlier weaves" onclick="slide(-1)">‹</button><button type="button" aria-label="More weaves" onclick="slide(1)">›</button></div><a class="link" href="sarees/">All weaves</a></div>
@@ -502,6 +494,13 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
     <a class="age" href="about.html#heritage"><img data-later="mughal_900.webp" alt="" width="900" height="502" style="object-position:center 50%"><span>16th Century — The Mughal Courts</span><b>A weaver's hands hold <br>more art than <br>a painter's brush.</b></a>
     <a class="age" href="about.html#heritage"><img data-later="weavers_of_india_900.webp" alt="" width="900" height="490" style="object-position:center 50%"><span>Across Centuries — The Hands That Remember</span><b>"In every thread <br>is a memory <br>no book can hold."</b></a>
     <a class="age" href="about.html#heritage"><img data-later="loom_threads_900.webp" alt="" width="900" height="490" style="object-position:center 50%"><span>Today — The Looms Still Sing</span><b>"Every thread carries <br>a thousand years of knowing. <br>We must not let it fall silent."</b></a>
+  </div>
+  <div id="heirlooms" hidden>
+    <h3>Portraits and heirlooms</h3>
+    <p>From India’s weaving past. Select any piece to read the story of its weave.</p>
+    <p class="fame-hint">Tap any piece to reveal the weave, then read its story</p>
+    <div id="fame-grid"></div>
+    <p class="fame-note">Disclaimer: These pictures are about India’s weaving traditions. Nobody pictured is connected with Meensha or has endorsed it. The sarees and textiles in them are not ours and are not sold by us. Photo credits and licences relate to the photographs only, not to any endorsement. If you are pictured, or represent someone who is, write to <a href="mailto:meensha.fabrics@gmail.com">meensha.fabrics@gmail.com</a> to request a correction or removal.</p>
   </div>
 </section>
 
@@ -2533,7 +2532,7 @@ shopLoaded.then(() => {
 // #open-* links: from other pages, the phone bar and the header. #open-search belongs to shop-nav.js.
 const HASH_OPEN = { '#open-shop': () => openShop('all'), '#open-cart': openCart, '#open-account': openAccountModal,
   '#events': () => { if ($id('home').hidden) hideShop(); $id('events').scrollIntoView(); },
-  '#weaves-of-fame': () => { if ($id('home').hidden) hideShop(); window.mshFame?.(); } }; // the events are on home, also when asked for from the shop list
+  '#weaves-of-fame': () => { if ($id('home').hidden) hideShop(); $id('history').scrollIntoView(); } }; // #weaves-of-fame: old link; the events are on home, also when asked for from the shop list
 function spHash() {
   const saved = history.state?.msh === 'shop' ? history.state : null;
   HASH_OPEN[location.hash]?.();

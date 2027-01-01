@@ -1,4 +1,4 @@
-// Weaves of Fame on the home page: draws the pictures listed in fame-data.js. Nothing to edit here to add or swap one.
+// Portraits and heirlooms, in The Heritage on the home page: draws the pictures listed in fame-data.js. Nothing to edit here to add or swap one.
 (function () {
   const grid = document.getElementById('fame-grid');
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -7,7 +7,7 @@
   const need = ['id', 'subjectYear', 'imageUrl', 'altText', 'weaveName', 'catalogueUrl', 'photoTitle', 'authorName', 'sourceName', 'sourceUrl', 'licenseName', 'licenseUrl'];
   const cards = (window.MSH_FAME || []).filter(x => {
     const ok = free.test(x.licenseName) && need.every(k => x[k]);
-    if (!ok) console.warn('Weaves of Fame: left out, check its licence and fields:', x.id);
+    if (!ok) console.warn('Heirlooms: left out, check its licence and fields:', x.id);
     return ok;
   });
   if (!grid || !cards.length) return;
@@ -27,7 +27,7 @@
       <span>Licence: ${out(x.licenseUrl, x.licenseName)}${x.editedNote ? ` (${esc(x.editedNote)}${/BY-SA/i.test(x.licenseName) ? '; this version is under the same licence' : ''})` : ''}</span>
     </figcaption>
   </figure>`).join('');
-  document.getElementById('weaves-of-fame').hidden = false;
+  document.getElementById('heirlooms').hidden = false;
 
   // Finger: the first tap shows the weave, the next one follows the link. Mouse and keyboard follow it at once.
   let touch = false;
@@ -40,19 +40,4 @@
     e.preventDefault();
     open(card);
   });
-  // The seal beside Home leads here (HASH_OPEN in index.html).
-  window.mshFame = () => {
-    const box = document.getElementById('weaves-of-fame');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      document.body.insertAdjacentHTML('beforeend', '<div class="fame-flash" onanimationend="this.remove()"></div>');
-    const go = () => box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-    go();
-    // coming from another page, bands above may still be filling in: settle once more, unless the reader has moved on
-    const again = setTimeout(go, 1800);
-    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, () => clearTimeout(again), { once: true, passive: true }));
-    box.focus({ preventScroll: true });
-    box.classList.remove('lit');
-    void box.offsetWidth;
-    box.classList.add('lit');
-  };
 })();

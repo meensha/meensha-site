@@ -247,10 +247,24 @@ def three(it):
 
 
 def buzz_html(folder):
-    """Recent reports about the weave: tools/weave_news.json. Our own words, paper and date, link only; never a press photo."""
-    rows = "".join(f'\n    <li><a href="{esc(x["url"])}" target="_blank" rel="noopener nofollow">{esc(x["text"])}</a><span>{esc(x["paper"])}, {datetime.date.fromisoformat(x["date"]):%-d %b %Y}</span></li>'
-                   for x in sorted(news.get(folder, {}).get("items", []), key=lambda x: x["date"], reverse=True))
-    return f'\n  <h2 id="buzz">Recent buzz on {esc(news[folder].get("about") or stories["weaves"][folder]["name"])}</h2>\n  <ul class="ws-buzz">{rows}\n  </ul>\n  <p class="ws-note">These links open other websites. The reports are not about Meensha.</p>' if rows else ""
+    """Recent reports about the weave: tools/weave_news.json. Our own title, paper and date; the picture is one of our sarees, never a press photo."""
+    about = news.get(folder, {})
+    shown = [it for it in skus if it["photos"] and it["weave"]]
+    own = list(dict.fromkeys(it["photos"][0] for it in sorted(shown, key=lambda it: it["weave"][0] != folder)))  # a weave with too few photos borrows
+    rows = "".join(f'\n    <li><a href="{esc(x["url"])}" target="_blank" rel="noopener nofollow"><i><img src="../../{small(ph, 400)}" alt="" width="400" height="533" loading="lazy" decoding="async"></i>'
+                   f'<span class="ws-by">{esc(x["paper"])}<br>{datetime.date.fromisoformat(x["date"]):%-d %b %Y}</span><b>{esc(x["text"])}</b><span class="ws-go">Read the story</span></a></li>'
+                   for x, ph in zip(sorted(about.get("items", []), key=lambda x: x["date"], reverse=True), own))
+    return f'\n  <h2 id="buzz">Recent buzz on {esc(about.get("about") or stories["weaves"][folder]["name"])}</h2>\n  <ul class="ws-buzz">{rows}\n  </ul>\n  <p class="ws-note">Pictures: pieces from our own collection. The stories open on other websites and are not about Meensha.</p>' if rows else ""
+
+
+def when_pic(x):
+    p = x.get("pic")
+    if not p:
+        return ""
+    credit = (f'{p.get("kind", "Photo")}: <a href="{esc(p["page"])}" target="_blank" rel="noopener nofollow">{esc(p["by"])}</a>, <a href="{esc(p["licence_url"])}" target="_blank" rel="noopener nofollow">{esc(p["licence"])}</a>, cropped'
+              if "by" in p else "From our own collection")
+    return (f'<figure><img src="../../{p["file"]}" alt="{esc(p["alt"])}" width="600" height="450" loading="lazy" decoding="async">'
+            f'<figcaption>{esc(p["alt"])}. {credit}</figcaption></figure>')
 
 
 def story_html(folder):
@@ -260,7 +274,7 @@ def story_html(folder):
     row = lambda items, f: "".join(f"\n    <li>{f(x)}</li>" for x in items)
     n = iter(range(1, 99))
     pic = lambda x: f'<svg viewBox="0 0 96 72" aria-hidden="true">{stories["pictures"][x["icon"]]}</svg>'
-    past = (f'\n  <h2 id="story">The story of {s["name"]}</h2>\n  <ol class="ws-time">' + row(s["timeline"], lambda x: f'<b>{x["when"]}</b><p>{x["text"]}</p>') + '\n  </ol>') if s["timeline"] else ""
+    past = (f'\n  <h2 id="story">The story of {s["name"]}</h2>\n  <ol class="ws-time">' + row(s["timeline"], lambda x: f'<b>{x["when"]}</b>{when_pic(x)}<p>{x["text"]}</p>') + '\n  </ol>') if s["timeline"] else ""
     return ('<div class="ws">' + past + buzz_html(folder) + f'\n  <h2>{s["facts_heading"]}</h2>\n  <ul class="ws-facts">' + row(s["facts"], lambda x: f'<b>{x["title"]}</b> {x["text"]}')
             + '\n  </ul>' + ('\n  <h2>The people</h2>' if s["people"] else "") + "".join(f'\n  <p>{x["text"]}</p>' for x in s["people"])
             + '\n  <h2 id="making">How it is made</h2>\n  <ol class="ws-steps" tabindex="0">' + row(s["steps"], lambda x: f'{pic(x)}<b>{next(n)}. {x["title"]}</b><p>{x["text"]}</p>')

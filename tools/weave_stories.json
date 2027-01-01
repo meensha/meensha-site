@@ -29,28 +29,56 @@
      "text": "Block-printed cottons linked to Gujarat reach Egypt by sea. Pieces found in Old Cairo are now in museums, among them the Metropolitan Museum in New York.",
      "src": [
       "https://www.metmuseum.org/perspectives/indian-block-printed-textiles"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/ajrakh-1.webp",
+      "alt": "Dyed Indian cotton, 1100s to 1300s",
+      "by": "Cleveland Museum of Art",
+      "page": "https://clevelandart.org/art/1951.520",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "Around 1600",
      "text": "Rao Bharmalji I, ruler of Kutch, invites Khatri cloth printers from Sindh. He gives them land and frees them from tax. Dhamadka, by the river Saran, becomes a centre of the craft.",
      "src": [
       "https://www.sahapedia.org/ajrakh-introduction-0"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/ajrakh-2.webp",
+      "alt": "Kutch artisans hold up an Ajrakh cloth",
+      "by": "Visdaviva",
+      "page": "https://commons.wikimedia.org/wiki/File:Ajrak_Craft.jpeg",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+     }
     },
     {
      "when": "2001",
      "text": "An earthquake nearly destroys Dhamadka. Khatri families build a new printing village and name it after the cloth: Ajrakhpur.",
      "src": [
       "https://www.sahapedia.org/ajrakh-introduction-0"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/ajrakh-3.webp",
+      "alt": "Smritivan, the earthquake memorial garden in Bhuj",
+      "by": "Nizil Shah",
+      "page": "https://commons.wikimedia.org/wiki/File:Smritivan_2001_Gujarat_earthquake_memorial_garden_in_Bhuj,_Gujarat,_India.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+     }
     },
     {
      "when": "2024",
      "text": "Kutch Ajrakh receives its Geographical Indication, India's mark for a craft that belongs to one place.",
      "src": [
       "https://search.ipindia.gov.in/GIRPublicSearch/Application/Details/1050"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/ajrakh-4.webp",
+      "alt": "Modal Ajrakh"
+     }
     }
    ],
    "facts_heading": "Heard in Kutch",
@@ -187,7 +215,15 @@
      "src": [
       "https://origin-gi.com/wp-content/uploads/2017/06/2-jamnagari-bandhani.pdf",
       "https://gaatha.org/Craft-of-India/research-kutch-bandhani-textile/"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/bandhani-1.webp",
+      "alt": "Wall painting in Cave 17, Ajanta",
+      "by": "Photo Dharma",
+      "page": "https://commons.wikimedia.org/wiki/File:079_Cave_17,_Beautiful_Composition_(34298740365).jpg",
+      "licence": "CC BY 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by/2.0"
+     }
     },
     {
      "when": "7th century",
@@ -195,21 +231,41 @@
      "src": [
       "https://origin-gi.com/wp-content/uploads/2017/06/2-jamnagari-bandhani.pdf",
       "https://gaatha.org/Craft-of-India/research-kutch-bandhani-textile/"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/bandhani-2.webp",
+      "alt": "Silver coin of King Harsha, 606 to 647",
+      "by": "CNG Coins",
+      "page": "https://commons.wikimedia.org/wiki/File:Harshavardhana_Circa_AD_606-647.jpg",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+     }
     },
     {
      "when": "1867",
      "text": "A London museum paid 300 rupees, then a large sum, for a long turban that included very fine knotted cotton, typical of Jamnagar and nearby centres.",
      "src": [
       "https://collections.vam.ac.uk/item/O71134"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/bandhani-3.webp",
+      "alt": "Tied and dyed saree from Gujarat, 1800s",
+      "by": "Cleveland Museum of Art",
+      "page": "https://clevelandart.org/art/1916.1206",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "2024",
      "text": "Kutch Bandhani received its certificate as a registered Geographical Indication, after an association of Khatri craftspeople in Bhuj applied for it.",
      "src": [
       "https://search.ipindia.gov.in/GIRPublicSearch/Application/Details/756"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/bandhani-4.webp",
+      "alt": "Modal Silk Bandhani"
+     }
     }
    ],
    "facts_heading": "Heard in Kutch",
@@ -348,7 +404,15 @@
      "src": [
       "https://artsandculture.google.com/asset/batik-sari/IwFyD2PkB0FTrA?hl=en",
       "https://www.selvedge.org/blogs/selvedge/batik-in-santiniketan-west-bengal"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/batik-1.webp",
+      "alt": "Rabindranath Tagore with Pratima Devi, France, 1926",
+      "by": "Georges Chevalier",
+      "page": "https://commons.wikimedia.org/wiki/File:1926_Rabindranath_Tagore_and_Pratima_Tagore.jpg",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0"
+     }
     },
     {
      "when": "1927",
@@ -357,7 +421,15 @@
       "https://www.jnanapravaha.org/download/research/man01.pdf",
       "https://www.selvedge.org/blogs/selvedge/batik-in-santiniketan-west-bengal",
       "https://researchonline.jcu.edu.au/60774/"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/batik-2.webp",
+      "alt": "Drawing with hot wax in Cirebon, Java",
+      "by": "Ahaetulla",
+      "page": "https://commons.wikimedia.org/wiki/File:Batik_Artisan_Drawing_Wax_with_Canting_in_Trusmi_Cirebon_Indonesia.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+     }
     },
     {
      "when": "Around 1940",
@@ -365,14 +437,26 @@
      "src": [
       "https://www.jnanapravaha.org/download/research/man01.pdf",
       "https://artsandculture.google.com/asset/batik-sari/IwFyD2PkB0FTrA?hl=en"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/batik-3.webp",
+      "alt": "Mural by Nandalal Bose at Santiniketan",
+      "by": "Biswarup Ganguly",
+      "page": "https://commons.wikimedia.org/wiki/File:Mural_-_Nandalal_Bose_-_Santiniketan_2014-06-29_5547.JPG",
+      "licence": "CC BY 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0"
+     }
     },
     {
      "when": "2026",
      "text": "Shantiniketan Batik was registered as a Geographical Indication, with a certificate dated 27 March 2026.",
      "src": [
       "https://search.ipindia.gov.in/GIRPublicSearch/Application/Details/865"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/batik-4.webp",
+      "alt": "Cotton Batik"
+     }
     }
    ],
    "facts_heading": "Heard in Santiniketan",
@@ -505,7 +589,16 @@
       "https://www.shethepeople.tv/womens-firsts/maharani-indira-devi-of-cooch-behar-chiffon-saree-4418143",
       "https://news24online.com/newsroom/maharani-gayatri-devi-when-amitabh-bachchan-admired-rajmata-of-jaipur-who-redefined-royal-elegance-with-chiffon-sarees/537368/",
       "https://en.wikipedia.org/wiki/Indira_Devi_of_Cooch_Behar"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/chiffon-1.webp",
+      "alt": "Maharani Indira Devi, painted in 1925",
+      "by": "Philip de László",
+      "page": "https://commons.wikimedia.org/wiki/File:Philip_Alexius_de_L%C3%A1szl%C3%B3_-_Maharani_Indira_Devi_of_Baroda_and_Cooch_Behar_(2).jpg",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "kind": "Painting"
+     }
     },
     {
      "when": "1938",
@@ -513,7 +606,15 @@
      "src": [
       "https://www.contrado.com/blog/what-is-chiffon/",
       "https://en.wikipedia.org/wiki/Chiffon_(fabric)"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/chiffon-2.webp",
+      "alt": "Checking a nylon stocking at a factory in Malmö, 1954",
+      "by": "Erik Liljeroth",
+      "page": "https://commons.wikimedia.org/wiki/File:NMA.0028271,_Fashion_Photo_by_Erik_Liljeroth_1954.jpg",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0"
+     }
     },
     {
      "when": "1958",
@@ -521,14 +622,26 @@
      "src": [
       "https://www.contrado.com/blog/what-is-chiffon/",
       "https://en.wikipedia.org/wiki/Chiffon_(fabric)"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/chiffon-3.webp",
+      "alt": "Cloth on a power loom in West Bengal",
+      "by": "Apurv013",
+      "page": "https://commons.wikimedia.org/wiki/File:Power_loom_industry.jpg",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "1989",
      "text": "Sridevi's chiffon sarees in Yash Chopra's film <i>Chandni</i> turned the drape into a Hindi cinema favourite.",
      "src": [
       "https://www.harpersbazaar.in/fashion/story/on-sridevis-birthday-we-look-back-at-how-her-iconic-saris-became-an-irreplaceable-part-of-bollywoods-legacy-630070-2023-08-13"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/chiffon-4.webp",
+      "alt": "Cotton Chiffon"
+     }
     }
    ],
    "facts_heading": "Heard in Cooch Behar",
@@ -666,21 +779,46 @@
      "text": "In England, chemists Cross, Bevan and Beadle found the route to viscose, a fibre made from plant cellulose that came to be used in silk like cloth.",
      "src": [
       "https://www.mcgill.ca/oss/article/history-you-asked/what-rayon"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/dola-silk-1.webp",
+      "alt": "Early machine for spinning viscose, in a science museum",
+      "by": "Geni",
+      "page": "https://commons.wikimedia.org/wiki/File:Viscose_Rayon_spinning_machine.JPG",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+     }
     },
     {
      "when": "1935 to 1937",
      "text": "Heavy duty on imported artificial silk gave a boost to Surat's household textile work.",
      "src": [
       "https://www.txcindia.gov.in/html/D_%20Surat.pdf"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/dola-silk-2.webp",
+      "alt": "Map of Surat, 1877",
+      "by": "Govt. Photozincographic Office, Poona",
+      "page": "https://commons.wikimedia.org/wiki/File:Surat_city.jpg",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "kind": "Map"
+     }
     },
     {
      "when": "1955",
      "text": "Surat's art silk weavers formed an association that helped small units get yarns, including viscose and nylon.",
      "src": [
       "https://www.mantrasurat.org/contributing-society.html"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/dola-silk-3.webp",
+      "alt": "A power loom in West Bengal",
+      "by": "Apurv013",
+      "page": "https://commons.wikimedia.org/wiki/File:Power_loom_industry_at_Kalinarayanpur.jpg",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "Today",
@@ -688,7 +826,11 @@
      "src": [
       "https://moolchandmill.com/blogs/news/silk-saree-names-explained",
       "https://mayinindia.com/blogs/news/dola-silk-saree"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/dola-silk-4.webp",
+      "alt": "Viscose Dola Silk"
+     }
     }
    ],
    "facts_heading": "Heard in Surat",
@@ -797,7 +939,15 @@
      "src": [
       "https://en.wikipedia.org/wiki/Georgette_(fabric)",
       "https://tissura.com/articles/georgette-fabrics"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/georgette-1.webp",
+      "alt": "Dancer Desiree Lubovska in georgette crepe, about 1921",
+      "by": "Adolph de Meyer",
+      "page": "https://commons.wikimedia.org/wiki/File:Fashion_picture_by_Adolf_de_Meyer_4.jpg",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/"
+     }
     },
     {
      "when": "1912",
@@ -806,14 +956,31 @@
       "https://pib.gov.in/PressReleasePage.aspx?PRID=2180643",
       "https://thefederal.com/category/the-eighth-column/mysore-silk-saree-karnataka-silk-board-karnataka-silk-industries-corporation-gi-tag-tipu-sultan-krishnaraja-wadiyar-iv-212565",
       "https://www.ksicsilk.com/"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/georgette-2.webp",
+      "alt": "The Maharaja of Mysore, painted in 1906",
+      "by": "K. Keshavayya",
+      "page": "https://commons.wikimedia.org/wiki/File:Maharaja_Sir_Sri_Krishnaraja_Wodiyar_1906_by_1906_K_Keshavayya.jpg",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "kind": "Painting"
+     }
     },
     {
      "when": "1950s",
      "text": "India pushes hard to industrialise its textiles, and mill made sarees are advertised as smart, modern dress.",
      "src": [
       "https://www.vam.ac.uk/blog/fabric-of-india/textiles-for-every-use"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/chiffon-3.webp",
+      "alt": "Cloth on a power loom in West Bengal",
+      "by": "Apurv013",
+      "page": "https://commons.wikimedia.org/wiki/File:Power_loom_industry.jpg",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "Today",
@@ -821,7 +988,11 @@
      "src": [
       "https://texfash.com/special/on-the-edge-can-india-s-synthetic-hub-weave-scale-with-sustainability",
       "https://en.wikipedia.org/wiki/Georgette_(fabric)"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/georgette-4.webp",
+      "alt": "Silk Khaddi Georgette"
+     }
     }
    ],
    "facts_heading": "Heard in Jaipur",
@@ -960,14 +1131,30 @@
      "text": "Surviving cloth from the Coromandel Coast goes back this far. The word kalamkari means work done with a pen.",
      "src": [
       "https://sahapedia.org/kalamkari-introduction"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/kalamkari-1.webp",
+      "alt": "Piece of dyed cotton with flower wheels, India, 1300s",
+      "by": "Cleveland Museum of Art",
+      "page": "https://clevelandart.org/art/1951.529",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "15th to 17th century",
      "text": "Machilipatnam was a busy port. Its printed cloth mixed local designs with Persian and European ones, while Srikalahasti painted hangings for temple use.",
      "src": [
       "https://sahapedia.org/kalamkari-introduction"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/kalamkari-2.webp",
+      "alt": "Painted cotton cover with court scenes, about 1640",
+      "by": "The Metropolitan Museum of Art",
+      "page": "https://commons.wikimedia.org/wiki/File:Kalamkari_Rumal_MET_DT11759.jpg",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "1957",
@@ -975,7 +1162,15 @@
      "src": [
       "https://deccanchronicle.com/southern-states/andhra-pradesh/two-faces-of-kalamkari-in-srikalahasti-balancing-livelihood-and-legacy-1889387",
       "https://thehansindia.com/featured/sunday-hans/kalamkari-art-makes-a-visual-feast-709205"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/kalamkari-3.webp",
+      "alt": "Hand painted peacock and lotuses from Srikalahasti",
+      "by": "rajaraman sundaram",
+      "page": "https://commons.wikimedia.org/wiki/File:KALAMKARI_HAND_PAINTED_CLOTH_SRIKALAHASTI_AP_-_panoramio.jpg",
+      "licence": "CC BY 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0/"
+     }
     },
     {
      "when": "2006 and 2013",
@@ -983,7 +1178,15 @@
      "src": [
       "https://deccanchronicle.com/southern-states/andhra-pradesh/two-faces-of-kalamkari-in-srikalahasti-balancing-livelihood-and-legacy-1889387",
       "https://ruralindiaonline.org/articles/a-muted-maggam-a-bleeding-block-print"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/kalamkari-4.webp",
+      "alt": "Kalamkari sarees hanging at a crafts village in Hyderabad",
+      "by": "Vis M",
+      "page": "https://commons.wikimedia.org/wiki/File:Kalamkari_sarees,_Shilparamam.jpg",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     }
    ],
    "facts_heading": "Heard in Srikalahasti and Pedana",
@@ -1117,7 +1320,15 @@
      "text": "Brocade, cloth patterned with extra threads, was most likely being made in India by this time, perhaps learnt from Iranian craftsmen. Its start in Banaras is less clear.",
      "src": [
       "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/katan-1.webp",
+      "alt": "Silk and metal brocade from Benares, 1800s",
+      "by": "Cleveland Museum of Art",
+      "page": "https://clevelandart.org/art/1925.725",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "Around 1603",
@@ -1125,14 +1336,31 @@
      "src": [
       "https://en.wikipedia.org/wiki/Banarasi_sari",
       "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/katan-2.webp",
+      "alt": "Brocaded velvet, India, 1600s",
+      "by": "Cleveland Museum of Art",
+      "page": "https://clevelandart.org/art/1946.420",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "1851",
      "text": "Fine silk and zari brocades from Banaras are shown at the Great Exhibition in London.",
      "src": [
       "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/katan-3.webp",
+      "alt": "Inside the Great Exhibition, London, 1851",
+      "by": "J. McNeven",
+      "page": "https://commons.wikimedia.org/wiki/File:Crystal_Palace_-_interior.jpg",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "kind": "Picture"
+     }
     },
     {
      "when": "2009",
@@ -1140,7 +1368,15 @@
      "src": [
       "https://en.wikipedia.org/wiki/Silk_industry_in_Varanasi",
       "https://varanasi.nic.in/district-produce/banarasi-saree/"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/katan-4.webp",
+      "alt": "Saree from Varanasi, early 1900s",
+      "by": "Honolulu Academy of Arts, via Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File:%27Sari%27_from_Varanasi_(north-central_India),_silk_and_gold-wrapped_silk_yarn_with_supplementary_weft_brocade.jpg",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/"
+     }
     }
    ],
    "facts_heading": "Heard in Banaras",
@@ -1280,21 +1516,45 @@
      "src": [
       "https://en.wikipedia.org/wiki/Banarasi_sari",
       "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/khaddi-georgette-1.webp",
+      "alt": "Silk brocade with gold and silver, Benares, 1800s",
+      "by": "Cleveland Museum of Art",
+      "page": "https://clevelandart.org/art/1925.792",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "After 1947",
      "text": "A government Weavers' Service Centre in Banaras helps bring new motifs and layouts to the old weaving trade.",
      "src": [
       "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/khaddi-georgette-2.webp",
+      "alt": "Weaving a Banarasi silk saree by hand",
+      "by": "Unstable.atom",
+      "page": "https://commons.wikimedia.org/wiki/File:20160629_044228800_iOS.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+     }
     },
     {
      "when": "1955",
      "text": "Banaras brocades are part of an exhibition of Indian textiles and ornaments at the Museum of Modern Art in New York.",
      "src": [
       "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/khaddi-georgette-3.webp",
+      "alt": "Saree from Varanasi, 1960s, in a Toronto museum",
+      "by": "Daderot",
+      "page": "https://commons.wikimedia.org/wiki/File:Sari,_Varanasi,_Uttar_Pradesh,_India,_1960s,_silk,_gold_thread,_satin_-_Textile_Museum_of_Canada_-_DSC00943.JPG",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "2009",
@@ -1302,7 +1562,15 @@
      "src": [
       "https://en.wikipedia.org/wiki/Silk_industry_in_Varanasi",
       "https://varanasi.nic.in/district-produce/banarasi-saree/"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/khaddi-georgette-4.webp",
+      "alt": "Saree, probably from Benares, about 1900",
+      "by": "Hiart",
+      "page": "https://commons.wikimedia.org/wiki/File:Sari_from_India_(probably_Benares),_late_19th_or_early_20th_century,_silk_with_metallic_thread,_HAA.jpg",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     }
    ],
    "facts_heading": "Heard in Banaras",
@@ -1437,14 +1705,30 @@
      "src": [
       "https://thefederal.com/the-eighth-column/how-kaithun-women-weave-together-kota-doria-sarees-delicate-legacy-on-their-looms",
       "https://gaatha.org/?p=13075"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/kota-doria-1.webp",
+      "alt": "Painting of a veiled woman, Bundi or Kota",
+      "by": "The Metropolitan Museum of Art",
+      "page": "https://commons.wikimedia.org/wiki/File:3_Melancholy_Courtesan_Bundi_or_Kota_1610_Metmuseum.jpg",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/"
+     }
     },
     {
      "when": "1707 to 1720",
      "text": "Another account gives the credit to Maharao Bhim Singh, who is said to have brought weavers from the Deccan. No one has a firm date for the beginning.",
      "src": [
       "https://gaatha.org/?p=13075"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/kota-doria-2.webp",
+      "alt": "Painting from Kota, about 1720 to 1730",
+      "by": "Cleveland Museum of Art",
+      "page": "https://clevelandart.org/art/1960.45",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "Turbans to sarees",
@@ -1452,7 +1736,15 @@
      "src": [
       "https://gaatha.org/?p=13075",
       "https://thefederal.com/the-eighth-column/how-kaithun-women-weave-together-kota-doria-sarees-delicate-legacy-on-their-looms"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/kota-doria-3.webp",
+      "alt": "Maharao Ram Singh II of Kota in a turban, painted about 1880",
+      "by": "Los Angeles County Museum of Art",
+      "page": "https://commons.wikimedia.org/wiki/File:Maharao_Ram_Singh_II_of_Kota_(reigned_1827-1866)_Hunting_with_Maharao_Ram_Singh_of_Bundi_(reigned_1828-1866)_LACMA_M.75.19_(2_of_9).jpg",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/"
+     }
     },
     {
      "when": "July 2005",
@@ -1460,7 +1752,15 @@
      "src": [
       "https://search.ipindia.gov.in/GIRPublicSearch/Application/Details/12",
       "https://cuts-citee.org/pdf/Briefing_Paper10-Geographical_Indications_in_India-A_Case_Study_of_Kota_Doria.pdf"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/kota-doria-4.webp",
+      "alt": "A handloom Kota Doria saree from Kaithoon",
+      "by": "Victoria Singh",
+      "page": "https://commons.wikimedia.org/wiki/File:Genuine_handloom_kota_doria_masterpiece.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+     }
     }
    ],
    "facts_heading": "Heard in Kaithoon",
@@ -1583,21 +1883,41 @@
      "text": "Writings suggest that women of Mithila were already painting walls and floors by this time, above all for weddings and other family rituals.",
      "src": [
       "https://orias.berkeley.edu/sites/default/files/the_politics_of_mithila_painting_2-2017.pdf"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/madhubani-1.webp",
+      "alt": "Muga Silk Madhubani, painted by hand"
+     }
     },
     {
      "when": "1934",
      "text": "After a huge earthquake broke walls open, British officer W.G. Archer saw paintings inside homes. He later photographed many and wrote about them.",
      "src": [
       "https://orias.berkeley.edu/sites/default/files/the_politics_of_mithila_painting_2-2017.pdf"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/madhubani-2.webp",
+      "alt": "Darbhanga palace after the 1934 earthquake",
+      "by": "P. C. Roy Chaudhury",
+      "page": "https://commons.wikimedia.org/wiki/File:Old_Darbhanga_Raj_Palace-Damaged_by_earthquake.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+     }
     },
     {
      "when": "Late 1960s",
      "text": "During a severe drought, a government scheme helped women move their wall art to paper to earn money. Paintings shown in Delhi in 1967 caused great excitement.",
      "src": [
       "https://orias.berkeley.edu/sites/default/files/the_politics_of_mithila_painting_2-2017.pdf"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/madhubani-3.webp",
+      "alt": "Local paintings at Madhubani railway station, 2021",
+      "by": "Sntshkumar750",
+      "page": "https://commons.wikimedia.org/wiki/File:Madhubani_paintings_(Madhubani_Railway_Station).jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+     }
     },
     {
      "when": "Today",
@@ -1606,7 +1926,11 @@
       "https://www.nios.ac.in/media/documents/244_Folk_art/Folk_Art_Practical_L-1.pdf",
       "https://artsandculture.google.com/story/ewWBxpjXyNFMJQ",
       "https://orias.berkeley.edu/sites/default/files/the_politics_of_mithila_painting_2-2017.pdf"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/madhubani-4.webp",
+      "alt": "Cotton Madhubani Dupatta, painted by hand"
+     }
     }
    ],
    "facts_heading": "Heard in Mithila",
@@ -1745,7 +2069,15 @@
      "text": "The weavers' GI application reads a town pillar inscription as telling of heavy Qutb Shahi taxes on handloom. Many weavers left, and taxes were later eased.",
      "src": [
       "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/mangalgiri-1.webp",
+      "alt": "Old writing on a stone pillar at the Mangalagiri temple",
+      "by": "Bhaskaranaidu",
+      "page": "https://commons.wikimedia.org/wiki/File:Mangalagiri,_laxminarasimha_Temple_(267).JPG",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+     }
     },
     {
      "when": "1807 to 1809",
@@ -1753,14 +2085,30 @@
      "src": [
       "https://www.thehansindia.com/featured/sunday-hans/a-village-like-no-other-565933",
       "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/mangalgiri-2.webp",
+      "alt": "The Lakshmi Narasimha temple, Mangalagiri",
+      "by": "Adityamadhav83",
+      "page": "https://commons.wikimedia.org/wiki/File:Diguva_mangalagiri_temple_guntur_dist_AP.jpg",
+      "licence": "CC BY 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by/3.0"
+     }
     },
     {
      "when": "From 1985",
      "text": "Weaving had been slipping against powerlooms. Then Mangalagiri cloth found a new life as dress material, which grew into a large part of the trade.",
      "src": [
       "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/mangalgiri-3.webp",
+      "alt": "A tribute to handloom workers in Mangalagiri",
+      "by": "TejoKiran9",
+      "page": "https://commons.wikimedia.org/wiki/File:Handloom_circle.jpg",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "Today",
@@ -1768,7 +2116,11 @@
      "src": [
       "https://handlooms.ap.gov.in/odopdistrict.html",
       "https://www.origin-gi.com/wp-content/uploads/2017/01/156-mangalagiri-sarees-and-fabrics.pdf"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/mangalgiri-4.webp",
+      "alt": "Silk Mangalgiri"
+     }
     }
    ],
    "facts_heading": "Heard in Mangalagiri",
@@ -1909,14 +2261,30 @@
      "text": "A way of making a stronger kind of rayon, which keeps its strength better when wet, was developed in <b>Japan</b>. This is the start of modal.",
      "src": [
       "https://www.sustainablejungle.com/sustainable-fashion/what-is-modal-fabric/"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/dola-silk-1.webp",
+      "alt": "Early machine for spinning viscose, in a science museum",
+      "by": "Geni",
+      "page": "https://commons.wikimedia.org/wiki/File:Viscose_Rayon_spinning_machine.JPG",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+     }
     },
     {
      "when": "Early 1960s",
      "text": "Researchers at <b>Lenzing</b> in Austria set out to make a fibre like cotton but tougher than ordinary viscose. It was first called Hochmodul 333.",
      "src": [
       "https://knittingindustry.com/lenzing-is-celebrating-50-years-of-lenzing-modal"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/modal-silk-2.webp",
+      "alt": "The Lenzing plant in Austria, 2023",
+      "by": "C.Stadler/Bwag",
+      "page": "https://commons.wikimedia.org/wiki/File:Lenzing_-_Werk_Lenzing_AG_(b).JPG",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+     }
     },
     {
      "when": "By the 1970s",
@@ -1924,7 +2292,15 @@
      "src": [
       "https://specialtyfabricsreview.com/2015/09/21/fifty-years-of-lenzing-modal/",
       "https://knittingindustry.com/lenzing-is-celebrating-50-years-of-lenzing-modal"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/modal-silk-3.webp",
+      "alt": "The Lenzing works from the west, 2021",
+      "by": "AtterseeMM",
+      "page": "https://commons.wikimedia.org/wiki/File:Lenzing_AG_Westansicht.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+     }
     },
     {
      "when": "Today",
@@ -1932,7 +2308,11 @@
      "src": [
       "https://itokri.com/products/2023-1366-1-7-natural-dyed-block-print-modal-silk-ajrakh-saree",
       "https://akrithi.com/products/bagru-hand-block-printed-modal-silk-saree-3"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/ajrakh-4.webp",
+      "alt": "Modal Ajrakh"
+     }
     }
    ],
    "facts_heading": "Heard in Kutch",
@@ -2073,14 +2453,30 @@
      "src": [
       "https://artsandculture.google.com/story/leheriya-textiles-from-rajasthan/VQUx10aU1dn0LQ",
       "https://www.selvedge.org/blogs/journal/romancing-the-rains"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/mothra-1.webp",
+      "alt": "Turban cloth from Rajasthan, about 1800",
+      "by": "Cleveland Museum of Art",
+      "page": "https://clevelandart.org/art/1929.76",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "Around 1862",
      "text": "A London museum acquired a fine muslin turban cloth, probably from Jaipur, that shows both leheriya waves and mothara checks in many colours.",
      "src": [
       "https://collections.vam.ac.uk/item/O67494"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/mothra-2.webp",
+      "alt": "Leheriya turban cloth, Rajasthan, 1800s",
+      "by": "Daderot",
+      "page": "https://commons.wikimedia.org/wiki/File:Man%27s_%27wave%27_turban_(laharia),_India,_Rajasthan,_19th_century,_cotton,_coil-resist-dyed,_metallic_thread_-_Royal_Ontario_Museum_-_DSC04475.JPG",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "19th and early 20th century",
@@ -2088,7 +2484,15 @@
      "src": [
       "https://en.wikipedia.org/wiki/Leheriya",
       "https://collections.vam.ac.uk/item/O67494"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/mothra-3.webp",
+      "alt": "Ready tied turbans for sale in Jaipur",
+      "by": "Swapnil.Karambelkar",
+      "page": "https://commons.wikimedia.org/wiki/File:Bandhani_pagadi_tie_and_dye_work_on_cloth,jaipur_rajasthan_India.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+     }
     },
     {
      "when": "Today",
@@ -2096,7 +2500,11 @@
      "src": [
       "https://artsandculture.google.com/story/leheriya-textiles-from-rajasthan/VQUx10aU1dn0LQ",
       "https://artsandculture.google.com/story/XwVxKZ98sexsIA"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/mothra-4.webp",
+      "alt": "Cotton Mothra"
+     }
     }
    ],
    "facts_heading": "Heard in Jaipur",
@@ -2218,14 +2626,31 @@
      "text": "The true beginning is unknown. Some read Kautilya's <i>Arthashastra</i>, written many centuries ago, as speaking of this golden silk.",
      "src": [
       "https://www.incredibleindia.gov.in/en/assam/muga-silk-weaving-a-golden-tradition"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/muga-silk-1.webp",
+      "alt": "Muga silkworms on a som tree",
+      "by": "Satyakamd",
+      "page": "https://commons.wikimedia.org/wiki/File:Muga_Silkworm.JPG",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/"
+     }
     },
     {
      "when": "Ahom rule, from 1228",
      "text": "Under the Ahom kings muga became a royal cloth. The royal stores kept muga garments ready as gifts for foreign courts and important guests.",
      "src": [
       "https://www.iiad.edu.in/the-circle/muga-silk-weaving-golden-dreams"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/muga-silk-2.webp",
+      "alt": "The Ahom palace at Garhgaon, drawn in 1872",
+      "by": "Journal of the Asiatic Society of Bengal",
+      "page": "https://commons.wikimedia.org/wiki/File:Kareng-Ghar_place_of_Garhgaon_or_Ahom_Raja_palace.png",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "kind": "Drawing"
+     }
     },
     {
      "when": "17th century",
@@ -2233,7 +2658,15 @@
      "src": [
       "https://gaatha.com/?p=1580",
       "https://artsandculture.google.com/story/8gWRJ8z8q_ksLg"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/muga-silk-3.webp",
+      "alt": "At the loom in Sualkuchi",
+      "by": "Bhrigu bayan",
+      "page": "https://commons.wikimedia.org/wiki/File:Manchester_of_Assam-_Sualkuchi.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+     }
     },
     {
      "when": "July 2007",
@@ -2241,7 +2674,15 @@
      "src": [
       "https://search.ipindia.gov.in/GIRPublicSearch/Application/Details/55",
       "https://ddd.uab.cat/pub/indialogs/indialogs_a2025v12n2/indialogs_a2025v12n2p101.pdf"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/muga-silk-4.webp",
+      "alt": "Muga silk mekhela chadors around a japi hat",
+      "by": "Satnath",
+      "page": "https://commons.wikimedia.org/wiki/File:Assamese_Muga_With_Japi.jpg",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+     }
     }
    ],
    "facts_heading": "Heard in Sualkuchi",
@@ -2374,7 +2815,16 @@
      "text": "Chinnon has no centuries old record as Banarasi does, and we could not find who first made it. Its closest relation is <a href=\"../chiffon/#story\">chiffon</a>, so the next three steps are chiffon’s history, not chinnon’s own.",
      "src": [
       "https://www.fashionpur.com/blogs/news/chinon-silk-sarees-the-ultimate-blend-of-elegance-comfort-amp-contemporary-style"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/chinnon-1.webp",
+      "alt": "Woman with Fabrics, 1915",
+      "by": "Ulisse Caputo",
+      "page": "https://commons.wikimedia.org/wiki/File:Ulisse_Caputo_-_Woman_with_Fabrics_(1915)_-_Private_collection.jpg",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "kind": "Painting"
+     }
     },
     {
      "when": "Chiffon, after 1922",
@@ -2383,7 +2833,16 @@
       "https://www.shethepeople.tv/womens-firsts/maharani-indira-devi-of-cooch-behar-chiffon-saree-4418143",
       "https://news24online.com/newsroom/maharani-gayatri-devi-when-amitabh-bachchan-admired-rajmata-of-jaipur-who-redefined-royal-elegance-with-chiffon-sarees/537368/",
       "https://en.wikipedia.org/wiki/Indira_Devi_of_Cooch_Behar"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/chiffon-1.webp",
+      "alt": "Maharani Indira Devi, painted in 1925",
+      "by": "Philip de László",
+      "page": "https://commons.wikimedia.org/wiki/File:Philip_Alexius_de_L%C3%A1szl%C3%B3_-_Maharani_Indira_Devi_of_Baroda_and_Cooch_Behar_(2).jpg",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "kind": "Painting"
+     }
     },
     {
      "when": "Chiffon, 1938 and 1958",
@@ -2391,14 +2850,26 @@
      "src": [
       "https://www.contrado.com/blog/what-is-chiffon/",
       "https://en.wikipedia.org/wiki/Chiffon_(fabric)"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/chiffon-2.webp",
+      "alt": "Checking a nylon stocking at a factory in Malmö, 1954",
+      "by": "Erik Liljeroth",
+      "page": "https://commons.wikimedia.org/wiki/File:NMA.0028271,_Fashion_Photo_by_Erik_Liljeroth_1954.jpg",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0"
+     }
     },
     {
      "when": "Chiffon, 1989",
      "text": "Sridevi’s chiffon sarees in Yash Chopra’s film <i>Chandni</i> made the light, floating drape a Hindi cinema favourite.",
      "src": [
       "https://www.harpersbazaar.in/fashion/story/on-sridevis-birthday-we-look-back-at-how-her-iconic-saris-became-an-irreplaceable-part-of-bollywoods-legacy-630070-2023-08-13"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/chiffon-4.webp",
+      "alt": "Cotton Chiffon"
+     }
     },
     {
      "when": "Chinnon today",
@@ -2406,7 +2877,15 @@
      "src": [
       "https://www.fashionpur.com/blogs/news/chinon-silk-sarees-the-ultimate-blend-of-elegance-comfort-amp-contemporary-style",
       "https://fabriclore.com/resources/fabric-wiki/chinon-fabric"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/dola-silk-3.webp",
+      "alt": "A power loom in West Bengal",
+      "by": "Apurv013",
+      "page": "https://commons.wikimedia.org/wiki/File:Power_loom_industry_at_Kalinarayanpur.jpg",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     }
    ],
    "facts_heading": "Heard about chinnon",
@@ -2480,28 +2959,57 @@
      "text": "A linen garment now called the Tarkhan dress dates to this span. It is among the oldest woven clothes known.",
      "src": [
       "https://en.wikipedia.org/wiki/Linen"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/cotton-linen-1.webp",
+      "alt": "The Tarkhan dress in a London museum",
+      "by": "Nic McPhee",
+      "page": "https://commons.wikimedia.org/wiki/File:2008-04-05_(London,_Petrie_and_British_Library)_-_078.jpg",
+      "licence": "CC BY-SA 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/2.0"
+     }
     },
     {
      "when": "1949",
      "text": "Jaya Shree Textiles set up linen making at Rishra, West Bengal, bringing in flax from Europe. The company says it introduced linen to India.",
      "src": [
       "https://www.adityabirla.com/media/stories/the-linen-lineage-from-rishra-to-paris/"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/cotton-linen-2.webp",
+      "alt": "The flax plant, drawn in 1897",
+      "by": "Walther Otto Müller",
+      "page": "https://commons.wikimedia.org/wiki/File:Linum_usitatissimum_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-088.jpg",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "kind": "Drawing"
+     }
     },
     {
      "when": "1958",
      "text": "In Phulia, West Bengal, 52 weavers founded a cooperative society. Its members later took up linen along with their older crafts.",
      "src": [
       "https://www.wanderingsilk.org/handloom-linen-artisans-process"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/cotton-linen-3.webp",
+      "alt": "A Bengal handloom cotton saree",
+      "by": "Billjones94",
+      "page": "https://commons.wikimedia.org/wiki/File:A_traditional_Bengali_Tant_Sari.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+     }
     },
     {
      "when": "2011",
      "text": "Designer Anavila Misra showed a first collection of linen sarees made with weavers of Phulia. In Mumbai, the sarees sold out quickly.",
      "src": [
       "https://eshe.in/2017/07/25/anavila-misra-and-the-sari-renaissance/"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/cotton-linen-4.webp",
+      "alt": "Cotton Linen"
+     }
     }
    ],
    "facts_heading": "Heard in Phulia",
@@ -2635,14 +3143,31 @@
      "text": "Silk brocade weaving likely takes root in Banaras, after silk weavers move there from Gujarat during a famine. This is the ground from which its zari silks grow.",
      "src": [
       "https://en.wikipedia.org/wiki/Banarasi_sari"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/khaddi-georgette-1.webp",
+      "alt": "Silk brocade with gold and silver, Benares, 1800s",
+      "by": "Cleveland Museum of Art",
+      "page": "https://clevelandart.org/art/1925.792",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     },
     {
      "when": "1851",
      "text": "Fine silk and zari brocades from Banaras are made for the Great Exhibition in London.",
      "src": [
       "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/tissue-silk-2.webp",
+      "alt": "Inside the Great Exhibition, London, 1851",
+      "by": "J. McNeven",
+      "page": "https://commons.wikimedia.org/wiki/File:Crystal_Palace_interior.jpg",
+      "licence": "Public domain",
+      "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "kind": "Picture"
+     }
     },
     {
      "when": "1910",
@@ -2650,7 +3175,15 @@
      "src": [
       "https://www.incredibleindia.gov.in/en/madhya-pradesh/chanderi-fabric",
       "https://www.outlooktraveller.com/destinations/india/the-lure-of-lustre-how-chanderi-weavers-are-keeping-indian-fashion-alive-with-modern-touches"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/tissue-silk-3.webp",
+      "alt": "Weaving a Chanderi saree by hand",
+      "by": "Monali0906",
+      "page": "https://commons.wikimedia.org/wiki/File:A_man_weaving_the_famous_handloom_Chanderi_Saree.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+     }
     },
     {
      "when": "2009",
@@ -2658,7 +3191,15 @@
      "src": [
       "https://en.wikipedia.org/wiki/Banarasi_sari",
       "https://www.sahapedia.org/woven-embroidery-the-brocades-of-banaras"
-     ]
+     ],
+     "pic": {
+      "file": "craft/story/tissue-silk-4.webp",
+      "alt": "Silk and metal brocade saree, 1900 to 1950",
+      "by": "Cleveland Museum of Art",
+      "page": "https://clevelandart.org/art/1953.374",
+      "licence": "CC0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     }
     }
    ],
    "facts_heading": "Heard in Banaras",

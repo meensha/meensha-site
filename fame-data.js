@@ -1,4 +1,4 @@
-// Weaves of Fame: the pictures on the home page, in this order. Add, move or swap entries here; the layout follows.
+// Portraits and heirlooms: the pictures in The Heritage on the home page, in this order. Add, move or swap entries here; the layout follows.
 //
 // STRICT RULE FOR EDITORS. Use only pictures whose licence allows use in a shop:
 //   Public domain, CC0, CC BY x.x, CC BY-SA x.x, or GODL-India (Government of India).
