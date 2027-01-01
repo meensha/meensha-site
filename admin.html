@@ -2506,7 +2506,7 @@ async function renderApprovals(){
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
         <div><strong>${sanitise(v?.name||'Unknown vendor')}</strong> <span style="font-size:11px;color:var(--gy);">${sanitise(v?.vendor_id||'')}</span><br>
         <span style="font-size:11px;color:var(--gy);">Submitted by ${sanitise(items[0].submitted_by||'—')} · ${sanitise(mshDayTime(items[0].created_at))}</span></div>
-        <div style="text-align:right;font-size:12px;">Payment: ${sanitise(pay.mode||'—')} · ${pay.mode==='vendor_invoice'?'Not recorded':'₹'+fmt(pay.amount_paid||0)}<br>Items total (cost): ₹${fmt(total)}</div>
+        <div style="text-align:right;font-size:12px;">Payment: ${sanitise(pay.mode||'—')} · ${pay.mode==='vendor_invoice'?'Not recorded':'₹'+fmt(pay.amount_paid||0)}${pay.bill_date?'<br>Bill date: '+sanitise(mshDay(pay.bill_date)):''}<br>Items total (cost): ₹${fmt(total)}</div>
       </div>
       <div class="tw"><table><thead><tr><th>Photos</th><th>Item</th><th>Material</th><th>Variant</th><th>Qty</th><th>Cost</th><th>Sale ₹</th><th></th></tr></thead><tbody>
         ${items.map(d=>`<tr${d.is_defective?' style="background:#fff5f0;"':''}>

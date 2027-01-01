@@ -5420,11 +5420,11 @@ function siTotalNote(d){
   const sum=(d.items||[]).reduce((a,it)=>a+(it.amount||0),0);
   return d.total!=null && Math.abs(sum-d.total)>=1 ? `Items add up to ₹${fmt(sum)}, but the bill total is ₹${fmt(d.total)}.` : '';
 }
-// A date as read from a bill, day first, in the form a date box takes. '' when it is not a real date.
+// A date as read from a bill, day first, in the form a date box takes. '' when it is not a real date, or is still to come.
 function siBillDay(s){
   const t=String(s||'').trim(), a=t.match(/^(\d{4})-(\d\d?)-(\d\d?)/), b=!a&&t.match(/^(\d\d?)[\/. -](\d\d?)[\/. -](\d{4}|\d\d)$/);
   const [y,m,d]=a?[+a[1],+a[2],+a[3]]:b?[+b[3]+(b[3].length<4?2000:0),+b[2],+b[1]]:[0,0,0], x=new Date(y,m-1,d);
-  return y&&x.getMonth()===m-1&&x.getDate()===d?isoDay(x):'';
+  return y&&x.getMonth()===m-1&&x.getDate()===d&&x<=new Date()?isoDay(x):'';
 }
 // Today stands in when no date was read; dateGuessed makes the check screen say so.
 function siDraftDay(d){
@@ -5437,7 +5437,7 @@ function showSiDraft(){
   (d.items||[]).forEach(it=>{it.description=tidyName(it.description);});
   const lines=(d.items||[]).map((it,i)=>`${i+1}. ${esc(it.description)}${it.hsn?' (HSN '+esc(it.hsn)+')':''} — qty ${it.qty} x buying price ₹${fmt(it.rate)} = ₹${fmt(it.amount)}<div class="like-box" data-line="${i}" style="margin-bottom:14px;"></div>`).join('');
   document.getElementById('sid-body').innerHTML=
-    `Vendor: ${esc(d.vendor_name||'(not read)')}<br>Invoice #: ${esc(d.invoice_number||'(not read)')}<div class="field" style="margin:12px 0;"><label for="sid-date">Bill date</label><input type="date" id="sid-date" value="${d.date}" onchange="SI.draft.date=this.value;SI.draft.dateGuessed=false;" onblur="if(!this.value)SI.draft.date=this.value=todayStr();">${d.dateGuessed?'<div class="hint">No date was read, so today is filled in. Tap to change it.</div>':''}</div>`+
+    `Vendor: ${esc(d.vendor_name||'(not read)')}<br>Invoice #: ${esc(d.invoice_number||'(not read)')}<div class="field" style="margin:12px 0;"><label for="sid-date">Bill date</label><input type="date" id="sid-date" max="${todayStr()}" value="${d.date}" onchange="SI.draft.date=this.value;SI.draft.dateGuessed=false;" onblur="if(!this.value)SI.draft.date=this.value=todayStr();">${d.dateGuessed?'<div class="hint">No date was read, so today is filled in. Tap to change it.</div>':''}</div>`+
     `${lines||'(no items read)'}<br><br>Total: ₹${d.total!=null?fmt(d.total):'(not read)'}`+
     (siTotalNote(d)?`<br><br>${siTotalNote(d)}`:'')+(d.notes?`<br><br>Also in the message: ${esc(d.notes)}`:'');
   mshDates(document.getElementById('sid-body'));
@@ -5449,7 +5449,7 @@ function goSiFix(){
   (d.items||[]).forEach(it=>{it.description=tidyName(it.description);});
   document.getElementById('sif-vendor').value=d.vendor_name||'';
   document.getElementById('sif-invnum').value=d.invoice_number||'';
-  document.getElementById('sif-date').value=d.date;
+  document.getElementById('sif-date').value=d.date; document.getElementById('sif-date').max=todayStr();
   document.getElementById('sif-total').value=d.total??'';
   document.getElementById('sif-source').innerHTML=d.source?`<details class="cart-line" open><summary>Vendor's message</summary><div class="cl-sub" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px;max-height:180px;overflow-y:auto;">${esc(d.source)}</div>${d.notes?`<div class="cl-sub" style="margin-top:8px;">Not listed as items: ${esc(d.notes)}</div>`:''}</details>`:'';
   document.getElementById('sif-items').innerHTML=(d.items||[]).map((it,i)=>`
@@ -5884,7 +5884,8 @@ async function finalizeSiPurchase(){
       purchase_price:it.rate, qty:it.qty, photo_urls:it.photos||[],
       is_defective:false, defect_qty:null, defect_reason:null,
     }));
-    const payment={mode:si.paymentMode,amount_paid:si.paymentAmount,split:si.paymentSplit};
+    // bill_date travels with the payment; the database makes it the purchase date on approval
+    const payment={mode:si.paymentMode,amount_paid:si.paymentAmount,split:si.paymentSplit,bill_date:siBillDay(si.draft.date)||todayStr()};
     const res=await rpcA('submit_purchase_intake_batch',{
       p_vendor_uuid:si.vendor_uuid, p_items:items, p_payment:payment,
       p_submitted_by:`kiosk:${CU?.username||CU?.display_name||'staff'}`, p_region:purchaseRegion(),
@@ -6311,7 +6312,7 @@ function renderPending(){
   document.getElementById('pending-invoices').innerHTML=pendingInvoices.map((p,i)=>{
     const pay=p.drafts[0].payment||{};
     return `<div class="cart-line"><div class="cl-name">${esc(p.vendor)} · ${p.pieces} piece${p.pieces===1?'':'s'}</div>
-      <div class="cl-sub">Paid: ${pay.mode==='vendor_invoice'?'not recorded':pay.mode==='unpaid'?'not yet':`₹${fmt(pay.amount_paid||0)} (${esc(pay.mode||'—')})`}</div>
+      <div class="cl-sub">Paid: ${pay.mode==='vendor_invoice'?'not recorded':pay.mode==='unpaid'?'not yet':`₹${fmt(pay.amount_paid||0)} (${esc(pay.mode||'—')})`}${pay.bill_date?' · Bill date '+esc(mshDay(pay.bill_date)):''}</div>
       ${p.drafts.map(d=>`<div style="display:flex;gap:10px;align-items:center;margin-top:8px;">${/^https:/.test(d.photo_urls?.[0]||'')?`<img src="${esc(d.photo_urls[0])}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:2px;">`:''}
         <div class="cl-sub">${esc(d.proposed_name)}${d.proposed_variant?' ('+esc(d.proposed_variant)+')':''} × ${d.qty}${d.is_defective?' · defective':''}<br>Cost ₹${fmt(d.purchase_price||0)}${d.sku_id?' · adds to an existing item':` · sells at ${d.region==='australia'?'A$':'₹'}${fmt(d.proposed_sale_price||0)}`}${draftTagNames(d).length?'<br>'+draftTagNames(d).join(', '):''}</div></div>`).join('')}
       ${btns(`approveInvoice(this,'${esc(p.id)}')`,`rejectInvoice(this,'${esc(p.id)}')`)}</div>`;
