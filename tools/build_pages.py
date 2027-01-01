@@ -252,7 +252,7 @@ def buzz_html(folder):
     shown = [it for it in skus if it["photos"] and it["weave"]]
     own = list(dict.fromkeys(it["photos"][0] for it in sorted(shown, key=lambda it: it["weave"][0] != folder)))  # a weave with too few photos borrows
     rows = "".join(f'\n    <li><a href="{esc(x["url"])}" target="_blank" rel="noopener nofollow"><i><img src="../../{small(ph, 400)}" alt="" width="400" height="533" loading="lazy" decoding="async"></i>'
-                   f'<span class="ws-by">{esc(x["paper"])}<br>{datetime.date.fromisoformat(x["date"]):%-d %b %Y}</span><b>{esc(x["text"])}</b><span class="ws-go">Read the story</span></a></li>'
+                   f'<span class="ws-by">{esc(x["paper"])}<br>{datetime.date.fromisoformat(x["date"]):%d/%m/%y}</span><b>{esc(x["text"])}</b><span class="ws-go">Read the story</span></a></li>'
                    for x, ph in zip(sorted(about.get("items", []), key=lambda x: x["date"], reverse=True), own))
     return f'\n  <h2 id="buzz">Recent buzz on {esc(about.get("about") or stories["weaves"][folder]["name"])}</h2>\n  <ul class="ws-buzz">{rows}\n  </ul>\n  <p class="ws-note">Pictures: pieces from our own collection. The stories open on other websites and are not about Meensha.</p>' if rows else ""
 

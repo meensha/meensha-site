@@ -1437,7 +1437,7 @@ async function renderTelegramUsers(){
   body.innerHTML=rows.map(u=>`<tr>
     <td>${sanitise(u.label||'—')}</td>
     <td style="font-family:monospace;">${sanitise(u.chat_id)}</td>
-    <td style="font-size:11px;">${sanitise((u.created_at||'').slice(0,10))}</td>
+    <td style="font-size:11px;">${sanitise(mshDay(u.created_at))}</td>
     <td><input type="checkbox" ${u.active?'checked':''} onchange="toggleTelegramUser('${u.id}',this.checked)" style="accent-color:var(--gdk);width:16px;height:16px;"></td>
     <td><button class="btn br xs" onclick="deleteTelegramUser('${u.id}')">🗑️</button></td>
   </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--gy);">No approved users yet</td></tr>';
@@ -1470,7 +1470,7 @@ async function renderTelegramUsersAu(){
   body.innerHTML=rows.map(u=>`<tr>
     <td>${sanitise(u.label||'—')}</td>
     <td style="font-family:monospace;">${sanitise(u.chat_id)}</td>
-    <td style="font-size:11px;">${sanitise((u.created_at||'').slice(0,10))}</td>
+    <td style="font-size:11px;">${sanitise(mshDay(u.created_at))}</td>
     <td><input type="checkbox" ${u.active?'checked':''} onchange="toggleTelegramUserAu('${u.id}',this.checked)" style="accent-color:var(--gdk);width:16px;height:16px;"></td>
     <td><button class="btn br xs" onclick="deleteTelegramUserAu('${u.id}')">🗑️</button></td>
   </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--gy);">No approved users yet</td></tr>';
@@ -1870,7 +1870,7 @@ async function exportEventRegistrants(id){
   if(!rows.length){toast('No registrants yet','var(--red)');return;}
   const head=['name','wa','email','code','used','used_at','created_at'];
   const csvCell=v=>{if(v==null)return'';const s=String(v).replace(/^[=+\-@\t\r](?![\d ]+$)/,"'$&");return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
-  const lines=[head.join(',')].concat(rows.map(row=>[row.customer_name,row.customer_wa,row.customer_email,row.code,row.used,row.used_at,row.created_at].map(csvCell).join(',')));
+  const lines=[head.join(',')].concat(rows.map(row=>[row.customer_name,row.customer_wa,row.customer_email,row.code,row.used,mshDayTime(row.used_at||''),mshDayTime(row.created_at||'')].map(csvCell).join(',')));
   const blob=new Blob([lines.join('\n')],{type:'text/csv'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Meensha_${(ev?.title||'Event').replace(/[^a-z0-9]+/gi,'_')}_Registrants.csv`;a.click();
 }
@@ -1995,7 +1995,7 @@ async function renderCoupons(){
   const regionLbl={india:'🇮🇳 India',australia:'🇦🇺 Australia',all:'🌏 Both'};
   body.innerHTML=coupons.map(c=>{
     const disc=c.discount_type==='percent'?`${c.discount_value}%`:`${c.region==='australia'?'A$':'₹'}${c.discount_value}`;
-    const valid=[c.valid_from,c.valid_until].filter(Boolean).join(' → ')||'No limit';
+    const valid=[c.valid_from,c.valid_until].filter(Boolean).map(mshDay).join(' → ')||'No limit';
     const igLine=c.instagram_handle?`<br><span style="font-size:11px;color:#b45309;" title="Check this follow at redemption">📸 ${sanitise(c.instagram_handle)}</span>`:'';
     return `<tr>
       <td style="font-family:monospace;font-weight:700;">${sanitise(c.code)}</td>
@@ -2004,7 +2004,7 @@ async function renderCoupons(){
       <td>${disc}</td>
       <td>${regionLbl[c.region]||c.region}</td>
       <td style="font-size:11px;">${valid}</td>
-      <td>${c.customer_wa?(c.used?'✅ '+new Date(c.used_at).toLocaleDateString():'—'):'reusable'}</td>
+      <td>${c.customer_wa?(c.used?'✅ '+mshDay(c.used_at):'—'):'reusable'}</td>
       <td><input type="checkbox" ${c.active?'checked':''} onchange="toggleCouponActive('${c.id}',this.checked)" style="accent-color:var(--gdk);width:16px;height:16px;"></td>
       <td><button class="btn bo xs" onclick="openVoucherGen(coupons.find(x=>x.id==='${c.id}'))" title="Generate a shareable voucher image for this coupon">🖼️</button> <button class="btn br xs" onclick="deleteCoupon('${c.id}')">🗑️</button></td>
     </tr>`;
@@ -2130,7 +2130,7 @@ async function renderReturnsPending(){
     const v=vendorByUuid(r.vendor_uuid);
     return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f0e8d8;font-size:12px;gap:8px;">
       <span><strong>${sanitise(sku?.name||'—')}</strong> x${r.qty} — ${sanitise(v?.name||'—')}<br>
-      <span style="color:var(--gy);">${sanitise(r.reason||'')} · flagged ${sanitise((r.flagged_at||'').slice(0,10))}</span></span>
+      <span style="color:var(--gy);">${sanitise(r.reason||'')} · flagged ${sanitise(mshDay(r.flagged_at))}</span></span>
       <button class="btn bgn xs" onclick="markReturnSent('${r.id}')">✅ Sent to vendor</button>
     </div>`;
   }).join('');
@@ -2140,7 +2140,7 @@ async function renderNotes(){
   const rows=await sbQ('bot_notes','?order=created_at.desc&limit=20');
   if(!rows||!rows.length){el.innerHTML='<p style="color:var(--gy);font-style:italic;font-size:13px;">No notes yet.</p>';return;}
   el.innerHTML=rows.map(n=>`<div style="padding:6px 0;border-bottom:1px solid #f0e8d8;font-size:12px;">
-    <span style="color:var(--gy);">${sanitise((n.created_at||'').replace('T',' ').slice(0,16))}</span> — ${sanitise(n.text)}
+    <span style="color:var(--gy);">${sanitise(mshDayTime(n.created_at))}</span> — ${sanitise(n.text)}
   </div>`).join('');
 }
 async function markReturnSent(id){
@@ -2173,14 +2173,14 @@ async function renderHome(){
   const pend=sales.filter(s=>s.delivery_mode==='shipping'&&!['shipped','delivered'].includes(s.shipping_status));
   document.getElementById('H-SHIP').innerHTML=pend.length?pend.map(s=>`
     <div class="shpc"><h4>📦 ${esc(s.inv)} · ${esc(s.customer?.name||'')}</h4>
-    <div class="sm2">${s.date} · ${esc((s.items||[]).map(i=>i.name).join(', '))} · ₹${fmt(s.total)}</div>
+    <div class="sm2">${mshDay(s.date)} · ${esc((s.items||[]).map(i=>i.name).join(', '))} · ₹${fmt(s.total)}</div>
     <div style="display:flex;gap:7px;flex-wrap:wrap;">
       <button class="btn bo sm" onclick="openShipMo('${s.id}')">🚚 Enter Tracking</button>
       ${s.shipping_status==='shipped'?`<button class="btn bgn sm" onclick="markDelivered('${s.id}')">✅ Mark Delivered</button>`:''}
     </div></div>`).join(''):'<p style="color:var(--gy);font-style:italic;font-size:13px;">No pending shipments ✅</p>';
   // Recent sales
   const tb=document.getElementById('H-SALES');tb.innerHTML='';
-  sales.slice(0,5).forEach(s=>{const tr=document.createElement('tr');tr.innerHTML=`<td><strong>${esc(s.inv)}</strong></td><td>${s.date}</td><td>${esc(s.customer?.name||'')}</td><td>₹${fmt(s.total)}</td><td>${s.delivery_mode==='shipping'?'🚚':'🏪'}</td><td>${shipBadge(s)}</td>`;tb.appendChild(tr);});
+  sales.slice(0,5).forEach(s=>{const tr=document.createElement('tr');tr.innerHTML=`<td><strong>${esc(s.inv)}</strong></td><td>${mshDay(s.date)}</td><td>${esc(s.customer?.name||'')}</td><td>₹${fmt(s.total)}</td><td>${s.delivery_mode==='shipping'?'🚚':'🏪'}</td><td>${shipBadge(s)}</td>`;tb.appendChild(tr);});
   // Low stock
   const low=inv.filter(i=>(i.qty||0)-(i.sold||0)<=2);
   document.getElementById('H-LOW').innerHTML=low.length?low.map(i=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0e8d8;font-size:12px;"><span>${i.name}${i.subtype?' ('+i.subtype+')':''}</span><span class="bx ${(i.qty-(i.sold||0))<=0?'br2':'ba'}">${(i.qty-(i.sold||0))} left</span></div>`).join(''):'<p style="color:var(--gy);font-size:12px;">All good ✅</p>';
@@ -2387,7 +2387,7 @@ function showVDTab(t,el){
     body.innerHTML=`<div class="tw" style="margin-bottom:10px;"><table>
       <thead><tr><th>Date</th><th>Invoice#</th><th>Items</th><th>Total ₹</th><th>Paid ₹</th></tr></thead>
       <tbody>${ps.map(p=>`<tr>
-        <td>${sanitise(p.date||'—')}</td>
+        <td>${sanitise(mshDay(p.date)||'—')}</td>
         <td style="font-family:monospace;">${sanitise(p.supplier_inv||'—')}</td>
         <td>${(p.items||[]).length} line${(p.items||[]).length===1?'':'s'}</td>
         <td>₹${fmt(p.total||0)}</td>
@@ -2438,7 +2438,7 @@ function renderIssueCard(i,showActions){
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
       <div style="flex:1;">
         <strong style="text-transform:uppercase;font-size:11px;color:${typColor};letter-spacing:.1em;">${sanitise(i.issue_type)}</strong>
-        <span style="font-size:11px;color:var(--gy);margin-left:8px;">${sanitise(i.issue_date||'')} · ${sanitise(vend?.name||'—')}</span>
+        <span style="font-size:11px;color:var(--gy);margin-left:8px;">${sanitise(mshDay(i.issue_date))} · ${sanitise(vend?.name||'—')}</span>
         <div style="margin-top:6px;font-size:13px;">${sanitise(i.description)}</div>
         ${sku?`<div style="margin-top:4px;font-size:11px;color:var(--gdk);">📦 ${sanitise(sku.sku_code)} · Batch ${sanitise(i.batch||'—')}${unitList?' · Units: '+sanitise(unitList):''}</div>`:''}
         ${i.resolution?`<div style="margin-top:6px;padding:6px;background:#f0fff4;border-radius:4px;font-size:12px;"><strong>Resolution:</strong> ${sanitise(i.resolution)}</div>`:''}
@@ -2466,7 +2466,7 @@ async function renderItemEdits(){
   el.innerHTML=itemEdits.length?itemEdits.map((e,i)=>`<div style="border:1px solid var(--bd);border-radius:8px;padding:12px;margin-bottom:12px;">
       <div style="white-space:pre-line;">${sanitise(e.summary)}</div>
       ${e.changes.length>1?`<div style="font-size:12px;color:var(--gy);margin-top:6px;">${e.changes.map(c=>`${sanitise(c.from.name)} → ${sanitise(c.to.name)}`).join('<br>')}</div>`:''}
-      <div style="font-size:11px;color:var(--gy);margin-top:6px;">Sent by ${sanitise(e.by)} · ${sanitise(new Date(e.at).toLocaleString('en-IN'))}</div>
+      <div style="font-size:11px;color:var(--gy);margin-top:6px;">Sent by ${sanitise(e.by)} · ${sanitise(mshDayTime(e.at))}</div>
       <div style="margin-top:8px;display:flex;gap:8px;">
         <button class="btn bgn sm" onclick="approveItemEdit(${i},this)">✅ Approve change</button>
         <button class="btn br sm" onclick="rejectItemEdit(${i})">✕ Reject change</button>
@@ -2505,7 +2505,7 @@ async function renderApprovals(){
     return `<div style="border:1px solid var(--bd);border-radius:8px;padding:12px;margin-bottom:12px;">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
         <div><strong>${sanitise(v?.name||'Unknown vendor')}</strong> <span style="font-size:11px;color:var(--gy);">${sanitise(v?.vendor_id||'')}</span><br>
-        <span style="font-size:11px;color:var(--gy);">Submitted by ${sanitise(items[0].submitted_by||'—')} · ${sanitise((items[0].created_at||'').slice(0,16).replace('T',' '))}</span></div>
+        <span style="font-size:11px;color:var(--gy);">Submitted by ${sanitise(items[0].submitted_by||'—')} · ${sanitise(mshDayTime(items[0].created_at))}</span></div>
         <div style="text-align:right;font-size:12px;">Payment: ${sanitise(pay.mode||'—')} · ${pay.mode==='vendor_invoice'?'Not recorded':'₹'+fmt(pay.amount_paid||0)}<br>Items total (cost): ₹${fmt(total)}</div>
       </div>
       <div class="tw"><table><thead><tr><th>Photos</th><th>Item</th><th>Material</th><th>Variant</th><th>Qty</th><th>Cost</th><th>Sale ₹</th><th></th></tr></thead><tbody>
@@ -2597,13 +2597,13 @@ function renderAllIssues(){
     const sku=skus.find(s=>s.id===i.sku_id);
     const unitList=(i.unit_ids&&i.unit_ids.length)?` · ${i.unit_ids.length} unit${i.unit_ids.length===1?'':'s'}`:'';
     return `<tr>
-      <td>${sanitise(i.issue_date||'')}</td>
+      <td>${sanitise(mshDay(i.issue_date))}</td>
       <td>${sanitise(v?.name||'—')} <span style="font-family:monospace;color:var(--gy);font-size:10px;">${sanitise(v?.vendor_id||'')}</span></td>
       <td><span class="bx ba">${sanitise(i.issue_type)}</span></td>
       <td style="font-family:monospace;font-size:11px;">${sku?sanitise(sku.sku_code)+' B'+sanitise(i.batch||'—'):'—'}${unitList}</td>
       <td>${sanitise((i.description||'').slice(0,80))}${(i.description||'').length>80?'…':''}</td>
       <td>${i.status==='resolved'?'<span class="bx bg2">Resolved</span>':'<span class="bx ba">Open</span>'}</td>
-      <td>${sanitise(i.resolved_date||'—')}</td>
+      <td>${sanitise(mshDay(i.resolved_date)||'—')}</td>
       <td style="display:flex;gap:3px;">
         <button class="btn bgy xs" onclick="editIssue('${i.id}')">✏️</button>
         ${i.status==='open'?`<button class="btn bgn xs" onclick="resolveIssue('${i.id}')">✓</button>`:''}
@@ -2618,7 +2618,7 @@ function openIssueModal(prevuuid){
   const sel=document.getElementById('IS-VEND');
   sel.innerHTML='<option value="">— select vendor —</option>'+vendors.filter(v=>v.status==='active').map(v=>`<option value="${v.id}">${sanitise(v.vendor_id)} · ${sanitise(v.name)}</option>`).join('');
   if(prevuuid)sel.value=prevuuid;
-  document.getElementById('IS-DT').value=new Date().toISOString().slice(0,10);
+  document.getElementById('IS-DT').value=isoDay();
   document.getElementById('IS-TYPE').value='quality';
   document.getElementById('IS-STAT').value='open';
   document.getElementById('IS-DESC').value='';
@@ -2694,12 +2694,12 @@ async function saveIssue(){
     sku_id:sid,
     batch:batch,
     unit_ids:unitIds,
-    issue_date:document.getElementById('IS-DT').value||new Date().toISOString().slice(0,10),
+    issue_date:document.getElementById('IS-DT').value||isoDay(),
     issue_type:document.getElementById('IS-TYPE').value,
     description:desc,
     resolution:document.getElementById('IS-RES').value.trim(),
     status:stat,
-    resolved_date:stat==='resolved'?new Date().toISOString().slice(0,10):null,
+    resolved_date:stat==='resolved'?isoDay():null,
     created_by:CU?.username||'',
     updated_at:new Date().toISOString()
   };
@@ -2716,7 +2716,7 @@ async function saveIssue(){
 
 async function resolveIssue(id){
   if(!confirm('Mark this issue as resolved?'))return;
-  await sbUpd('vendor_issues','?id=eq.'+id,{status:'resolved',resolved_date:new Date().toISOString().slice(0,10),updated_at:new Date().toISOString()});
+  await sbUpd('vendor_issues','?id=eq.'+id,{status:'resolved',resolved_date:isoDay(),updated_at:new Date().toISOString()});
   issues=await sbQ('vendor_issues','?order=created_at.desc');
   renderAllIssues();renderVendors();renderVendorStats();
   toast('✅ Issue resolved','#27ae60');
@@ -2771,7 +2771,7 @@ function renderVendorEditRequests(){
         <div>
           <strong>${sanitise(v?.name||'—')}</strong>
           <span style="font-family:monospace;margin-left:8px;">${sanitise(r.old_vendor_id)} → ${sanitise(r.new_vendor_id)}</span><br>
-          <span style="font-size:11px;color:var(--gy);">Requested by ${sanitise(r.requested_by||'')} · ${sanitise((r.created_at||'').slice(0,10))}</span>
+          <span style="font-size:11px;color:var(--gy);">Requested by ${sanitise(r.requested_by||'')} · ${sanitise(mshDay(r.created_at))}</span>
           <div style="margin-top:5px;font-size:12px;">${sanitise(r.reason||'')}</div>
         </div>
         <div style="display:flex;gap:5px;">
@@ -2835,7 +2835,7 @@ function previewMigration(){
   preview.innerHTML=`<div style="margin-bottom:10px;font-size:12px;color:#555;">Will create:
     <ul style="margin:6px 0 0 18px;">
       <li>Vendor <strong>001 — Migration Seed</strong> (if not present)</li>
-      <li>One placeholder purchase dated ${new Date().toISOString().slice(0,10)} marked <code>is_migration=true</code></li>
+      <li>One placeholder purchase dated ${mshDay(isoDay())} marked <code>is_migration=true</code></li>
       <li>${toMigrate.length} new SKUs and ${toMigrate.reduce((a,i)=>a+(i.qty||0),0)} units</li>
     </ul>
   </div>
@@ -2895,12 +2895,12 @@ async function runMigration(){
       place:'(legacy data)',
       notes:'Auto-created during legacy migration. Update real vendor details when real invoices are entered.',
       status:'active',
-      first_purchase:new Date().toISOString().slice(0,10)
+      first_purchase:isoDay()
     });
     if(!r||!r.length){
       // ID 001 might already exist as a real vendor → try 999
       push('⚠ vendor 001 in use, trying 999...','#e67e22');
-      const r2=await sbIns('vendors',{vendor_id:'999',name:'Migration Seed',place:'(legacy data)',notes:'Auto-created during migration. ID 001 was taken.',status:'active',first_purchase:new Date().toISOString().slice(0,10)});
+      const r2=await sbIns('vendors',{vendor_id:'999',name:'Migration Seed',place:'(legacy data)',notes:'Auto-created during migration. ID 001 was taken.',status:'active',first_purchase:isoDay()});
       if(!r2||!r2.length){push('✗ Could not create seed vendor.','var(--red)');return;}
       seedVendor=r2[0];
     } else {
@@ -2916,7 +2916,7 @@ async function runMigration(){
   if(!seedPurch){
     push('Creating placeholder purchase...','#666');
     const r=await sbIns('purchases',{
-      date:new Date().toISOString().slice(0,10),
+      date:isoDay(),
       seller:'Migration Seed',
       vendor_uuid:seedVendor.id,
       vendor_code:seedVendor.vendor_id,
@@ -3043,7 +3043,7 @@ async function savePDFTable(title,head,body,filename){
     const {jsPDF}=window.jspdf;
     const doc=new jsPDF({orientation:'landscape'});
     doc.setFontSize(14);doc.text('Meensha · '+title,14,14);
-    doc.setFontSize(9);doc.setTextColor(120);doc.text(new Date().toLocaleString(),14,20);
+    doc.setFontSize(9);doc.setTextColor(120);doc.text(mshDayTime(),14,20);
     doc.autoTable({head:[head],body:body,startY:25,styles:{fontSize:8,cellPadding:2},headStyles:{fillColor:[42,31,14],textColor:[201,168,76]}});
     doc.save(filename+'.pdf');
     toast('✅ PDF exported','#27ae60');
@@ -3063,10 +3063,10 @@ function exportVendorsXL(){
     'Total ₹':vendorTotal(v.id),
     'Units':vendorUnits(v.vendor_id).length,
     'Open Issues':vendorIssues(v.id).filter(i=>i.status==='open').length,
-    'First Purchase':v.first_purchase||'',
+    'First Purchase':xlDay(v.first_purchase),
     'Notes':v.notes||''
   }));
-  saveXL(rows,'Vendors','Meensha_Vendors_'+new Date().toISOString().slice(0,10));
+  saveXL(rows,'Vendors','Meensha_Vendors_'+isoDay());
 }
 
 function exportVendorsPDF(){
@@ -3076,14 +3076,14 @@ function exportVendorsPDF(){
     vendorPurchases(v.id).length,fmt(vendorTotal(v.id)),
     vendorUnits(v.vendor_id).length,v.status||''
   ]);
-  savePDFTable('Vendor Register',head,body,'Meensha_Vendors_'+new Date().toISOString().slice(0,10));
+  savePDFTable('Vendor Register',head,body,'Meensha_Vendors_'+isoDay());
 }
 
 function exportIssuesXL(){
   const rows=issues.map(i=>{
     const v=vendorByUuid(i.vendor_uuid);const sk=skus.find(s=>s.id===i.sku_id);
     return{
-      'Date':i.issue_date||'',
+      'Date':xlDay(i.issue_date),
       'Vendor ID':v?.vendor_id||'',
       'Vendor Name':v?.name||'',
       'Type':i.issue_type,
@@ -3093,11 +3093,11 @@ function exportIssuesXL(){
       'Description':i.description||'',
       'Status':i.status,
       'Resolution':i.resolution||'',
-      'Resolved Date':i.resolved_date||'',
+      'Resolved Date':xlDay(i.resolved_date),
       'Logged By':i.created_by||''
     };
   });
-  saveXL(rows,'Issues','Meensha_Issues_'+new Date().toISOString().slice(0,10));
+  saveXL(rows,'Issues','Meensha_Issues_'+isoDay());
 }
 
 function exportIssuesPDF(){
@@ -3105,22 +3105,22 @@ function exportIssuesPDF(){
   const body=issues.map(i=>{
     const v=vendorByUuid(i.vendor_uuid);const sk=skus.find(s=>s.id===i.sku_id);
     return[
-      i.issue_date||'',
+      mshDay(i.issue_date),
       (v?.vendor_id||'')+' '+(v?.name||''),
       i.issue_type,
       sk?(sk.sku_code+' B'+(i.batch||'')):'—',
       (i.description||'').slice(0,60),
       i.status,
-      i.resolved_date||''
+      mshDay(i.resolved_date)
     ];
   });
-  savePDFTable('Vendor Issues',head,body,'Meensha_Issues_'+new Date().toISOString().slice(0,10));
+  savePDFTable('Vendor Issues',head,body,'Meensha_Issues_'+isoDay());
 }
 
 function exportVendorPurchXL(vuuid){
   const v=vendorByUuid(vuuid);const ps=vendorPurchases(vuuid);
   const rows=ps.map(p=>({
-    'Date':p.date||'',
+    'Date':xlDay(p.date),
     'Supplier Invoice':p.supplier_inv||'',
     'Place':p.place||'',
     'Items':(p.items||[]).length,
@@ -3136,7 +3136,7 @@ function exportVendorPurchXL(vuuid){
 function exportVendorPurchPDF(vuuid){
   const v=vendorByUuid(vuuid);const ps=vendorPurchases(vuuid);
   const head=['Date','Invoice#','Items','Subtotal','GST','Total','Paid'];
-  const body=ps.map(p=>[p.date||'',p.supplier_inv||'—',(p.items||[]).length,fmt(p.sub||0),fmt(p.gst_amt||0),fmt(p.total||0),payText(p)]);
+  const body=ps.map(p=>[mshDay(p.date),p.supplier_inv||'—',(p.items||[]).length,fmt(p.sub||0),fmt(p.gst_amt||0),fmt(p.total||0),payText(p)]);
   savePDFTable('Purchases · '+(v?.name||'')+' ('+(v?.vendor_id||'')+')',head,body,'Meensha_Vendor_'+(v?.vendor_id||'?')+'_Purchases');
 }
 
@@ -3173,20 +3173,20 @@ async function exportVendorReportPDF(){
     doc.setFontSize(16);doc.text('Vendor Report · '+v.name,14,16);
     doc.setFontSize(9);doc.setTextColor(120);
     doc.text(`ID: ${v.vendor_id}  ·  ${v.place||''}  ·  ${v.wa_number||''}`,14,22);
-    doc.text('Generated: '+new Date().toLocaleString(),14,27);
+    doc.text('Generated: '+mshDayTime(),14,27);
     doc.setTextColor(0);
     // Purchases
     const ps=vendorPurchases(v.id);
     doc.setFontSize(12);doc.text('Purchases ('+ps.length+')',14,35);
-    doc.autoTable({startY:38,head:[['Date','Invoice#','Items','Total ₹','Paid ₹']],body:ps.map(p=>[p.date||'',p.supplier_inv||'—',(p.items||[]).length,fmt(p.total||0),payText(p)]),styles:{fontSize:8}});
+    doc.autoTable({startY:38,head:[['Date','Invoice#','Items','Total ₹','Paid ₹']],body:ps.map(p=>[mshDay(p.date),p.supplier_inv||'—',(p.items||[]).length,fmt(p.total||0),payText(p)]),styles:{fontSize:8}});
     // Issues
     let y=doc.lastAutoTable.finalY+6;
     const vi=vendorIssues(v.id);
     doc.setFontSize(12);doc.text('Issues ('+vi.length+')',14,y);
     if(vi.length){
-      doc.autoTable({startY:y+3,head:[['Date','Type','Batch','Description','Status']],body:vi.map(i=>{const sk=skus.find(s=>s.id===i.sku_id);return[i.issue_date||'',i.issue_type,(sk?.sku_code||'')+' B'+(i.batch||''),(i.description||'').slice(0,50),i.status];}),styles:{fontSize:8}});
+      doc.autoTable({startY:y+3,head:[['Date','Type','Batch','Description','Status']],body:vi.map(i=>{const sk=skus.find(s=>s.id===i.sku_id);return[mshDay(i.issue_date),i.issue_type,(sk?.sku_code||'')+' B'+(i.batch||''),(i.description||'').slice(0,50),i.status];}),styles:{fontSize:8}});
     }
-    doc.save('Meensha_VendorReport_'+v.vendor_id+'_'+new Date().toISOString().slice(0,10)+'.pdf');
+    doc.save('Meensha_VendorReport_'+v.vendor_id+'_'+isoDay()+'.pdf');
     toast('✅ Report downloaded','#27ae60');
   }catch(e){toast('PDF error: '+(e.message||e),'var(--red)');}
 }
@@ -3198,12 +3198,12 @@ function exportAllXL(){
   const wb=XLSX.utils.book_new();
   const add=(rows,name)=>{if(rows.length){XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),name);}};
   add(skus.map(s=>({Code:s.sku_code,Name:s.name,Material:s.display_material||'',Variant:s.display_variant||'',Total:skuTotal(s.id),Available:skuAvail(s.id),Cost:s.cost,Sale:s.sale_price})),'Inventory');
-  add(sales.map(s=>({Inv:s.inv,Date:s.date,Customer:s.customer?.name||'',Total:s.total,Paid:s.paid})),'Sales');
-  add(purch.map(p=>({Date:p.date,Seller:p.seller,Inv:p.supplier_inv||'',Total:p.total})),'Purchases');
-  add(ohs.map(o=>({Date:o.date,Category:o.cat,Description:o.description,Total:o.total})),'Overheads');
+  add(sales.map(s=>({Inv:s.inv,Date:xlDay(s.date),Customer:s.customer?.name||'',Total:s.total,Paid:s.paid})),'Sales');
+  add(purch.map(p=>({Date:xlDay(p.date),Seller:p.seller,Inv:p.supplier_inv||'',Total:p.total})),'Purchases');
+  add(ohs.map(o=>({Date:xlDay(o.date),Category:o.cat,Description:o.description,Total:o.total})),'Overheads');
   add(vendors.map(v=>({ID:v.vendor_id,Name:v.name,Place:v.place||'',Status:v.status})),'Vendors');
-  add(issues.map(i=>({Date:i.issue_date,Type:i.issue_type,Description:i.description,Status:i.status})),'Issues');
-  XLSX.writeFile(wb,'Meensha_All_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  add(issues.map(i=>({Date:xlDay(i.issue_date),Type:i.issue_type,Description:i.description,Status:i.status})),'Issues');
+  XLSX.writeFile(wb,'Meensha_All_'+isoDay()+'.xlsx');
   toast('✅ Full export done','#27ae60');
 }
 
@@ -3230,7 +3230,7 @@ async function renderResetRequestsCard(){
     <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
       <div>
         <strong>${sanitise(r.username)}</strong>
-        <span style="font-size:11px;color:var(--gy);margin-left:8px;">${sanitise((r.created_at||'').slice(0,16).replace('T',' '))}</span>
+        <span style="font-size:11px;color:var(--gy);margin-left:8px;">${sanitise(mshDayTime(r.created_at))}</span>
         ${r.note?`<div style="margin-top:4px;font-size:12px;">${sanitise(r.note)}</div>`:''}
       </div>
       <div style="display:flex;gap:5px;">
@@ -3383,7 +3383,7 @@ async function renderAuthLog(){
   try{rows=await sbQ('auth_log',q);}catch{}
   if(!rows.length){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--gy);padding:18px;font-style:italic;">No entries.</td></tr>';return;}
   tbody.innerHTML=rows.map(r=>{
-    const dt=(r.created_at||'').replace('T',' ').slice(0,19);
+    const dt=mshDayTime(r.created_at);
     const ua=(r.user_agent||'').match(/(Chrome|Firefox|Safari|Edge|Opera)[^\s]*/);
     return `<tr style="${r.success?'':'background:#fff5f5'};">
       <td style="font-family:monospace;font-size:10px;">${sanitise(dt)}</td>
@@ -3401,13 +3401,13 @@ function exportAuthLogXL(){
   sbQ('auth_log','?order=created_at.desc&limit=5000').then(rows=>{
     if(!rows.length){toast('Nothing to export','var(--red)');return;}
     const out=rows.map(r=>({
-      When:r.created_at,Username:r.username,Success:r.success,
+      When:mshDayTime(r.created_at),Username:r.username,Success:r.success,
       Reason:r.reason,'User Agent':r.user_agent,IP:r.ip_address,Location:r.location
     }));
     const ws=XLSX.utils.json_to_sheet(out);
     const wb=XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb,ws,'Auth Log');
-    XLSX.writeFile(wb,'Meensha_AuthLog_'+new Date().toISOString().slice(0,10)+'.xlsx');
+    XLSX.writeFile(wb,'Meensha_AuthLog_'+isoDay()+'.xlsx');
     toast('✅ Exported','#27ae60');
   });
 }
@@ -3664,7 +3664,7 @@ async function sdCheck(skuId,unitIds){
       && !returns.some(r=>r.purchase_id===pid) && !drafts.some(r=>r.purchase_id===pid);
     let vendor=p.seller;
     if(!vendor&&p.vendor_uuid)vendor=(await sdRead(`vendors?id=eq.${p.vendor_uuid}&select=name`))[0]?.name;
-    purchases.push({id:pid,onlyThis,label:`₹${fmt(p.total)}, ${vendor||'unknown seller'}, ${p.date||'no date'}`});
+    purchases.push({id:pid,onlyThis,label:`₹${fmt(p.total)}, ${vendor||'unknown seller'}, ${mshDay(p.date)||'no date'}`});
   }
   return {sku,all,units,whole,blocks,itemHeld,purchases};
 }
@@ -3797,7 +3797,7 @@ async function renderMats(){
   matEl('FORM').classList.toggle('hi',!rows);
   if(!rows){mats=[];matEl('LIST').innerHTML='<p style="color:var(--gy);font-size:13px;">This list is not set up yet.</p>';return;}
   mats=rows;
-  matEl('LIST').innerHTML=mats.length?`<div class="tw"><table><thead><tr><th>Name</th><th>HSN</th><th>GST %</th><th>Status</th><th></th></tr></thead><tbody>${mats.map((m,i)=>`<tr><td>${sanitise(m.name)}</td><td>${sanitise(m.hsn||'—')}</td><td>${sanitise(m.gst_rate??'—')}</td><td>${m.hsn_confirmed_by?`CA confirmed by ${sanitise(m.hsn_confirmed_by)} on ${sanitise(m.hsn_confirmed_on)}`:'Not confirmed'}</td><td><button class="btn bb xs" onclick="editMat(${i})">Edit</button> <button class="btn bgy xs" onclick="hideMat(${i})">Hide</button></td></tr>`).join('')}</tbody></table></div>`:'<p style="color:var(--gy);font-size:13px;">No materials yet.</p>';
+  matEl('LIST').innerHTML=mats.length?`<div class="tw"><table><thead><tr><th>Name</th><th>HSN</th><th>GST %</th><th>Status</th><th></th></tr></thead><tbody>${mats.map((m,i)=>`<tr><td>${sanitise(m.name)}</td><td>${sanitise(m.hsn||'—')}</td><td>${sanitise(m.gst_rate??'—')}</td><td>${m.hsn_confirmed_by?`CA confirmed by ${sanitise(m.hsn_confirmed_by)} on ${sanitise(mshDay(m.hsn_confirmed_on))}`:'Not confirmed'}</td><td><button class="btn bb xs" onclick="editMat(${i})">Edit</button> <button class="btn bgy xs" onclick="hideMat(${i})">Hide</button></td></tr>`).join('')}</tbody></table></div>`:'<p style="color:var(--gy);font-size:13px;">No materials yet.</p>';
 }
 function resetMatForm(){
   matSeq++;matEdit=null;matSugs=[];
@@ -4225,7 +4225,7 @@ function checkDupName(idx){
   const skuMatch=skus.find(s=>s.sku_code!==curCode&&(normName(s.name)===nm||normName(s.name).includes(nm)||nm.includes(normName(s.name))));
   if(skuMatch){
     const av=skuAvail(skuMatch.id),tot=skuTotal(skuMatch.id);
-    const added=skuMatch.created_at?new Date(skuMatch.created_at).toLocaleDateString('en-IN'):'—';
+    const added=skuMatch.created_at?mshDay(skuMatch.created_at):'—';
     el.innerHTML=`<div style="margin-top:5px;padding:6px 9px;background:#fff3e0;border:1px solid #ffcc80;border-radius:6px;">⚠ "<strong>${sanitise(skuMatch.name)}</strong>" already in inventory (SKU: <strong>${sanitise(skuMatch.sku_code)}</strong>, added ${added}, ${av}/${tot} available). <button class="btn xs bg" onclick="document.getElementById('SI-CODE-${idx}').value='${skuMatch.sku_code}';checkSIRowSku(${idx});document.getElementById('SI-DUPE-${idx}').innerHTML='';">Use existing SKU</button> <button class="btn xs bgy" onclick="document.getElementById('SI-DUPE-${idx}').innerHTML='';">Keep as new entry</button></div>`;
     return;
   }
@@ -4560,7 +4560,7 @@ function buildInvHTML(s){
     return `<tr><td style="padding:6px 8px;">${i+1}</td><td style="padding:6px 8px;">${esc(it.name)}${variant?' ('+esc(variant)+')':''}<br><small style="color:#888">${esc(it.notes||'')}</small></td><td style="padding:6px 8px;text-align:right;">₹${fmt(mrp)}</td><td style="padding:6px 8px;text-align:right;">₹${fmt(salePrice)}</td><td style="padding:6px 8px;text-align:center;">${qty}</td><td style="padding:6px 8px;text-align:right;">₹${fmt(discount)}</td><td style="padding:6px 8px;text-align:right;font-weight:700;">₹${fmt(amount)}</td></tr>`;
   }).join('');
   const slogan=INV_SLOGANS[Math.floor(Math.random()*INV_SLOGANS.length)];
-  return`<div id="PRINT-INV" style="font-family:Georgia,serif;max-width:640px;margin:0 auto;"><div style="background:#E8D9B8;padding:16px 22px;border-radius:8px 8px 0 0;text-align:center;"><img src="logo.svg" alt="Meensha" style="height:72px;"></div><div style="background:#fdf9f2;padding:13px 20px;border:1px solid #e0d5c0;border-top:none;border-radius:0 0 8px 8px;"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:11px;font-size:13px;"><div><strong>Invoice:</strong> ${esc(s.inv)}<br><strong>Date:</strong> ${s.date}${s.delivery_mode==='shipping'?`<br><strong>Ship to:</strong> ${esc(s.shipping_address||'')}`:''}</div><div style="text-align:right;"><strong>To:</strong> ${esc(s.customer?.name||'')}<br>${esc(s.customer?.wa||'')}</div></div><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="background:#1A1208;color:#C9A84C;"><th style="padding:6px 8px;text-align:left;">#</th><th style="padding:6px 8px;text-align:left;">Item</th><th style="padding:6px 8px;text-align:right;">MRP</th><th style="padding:6px 8px;text-align:right;">Sale</th><th style="padding:6px 8px;text-align:center;">Qty</th><th style="padding:6px 8px;text-align:right;">Disc</th><th style="padding:6px 8px;text-align:right;">Amount</th></tr></thead><tbody>${rows}</tbody></table><div style="margin-top:11px;text-align:right;font-size:12px;"><div>Total: <strong style="font-size:15px;color:#8B6914;">₹${fmt(s.total)}</strong></div><div style="color:#27ae60;">Paid: ₹${fmt(s.paid)}</div>${s.balance>0?`<div style="color:#e74c3c;">Balance: ₹${fmt(s.balance)}</div>`:'<div style="color:#27ae60;">✅ Fully Paid</div>'}</div>${s.notes?`<div style="margin-top:9px;padding:7px;background:#fff;border-radius:5px;border:1px solid #e0d5c0;font-size:11px;color:#666;">${esc(s.notes)}</div>`:''}<div style="margin-top:14px;padding-top:10px;border-top:1px dashed #e0d5c0;text-align:center;font-size:11px;color:#8B6914;font-style:italic;">${slogan}</div><div style="margin-top:6px;text-align:center;font-size:9px;color:#aaa;">meensha.in</div></div></div>`;
+  return`<div id="PRINT-INV" style="font-family:Georgia,serif;max-width:640px;margin:0 auto;"><div style="background:#E8D9B8;padding:16px 22px;border-radius:8px 8px 0 0;text-align:center;"><img src="logo.svg" alt="Meensha" style="height:72px;"></div><div style="background:#fdf9f2;padding:13px 20px;border:1px solid #e0d5c0;border-top:none;border-radius:0 0 8px 8px;"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:11px;font-size:13px;"><div><strong>Invoice:</strong> ${esc(s.inv)}<br><strong>Date:</strong> ${mshDay(s.date)}${s.delivery_mode==='shipping'?`<br><strong>Ship to:</strong> ${esc(s.shipping_address||'')}`:''}</div><div style="text-align:right;"><strong>To:</strong> ${esc(s.customer?.name||'')}<br>${esc(s.customer?.wa||'')}</div></div><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="background:#1A1208;color:#C9A84C;"><th style="padding:6px 8px;text-align:left;">#</th><th style="padding:6px 8px;text-align:left;">Item</th><th style="padding:6px 8px;text-align:right;">MRP</th><th style="padding:6px 8px;text-align:right;">Sale</th><th style="padding:6px 8px;text-align:center;">Qty</th><th style="padding:6px 8px;text-align:right;">Disc</th><th style="padding:6px 8px;text-align:right;">Amount</th></tr></thead><tbody>${rows}</tbody></table><div style="margin-top:11px;text-align:right;font-size:12px;"><div>Total: <strong style="font-size:15px;color:#8B6914;">₹${fmt(s.total)}</strong></div><div style="color:#27ae60;">Paid: ₹${fmt(s.paid)}</div>${s.balance>0?`<div style="color:#e74c3c;">Balance: ₹${fmt(s.balance)}</div>`:'<div style="color:#27ae60;">✅ Fully Paid</div>'}</div>${s.notes?`<div style="margin-top:9px;padding:7px;background:#fff;border-radius:5px;border:1px solid #e0d5c0;font-size:11px;color:#666;">${esc(s.notes)}</div>`:''}<div style="margin-top:14px;padding-top:10px;border-top:1px dashed #e0d5c0;text-align:center;font-size:11px;color:#8B6914;font-style:italic;">${slogan}</div><div style="margin-top:6px;text-align:center;font-size:9px;color:#aaa;">meensha.in</div></div></div>`;
 }
 function buildStockHTML(s){
   if(!s.items?.length)return'';
@@ -4681,7 +4681,7 @@ function renderSumStats(){
 }
 function renderDailyPaymentSummary(){
   const dateEl=document.getElementById('DPS-DATE');if(!dateEl)return;
-  if(!dateEl.value)dateEl.value=new Date().toISOString().slice(0,10);
+  if(!dateEl.value)dateEl.value=isoDay();
   const day=dateEl.value;
   const daySales=sales.filter(s=>s.date===day);
   const body=document.getElementById('DPS-BODY');if(!body)return;
@@ -4708,7 +4708,7 @@ function renderSales(){
   }).forEach(s=>{
     const tr=document.createElement('tr');
     const delivered=s.shipping_status==='delivered'||s.delivery_mode!=='shipping';
-    tr.innerHTML=`<td><strong>${esc(s.inv)}</strong></td><td>${s.date}</td><td>${esc(s.customer?.name||'')}<br><small style="color:var(--gy)">${esc(s.customer?.wa||'')}</small></td><td style="font-size:11px;">${esc((s.items||[]).map(i=>i.name+(i.subtype?' ('+i.subtype+')':'')).join(', '))}</td><td style="font-weight:700;">₹${fmt(s.total)}</td><td style="color:var(--grn);">₹${fmt(s.paid)}</td><td style="color:${(s.balance||0)>0?'var(--red)':'var(--grn)'};">${(s.balance||0)>0?'₹'+fmt(s.balance):'✅'}</td><td>${s.delivery_mode==='shipping'?'🚚':'🏪'}</td><td>${shipBadge(s)}${s.return_status==='activated'?' <span class="bx br2">Return</span>':''}</td><td style="font-size:11px;">${esc(s.courier||'—')}${s.tracking?'<br><small>'+esc(s.tracking)+'</small>':''}</td><td style="display:flex;gap:3px;flex-wrap:wrap;"><button class="btn bb xs" onclick="viewSaleInv('${s.id}')">🧾</button><button class="btn bwa xs" onclick="reWA('${s.id}')">💬</button>${s.delivery_mode==='shipping'&&s.shipping_status!=='delivered'?`<button class="btn bo xs" onclick="openShipMo('${s.id}')">🚚</button>`:''} ${isOwn?`<button class="btn bgy xs" onclick="openEditSale('${s.id}')">✏️</button><button class="btn br xs" onclick="delSale('${s.id}')">🗑️</button>`:''}${isOwn&&delivered&&s.return_status!=='activated'?`<button class="btn bo xs" onclick="activateReturn('${s.id}')">↩️</button>`:''}</td>`;
+    tr.innerHTML=`<td><strong>${esc(s.inv)}</strong></td><td>${mshDay(s.date)}</td><td>${esc(s.customer?.name||'')}<br><small style="color:var(--gy)">${esc(s.customer?.wa||'')}</small></td><td style="font-size:11px;">${esc((s.items||[]).map(i=>i.name+(i.subtype?' ('+i.subtype+')':'')).join(', '))}</td><td style="font-weight:700;">₹${fmt(s.total)}</td><td style="color:var(--grn);">₹${fmt(s.paid)}</td><td style="color:${(s.balance||0)>0?'var(--red)':'var(--grn)'};">${(s.balance||0)>0?'₹'+fmt(s.balance):'✅'}</td><td>${s.delivery_mode==='shipping'?'🚚':'🏪'}</td><td>${shipBadge(s)}${s.return_status==='activated'?' <span class="bx br2">Return</span>':''}</td><td style="font-size:11px;">${esc(s.courier||'—')}${s.tracking?'<br><small>'+esc(s.tracking)+'</small>':''}</td><td style="display:flex;gap:3px;flex-wrap:wrap;"><button class="btn bb xs" onclick="viewSaleInv('${s.id}')">🧾</button><button class="btn bwa xs" onclick="reWA('${s.id}')">💬</button>${s.delivery_mode==='shipping'&&s.shipping_status!=='delivered'?`<button class="btn bo xs" onclick="openShipMo('${s.id}')">🚚</button>`:''} ${isOwn?`<button class="btn bgy xs" onclick="openEditSale('${s.id}')">✏️</button><button class="btn br xs" onclick="delSale('${s.id}')">🗑️</button>`:''}${isOwn&&delivered&&s.return_status!=='activated'?`<button class="btn bo xs" onclick="activateReturn('${s.id}')">↩️</button>`:''}</td>`;
     tb.appendChild(tr);
   });
 }
@@ -4717,7 +4717,7 @@ function payPaid(p){return p?.payment?.amount??p?.payment?.amount_paid??0;}
 // The bot/kiosk intake flow saved 'vendor_invoice' without anyone confirming payment.
 function payText(p,pre=''){return p?.payment?.mode==='vendor_invoice'?'Not recorded':pre+fmt(payPaid(p));}
 function payShare(p,who){return p?.payment?.[who]??p?.payment?.split?.[who]??0;}
-function renderPurch(){const tb=document.getElementById('PU-BODY');tb.innerHTML='';purch.forEach(p=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${p.date}</td><td>${p.seller}</td><td>${p.place||'—'}</td><td style="font-size:11px;">${(p.items||[]).map(i=>i.name).join(', ')}</td><td style="font-weight:700;">₹${fmt(p.total)}</td><td style="color:var(--grn);">${payText(p,'₹')}</td><td>₹${fmt(payShare(p,'shalini'))}</td><td>₹${fmt(payShare(p,'meenakshi'))}</td>`;tb.appendChild(tr);});}
+function renderPurch(){const tb=document.getElementById('PU-BODY');tb.innerHTML='';purch.forEach(p=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${mshDay(p.date)}</td><td>${p.seller}</td><td>${p.place||'—'}</td><td style="font-size:11px;">${(p.items||[]).map(i=>i.name).join(', ')}</td><td style="font-weight:700;">₹${fmt(p.total)}</td><td style="color:var(--grn);">${payText(p,'₹')}</td><td>₹${fmt(payShare(p,'shalini'))}</td><td>₹${fmt(payShare(p,'meenakshi'))}</td>`;tb.appendChild(tr);});}
 function viewSaleInv(id){const s=sales.find(x=>x.id===id);if(s)previewInvData(s);}
 function reWA(id){const s=sales.find(x=>x.id===id);if(s)sendWAFor(s);}
 async function delSale(id){if(!confirm('Delete this sale?'))return;if(!await sdDelete(`sales?id=eq.${id}`)){toast('Could not delete this. Nothing was changed.','var(--red)');return;}sales=sales.filter(s=>s.id!==id);renderSumStats();renderSales();toast('Deleted','var(--red)');}
@@ -4846,13 +4846,13 @@ function renderPnL(){
 function calcOHTot(){const u=parseFloat(document.getElementById('OH-UNIT').value)||0,q=parseFloat(document.getElementById('OH-QTY').value)||1;const t=Math.round(u*q*100)/100;document.getElementById('OH-TOT').value=t;calcOHSplit();}
 function calcOHSplit(){const t=parseFloat(document.getElementById('OH-TOT').value)||0,by=document.getElementById('OH-BY').value;if(by==='Shalini'){document.getElementById('OH-SH').value=t;document.getElementById('OH-ME').value=0;}else if(by==='Meenakshi'){document.getElementById('OH-SH').value=0;document.getElementById('OH-ME').value=t;}else{const h=Math.round(t/2*100)/100;document.getElementById('OH-SH').value=h;document.getElementById('OH-ME').value=t-h;}}
 async function addOH(){if(CU.role!=='super_admin'){toast('Only Rachnakar can add expenses','var(--red)');return;}const dt=document.getElementById('OH-DT').value,desc=document.getElementById('OH-DESC').value.trim();if(!dt||!desc){toast('Date and description required','var(--red)');return;}const unit=parseFloat(document.getElementById('OH-UNIT').value)||0,qty=parseFloat(document.getElementById('OH-QTY').value)||1,tot=parseFloat(document.getElementById('OH-TOT').value)||unit*qty,by=document.getElementById('OH-BY').value,sh=parseFloat(document.getElementById('OH-SH').value)||0,me2=parseFloat(document.getElementById('OH-ME').value)||0;await sbIns('overheads',{date:dt,cat:document.getElementById('OH-CAT').value,description:desc,unit_price:unit,qty,total:tot,paid_by:by,shalini:sh,meenakshi:me2});ohs=await sbQ('overheads','?order=created_at.desc');toast('✅ Expense added','#27ae60');renderPnL();renderOH();}
-function renderOH(){const cat=document.getElementById('OH-FCAT').value;const isSuperAdmin=CU.role==='super_admin';const tb=document.getElementById('OH-BODY');tb.innerHTML='';ohs.filter(o=>!cat||o.cat===cat).forEach(o=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${o.date}</td><td style="font-size:11px;">${o.cat}</td><td>${o.description}</td><td>₹${fmt(o.total)}</td><td><span class="bx ${o.paid_by==='Shalini'?'bb2':o.paid_by==='Meenakshi'?'bp':'bg2'}">${o.paid_by}</span></td><td>₹${fmt(o.shalini)}</td><td>₹${fmt(o.meenakshi)}</td><td>${isSuperAdmin?`<button class="btn br xs" onclick="delOH('${o.id}')">🗑️</button>`:''}</td>`;tb.appendChild(tr);});}
+function renderOH(){const cat=document.getElementById('OH-FCAT').value;const isSuperAdmin=CU.role==='super_admin';const tb=document.getElementById('OH-BODY');tb.innerHTML='';ohs.filter(o=>!cat||o.cat===cat).forEach(o=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${mshDay(o.date)}</td><td style="font-size:11px;">${o.cat}</td><td>${o.description}</td><td>₹${fmt(o.total)}</td><td><span class="bx ${o.paid_by==='Shalini'?'bb2':o.paid_by==='Meenakshi'?'bp':'bg2'}">${o.paid_by}</span></td><td>₹${fmt(o.shalini)}</td><td>₹${fmt(o.meenakshi)}</td><td>${isSuperAdmin?`<button class="btn br xs" onclick="delOH('${o.id}')">🗑️</button>`:''}</td>`;tb.appendChild(tr);});}
 async function delOH(id){if(CU.role!=='super_admin'){toast('Only Rachnakar can delete expenses','var(--red)');return;}if(!confirm('Delete?'))return;if(!await sdDelete(`overheads?id=eq.${id}`)){toast('Could not delete this. Nothing was changed.','var(--red)');return;}ohs=ohs.filter(o=>o.id!==id);renderPnL();renderOH();}
 
 // ═══════════════════════════════════════════════
 // REVIEWS
 // ═══════════════════════════════════════════════
-async function renderRevs(){document.getElementById('RV-IGADD').classList.toggle('hi',!(CU.role==='owner'||CU.role==='super_admin'));const flt=document.getElementById('RV-FLT').value;const rows=await sbQ('reviews',flt?`?status=eq.${flt}&order=created_at.desc`:'?order=created_at.desc');document.getElementById('RV-LIST').innerHTML=rows.length?rows.map(r=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;"><div>${r.source==='instagram'||igl(r)?`${igl(r)?`<div style="color:#f39c12;font-size:16px;">${'★'.repeat(r.rating||0)}${'☆'.repeat(5-(r.rating||0))}</div>`:''}<div style="font-size:12px;color:var(--gy);">${r.source==='story_upload'?(MEDIA_RE.test(r.photo_url||'')?(isVidUrl(r.photo_url)?'🎬 Story video':`<img src="${esc(r.photo_url)}" alt="" style="height:48px;border-radius:4px;vertical-align:middle;"> Story screenshot`):'📸 Story upload'):'📸 Instagram'}${r.ig_permalink?` · <a href="${esc(igHref(r.ig_permalink))}" target="_blank" rel="noopener">view post</a>`:''}</div>`:`<div style="color:#f39c12;font-size:16px;">${'★'.repeat(r.rating||0)}${'☆'.repeat(5-(r.rating||0))}</div>`}<strong>${sanitise(r.display_name||r.customer_name||'Customer')}</strong><span style="font-size:11px;color:var(--gy);margin-left:7px;">${sanitise(r.wa||'')}</span><br><span style="font-size:11px;color:var(--gy);">Invoice: ${sanitise(r.invoice_ref||'—')} · ${sanitise(r.created_at?.split('T')[0]||'')}</span></div><span class="bx ${r.status==='approved'?'bg2':r.status==='rejected'?'br2':'ba'}">${sanitise(r.status)}</span></div><p style="margin-top:8px;font-size:13px;line-height:1.6;">${sanitise(r.review_text||'')}</p>${r.photo_url&&r.source!=='story_upload'?`<img src="${sanitise(r.photo_url).replace(/"/g,'&quot;')}" style="margin-top:8px;max-width:200px;border-radius:6px;border:1px solid var(--bd);">`:''}${r.status==='pending'?`<div style="display:flex;gap:7px;margin-top:10px;"><button class="btn bgn sm" onclick="modRev('${r.id}','approved')">✅ Approve</button><button class="btn br sm" onclick="modRev('${r.id}','rejected')">❌ Reject</button></div>`:''}${igl(r)?`<div style="display:flex;gap:7px;margin-top:10px;"><button class="btn bo sm" onclick="copyReviewShare('${esc(r.id)}')">🔗 Copy share link</button>${r.source==='instagram_link'||isVidUrl(r.photo_url)?`<button class="btn bgy sm" onclick="pickThumb('${esc(r.id)}')">🖼️ ${r.thumb_url?'Replace':'Add'} screengrab</button>`:''}${r.status==='approved'?`<button class="btn bgy sm" onclick="igSetStatus('${esc(r.id)}','rejected')">🙈 Hide</button>`:''}${r.status==='rejected'?`<button class="btn bgn sm" onclick="igSetStatus('${esc(r.id)}','approved')">👁️ Show again</button>`:''}<button class="btn br sm" onclick="delIgReview('${esc(r.id)}')">🗑️ Delete</button></div><div class="hlbox" data-id="${esc(r.id)}"></div>`:''}</div>`).join(''):'<p style="color:var(--gy);font-style:italic;">No reviews here.</p>';
+async function renderRevs(){document.getElementById('RV-IGADD').classList.toggle('hi',!(CU.role==='owner'||CU.role==='super_admin'));const flt=document.getElementById('RV-FLT').value;const rows=await sbQ('reviews',flt?`?status=eq.${flt}&order=created_at.desc`:'?order=created_at.desc');document.getElementById('RV-LIST').innerHTML=rows.length?rows.map(r=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;"><div>${r.source==='instagram'||igl(r)?`${igl(r)?`<div style="color:#f39c12;font-size:16px;">${'★'.repeat(r.rating||0)}${'☆'.repeat(5-(r.rating||0))}</div>`:''}<div style="font-size:12px;color:var(--gy);">${r.source==='story_upload'?(MEDIA_RE.test(r.photo_url||'')?(isVidUrl(r.photo_url)?'🎬 Story video':`<img src="${esc(r.photo_url)}" alt="" style="height:48px;border-radius:4px;vertical-align:middle;"> Story screenshot`):'📸 Story upload'):'📸 Instagram'}${r.ig_permalink?` · <a href="${esc(igHref(r.ig_permalink))}" target="_blank" rel="noopener">view post</a>`:''}</div>`:`<div style="color:#f39c12;font-size:16px;">${'★'.repeat(r.rating||0)}${'☆'.repeat(5-(r.rating||0))}</div>`}<strong>${sanitise(r.display_name||r.customer_name||'Customer')}</strong><span style="font-size:11px;color:var(--gy);margin-left:7px;">${sanitise(r.wa||'')}</span><br><span style="font-size:11px;color:var(--gy);">Invoice: ${sanitise(r.invoice_ref||'—')} · ${sanitise(mshDay(r.created_at))}</span></div><span class="bx ${r.status==='approved'?'bg2':r.status==='rejected'?'br2':'ba'}">${sanitise(r.status)}</span></div><p style="margin-top:8px;font-size:13px;line-height:1.6;">${sanitise(r.review_text||'')}</p>${r.photo_url&&r.source!=='story_upload'?`<img src="${sanitise(r.photo_url).replace(/"/g,'&quot;')}" style="margin-top:8px;max-width:200px;border-radius:6px;border:1px solid var(--bd);">`:''}${r.status==='pending'?`<div style="display:flex;gap:7px;margin-top:10px;"><button class="btn bgn sm" onclick="modRev('${r.id}','approved')">✅ Approve</button><button class="btn br sm" onclick="modRev('${r.id}','rejected')">❌ Reject</button></div>`:''}${igl(r)?`<div style="display:flex;gap:7px;margin-top:10px;"><button class="btn bo sm" onclick="copyReviewShare('${esc(r.id)}')">🔗 Copy share link</button>${r.source==='instagram_link'||isVidUrl(r.photo_url)?`<button class="btn bgy sm" onclick="pickThumb('${esc(r.id)}')">🖼️ ${r.thumb_url?'Replace':'Add'} screengrab</button>`:''}${r.status==='approved'?`<button class="btn bgy sm" onclick="igSetStatus('${esc(r.id)}','rejected')">🙈 Hide</button>`:''}${r.status==='rejected'?`<button class="btn bgn sm" onclick="igSetStatus('${esc(r.id)}','approved')">👁️ Show again</button>`:''}<button class="btn br sm" onclick="delIgReview('${esc(r.id)}')">🗑️ Delete</button></div><div class="hlbox" data-id="${esc(r.id)}"></div>`:''}</div>`).join(''):'<p style="color:var(--gy);font-style:italic;">No reviews here.</p>';
   igHL={};igPhoto={};rows.forEach(r=>{igPhoto[r.id]=r.photo_url||'';igThumb[r.id]=r.thumb_url||'';igHL[r.id]=Array.isArray(r.comment_highlights)?r.comment_highlights:[];});
   if(CU.role==='owner'||CU.role==='super_admin')document.querySelectorAll('#RV-LIST .hlbox').forEach(initHL);}
 // Comment highlights (owner pastes comments, AI suggests, owner ticks what to keep).
@@ -5013,7 +5013,7 @@ function renderUsers(){
       <td>${sanitise(u.wa||'—')}</td>
       <td style="font-size:11px;">${sanitise(u.email||'—')}</td>
       <td><span class="bx ${u.active?'bg2':'br2'}">${u.active?'Active':'Inactive'}</span></td>
-      <td style="font-size:11px;">${(u.last_login||'').split('T')[0]||'—'}</td>
+      <td style="font-size:11px;">${mshDay(u.last_login)||'—'}</td>
       <td style="display:flex;gap:3px;">
         <button class="btn bgy xs" onclick="editUsr('${u.id}')">✏️</button>
         ${u.id!==CU.id?`<button class="btn br xs" onclick="delUsr('${u.id}')">🗑️</button>`:''}
@@ -5086,7 +5086,7 @@ function renderEvChecklist(items){
       <div style="font-weight:600;font-size:12px;color:var(--gdk);margin-bottom:6px;">${esc(ph.title)}</div>
       ${ph.items.map(it=>`<label style="display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:13px;">
         <input type="checkbox" ${it.checked?'checked':''} onchange="toggleEvChecklistItem('${it.item_id}',this.checked)" style="margin-top:3px;">
-        <span>${esc(it.item_title)}${it.checked?`<br><span style="font-size:10px;color:var(--gy);">✓ ${esc(it.checked_by_name||'')} ${it.checked_at?new Date(it.checked_at).toLocaleString():''}</span>`:''}</span>
+        <span>${esc(it.item_title)}${it.checked?`<br><span style="font-size:10px;color:var(--gy);">✓ ${esc(it.checked_by_name||'')} ${it.checked_at?mshDayTime(it.checked_at):''}</span>`:''}</span>
       </label>`).join('')}
     </div>`).join('');
 }
@@ -5215,7 +5215,7 @@ async function renderNotesSection(){
         <strong style="font-size:13px;">${esc(ev.title)}</strong>
         <button class="btn bgn xs" onclick="analyzePopupNotes('${ev.id}')">🤖 Analyze &amp; Submit</button>
       </div>
-      ${s?`<div style="font-size:12px;color:var(--gdk);margin-top:6px;white-space:pre-wrap;">${esc(s.summary)}</div><div style="font-size:10px;color:var(--gy);margin-top:4px;">Generated ${new Date(s.generated_at).toLocaleString()}</div>`:'<div style="font-size:11px;color:var(--gy);margin-top:6px;">No AI summary yet.</div>'}
+      ${s?`<div style="font-size:12px;color:var(--gdk);margin-top:6px;white-space:pre-wrap;">${esc(s.summary)}</div><div style="font-size:10px;color:var(--gy);margin-top:4px;">Generated ${mshDayTime(s.generated_at)}</div>`:'<div style="font-size:11px;color:var(--gy);margin-top:6px;">No AI summary yet.</div>'}
     </div>`;
   }).join(''):'<p style="color:var(--gy);font-size:12px;">No past events yet.</p>';
 }
@@ -5314,8 +5314,8 @@ async function uploadTmpPhs(bucket,phs){const urls=[];for(const ph of phs){if(ph
 // ═══════════════════════════════════════════════
 // EXPORTS
 // ═══════════════════════════════════════════════
-function exportInvXL(){const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet([['SKU Code','Name','Material','Variant','Total','Sold','Available','Cost ₹','MRP ₹','Disc%','Sale ₹ (INR)','Sale ₹ (AUD)','Stock Value ₹','Potential Revenue ₹','Status'],...skus.map(s=>{const av=skuAvail(s.id),tot=skuTotal(s.id);return[s.sku_code,s.name,s.display_material||'',s.display_variant||'',tot,skuSold(s.id),av,s.cost==null?'Pending':s.cost,s.mrp,s.disc+'%',s.sale_price,s.sale_price_aud||'',s.cost==null?'Pending':s.cost*av,s.sale_price*av,av<=0?'Sold Out':av<=2?'Low':'Available'];})]);ws['!cols']=[...Array(15)].map(()=>({wch:16}));XLSX.utils.book_append_sheet(wb,ws,'Inventory');XLSX.writeFile(wb,'Meensha_Inventory_'+new Date().toISOString().split('T')[0]+'.xlsx');}
-function exportInvPDF(){const w=window.open('','_blank');const rows=skus.map(s=>{const av=skuAvail(s.id),tot=skuTotal(s.id);return `<tr><td>${s.sku_code}</td><td>${s.name}</td><td>${s.display_material||'—'}</td><td>${av}/${tot}</td><td>₹${fmt(s.mrp)}</td><td>₹${fmt(s.sale_price)}</td><td>${av<=0?'Sold Out':av<=2?'Low':'Available'}</td></tr>`;}).join('');w.document.write(`<html><head><title>Inventory</title><style>body{font-family:Georgia,serif;margin:20px;}table{width:100%;border-collapse:collapse;font-size:12px;}th{background:#1A1208;color:#C9A84C;padding:8px;}td{padding:7px;border-bottom:1px solid #e0d5c0;}h2{color:#8B6914;}</style></head><body><h2>Meensha · Inventory · ${new Date().toLocaleDateString('en-IN')}</h2><table><thead><tr><th>SKU Code</th><th>Name</th><th>Material</th><th>Stock</th><th>MRP</th><th>Sale Price</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table><script>window.print();<\/script></body></html>`);w.document.close();}
+function exportInvXL(){const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet([['SKU Code','Name','Material','Variant','Total','Sold','Available','Cost ₹','MRP ₹','Disc%','Sale ₹ (INR)','Sale ₹ (AUD)','Stock Value ₹','Potential Revenue ₹','Status'],...skus.map(s=>{const av=skuAvail(s.id),tot=skuTotal(s.id);return[s.sku_code,s.name,s.display_material||'',s.display_variant||'',tot,skuSold(s.id),av,s.cost==null?'Pending':s.cost,s.mrp,s.disc+'%',s.sale_price,s.sale_price_aud||'',s.cost==null?'Pending':s.cost*av,s.sale_price*av,av<=0?'Sold Out':av<=2?'Low':'Available'];})]);ws['!cols']=[...Array(15)].map(()=>({wch:16}));XLSX.utils.book_append_sheet(wb,ws,'Inventory');XLSX.writeFile(wb,'Meensha_Inventory_'+isoDay()+'.xlsx');}
+function exportInvPDF(){const w=window.open('','_blank');const rows=skus.map(s=>{const av=skuAvail(s.id),tot=skuTotal(s.id);return `<tr><td>${s.sku_code}</td><td>${s.name}</td><td>${s.display_material||'—'}</td><td>${av}/${tot}</td><td>₹${fmt(s.mrp)}</td><td>₹${fmt(s.sale_price)}</td><td>${av<=0?'Sold Out':av<=2?'Low':'Available'}</td></tr>`;}).join('');w.document.write(`<html><head><title>Inventory</title><style>body{font-family:Georgia,serif;margin:20px;}table{width:100%;border-collapse:collapse;font-size:12px;}th{background:#1A1208;color:#C9A84C;padding:8px;}td{padding:7px;border-bottom:1px solid #e0d5c0;}h2{color:#8B6914;}</style></head><body><h2>Meensha · Inventory · ${mshDay(new Date())}</h2><table><thead><tr><th>SKU Code</th><th>Name</th><th>Material</th><th>Stock</th><th>MRP</th><th>Sale Price</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table><script>window.print();<\/script></body></html>`);w.document.close();}
 // Stall stock sheet — a hand-tally backup sheet to take to a physical stall,
 // one A4 landscape page, same data exportInvXL() already produces (SKU
 // Code/Name/Material/Variant/Available/MRP/Disc%/Discount Price — Disc%
@@ -5342,7 +5342,7 @@ function printStockSheet(){
   const w=window.open('','_blank');
   const logoUrl=new URL('hindi_logo_main.png',location.href).href;
   const now=new Date();
-  const genStr=now.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+', '+now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const genStr=mshDayTime(now);
   const rows=skus.filter(s=>skuAvail(s.id)>0).map(s=>{
     const av=skuAvail(s.id);
     const dp=Math.round((s.mrp||0)*(100-STOCK_SHEET_DISC)/100);
@@ -5383,10 +5383,10 @@ function printStockSheet(){
   </body></html>`);
   w.document.close();
 }
-function exportSalesXL(){const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet([['Invoice','Date','Customer','WhatsApp','Items','Total ₹','Paid ₹','Balance ₹','Mode','Ship Status','Courier','Tracking'],...sales.map(s=>[s.inv,s.date,s.customer?.name,s.customer?.wa,(s.items||[]).map(i=>i.name).join(', '),s.total,s.paid,s.balance,s.delivery_mode,s.shipping_status||'—',s.courier||'—',s.tracking||'—'])]);ws['!cols']=[...Array(12)].map(()=>({wch:18}));XLSX.utils.book_append_sheet(wb,ws,'Sales');XLSX.writeFile(wb,'Meensha_Sales_'+new Date().toISOString().split('T')[0]+'.xlsx');}
-function exportSalesPDF(){const w=window.open('','_blank');const rows=sales.map(s=>`<tr><td>${esc(s.inv)}</td><td>${s.date}</td><td>${esc(s.customer?.name||'')}</td><td>₹${fmt(s.total)}</td><td style="color:${(s.balance||0)>0?'red':'green'}">₹${fmt(s.balance||0)}</td><td>${s.delivery_mode==='shipping'?'🚚':'🏪'}</td><td>${s.shipping_status||'—'}</td></tr>`).join('');w.document.write(`<html><head><title>Sales</title><style>body{font-family:Georgia,serif;margin:20px;}table{width:100%;border-collapse:collapse;font-size:12px;}th{background:#1A1208;color:#C9A84C;padding:8px;}td{padding:7px;border-bottom:1px solid #e0d5c0;}h2{color:#8B6914;}</style></head><body><h2>Meensha · Sales Report · ${new Date().toLocaleDateString('en-IN')}</h2><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th><th>Balance</th><th>Mode</th><th>Shipping</th></tr></thead><tbody>${rows}</tbody></table><script>window.print();<\/script></body></html>`);w.document.close();}
-function exportPnLXL(){const wb=XLSX.utils.book_new();const c=pnlCalc();const rows=[['Meensha P&L','',''],['Date',new Date().toLocaleDateString('en-IN'),''],['','',''],['REVENUE','',''],['Gross Sales',c.rev,''],['','',''],['COST OF GOODS','',''],['Stock Purchased',c.stockCost,''],...(c.taken?[['Taken by owners (not counted in Stock Purchased)',c.taken,'']]:[]),['Gross Profit',c.grossP,''],['','',''],['OVERHEADS','',''],...Object.entries(c.ohByCat).map(([k,v])=>[k,v,'']),[`Total Overheads`,c.totOH,''],['','',''],['NET PROFIT / LOSS',c.netP,''],['','',''],['PARTNER SETTLEMENT','Shalini','Meenakshi'],['Stock taken (already deducted)',c.sTook,c.mTook],['50/50 share',c.sShare5050,c.mShare5050],['Invested',c.sPaid,c.mPaid],['Proportional share',c.sShareProp,c.mShareProp]];const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:44},{wch:15},{wch:15}];XLSX.utils.book_append_sheet(wb,ws,'P&L');XLSX.writeFile(wb,'Meensha_PnL_'+new Date().toISOString().split('T')[0]+'.xlsx');}
-function exportPnLPDF(){const el=document.getElementById('PNL-DISP');const w=window.open('','_blank');w.document.write(`<html><head><title>P&L</title><style>body{font-family:Georgia,serif;margin:20px;max-width:600px;}h2{color:#8B6914;}*{box-sizing:border-box;}</style></head><body><h2>Meensha · P&L · ${new Date().toLocaleDateString('en-IN')}</h2>${el?.innerHTML||''}<script>window.print();<\/script></body></html>`);w.document.close();}
+function exportSalesXL(){const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet([['Invoice','Date','Customer','WhatsApp','Items','Total ₹','Paid ₹','Balance ₹','Mode','Ship Status','Courier','Tracking'],...sales.map(s=>[s.inv,xlDay(s.date),s.customer?.name,s.customer?.wa,(s.items||[]).map(i=>i.name).join(', '),s.total,s.paid,s.balance,s.delivery_mode,s.shipping_status||'—',s.courier||'—',s.tracking||'—'])]);ws['!cols']=[...Array(12)].map(()=>({wch:18}));XLSX.utils.book_append_sheet(wb,ws,'Sales');XLSX.writeFile(wb,'Meensha_Sales_'+isoDay()+'.xlsx');}
+function exportSalesPDF(){const w=window.open('','_blank');const rows=sales.map(s=>`<tr><td>${esc(s.inv)}</td><td>${mshDay(s.date)}</td><td>${esc(s.customer?.name||'')}</td><td>₹${fmt(s.total)}</td><td style="color:${(s.balance||0)>0?'red':'green'}">₹${fmt(s.balance||0)}</td><td>${s.delivery_mode==='shipping'?'🚚':'🏪'}</td><td>${s.shipping_status||'—'}</td></tr>`).join('');w.document.write(`<html><head><title>Sales</title><style>body{font-family:Georgia,serif;margin:20px;}table{width:100%;border-collapse:collapse;font-size:12px;}th{background:#1A1208;color:#C9A84C;padding:8px;}td{padding:7px;border-bottom:1px solid #e0d5c0;}h2{color:#8B6914;}</style></head><body><h2>Meensha · Sales Report · ${mshDay(new Date())}</h2><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th><th>Balance</th><th>Mode</th><th>Shipping</th></tr></thead><tbody>${rows}</tbody></table><script>window.print();<\/script></body></html>`);w.document.close();}
+function exportPnLXL(){const wb=XLSX.utils.book_new();const c=pnlCalc();const rows=[['Meensha P&L','',''],['Date',mshDay(new Date()),''],['','',''],['REVENUE','',''],['Gross Sales',c.rev,''],['','',''],['COST OF GOODS','',''],['Stock Purchased',c.stockCost,''],...(c.taken?[['Taken by owners (not counted in Stock Purchased)',c.taken,'']]:[]),['Gross Profit',c.grossP,''],['','',''],['OVERHEADS','',''],...Object.entries(c.ohByCat).map(([k,v])=>[k,v,'']),[`Total Overheads`,c.totOH,''],['','',''],['NET PROFIT / LOSS',c.netP,''],['','',''],['PARTNER SETTLEMENT','Shalini','Meenakshi'],['Stock taken (already deducted)',c.sTook,c.mTook],['50/50 share',c.sShare5050,c.mShare5050],['Invested',c.sPaid,c.mPaid],['Proportional share',c.sShareProp,c.mShareProp]];const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:44},{wch:15},{wch:15}];XLSX.utils.book_append_sheet(wb,ws,'P&L');XLSX.writeFile(wb,'Meensha_PnL_'+isoDay()+'.xlsx');}
+function exportPnLPDF(){const el=document.getElementById('PNL-DISP');const w=window.open('','_blank');w.document.write(`<html><head><title>P&L</title><style>body{font-family:Georgia,serif;margin:20px;max-width:600px;}h2{color:#8B6914;}*{box-sizing:border-box;}</style></head><body><h2>Meensha · P&L · ${mshDay(new Date())}</h2>${el?.innerHTML||''}<script>window.print();<\/script></body></html>`);w.document.close();}
 
 // ═══════════════════════════════════════════════
 // BACKUP + IMPORT
@@ -5408,7 +5408,7 @@ async function backupNow(){
     // don't belong in a downloadable file sitting in someone's Downloads folder.
     const data={format:'meensha-v2',exported:new Date().toISOString(),inventory_skus:invSkus,inventory_units:invUnits,vendors:vend,purchases:purchD,sales:salesD,overheads:ohsD,coupons:coup,settings:sett};
     const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Meensha_Backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Meensha_Backup_'+isoDay()+'.json';a.click();
     toast(`✅ Backup downloaded — ${invSkus.length} SKUs, ${invUnits.length} units, ${salesD.length} sales`,'#27ae60');
   }catch(err){toast('Backup failed: '+err.message,'var(--red)');console.error(err);}
 }
@@ -5512,7 +5512,7 @@ async function editOV(id){
   const newMe=parseFloat(prompt('🌺 Meenakshi contribution (₹):',o.meenakshi||0));
   if(isNaN(newSh)||isNaN(newMe))return;
   const histKey='oh_hist_'+id;const prev=JSON.parse(localStorage.getItem(histKey)||'[]');
-  prev.unshift({at:new Date().toLocaleString('en-IN'),by:CU.display_name,old_sh:o.shalini,old_me:o.meenakshi,new_sh:newSh,new_me:newMe});
+  prev.unshift({at:mshDayTime(),by:CU.display_name,old_sh:o.shalini,old_me:o.meenakshi,new_sh:newSh,new_me:newMe});
   localStorage.setItem(histKey,JSON.stringify(prev.slice(0,5)));
   await sbUpd('overheads',`?id=eq.${id}`,{shalini:newSh,meenakshi:newMe,last_edited_by:CU.display_name,last_edited_at:new Date().toISOString()});
   ohs=await sbQ('overheads','?order=created_at.desc');renderOVList();toast('✅ Updated','#27ae60');
@@ -5546,7 +5546,7 @@ function renderOVList(){
   const tb=document.getElementById('OV-BODY');tb.innerHTML='';
   rows.forEach(o=>{const tr=document.createElement('tr');
     const tagBadges=(o.tags||[]).map(t=>`<span style="display:inline-block;padding:1px 6px;border-radius:10px;font-size:9px;background:#e8d5a3;color:#5b4a1e;margin:1px;">#${t}</span>`).join('');
-    tr.innerHTML=`<td>${o.date}</td><td style="font-size:11px;">${o.cat}</td><td>${o.description}</td><td style="font-weight:700;">₹${fmt(o.total)}</td><td><span class="bx ${o.paid_by==='Shalini'?'bb2':o.paid_by==='Meenakshi'?'bp':'bg2'}">${o.paid_by}</span></td><td>${tagBadges||'—'}</td><td style="color:var(--grn);font-weight:700;">₹${fmt(o.shalini)}</td><td style="color:var(--blu);font-weight:700;">₹${fmt(o.meenakshi)}</td><td style="font-size:11px;color:var(--gy);">${o.note||'—'}</td><td style="display:flex;gap:3px;">${isOwner?`<button class="btn bb xs" onclick="editOV('${o.id}')">✏️</button><button class="btn br xs" onclick="delOV2('${o.id}')">🗑️</button>`:''}</td>`;
+    tr.innerHTML=`<td>${mshDay(o.date)}</td><td style="font-size:11px;">${o.cat}</td><td>${o.description}</td><td style="font-weight:700;">₹${fmt(o.total)}</td><td><span class="bx ${o.paid_by==='Shalini'?'bb2':o.paid_by==='Meenakshi'?'bp':'bg2'}">${o.paid_by}</span></td><td>${tagBadges||'—'}</td><td style="color:var(--grn);font-weight:700;">₹${fmt(o.shalini)}</td><td style="color:var(--blu);font-weight:700;">₹${fmt(o.meenakshi)}</td><td style="font-size:11px;color:var(--gy);">${o.note||'—'}</td><td style="display:flex;gap:3px;">${isOwner?`<button class="btn bb xs" onclick="editOV('${o.id}')">✏️</button><button class="btn br xs" onclick="delOV2('${o.id}')">🗑️</button>`:''}</td>`;
     tb.appendChild(tr);
   });
   // Recent changes history from localStorage
@@ -5563,7 +5563,7 @@ function renderOVList(){
     const purRows=purch.filter(p=>!fr||p.date>=fr).filter(p=>!to||p.date<=to);
     if(!purRows.length){spDiv.innerHTML='<p style="color:var(--gy);font-style:italic;font-size:12px;">No purchases yet.</p>';return;}
     const totPSh=purRows.reduce((a,p)=>a+(payShare(p,'shalini')),0),totPMe=purRows.reduce((a,p)=>a+(payShare(p,'meenakshi')),0);
-    spDiv.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px;"><div class="sc" style="background:#f8fff8;"><div class="sn" style="color:var(--grn);">₹${fmt(totPSh)}</div><div class="sl">🌸 Shalini Total Invested</div></div><div class="sc" style="background:#f8fff8;"><div class="sn" style="color:var(--blu);">₹${fmt(totPMe)}</div><div class="sl">🌺 Meenakshi Total Invested</div></div></div><div class="tw"><table><thead><tr><th>Date</th><th>Seller</th><th>Items</th><th>Total ₹</th><th>Paid ₹</th><th>🌸 Shalini</th><th>🌺 Meenakshi</th><th>Actions</th></tr></thead><tbody>${purRows.map(p=>`<tr><td>${p.date}</td><td>${p.seller}</td><td style="font-size:11px;">${(p.items||[]).map(i=>i.name).join(', ')}</td><td style="font-weight:700;">₹${fmt(p.total)}</td><td>${payText(p,'₹')}</td><td style="color:var(--grn);font-weight:700;">₹${fmt(payShare(p,'shalini'))}</td><td style="color:var(--blu);font-weight:700;">₹${fmt(payShare(p,'meenakshi'))}</td><td>${isOwner?`<button class="btn bb xs" onclick="editPurchSplit('${p.id}')">✏️</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+    spDiv.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px;"><div class="sc" style="background:#f8fff8;"><div class="sn" style="color:var(--grn);">₹${fmt(totPSh)}</div><div class="sl">🌸 Shalini Total Invested</div></div><div class="sc" style="background:#f8fff8;"><div class="sn" style="color:var(--blu);">₹${fmt(totPMe)}</div><div class="sl">🌺 Meenakshi Total Invested</div></div></div><div class="tw"><table><thead><tr><th>Date</th><th>Seller</th><th>Items</th><th>Total ₹</th><th>Paid ₹</th><th>🌸 Shalini</th><th>🌺 Meenakshi</th><th>Actions</th></tr></thead><tbody>${purRows.map(p=>`<tr><td>${mshDay(p.date)}</td><td>${p.seller}</td><td style="font-size:11px;">${(p.items||[]).map(i=>i.name).join(', ')}</td><td style="font-weight:700;">₹${fmt(p.total)}</td><td>${payText(p,'₹')}</td><td style="color:var(--grn);font-weight:700;">₹${fmt(payShare(p,'shalini'))}</td><td style="color:var(--blu);font-weight:700;">₹${fmt(payShare(p,'meenakshi'))}</td><td>${isOwner?`<button class="btn bb xs" onclick="editPurchSplit('${p.id}')">✏️</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
   }
 }
 
@@ -5622,7 +5622,7 @@ async function savePerms(){
 // STARTUP
 // ═══════════════════════════════════════════════
 window.onload=()=>{
-  const today=new Date().toISOString().split('T')[0];
+  const today=isoDay();
   ['SI-DT','SI-PDT','SA-DT','OH-DT','OV-DT'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=today;});
   document.getElementById('SA-INV').value='MSH-'+(invCtr+1);
   CU=staffUser();

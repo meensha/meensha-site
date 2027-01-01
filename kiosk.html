@@ -208,6 +208,13 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 .disc-opt{width:100%;min-height:56px;padding:8px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--msh-paper);border:1.5px solid #857a66;border-radius:var(--msh-r);font-size:17px;line-height:1.25;text-align:left;cursor:pointer;overflow-wrap:anywhere;}
 .disc-opt:active{background:var(--msh-line);}
 .disc-opt .dtag{flex:none;font-weight:600;}
+.like-box:not(:empty){margin-top:10px;}
+.like-box .hint{margin:8px 0;}
+.like-opt{justify-content:flex-start;}
+.like-opt img,.like-opt i{flex:none;width:48px;height:64px;object-fit:cover;object-position:top;border-radius:6px;background:var(--msh-line);}
+.like-opt small{display:block;margin-top:2px;font-size:16px;color:var(--msh-ink-2);}
+.like-pics{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:12px;}
+.like-pics img{flex:none;width:100%;height:46dvh;object-fit:contain;scroll-snap-align:start;background:var(--msh-line);border-radius:var(--msh-r);}
 .disc-inline{display:none;padding:12px;margin-bottom:10px;border:1px solid var(--msh-line);border-radius:var(--msh-r);background:var(--msh-paper);overflow-wrap:anywhere;}
 .disc-inline.open{display:block;}
 .applied-chip{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:56px;padding:4px 4px 4px 12px;margin-bottom:8px;border:1.5px solid var(--msh-ok);border-radius:var(--msh-r);overflow-wrap:anywhere;}
@@ -509,7 +516,7 @@ span > .ic,p > .ic{margin-right:8px;}
       <p id="itemguide-intro" style="color:var(--msh-ink);margin-bottom:14px;"></p>
       <ol style="padding-left:20px;color:var(--msh-ink);line-height:1.6;margin-bottom:14px;">
         <li>Tap <b>Start adding an item</b> below (or Menu → Stock → <b>Vendor Purchase</b>).</li>
-        <li>For each item, fill in the <b>name, material, rate per piece and quantity</b>. Add more items, then tap <b>Done</b>.</li>
+        <li>For each item, fill in the <b>name, material, buying price per piece (what we pay the vendor) and quantity</b>. Add more items, then tap <b>Done</b>.</li>
         <li>Check the list, then pick the vendor or add a new one.</li>
         <li>For each piece, add <b>photos</b> and the <b>selling price</b>. If the saree is already in stock, tap <b>Already in stock: pick it</b>.</li>
         <li>If a piece is damaged or missing, mark the problem on that piece.</li>
@@ -540,6 +547,13 @@ span > .ic,p > .ic{margin-right:8px;}
     </div>
   </div>
 
+  <!-- Quick look at a saree already in stock, over the intake screens -->
+  <div class="vc-overlay" id="like-overlay" onclick="if(event.target===this)closeLike();">
+    <div class="vc-modal" role="dialog" aria-label="Saree in stock">
+      <button class="vc-close" aria-label="Close" onclick="closeLike()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div id="like-body"></div>
+    </div>
+  </div>
   <div class="vc-overlay" id="pc-card-overlay" onclick="if(event.target===this)closePcCardModal();">
     <div class="vc-modal">
       <button class="vc-close" aria-label="Close" onclick="closePcCardModal()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -878,10 +892,10 @@ span > .ic,p > .ic{margin-right:8px;}
       <div class="scr-body">
         <div class="scr-head"><h1 id="vpi-head">Add item</h1></div>
         <div class="err-box" id="vpi-err"></div>
-        <div class="field"><label for="vpi-name">Item name *</label><input type="text" id="vpi-name"></div>
+        <div class="field"><label for="vpi-name">Item name *</label><input type="text" id="vpi-name" data-like autocomplete="off"><div class="like-box"></div></div>
         <div class="field"><label for="vpi-material">Material</label><input type="text" id="vpi-material"></div>
         <div class="field"><label for="vpi-variant">Variant</label><input type="text" id="vpi-variant"></div>
-        <div class="field"><label for="vpi-cost">Cost per piece (₹) *</label><input type="number" id="vpi-cost" min="0" inputmode="decimal" onblur="suggestVpMrp()"></div>
+        <div class="field"><label for="vpi-cost">Buying price per piece (₹) *</label><input type="number" id="vpi-cost" min="0" inputmode="decimal" onblur="suggestVpMrp()"></div>
         <div class="field"><label for="vpi-qty">Quantity *</label><input type="number" id="vpi-qty" min="1" inputmode="numeric" value="1" onblur="suggestVpMrp()"></div>
         <div class="field">
           <label for="vpi-mrp">Sale price (₹) *</label>
@@ -1019,10 +1033,10 @@ span > .ic,p > .ic{margin-right:8px;}
       <div class="scr-body">
         <div class="scr-head"><h1 id="simi-head">Add item</h1></div>
         <div class="err-box" id="simi-err"></div>
-        <div class="field"><label for="simi-name">Item name *</label><input type="text" id="simi-name"></div>
+        <div class="field"><label for="simi-name">Item name *</label><input type="text" id="simi-name" data-like autocomplete="off"><div class="like-box"></div></div>
         <div class="field"><label for="simi-material">Material</label><input type="text" id="simi-material"></div>
         <div class="field"><label for="simi-hsn">HSN code</label><input type="text" id="simi-hsn"></div>
-        <div class="field"><label for="simi-rate">Rate per piece (₹) *</label><input type="number" id="simi-rate" min="0" inputmode="decimal"></div>
+        <div class="field"><label for="simi-rate">Buying price per piece (₹) *</label><input type="number" id="simi-rate" min="0" inputmode="decimal" aria-describedby="simi-rate-hint"><div class="hint" id="simi-rate-hint">What we pay the vendor for one piece. You set the selling price later.</div></div>
         <div class="field"><label for="simi-qty">Quantity *</label><input type="number" id="simi-qty" min="1" inputmode="numeric" value="1"></div>
       </div>
       <div class="bottombar">
@@ -1062,7 +1076,7 @@ span > .ic,p > .ic{margin-right:8px;}
         <div id="sif-source"></div>
         <div class="field"><label for="sif-vendor">Vendor name</label><input type="text" id="sif-vendor"></div>
         <div class="field"><label for="sif-invnum">Invoice #</label><input type="text" id="sif-invnum"></div>
-        <div class="field"><label for="sif-date">Date</label><input type="text" id="sif-date" placeholder="YYYY-MM-DD"></div>
+        <div class="field"><label for="sif-date">Bill date</label><input type="date" id="sif-date"></div>
         <div class="field"><label for="sif-total">Total (₹)</label><input type="number" id="sif-total"></div>
         <div class="label-sm" style="margin:16px 0 8px;display:block;">Line items</div>
         <div id="sif-items"></div>
@@ -1081,6 +1095,7 @@ span > .ic,p > .ic{margin-right:8px;}
         <input type="file" accept="image/*" capture="environment" id="sic-camera" style="display:none;" onchange="onSiSlotPhotos(event)">
         <input type="file" accept="image/*" multiple id="sic-gallery" style="display:none;" onchange="onSiSlotPhotos(event)">
         <div id="sic-restock" style="margin-bottom:14px;"></div>
+        <div class="like-box" id="sic-like" style="margin-bottom:14px;"></div>
         <div class="field" id="sic-price-field"><label for="sic-price" id="sic-price-lbl"></label><input type="number" id="sic-price" min="0" inputmode="decimal" onchange="renderSiSlots()"></div>
         <div class="field"><label>Tags on the website (choose any)</label>
           <div id="sic-tags" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
@@ -2191,10 +2206,7 @@ function validateCouponLocal(c){
   if(c.valid_until && c.valid_until<today)return false;
   return true;
 }
-function todayStr(){
-  const n=new Date();
-  return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
-}
+function todayStr(){ return isoDay(); }
 function digits10(text){
   const d=(text||'').replace(/\D/g,'');
   return d.length===12 && d.startsWith('91') ? d.slice(2) : d;
@@ -2287,7 +2299,7 @@ async function printKioskStockSheet(){
   (units||[]).forEach(u=>{ avail[u.sku_id]=(avail[u.sku_id]||0)+1; });
   const logoUrl=new URL('hindi_logo_main.png',location.href).href;
   const now=new Date();
-  const genStr=now.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+', '+now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const genStr=mshDayTime(now);
   const rows=(skus||[]).filter(s=>(avail[s.id]||0)>0).map(s=>
     `<tr><td>${esc(s.sku_code)}</td><td>${esc(s.name)}</td><td>${esc(s.display_material||'—')}</td><td>${esc(s.display_variant||'—')}</td><td>${avail[s.id]}</td><td class="mrp-c">${esc(fmtMoney(s.mrp))}</td><td>${STOCK_SHEET_DISC}%</td><td class="dp-c">${esc(fmtMoney(Math.round((s.mrp||0)*(100-STOCK_SHEET_DISC)/100)))}</td>${'<td></td>'.repeat(6)}</tr>`
   ).join('');
@@ -3433,7 +3445,7 @@ async function finalizeSaleInner(checkOnly){
     const total=orderTotal();
     const paid=S_.amount??total;
     const saleBody={
-      inv, date:new Date().toISOString().slice(0,10),
+      inv, date:isoDay(),
       customer:{name:S_.customer_name,wa:S_.customer_wa},
       items:S_.cart.map(c=>({
         name:c.name, variant:c.variant||'', sku_code:c.unit_code, price:c.price,
@@ -3730,7 +3742,7 @@ async function loadUnpaid(body){
   if(!HIST.unpaid)return;
   if(!rows){ body.innerHTML='<div class="empty-state"><p>Could not load unpaid sales. Check the connection and try again.</p></div>'; return; }
   body.innerHTML=rows.length?rows.map(s=>`<button class="hist-row" onclick="viewSaleSummary('${s.id}')">
-      <div><div class="cl-name">${esc(s.inv)}</div><div class="cl-sub">${esc(s.customer?.name||'—')} · ${esc(s.date)} · ${esc(s.pay_mode||'—')}</div></div>
+      <div><div class="cl-name">${esc(s.inv)}</div><div class="cl-sub">${esc(s.customer?.name||'—')} · ${esc(mshDay(s.date))} · ${esc(s.pay_mode||'—')}</div></div>
       <div class="cl-amt">${fmtSaleAmount(Number(s.balance),s.source)} due</div>
     </button>`).join(''):'<div class="empty-state"><p>No unpaid sales.</p></div>';
 }
@@ -3791,7 +3803,7 @@ async function cancelRequest(){
   if(!cur){ btn.disabled=false; toast('Could not read the sale — nothing was changed.'); return; }
   if(Number(cur.paid)>0 || !REQUEST_MODES.includes(cur.pay_mode)){ await viewSaleSummary(s.id); toast('This sale changed meanwhile — not cancelled.'); return; }
   if(!(await closeCardLinks(s))){ await viewSaleSummary(s.id); toast('The customer has just paid by card, so it was not cancelled.'); return; }
-  const note=`Cancelled ${todayStr()}: was ${fmtSaleAmount(Number(cur.total),s.source)}`;
+  const note=`Cancelled ${mshDay(todayStr())}: was ${fmtSaleAmount(Number(cur.total),s.source)}`;
   const saved=await patchSaleIf(`?id=eq.${s.id}&${paidFilter(cur.paid)}&pay_mode=eq.${encodeURIComponent(cur.pay_mode)}`,
     {total:0,balance:0,pay_mode:'Cancelled',notes:cur.notes?cur.notes+' · '+note:note,invoice_pdf_path:null});
   if(!saved){ await viewSaleSummary(s.id); toast('Not cancelled — the database did not confirm it. Stock is unchanged.'); return; }
@@ -3995,7 +4007,7 @@ async function sdCheck(skuId,unitIds){
       && !returns.some(r=>r.purchase_id===pid) && !drafts.some(r=>r.purchase_id===pid);
     let vendor=p.seller;
     if(!vendor&&p.vendor_uuid)vendor=(await sdRead(`vendors?id=eq.${p.vendor_uuid}&select=name`))[0]?.name;
-    purchases.push({id:pid,onlyThis,label:`₹${fmt(p.total)}, ${vendor||'unknown seller'}, ${p.date||'no date'}`});
+    purchases.push({id:pid,onlyThis,label:`₹${fmt(p.total)}, ${vendor||'unknown seller'}, ${mshDay(p.date)||'no date'}`});
   }
   return {sku,all,units,whole,blocks,itemHeld,purchases};
 }
@@ -4119,7 +4131,7 @@ async function loadHistoryPage(){
     return;
   }
   const rowsHtml=rows.map(s=>`<button class="hist-row" onclick="viewSaleSummary('${s.id}')">
-      <div><div class="cl-name">${esc(s.inv)}</div><div class="cl-sub">${esc(s.customer?.name||'—')} · ${esc(s.date)}${shipBadgeText(s)?' · '+esc(shipBadgeText(s)):''}${s.pay_mode==='Cancelled'?' · Cancelled':''}</div></div>
+      <div><div class="cl-name">${esc(s.inv)}</div><div class="cl-sub">${esc(s.customer?.name||'—')} · ${esc(mshDay(s.date))}${shipBadgeText(s)?' · '+esc(shipBadgeText(s)):''}${s.pay_mode==='Cancelled'?' · Cancelled':''}</div></div>
       <div class="cl-amt">${fmtSaleAmount(s.total,s.source)}</div>
     </button>`).join('');
   const navBtns=[];
@@ -4220,7 +4232,7 @@ async function viewSaleSummary(saleId){
   }
   HIST.current={id:saleId,...s};
   document.getElementById('history-detail-inv').textContent=s.inv;
-  document.getElementById('history-detail-sub').textContent=`${s.date} · ${s.customer?.name||'—'}${s.customer?.wa?' ('+s.customer.wa+')':''}`;
+  document.getElementById('history-detail-sub').textContent=`${mshDay(s.date)} · ${s.customer?.name||'—'}${s.customer?.wa?' ('+s.customer.wa+')':''}`;
   document.getElementById('history-detail-items').innerHTML=(s.items||[]).map(it=>`<div class="cart-line">
       <div class="cl-top">
         <div class="cl-name">${esc(it.name)}${it.variant?' <span class="cl-sub" style="display:inline;">('+esc(it.variant)+')</span>':''}</div>
@@ -4280,7 +4292,7 @@ const SH_COUR={...SHIP_COUR,'Australia Post':'https://auspost.com.au/mypost/trac
 const SH_STATUS={booked:'Booked with courier',in_transit:'On the way',out_for_delivery:'Out for delivery',problem:'Problem or delay',received:'Received by the receiver',note:'Note only'};
 const shRegion=()=>effRegion()==='australia'?'australia':'india';
 const shFail=t=>{const p=sdEl('p',t,'hint');p.style.color='var(--k-red)';return p;};
-const shWhen=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const shWhen=t=>mshDayTime(t||'');
 function shShow(title,...nodes){
   document.getElementById('sh-title').textContent=title;
   document.getElementById('sh-body').replaceChildren(...nodes.filter(Boolean));
@@ -4989,7 +5001,7 @@ async function saveNewVendor(){
 // VENDOR PURCHASE
 // ═══════════════════════════════════════════════
 function startVendorPurchase(){
-  VP={items:[]}; SI=null; VENDOR_TARGET='vp';
+  VP={items:[]}; SI=null; VENDOR_TARGET='vp'; likeStock=null;
   document.getElementById('vs-sub').textContent='Search vendor by name or WhatsApp number';
   document.getElementById('vs-search').value='';
   document.getElementById('vs-results').innerHTML='';
@@ -5006,7 +5018,7 @@ function startVpItemEntry(){
 }
 function resetVpItemForm(){
   document.getElementById('vpi-err').style.display='none';
-  document.getElementById('vpi-name').value='';
+  document.getElementById('vpi-name').value=''; clearLike();
   document.getElementById('vpi-material').value='';
   document.getElementById('vpi-variant').value='';
   document.getElementById('vpi-cost').value='';
@@ -5092,10 +5104,10 @@ async function saveVpItem(){
   const err=document.getElementById('vpi-err');
   err.style.display='none';
   const show=(msg)=>{err.textContent=msg;err.style.display='block';};
-  const name=document.getElementById('vpi-name').value.trim();
+  const name=tidyName(document.getElementById('vpi-name').value);
   if(!name) return show("Name can't be empty — item name?");
   const cost=parseFloat(document.getElementById('vpi-cost').value);
-  if(!cost||cost<=0) return show('Enter a valid cost per piece (₹).');
+  if(!cost||cost<=0) return show('Enter a valid buying price per piece (₹).');
   const qty=parseInt(document.getElementById('vpi-qty').value,10);
   if(!qty||qty<=0) return show('Enter a valid quantity.');
   if(!vpCurPhotos.length) return show('At least one photo is required.');
@@ -5253,7 +5265,7 @@ async function submitVpPurchase(){
 // vendor_issues insert for discrepancies, vendor message drafted at the end.
 // ═══════════════════════════════════════════════
 function startStockIntake(){
-  SI={invoicePhotos:[]}; VP=null;
+  SI={invoicePhotos:[]}; VP=null; likeStock=null; // similar sarees are read afresh
   siInvoicePhotosLocal=[];
   document.getElementById('sii-photos').innerHTML='';
   document.getElementById('sii-text').value='';
@@ -5282,7 +5294,7 @@ function startSiManualEntry(){
 function startSiManualItemEntry(){
   document.getElementById('simi-err').style.display='none';
   document.getElementById('simi-head').textContent='Add item';
-  document.getElementById('simi-name').value='';
+  document.getElementById('simi-name').value=''; clearLike();
   document.getElementById('simi-material').value='';
   document.getElementById('simi-hsn').value='';
   document.getElementById('simi-rate').value='';
@@ -5297,14 +5309,14 @@ function saveSiManualItem(){
   const err=document.getElementById('simi-err');
   err.style.display='none';
   const show=(msg)=>{err.textContent=msg;err.style.display='block';};
-  const description=document.getElementById('simi-name').value.trim();
+  const description=tidyName(document.getElementById('simi-name').value);
   if(!description) return show("Name can't be empty — item name?");
   const rate=parseFloat(document.getElementById('simi-rate').value);
-  if(!rate||rate<=0) return show('Enter a valid rate per piece (₹).');
+  if(!rate||rate<=0) return show('Enter a valid buying price per piece (₹).');
   const qty=parseInt(document.getElementById('simi-qty').value,10);
   if(!qty||qty<=0) return show('Enter a valid quantity.');
   const hsn=document.getElementById('simi-hsn').value.trim()||null;
-  SI.manualItems.push({description,material:document.getElementById('simi-material').value.trim()||null,hsn,qty,rate,amount:rate*qty});
+  SI.manualItems.push({sku:document.getElementById('simi-name').likeSku||null,description,material:document.getElementById('simi-material').value.trim()||null,hsn,qty,rate,amount:rate*qty});
   showSiManualSummary();
 }
 function showSiManualSummary(){
@@ -5313,7 +5325,7 @@ function showSiManualSummary(){
     <div class="cart-line">
       <div class="cl-top">
         <div class="cl-name">${i+1}. ${esc(it.description)}</div>
-        <div class="cl-amt">₹${fmt(it.rate)} × ${it.qty}</div>
+        <div class="cl-amt">Buying ₹${fmt(it.rate)} × ${it.qty}</div>
       </div>
       <div class="cl-actions">
         <button class="btn btn-danger btn-sm btn-flex" onclick="removeSiManualItem(${i})">${ic('trash')}Remove</button>
@@ -5336,7 +5348,7 @@ async function extractInvoiceDataClient(images){
     const keyRows=await sbGet('settings','?key=eq.gemini_key&select=value');
     const apiKey=keyRows?.[0]?.value;
     if(!apiKey) return null;
-    const prompt=`You are reading one or more photos of a vendor invoice for a saree wholesale business. Extract: vendor name, invoice number, date (YYYY-MM-DD if you can tell), line items (description, HSN code if visible, quantity, rate, amount), and the grand total.
+    const prompt=`You are reading one or more photos of a vendor invoice for a saree wholesale business. Extract: vendor name, invoice number, date (reply as YYYY-MM-DD; dates on Indian bills are day first, DD/MM/YY), line items (description, HSN code if visible, quantity, rate, amount), and the grand total.
 Reply with ONLY one JSON object, no markdown, no explanation, in exactly this shape:
 {"vendor_name":string|null,"invoice_number":string|null,"date":string|null,"items":[{"description":string,"hsn":string|null,"qty":number,"rate":number,"amount":number}],"total":number|null}
 If a field isn't visible or legible, use null for that field. Omit a line item only if it's completely unreadable.`;
@@ -5408,31 +5420,48 @@ function siTotalNote(d){
   const sum=(d.items||[]).reduce((a,it)=>a+(it.amount||0),0);
   return d.total!=null && Math.abs(sum-d.total)>=1 ? `Items add up to ₹${fmt(sum)}, but the bill total is ₹${fmt(d.total)}.` : '';
 }
+// A date as read from a bill, day first, in the form a date box takes. '' when it is not a real date.
+function siBillDay(s){
+  const t=String(s||'').trim(), a=t.match(/^(\d{4})-(\d\d?)-(\d\d?)/), b=!a&&t.match(/^(\d\d?)[\/. -](\d\d?)[\/. -](\d{4}|\d\d)$/);
+  const [y,m,d]=a?[+a[1],+a[2],+a[3]]:b?[+b[3]+(b[3].length<4?2000:0),+b[2],+b[1]]:[0,0,0], x=new Date(y,m-1,d);
+  return y&&x.getMonth()===m-1&&x.getDate()===d?isoDay(x):'';
+}
+// Today stands in when no date was read; dateGuessed makes the check screen say so.
+function siDraftDay(d){
+  const read=siBillDay(d.date);
+  if(!read)d.dateGuessed=true;
+  d.date=read||todayStr();
+}
 function showSiDraft(){
-  const d=SI.draft;
-  const lines=(d.items||[]).map((it,i)=>`${i+1}. ${esc(it.description)}${it.hsn?' (HSN '+esc(it.hsn)+')':''} — qty ${it.qty} x ₹${fmt(it.rate)} = ₹${fmt(it.amount)}`).join('<br>');
+  const d=SI.draft; siDraftDay(d);
+  (d.items||[]).forEach(it=>{it.description=tidyName(it.description);});
+  const lines=(d.items||[]).map((it,i)=>`${i+1}. ${esc(it.description)}${it.hsn?' (HSN '+esc(it.hsn)+')':''} — qty ${it.qty} x buying price ₹${fmt(it.rate)} = ₹${fmt(it.amount)}<div class="like-box" data-line="${i}" style="margin-bottom:14px;"></div>`).join('');
   document.getElementById('sid-body').innerHTML=
-    `Vendor: ${esc(d.vendor_name||'(not read)')}<br>Invoice #: ${esc(d.invoice_number||'(not read)')}<br>Date: ${esc(d.date||'(not read)')}<br><br>`+
+    `Vendor: ${esc(d.vendor_name||'(not read)')}<br>Invoice #: ${esc(d.invoice_number||'(not read)')}<div class="field" style="margin:12px 0;"><label for="sid-date">Bill date</label><input type="date" id="sid-date" value="${d.date}" onchange="SI.draft.date=this.value;SI.draft.dateGuessed=false;" onblur="if(!this.value)SI.draft.date=this.value=todayStr();">${d.dateGuessed?'<div class="hint">No date was read, so today is filled in. Tap to change it.</div>':''}</div>`+
     `${lines||'(no items read)'}<br><br>Total: ₹${d.total!=null?fmt(d.total):'(not read)'}`+
     (siTotalNote(d)?`<br><br>${siTotalNote(d)}`:'')+(d.notes?`<br><br>Also in the message: ${esc(d.notes)}`:'');
+  mshDates(document.getElementById('sid-body'));
+  document.querySelectorAll('#sid-body .like-box').forEach(b=>drawLike(b,d.items[b.dataset.line].description));
   showScreen('scr-si-draft');
 }
 function goSiFix(){
-  const d=SI.draft;
+  const d=SI.draft; siDraftDay(d);
+  (d.items||[]).forEach(it=>{it.description=tidyName(it.description);});
   document.getElementById('sif-vendor').value=d.vendor_name||'';
   document.getElementById('sif-invnum').value=d.invoice_number||'';
-  document.getElementById('sif-date').value=d.date||'';
+  document.getElementById('sif-date').value=d.date;
   document.getElementById('sif-total').value=d.total??'';
   document.getElementById('sif-source').innerHTML=d.source?`<details class="cart-line" open><summary>Vendor's message</summary><div class="cl-sub" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px;max-height:180px;overflow-y:auto;">${esc(d.source)}</div>${d.notes?`<div class="cl-sub" style="margin-top:8px;">Not listed as items: ${esc(d.notes)}</div>`:''}</details>`:'';
   document.getElementById('sif-items').innerHTML=(d.items||[]).map((it,i)=>`
     <div class="cart-line">
-      <div class="field"><label>Description</label><input type="text" id="sif-desc-${i}" value="${esc(it.description||'')}"></div>
+      <div class="field"><label>Description</label><input type="text" id="sif-desc-${i}" value="${esc(it.description||'')}" data-like autocomplete="off"><div class="like-box"></div></div>
       <div class="field"><label>HSN</label><input type="text" id="sif-hsn-${i}" value="${esc(it.hsn||'')}"></div>
       <div class="field"><label>Qty</label><input type="number" id="sif-qty-${i}" value="${it.qty||''}" oninput="calcSiFixAmount(${i})"></div>
-      <div class="field"><label>Rate (₹)</label><input type="number" id="sif-rate-${i}" value="${it.rate||''}" oninput="calcSiFixAmount(${i})"></div>
+      <div class="field"><label>Buying price per piece (₹)</label><input type="number" id="sif-rate-${i}" value="${it.rate||''}" oninput="calcSiFixAmount(${i})"></div>
       <div class="field"><label>Amount (₹)</label><input type="number" id="sif-amt-${i}" value="${it.amount||''}"></div>
       <button class="btn btn-danger btn-sm btn-block" onclick="removeSiFixItem(${i})">${ic('trash')}Remove line</button>
     </div>`).join('');
+  (d.items||[]).forEach((it,i)=>{ const n=document.getElementById(`sif-desc-${i}`); n.likeSku=it.sku||null; drawLike(n.nextElementSibling,it.description||''); });
   showScreen('scr-si-fix');
 }
 function calcSiFixAmount(i){
@@ -5451,11 +5480,14 @@ function readSiFixForm(){
   const d=SI.draft;
   d.vendor_name=document.getElementById('sif-vendor').value.trim()||null;
   d.invoice_number=document.getElementById('sif-invnum').value.trim()||null;
-  d.date=document.getElementById('sif-date').value.trim()||null;
+  const day=document.getElementById('sif-date').value||todayStr();
+  if(day!==d.date)d.dateGuessed=false;
+  d.date=day;
   const totalRaw=document.getElementById('sif-total').value;
   d.total=totalRaw!==''?parseFloat(totalRaw):null;
   d.items=d.items.map((it,i)=>({
-    description:document.getElementById(`sif-desc-${i}`).value.trim(),
+    ...it, sku:document.getElementById(`sif-desc-${i}`).likeSku||null,
+    description:tidyName(document.getElementById(`sif-desc-${i}`).value),
     hsn:document.getElementById(`sif-hsn-${i}`).value.trim()||null,
     qty:parseInt(document.getElementById(`sif-qty-${i}`).value,10)||it.qty,
     rate:parseFloat(document.getElementById(`sif-rate-${i}`).value)||it.rate,
@@ -5466,7 +5498,7 @@ async function confirmSiDraft(){
   const items=SI.draft.items||[];
   if(!items.length){toast('Add at least one item first.');return;}
   const bad=items.findIndex(it=>!it.description||!(it.qty>0)||!(it.rate>0));
-  if(bad>=0){toast(`Item ${bad+1} needs a name, quantity and rate — tap Fix a field.`);return;}
+  if(bad>=0){toast(`Item ${bad+1} needs a name, quantity and buying price — tap Fix a field.`);return;}
   VENDOR_TARGET='si';
   const name=(SI.draft.vendor_name||'').trim();
   document.getElementById('vs-search').value=name;
@@ -5510,9 +5542,10 @@ function siDraftNotes(it){
   return [it.hsn&&`HSN ${it.hsn}`,it.tags.length&&`Tags: ${it.tags.join(',')}`,it.note&&`Note: ${it.note}`].filter(Boolean).join('\n')||null;
 }
 // Restock: the existing item this bill line adds to (null = new item).
-let siPick=null,siStock=null;
+let siPick=null;
 function renderSiRestock(){
   const box=document.getElementById('sic-restock'),p=siPick;
+  drawLike(document.getElementById('sic-like'),p?'':SI.draft.items[SI.siIdx].description);
   document.getElementById('sic-price-field').style.display=p?'none':'';
   box.innerHTML=p
     ?`<div class="cart-line"><div class="cl-name">Already in stock: ${esc(p.name)} (${esc(p.sku_code)})</div>
@@ -5522,20 +5555,112 @@ function renderSiRestock(){
     :`<div class="pair-btns"><button class="btn btn-primary btn-flex" onclick="undoSiPick()">New item</button>
       <button class="btn btn-ghost btn-flex" onclick="openSiStock()">Already in stock: pick it</button></div>`;
 }
-function undoSiPick(){ siPick=null; renderSiRestock(); renderSiSlots(); }
+function undoSiPick(){ siPick=SI.draft.items[SI.siIdx].sku=null; renderSiRestock(); renderSiSlots(); }
+// ── Sarees already in stock that look like the name being typed ──
+// Every name box marked data-like lists them under itself; a tap opens a quick look over the screen, so nothing typed is lost.
+let likeStock=null,likeRegion='',likeLoad=null,likeFor=null,likeTimer;
+function clearLike(){ document.querySelectorAll('[data-like]').forEach(i=>{i.likeSku=null;}); document.querySelectorAll('.like-box').forEach(b=>{b.innerHTML='';}); }
+// The stock list with pieces left, read once per item. null = could not be read.
+async function loadLike(){
+  if(likeStock&&likeRegion===effRegion())return likeStock;
+  likeLoad=likeLoad||Promise.all([
+    sdReadAll('inventory_skus?select=id,name,sku_code,sale_price,sale_price_aud,au_available,photos,display_material,display_variant'),
+    sdReadAll('inventory_units?select=id,sku_id&status=eq.available')]).catch(()=>null).finally(()=>{likeLoad=null;});
+  const got=await likeLoad;
+  if(!got)return null;
+  const left={}; got[1].forEach(u=>{left[u.sku_id]=(left[u.sku_id]||0)+1;});
+  likeRegion=effRegion();
+  return likeStock=got[0].filter(s=>likeRegion!=='australia'||s.au_available).map(s=>({...s,left:left[s.id]||0}))
+    .sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+}
+// "muga  SILK (plain)" → "Muga Silk (Plain)". Codes such as 6.3m, and short capitals inside a mixed name (HB), stay as typed.
+function tidyName(s){
+  const t=String(s||'').trim().replace(/\s+/g,' '), shout=t===t.toUpperCase();
+  return t.replace(/[^\s()\/,&+-]+/g,(w,at)=>/\d/.test(w)||(!shout&&w.length<4&&w===w.toUpperCase())?w
+    :at&&/^(and|with|in|of|on)$/i.test(w)?w.toLowerCase():w[0].toUpperCase()+w.slice(1).toLowerCase());
+}
+const likeWords=s=>String(s||'').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(w=>w&&!/^(sarees?|saris?|and|with|in|of|the)$/.test(w));
+// A word as it sounds, so Jorjet meets Georgette, Shiffon Chiffon and Ajrack Ajrakh.
+const likeSound=w=>w.replace(/g(?=[ei])/g,'j').replace(/eo/g,'o').replace(/ph/g,'f').replace(/ck|q/g,'k').replace(/ch/g,'s').replace(/c/g,'k').replace(/([sktdgb])h/g,'$1')
+  .replace(/ee|y/g,'i').replace(/oo/g,'u').replace(/w/g,'v').replace(/z/g,'j').replace(/(.)\1+/g,'$1');
+// 1 = same word, 0.9 = its beginning or the same sound, 0.8 = a slip of a letter or two, 0 = another word
+function likeWord(a,b){
+  if(a===b)return 1;
+  if(a.length>1&&b.startsWith(a))return .9;
+  a=likeSound(a); b=likeSound(b);
+  if(a===b&&a.length>2)return .9;
+  const far=a.length>6?2:a.length>3?1:0;
+  if(!far||Math.abs(a.length-b.length)>far)return 0;
+  let row=[...Array(b.length+1).keys()], up=[];
+  for(let i=1;i<=a.length;i++){ const r=[i]; for(let j=1;j<=b.length;j++)r[j]=Math.min(row[j]+1,r[j-1]+1,row[j-1]+(a[i-1]!==b[j-1]),i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]?up[j-2]+1:9); up=row; row=r; }
+  return row[b.length]<=far?.8:0;
+}
+// How alike two names are: mostly how much of what was typed is found, then how little else the name has.
+function likeScore(typed,name){
+  const a=likeWords(typed),b=likeWords(name);
+  if(!a.length||!b.length)return 0;
+  const hit=(x,y,f)=>x.reduce((n,w)=>n+Math.max(...y.map(v=>f(w,v))),0)/x.length;
+  return hit(a,b,likeWord)*.75+hit(b,a,(w,v)=>likeWord(v,w))*.25;
+}
+// Where a list stands: under a name box, under a line of the check screen, or on the piece screen (#sic-like).
+const likeInput=box=>box.previousElementSibling?.matches('[data-like]')?box.previousElementSibling:null;
+const likeSku=box=>box.dataset.line?SI.draft.items[box.dataset.line].sku:likeInput(box)?.likeSku;
+async function drawLike(box,typed){
+  box.dataset.q=typed;
+  const on=likeSku(box);
+  if(on){
+    box.innerHTML=`<div class="cart-line"><div class="cl-name">Goes into existing stock: ${esc(on.name)} (${esc(on.sku_code)})</div>
+      <div class="cl-sub">${hasPrice(on)?'Sells at '+fmtMoney(on[priceField()]):'No selling price'} · ${on.left} left now</div>
+      <button type="button" class="btn btn-ghost btn-sm btn-block" onclick="setLike(this.closest('.like-box'),null)">${ic('back')}Undo: keep it as a separate item</button></div>`;
+    return;
+  }
+  if(likeWords(typed).join('').length<2){ box.innerHTML=''; return; }
+  const list=await loadLike();
+  if(box.dataset.q!==typed||likeSku(box))return; // typed or chosen meanwhile
+  if(!list){ box.innerHTML='<div class="hint">Could not check stock for similar sarees.</div>'; return; }
+  const near=list.map(s=>({s,n:likeScore(typed,s.name)})).filter(x=>x.n>=.5).sort((a,b)=>b.n-a.n||b.s.left-a.s.left).slice(0,4);
+  const same=near.some(x=>tidyName(x.s.name).toLowerCase()===tidyName(typed).toLowerCase()), best=near[0];
+  // Offer a name only when two or more words were typed and one saree is clearly the nearest.
+  const sure=!same&&best?.n>=.78&&best.n-(near[1]?.n||0)>=.05&&likeWords(typed).length>1;
+  box.innerHTML=!near.length?'':
+    (sure&&likeInput(box)?`<button type="button" class="btn btn-outline btn-sm btn-block" onclick="useLikeName(this.closest('.like-box'),'${best.s.id}')">Did you mean “${esc(best.s.name)}”? Use this name</button>`:'')
+    +`<div class="hint">${same?'This name is already in stock. Tap to check if it is the same saree:':'Similar sarees in stock. Tap to look:'}</div>`
+    +near.map(({s})=>`<button type="button" class="disc-opt like-opt" onclick="openLike('${s.id}',this)">${s.photos?.[0]?`<img src="${esc(s.photos[0])}" alt="" loading="lazy">`:'<i></i>'}<span>${esc(s.name)}<small>${hasPrice(s)?'Sells at '+fmtMoney(s[priceField()]):'No selling price'} · ${s.left} left</small></span></button>`).join('');
+}
+function openLike(id,btn){
+  const s=likeStock.find(x=>x.id===id); likeFor=btn.closest('.like-box');
+  const line=(k,v)=>v?`<div class="cl-sub">${k}: ${esc(v)}</div>`:'', vp=likeInput(likeFor)?.id==='vpi-name'; // a vendor purchase always makes a new item
+  document.getElementById('like-body').innerHTML=`<h2>${esc(s.name)}</h2>
+    ${s.photos?.length?`<div class="like-pics">${s.photos.map(u=>`<img src="${esc(u)}" alt="${esc(s.name)}">`).join('')}</div>`:'<div class="hint">No photo yet.</div>'}
+    <div class="cl-name">${hasPrice(s)?'Selling price '+fmtMoney(s[priceField()]):'No selling price yet'}</div>
+    ${line('Code',s.sku_code)}${line('Material',s.display_material)}${line('Variant',s.display_variant)}${line('In stock',String(s.left))}
+    <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="closeLike();${vp?'useLikeName':'setLike'}(likeFor,'${id}')">${vp?'Use this name':'Same saree: add my stock to it'}</button>
+    <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="closeLike()">${ic('back')}Back${vp?'':': mine is different'}</button>`;
+  document.getElementById('like-overlay').classList.add('open');
+}
+function closeLike(){ document.getElementById('like-overlay').classList.remove('open'); popupOpener?.focus({preventScroll:true}); }
+// Put this line into an existing saree's stock, or (id null) keep it as its own item again.
+function setLike(box,id){
+  if(box.id==='sic-like')return id?pickSiStock(id):undoSiPick();
+  const s=id?likeStock.find(x=>x.id===id):null, input=likeInput(box);
+  if(input){ input.likeSku=s; if(s)input.value=s.name; }
+  else SI.draft.items[box.dataset.line].sku=s;
+  drawLike(box,input?input.value:SI.draft.items[box.dataset.line].description);
+}
+function useLikeName(box,id){ const s=likeStock.find(x=>x.id===id); likeInput(box).value=s.name; drawLike(box,s.name); }
+document.addEventListener('input',e=>{
+  if(!e.target.matches('[data-like]'))return;
+  const i=e.target; i.likeSku=null; clearTimeout(likeTimer);
+  likeTimer=setTimeout(()=>drawLike(i.nextElementSibling,i.value),200);
+});
+document.addEventListener('focusin',e=>{ const i=e.target; if(i.matches('[data-like]')&&i.value&&!i.nextElementSibling.innerHTML)drawLike(i.nextElementSibling,i.value); });
+document.addEventListener('focusout',e=>{ if(e.target.matches('[data-like]'))e.target.value=tidyName(e.target.value); });
 async function openSiStock(){
   const slots=siSlots,box=document.getElementById('sic-restock');
   box.innerHTML='<div class="hint"><span class="spin"></span> Loading items…</div>';
-  let skus,units;
-  try{
-    skus=await sdReadAll('inventory_skus?select=id,name,sku_code,sale_price,sale_price_aud,au_available');
-    units=await sdReadAll('inventory_units?select=id,sku_id&status=eq.available');
-  }catch{ if(slots===siSlots){ renderSiRestock(); toast('Could not load stock. Check the connection and try again.'); } return; }
+  const list=await loadLike();
   if(slots!==siSlots)return;
-  const left={};
-  units.forEach(u=>{left[u.sku_id]=(left[u.sku_id]||0)+1;});
-  siStock=skus.filter(s=>effRegion()!=='australia'||s.au_available).map(s=>({...s,left:left[s.id]||0}))
-    .sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  if(!list){ renderSiRestock(); toast('Could not load stock. Check the connection and try again.'); return; }
   box.innerHTML=`<div class="field"><label for="sic-stock-q">Search name or code</label><input type="text" id="sic-stock-q" oninput="drawSiStock()"></div>
     <div id="sic-stock-list" style="max-height:320px;overflow-y:auto;"></div>
     <button class="btn btn-ghost btn-sm btn-block" onclick="undoSiPick()">${ic('x')}Cancel: new item</button>`;
@@ -5543,11 +5668,11 @@ async function openSiStock(){
 }
 function drawSiStock(){
   const t=document.getElementById('sic-stock-q').value.trim().toLowerCase();
-  const list=siStock.filter(s=>!t||`${s.name} ${s.sku_code}`.toLowerCase().includes(t));
+  const list=likeStock.filter(s=>!t||`${s.name} ${s.sku_code}`.toLowerCase().includes(t));
   document.getElementById('sic-stock-list').innerHTML=(list.slice(0,30).map(s=>`<button class="disc-opt" onclick="pickSiStock('${s.id}')"><span>${esc(s.name)} (${esc(s.sku_code)})</span><span class="dtag">${hasPrice(s)?fmtMoney(s[priceField()]):'No price'} · ${s.left} left</span></button>`).join('')||'<div class="hint">No items matched.</div>')
     +(list.length>30?`<div class="hint">${list.length-30} more: type to narrow.</div>`:'');
 }
-function pickSiStock(id){ siPick=siStock.find(s=>s.id===id); renderSiRestock(); renderSiSlots(); }
+function pickSiStock(id){ siPick=SI.draft.items[SI.siIdx].sku=likeStock.find(s=>s.id===id); renderSiRestock(); renderSiSlots(); }
 function showSiItemPrompt(){
   const item=SI.draft.items[SI.siIdx];
   siSlots=Array.from({length:item.qty},(_,i)=>({photos:[],variety:'',price:'',like:i?0:null,bad:false,code:crypto.randomUUID().slice(0,8)}));
@@ -5556,7 +5681,7 @@ function showSiItemPrompt(){
     ?`${item.qty} pieces, so ${item.qty} slots. Each piece needs its own photo; add more to any piece if you like.`
     :'Add at least one photo; more are welcome.';
   document.getElementById('sic-price').value='';
-  siPick=null; renderSiRestock();
+  siPick=item.sku||null; renderSiRestock();
   siTags=[]; document.getElementById('sic-note').value=PREBOOK_NOTE; renderSiTags();
   document.getElementById('sic-price-lbl').textContent=`Selling price${item.qty>1?' per piece':''} (${curSymbol()}) *`;
   renderSiSlots();
@@ -5705,7 +5830,7 @@ async function saveSiDisc(){
 }
 
 function showSiSummary(){
-  const goodLines=(SI.siResults||[]).map((it,i)=>`${i+1}. ${esc(it.description)}${it.variety?' ('+esc(it.variety)+')':''}${it.sku?` <b>restock: ${esc(it.sku.name)} (${esc(it.sku.sku_code)})</b>`:''} — qty ${it.qty} x ₹${fmt(it.rate)}, ${it.sku&&!(it.sell>0)?'no price yet (set with Edit price)':'sells at '+fmtMoney(it.sell)}, ${it.photos.length} photo${it.photos.length>1?'s':''}${it.tags.length?', tags: '+siTagNames(it.tags):''}`).join('<br>')||'(none)';
+  const goodLines=(SI.siResults||[]).map((it,i)=>`${i+1}. ${esc(it.description)}${it.variety?' ('+esc(it.variety)+')':''}${it.sku?` <b>restock: ${esc(it.sku.name)} (${esc(it.sku.sku_code)})</b>`:''} — qty ${it.qty}, bought at ₹${fmt(it.rate)}, ${it.sku&&!(it.sell>0)?'no price yet (set with Edit price)':'sells at '+fmtMoney(it.sell)}, ${it.photos.length} photo${it.photos.length>1?'s':''}${it.tags.length?', tags: '+siTagNames(it.tags):''}`).join('<br>')||'(none)';
   const discLines=(SI.discrepancies||[]).map((dc,i)=>`${i+1}. ${esc(dc.description)} — ${dc.type.replace('_',' ')}, ${dc.affectedQty} affected, credit ₹${fmt(dc.credit)}: ${esc(dc.reason)}`).join('<br>')||'(none)';
   const invoiceTotal=SI.draft.total ?? SI.draft.items.reduce((a,it)=>a+it.amount,0);
   const creditTotal=(SI.discrepancies||[]).reduce((a,dc)=>a+(dc.credit||0),0);
@@ -5809,7 +5934,7 @@ async function sbUpsertSetting(key,value){
     return r.ok;
   }catch{return false;}
 }
-function daysFromNowStr(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function daysFromNowStr(n){ const d=new Date(); d.setDate(d.getDate()+n); return isoDay(d); }
 
 // ───────── AI provider fallback (mirrors supabase/functions/_shared/askGemini.ts's
 // callGemini/callOpenRouter/callLLM) — tries OpenRouter first when
@@ -5883,7 +6008,7 @@ PRINT ADDRESS — Sidebar → Sell → Print address: prints one framed A4 lands
 
 DELETE AN ITEM — Sidebar → Stock → Delete an item (owner logins only): removes an item or a piece entered by mistake. It cannot be undone, and is refused if a piece was sold, is in a cart, or was taken for self.
 
-VENDOR PURCHASE — Sidebar → Stock → Vendor Purchase: opens Stock Intake with the items typed in by hand instead of read from a photo. Enter each item's name, material, HSN code, rate per piece and quantity, tap Done, then carry on exactly as in Stock Intake below (vendor, photos and price for each piece, what was paid, submit for approval).
+VENDOR PURCHASE — Sidebar → Stock → Vendor Purchase: opens Stock Intake with the items typed in by hand instead of read from a photo. Enter each item's name, material, HSN code, buying price per piece (what we pay the vendor) and quantity, tap Done, then carry on exactly as in Stock Intake below (vendor, photos and price for each piece, what was paid, submit for approval).
 
 STOCK INTAKE — Sidebar → Stock → Stock Intake: the photo-first alternative to Vendor Purchase. Take photo(s) of the vendor's paper invoice, or choose bill images from the phone's gallery, and AI reads the vendor, invoice number, date, line items and total into an editable draft (tap "Fix a field" to correct anything misread, or add/remove lines). Or paste the vendor's WhatsApp bill and tap "Suggest intake from message": AI fills in the same draft for you to edit, and nothing is saved until you finish the flow. Confirm/match the vendor, then go through each invoice line one at a time: there is one slot per piece (11 pieces = 11 slots) and every piece needs at least one photo, more are allowed; enter the selling price once for the line, or a different one on any piece; "Choose several from gallery" fills the empty slots in order. Each piece becomes its own item, with an optional variety name. Pieces on the same bill line start mapped as one design; under "More like this" you can make a piece a separate item or map it to another piece ("Keep all pieces separate" does it for all). The website shows mapped pieces as one card with a "More like this" deck that opens into small photos of each variety. Tap "Missing / faulty" on any piece with a problem (no photo needed there), then pick the type, a required photo of the issue, a reason, and an expected credit amount. At the end you get a summary (good items vs. discrepancies, adjusted total due) and a ready-to-copy WhatsApp message for the vendor about any discrepancy; On each line you can tap "Already in stock: pick it" to add the pieces to an existing item (sold-out ones too), which keeps that item's own price. Before submitting good items you say how much of the bill is paid (in full, part or not yet), with mode and Shalini/Meenakshi split if anything was paid; good items go to admin for approval and discrepancies are logged to Vendor Issues.
 
@@ -6279,7 +6404,7 @@ function renderPrepChecklist(items){
       <div class="label-sm" style="margin-bottom:6px;display:block;">${esc(ph.title)}</div>
       ${ph.items.map(it=>`<label style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;font-size:16px;">
         <input type="checkbox" ${it.checked?'checked':''} onchange="togglePrepChecklistItem('${it.item_id}',this.checked)" style="margin-top:3px;width:20px;height:20px;">
-        <span>${esc(it.item_title)}${it.checked?`<br><span style="font-size:16px;">Done: ${esc(it.checked_by_name||'')} ${it.checked_at?new Date(it.checked_at).toLocaleString():''}</span>`:''}</span>
+        <span>${esc(it.item_title)}${it.checked?`<br><span style="font-size:16px;">Done: ${esc(it.checked_by_name||'')} ${it.checked_at?mshDayTime(it.checked_at):''}</span>`:''}</span>
       </label>`).join('')}
     </div>`).join('');
 }
@@ -6323,8 +6448,8 @@ function sanitizeNoteHtml(html){
   return out.innerHTML;
 }
 const PN={folders:[],folderIdx:0,popupId:null,title:'',notes:[],noteId:null,editor:null,dirty:false,ver:0,timer:null,chain:Promise.resolve()};
-function pnFmtTime(iso){ if(!iso) return ''; const d=new Date(iso); return isNaN(d)?'':d.toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}); }
-function pnFmtDay(s){ if(!s) return ''; const d=new Date(s+'T00:00:00'); return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}); }
+function pnFmtTime(iso){ return mshDayTime(iso||''); }
+function pnFmtDay(s){ return mshDay(s); }
 function pnPlainToHtml(text){ return String(text||'').split('\n').map(l=>`<p>${l?esc(l):'<br>'}</p>`).join(''); }
 function pnSetStatus(t){ const el=document.getElementById('pne-status'); if(el) el.textContent=t; }
 
@@ -7225,11 +7350,7 @@ function pcRequestsFor(wa){
   return PC_REQUESTS.filter(r=>waLast10(r.wa)===ten);
 }
 // Scan-sourced rows only: the code their QR sign-up generated, if any.
-function pcDay(d){
-  if(!d)return '';
-  const x=new Date(d.length<=10?d+'T00:00:00':d);
-  return isNaN(x)?'':x.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
-}
+function pcDay(d){ return mshDay(d); }
 function pcScanLine(p){
   const line=t=>`<div class="cl-sub" style="margin-top:8px;">${t}</div>`;
   const m=(p.shared_by||'').match(/^Scan:\s*(.+)$/);
@@ -7253,7 +7374,7 @@ function renderPcList(){
   body.innerHTML=PC_DATA.map(p=>{
     const reqs=pcRequestsFor(p.wa);
     const reqDetail=PC_EXPANDED===p.id?`<div class="pc-req-detail">${
-      reqs.length ? reqs.map(r=>`<div class="pc-req-row"><div class="cl-name">${esc(r.item_name||'—')}</div><div class="cl-sub">${esc(r.customer_name||'')} · ${esc(r.status||'')} · ${esc((r.created_at||'').slice(0,10))}</div>${r.notes?`<div class="cl-sub">${esc(r.notes)}</div>`:''}${r.photo_url?`<a href="${esc(r.photo_url)}" target="_blank" rel="noopener"><img src="${esc(r.photo_url)}" alt="Request photo" loading="lazy" style="max-width:110px;border-radius:2px;margin-top:6px;"></a>`:''}</div>`).join('')
+      reqs.length ? reqs.map(r=>`<div class="pc-req-row"><div class="cl-name">${esc(r.item_name||'—')}</div><div class="cl-sub">${esc(r.customer_name||'')} · ${esc(r.status||'')} · ${esc(mshDay(r.created_at))}</div>${r.notes?`<div class="cl-sub">${esc(r.notes)}</div>`:''}${r.photo_url?`<a href="${esc(r.photo_url)}" target="_blank" rel="noopener"><img src="${esc(r.photo_url)}" alt="Request photo" loading="lazy" style="max-width:110px;border-radius:2px;margin-top:6px;"></a>`:''}</div>`).join('')
         : '<div class="cl-sub">No matching requests.</div>'
     }</div>`:'';
     const regionTag=effRegion()==='all' ? (p.region==='australia'?'Australia · ':'India · ') : '';

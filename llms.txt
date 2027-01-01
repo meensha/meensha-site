@@ -44,6 +44,7 @@ Prices in Indian rupees. The page shows today's price and stock.
 - [Silk Kalamkari (All Over) Saree](https://meensha.in/saree/silk-kalamkari-all-over-425b810b/): ₹1,600
 - [Silk Khaddi Georgette (Plain) Saree in Silk georgette](https://meensha.in/saree/silk-khaddi-georgette-plain-39313580/): ₹7,500
 - [Cotton Kalamkari Dupatta](https://meensha.in/saree/cotton-kalamkari-dupatta-66c7c54c/): ₹650
+- [Cotton Kalamkari (Handblock) Saree](https://meensha.in/saree/cotton-kalamkari-handblock-14da62e0/): ₹1,750
 - [Cotton Kalamkari (Kalahasti) Saree](https://meensha.in/saree/cotton-kalamkari-kalahasti-d20b78ce/): ₹1,900
 - [Cotton Kalamkari (Print) Saree](https://meensha.in/saree/cotton-kalamkari-print-71c91434/): ₹2,200
 - [Silk Kalamkari Dupatta (Nellore)](https://meensha.in/saree/silk-kalamkari-dupatta-nellore-3146ff0c/): ₹1,555

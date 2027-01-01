@@ -2442,7 +2442,7 @@ function setCoupon(c){
   document.getElementById('GEN-CARD').style.display='block';
   document.getElementById('CANVAS-CARD').style.display='block';
   const disc=c.discount_type==='percent'?`${c.discount_value}% OFF`:`${c.region==='australia'?'A$':'₹'}${c.discount_value} OFF`;
-  const valid=[c.valid_from,c.valid_until].filter(Boolean).join(' → ')||'No expiry';
+  const valid=[c.valid_from,c.valid_until].filter(Boolean).map(mshDay).join(' → ')||'No expiry';
   document.getElementById('COUPON-SUMMARY').innerHTML=
     `<b>Code:</b> ${esc(c.code)} &nbsp;·&nbsp; <b>Discount:</b> ${esc(disc)} &nbsp;·&nbsp; <b>Region:</b> ${esc(c.region)} &nbsp;·&nbsp; <b>Valid:</b> ${esc(valid)} ${c.single_use?' &nbsp;·&nbsp; <b>One-time use</b>':''}`;
   // Prefill name field from customer_name if present (useful as partner/event name too)
@@ -2680,7 +2680,7 @@ async function renderVoucher(){
   // Validity + single-use
   ctx.fillStyle='#C9A84C';
   ctx.font='13px Arial, sans-serif';
-  const valid=[c.valid_from,c.valid_until].filter(Boolean).join(' to ');
+  const valid=[c.valid_from,c.valid_until].filter(Boolean).map(mshDay).join(' to ');
   ctx.fillText(valid?`Valid ${valid}`:'No expiry date',46,y);
   y+=20;
   if(c.single_use){

@@ -289,7 +289,7 @@ async function submitRegistration() {
     document.getElementById('result-discount').textContent = data.discount_type === 'flat' ? sym + data.discount_value + ' off your order' : data.discount_value + '% off your order';
     document.getElementById('result-code').textContent = data.code;
     renderCodeQr(data.code);
-    document.getElementById('result-expiry').textContent = 'Valid until ' + new Date(data.valid_until).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('result-expiry').textContent = 'Valid until ' + new Date(data.valid_until).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' });
   } catch (e) {
     errEl.textContent = 'Could not connect — please check your internet and try again.';
     errEl.style.display = 'block';

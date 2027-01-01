@@ -66,3 +66,36 @@ if(STAFF_PAGE){
   addEventListener('pageshow',e=>{if(e.persisted)check();});
   addEventListener('storage',e=>{if((e.key===STAFF_KEY||e.key===null)&&!staffUser())staffLogin();});
 }
+
+// One date style on every staff screen: DD/MM/YY, the order India and Australia both use. The database keeps YYYY-MM-DD.
+// isoDay() is today on this person's own clock; toISOString() is London's and is a day behind in the early morning.
+function isoDay(d=new Date()){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function mshDay(v){
+  if(!v)return '';
+  const s=String(v);
+  if(typeof v==='string'&&!/^\d{4}-\d\d-\d\d/.test(s))return s; // typed by hand, such as "3-5 May 2030"
+  const iso=s.length===10?s:(d=>isNaN(d)?'':isoDay(d))(new Date(v));
+  return iso?iso.slice(8)+'/'+iso.slice(5,7)+'/'+iso.slice(2,4):s;
+}
+function mshDayTime(v=new Date()){ const d=new Date(v); return !v||isNaN(d)?'':mshDay(d)+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}); }
+// A date for an Excel cell: a real date, so it sorts, shown as DD/MM/YY.
+function xlDay(v){ return /^\d{4}-\d\d-\d\d$/.test(v||'')?{t:'n',v:Date.parse(v)/864e5+25569,z:'dd/mm/yy'}:v||''; }
+// Date boxes: browsers write the date in the device's own language order, so ours is drawn over it. Tapping opens the calendar.
+// iPhones and Firefox keep their own box, in the order of the phone's region.
+function mshDates(root=document){
+  root.querySelectorAll('input[type=date]:not([data-day])').forEach(i=>{
+    const own=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+    const draw=()=>{ i.dataset.day=mshDay(own.get.call(i))||'DD/MM/YY'; };
+    Object.defineProperty(i,'value',{get(){return own.get.call(this);},set(v){own.set.call(this,v);draw();},configurable:true});
+    i.addEventListener('input',draw); i.addEventListener('change',draw);
+    if(matchMedia('(hover:hover)').matches)i.addEventListener('click',()=>{ try{i.showPicker();}catch{} });
+    draw();
+  });
+}
+document.head.insertAdjacentHTML('beforeend',`<style>
+@supports selector(::-webkit-datetime-edit) and (not (-webkit-touch-callout:none)){
+  input[type=date]{position:relative}
+  input[type=date][data-day]::before{content:attr(data-day);position:absolute;top:0;bottom:0;display:flex;align-items:center;pointer-events:none}
+  input[type=date][data-day]::-webkit-datetime-edit{opacity:0}
+}</style>`);
+document.addEventListener('DOMContentLoaded',()=>mshDates());
