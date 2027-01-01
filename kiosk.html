@@ -305,7 +305,15 @@ main{flex:1;display:flex;flex-direction:column;position:relative;}
 
 /* ───────────────────────── New stock update ───────────────────────── */
 .ns-tabs{display:flex;gap:8px;margin-bottom:14px;}
-#ns-types{overflow-x:auto;}
+#ns-five:not(:empty){padding:14px;margin-bottom:14px;border:1.5px solid var(--msh-line);border-radius:var(--msh-r);background:var(--msh-paper);}
+#ns-five ol{padding-left:24px;margin:8px 0 12px;line-height:1.6;}
+#ns-five .btn{margin-bottom:10px;}
+#ns-types,.ns-scroll{overflow-x:auto;}
+.ns-scroll{margin-top:6px;}
+#scr-ns-send summary{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;}
+.ns-cap{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.ns-cap img{width:48px;height:60px;object-fit:cover;border-radius:var(--msh-r);}
+.ns-cap input{flex:1;min-width:0;min-height:48px;padding:0 12px;border:1.5px solid #6b5f4a;border-radius:var(--msh-r);background:var(--msh-paper);}
 .ns-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
 .ns-item{position:relative;display:flex;flex-direction:column;gap:2px;padding:0 0 8px;text-align:left;background:var(--msh-paper);border:2px solid var(--msh-line);border-radius:var(--msh-r);overflow:hidden;cursor:pointer;}
 .ns-item img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;}
@@ -577,12 +585,12 @@ span > .ic,p > .ic{margin-right:8px;}
       <button class="vc-close" aria-label="Close" onclick="closeNews()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
       <h2 id="news-title">What's new</h2>
       <ul style="padding-left:20px;color:var(--msh-ink);line-height:1.7;margin-bottom:16px;">
-        <li><b>New stock update</b> (Menu, Events and offers): pick the new pieces once. The kiosk makes the picture and writes the message.</li>
+        <li><b>New stock update</b> (Menu, Events and offers): pick the new pieces once. The kiosk makes the picture and writes the message. Choose a collage style (Grid, One large, Strips or Frames) and how the names show. You can save the picture, or use your own instead.</li>
         <li><b>WhatsApp channel:</b> share the picture and message, then choose the Meensha channel in WhatsApp Business.</li>
-        <li><b>Invite to WhatsApp channel</b> and <b>Message past customers</b> (Menu, Customers): tap once per person. Their chat opens with the message ready, and you tap send.</li>
+        <li><b>Invite to WhatsApp channel</b> and <b>Message past customers</b> (Menu, Customers): <b>Send to 5 together</b> shares the picture and message, and you tick the five chats in WhatsApp Business. Or go one by one, with each person's name.</li>
         <li><b>Filters:</b> above the item list, tap <b>New stock</b>, a type such as Cotton, or both together.</li>
         <li><b>Reel:</b> makes a short video for Instagram and YouTube. Add music in the app when you post.</li>
-        <li>Nothing is sent by itself. If someone replies STOP, tap <b>Stop</b> beside their name.</li>
+        <li>Nothing is sent by itself. If someone replies STOP, tap <b>Stop</b> beside their name to take them off the list.</li>
       </ul>
       <button class="btn btn-primary btn-block" onclick="closeNews()">Got it</button>
     </div>
@@ -1467,9 +1475,23 @@ span > .ic,p > .ic{margin-right:8px;}
 
     <section class="screen" id="scr-ns-send">
       <div class="scr-body">
-        <div class="scr-head"><h1>Where should it go?</h1><p>You check everything before it is sent.</p></div>
-        <div class="field"><label for="ns-head">Headline on the picture</label><input type="text" id="ns-head" maxlength="40" oninput="nsHeadChanged()"></div>
+        <div class="scr-head"><h1>Picture and where to send</h1><p>You check everything before it is sent.</p></div>
+        <div id="ns-make">
+          <div class="field"><label for="ns-head">Headline on the picture</label><input type="text" id="ns-head" maxlength="40" oninput="nsHeadChanged()"></div>
+          <p class="label-sm">Style</p>
+          <div class="ns-tabs ns-scroll" id="ns-styles" role="group" aria-label="Collage style"></div>
+          <p class="label-sm">Names of the pieces</p>
+          <div class="ns-tabs ns-scroll" id="ns-looks" role="group" aria-label="How names are shown"></div>
+          <details style="margin-bottom:12px;"><summary>Change the names shown</summary><div id="ns-caps"></div></details>
+        </div>
         <div id="ns-collage"></div>
+        <input type="file" accept="image/*" id="ns-own" style="display:none;" onchange="nsUseOwn(event)">
+        <div class="pair-btns" style="margin-bottom:10px;">
+          <button class="btn btn-ghost btn-flex" onclick="nsSave(nsPic())"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Save picture</button>
+          <button class="btn btn-ghost btn-flex" onclick="nsEl('ns-own').click()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Use my picture</button>
+        </div>
+        <button class="btn btn-ghost btn-block" id="ns-own-off" style="display:none;margin-bottom:10px;" onclick="nsOwnOff()"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Go back to the collage</button>
+        <p class="label-sm" style="margin:16px 0 8px;">Send it to</p>
         <div id="ns-dests">
           <button class="btn btn-primary btn-block" onclick="nsChannel()"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp channel</button>
           <button class="btn btn-outline btn-block" onclick="nsPeople('potential')"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Invite potential customers</button>
@@ -1486,9 +1508,9 @@ span > .ic,p > .ic{margin-right:8px;}
       <div class="scr-body">
         <div class="scr-head"><h1>WhatsApp channel</h1><p>Post from the phone whose WhatsApp Business runs the Meensha channel.</p></div>
         <div class="field"><label for="ns-ch-text">Message (edit before posting)</label><textarea id="ns-ch-text" class="vendor-msg-box" rows="11" oninput="NS.text.channel=this.value"></textarea></div>
-        <button class="btn btn-primary btn-block" onclick="nsShare(NS.files.pic,nsEl('ns-ch-text').value)"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Share picture and message</button>
+        <button class="btn btn-primary btn-block" onclick="nsShare(nsPic(),nsEl('ns-ch-text').value)"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Share picture and message</button>
         <p class="hint" style="margin:6px 0 12px;">Choose WhatsApp Business, then the Meensha channel. If the channel is not in that list, use these three:</p>
-        <button class="btn btn-outline btn-block" onclick="nsSave(NS.files.pic)"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>1. Save picture</button>
+        <button class="btn btn-outline btn-block" onclick="nsSave(nsPic())"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>1. Save picture</button>
         <button class="btn btn-outline btn-block" onclick="nsCopy('ns-ch-text')"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>2. Copy message</button>
         <a class="btn btn-outline btn-block" href="https://whatsapp.com/channel/0029VbC1rowCHDyn3aulnS2v" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>3. Open channel</a>
       </div>
@@ -1502,7 +1524,9 @@ span > .ic,p > .ic{margin-right:8px;}
         <div class="scr-head"><h1>Message customers</h1><p id="ns-p-about"></p></div>
         <div class="ns-tabs"><button class="chip" id="ns-tab-pot" onclick="nsPeople('potential')">Potential</button><button class="chip" id="ns-tab-ex" onclick="nsPeople('existing')">Past buyers</button></div>
         <div class="field"><label for="ns-p-text">Message ({name} becomes each person's name)</label><textarea id="ns-p-text" class="vendor-msg-box" rows="12" oninput="NS.text[NS.kind]=this.value"></textarea></div>
-        <p class="hint" style="margin-bottom:12px;">Tap the button below for each person: their WhatsApp chat opens with the message ready, you tap send and come back. Anyone opened in the last 7 days is unticked.</p>
+        <button class="btn btn-outline btn-block" style="margin-bottom:12px;" onclick="nsFiveOpen()"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Send to 5 together</button>
+        <div id="ns-five"></div>
+        <p class="hint" style="margin-bottom:12px;">Or one by one, with each person's name: tap the button at the bottom, their chat opens with the message ready, you tap send and come back. Anyone opened in the last 7 days is unticked.</p>
         <div id="ns-p-list"></div>
       </div>
       <div class="bottombar">
@@ -2097,7 +2121,7 @@ function startKiosk(){
   checkAddItemsGuide();
   showNews();
 }
-const NEWS_ID='2027-01-01-filters', newsKey=()=>'MSN_NEWS_SEEN_'+(CU?.username||'').trim().toLowerCase();
+const NEWS_ID='2027-01-02-collage', newsKey=()=>'MSN_NEWS_SEEN_'+(CU?.username||'').trim().toLowerCase();
 function showNews(){
   try{ if(localStorage.getItem(newsKey())===NEWS_ID)return; }catch{}
   document.getElementById('news-overlay').classList.add('open');
@@ -6189,7 +6213,7 @@ SHARE MY VISITING CARD (the small stacked-card icon in the topbar, only shown fo
 
 POTENTIAL CUSTOMERS — Sidebar → Customers → Potential customers: everyone whose visiting card has been shared with them (from the kiosk or the Telegram bot), showing their name, WhatsApp number, total purchases so far, whether their card is marked shared, any logged customer "requests" (tap "Requests: N" to expand), and an editable follow-up note per person. Sidebar → Customers → New requests (India login) saves a request: pick a saved customer, a phone contact (Android Chrome only) or type their details, take a photo and/or add comments, then Save request.
 
-NEW STOCK UPDATE — Sidebar → Events and offers → New stock update: choose up to 9 pieces (new ones are ticked already), check the headline and picture, then choose WhatsApp channel (share the picture and message, or save, copy and open the channel), Invite potential customers, Message past customers, or Reel (a short upright video for Instagram and YouTube; add music in the app). Sidebar → Customers → Invite to WhatsApp channel and Message past customers open the customer lists directly. Nothing is sent automatically: each tap opens one customer's WhatsApp chat with the message ready and staff tap send. People opened in the last 7 days are unticked; "Stop" beside a name keeps them off the list on that phone only.
+NEW STOCK UPDATE — Sidebar → Events and offers → New stock update: choose up to 9 pieces (new ones are ticked already), check the headline, collage style (Grid, One large with the first ticked piece big, Strips, Frames) and how names show (Band, Gold label, Below photo, No names; the names come from stock and can be changed for this picture), save the picture or use your own instead, then choose WhatsApp channel (share the picture and message, or save, copy and open the channel), Invite potential customers, Message past customers, or Reel (a short upright video for Instagram and YouTube; add music in the app). Sidebar → Customers → Invite to WhatsApp channel and Message past customers open the customer lists directly. Nothing is sent automatically: either one by one (a tap opens one customer's WhatsApp chat with the message ready and staff tap send), or Send to 5 together (shares the picture and message once; staff tick the five chats in WhatsApp Business, send, then tap Sent to mark them; people must be saved contacts or earlier chats). People opened in the last 7 days are unticked; "Stop" beside a name keeps them off the list (on every phone once the shared list is on; a note on the screen says when it is not).
 
 ITEM FILTERS — the buttons above the item list: New stock (added in the last 14 days or tagged new) and types (first word of the name, such as Cotton). They work together; tap again to clear.
 
