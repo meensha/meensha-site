@@ -1,0 +1,40 @@
+/* Weaves of Fame, home page (fame.js) */
+#weaves-of-fame{scroll-margin-top:8px;outline:0}
+#weaves-of-fame h2+p{max-width:62ch;margin-bottom:4px;color:var(--msh-ink-2)}
+.fame-hint{display:none;color:var(--msh-zari-ink);font-size:.9375rem}
+#fame-grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:22vw;grid-auto-flow:row dense;gap:14px 10px;margin-top:12px}
+.fame-card{display:flex;flex-direction:column;grid-row:span 4;min-width:0}
+.fame-hero{grid-column:span 2;grid-row:span 6}
+.fame-square{grid-row:span 3}
+.fame-pic{position:relative;flex:1;min-height:0;display:block;overflow:hidden;overflow:clip;border:1px solid var(--msh-line);border-radius:var(--msh-r-s);background:#efe6d6;color:#f7f3ec;text-decoration:none}
+.fame-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:scale var(--msh-drape) var(--msh-ease)}
+.fame-mark{position:absolute;top:8px;right:8px;width:28px;height:28px;padding:5px;border-radius:50%;background:#1a1208b8;fill:none;stroke:#e3c878;stroke-width:1.6;stroke-linejoin:round}
+.fame-over{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:14px;background:rgba(26,18,8,.8);opacity:0;transition:opacity .3s}
+.fame-over b{font:400 1.125rem/1.25 var(--msh-font-name)}
+.fame-over span{font-size:.875rem;line-height:1.35}
+.fame-card.on .fame-over,.fame-pic:focus-visible .fame-over{opacity:1}
+.fame-pic:focus-visible{outline:3px solid var(--msh-zari-ink);outline-offset:2px}
+.fame-card figcaption{margin-top:5px;padding-top:4px;border-top:1px solid var(--msh-line);color:var(--msh-ink-2);font-size:.8125rem;line-height:1.35}
+.fame-card figcaption>b{display:block;color:var(--msh-ink);font:400 1rem/1.25 var(--msh-font-name)}
+.fame-story{display:flex;align-items:center;min-height:44px;color:var(--msh-zari-ink);font-size:.9375rem}
+.fame-card figcaption>span{display:block}
+.fame-note{margin-top:14px;color:var(--msh-ink-2);font-size:.75rem;line-height:1.45}
+.fame-note a{color:inherit}
+#weaves-of-fame.lit h2{animation:fame-lit 1.8s ease-out}
+@keyframes fame-lit{from{color:var(--msh-zari)}}
+@media(hover:none){.fame-hint{display:block}}
+@media(hover:hover){.fame-pic:hover img,.fame-pic:focus-visible img{scale:1.03}.fame-pic:hover .fame-over{opacity:1}}
+@media(min-width:48em){
+  #fame-grid{grid-template-columns:repeat(4,1fr);grid-auto-rows:90px;gap:20px 18px;margin-top:20px}
+  .fame-hero{grid-row:span 7}
+  .fame-over{padding:20px}
+  .fame-hero .fame-over b{font-size:1.75rem}
+  .fame-hero .fame-over span{font-size:1rem}
+}
+@media(min-width:68em){#fame-grid{grid-template-columns:repeat(var(--fame-cols,5),1fr)}}
+/* opening this section: one star flash over the whole screen (the star is in shop-nav.css) */
+.fame-flash{position:fixed;inset:0;z-index:9999;pointer-events:none;background:radial-gradient(#fffdf5 4%,#fffdf5b3 22%,#1a120899 75%);animation:fame-flash .8s ease-out both}
+.fame-flash::before{content:"";position:absolute;background:#fffdf5;clip-path:var(--msh-star);inset:calc(50% - 65vmin) calc(50% - 65vmin);animation:fame-star .8s cubic-bezier(.1,.8,.3,1)}
+@keyframes fame-flash{0%,100%{opacity:0}12%{opacity:1}35%{opacity:.9}}
+@keyframes fame-star{0%{scale:.1}40%{scale:1}}
+@media(prefers-reduced-motion:reduce){.fame-pic img,.fame-over{transition:none}.fame-pic:hover img{scale:1!important}#weaves-of-fame.lit h2{animation:none}}

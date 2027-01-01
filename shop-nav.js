@@ -46,12 +46,17 @@ window.mshTheme = item => {
   bar.className = 'msh-bar';
   bar.setAttribute('role', 'navigation');
   bar.setAttribute('aria-label', 'Quick links');
+  // A camera; its star flash and its label are in shop-nav.css.
+  const SEAL = '<i class="msh-seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9h4.5l1.7-3.5h5.6L16.5 9H21a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 21 22H3a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 3 9z"/><circle class="l" cx="12" cy="15.5" r="6"/><circle class="c" cx="12" cy="15.5" r="5"/><circle class="l" cx="12" cy="15.5" r="3.3"/></svg></i>';
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   bar.innerHTML = [['Home', 'Home', '', 'M4 11l8-7 8 7M6 10v10h12V10'], ['Shop', 'Shop', '#open-shop', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
     ['Search', 'Search', '#open-search', 'M11 5a6 6 0 1 0 0 12a6 6 0 0 0 0-12zM15.5 15.5L20 20'], ['Cart', 'Cart', '#open-cart', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'],
-    ['Account', 'Account', '#open-account', 'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM5 20c1-8 13-8 14 0']]
-    .map(([n, label, hash, d]) => `<a href="${root}${hash}" data-n="${n}">${icon(d)}<span>${label}</span>${n === 'Cart' ? '<b class="msh-count"></b>' : ''}</a>`).join('');
+    ['Account', 'Account', '#open-account', 'M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM5 20c1-8 13-8 14 0'], ['Fame', 'Fame', '#weaves-of-fame']]
+    .map(([n, label, hash, d]) => `<a href="${root}${hash}" data-n="${n}">${d ? icon(d) : SEAL}<span>${label}</span>${n === 'Cart' ? '<b class="msh-count"></b>' : ''}</a>`).join('');
   document.body.appendChild(bar);
+  bar.lastElementChild.setAttribute('aria-label', 'Weaves of Fame');
+  // The same camera, as the last item of the header menu.
+  document.querySelector('.msh-head .msh-main')?.insertAdjacentHTML('beforeend', `<a class="msh-seal-link" href="${root}#weaves-of-fame" aria-label="Weaves of Fame">${SEAL}</a>`);
   document.documentElement.classList.add('msh-js'); // the new header hides its tools on phones only when this bar exists
 
   // Site-wide search, loaded on first use. index.html (the page with #shop-page) keeps its own

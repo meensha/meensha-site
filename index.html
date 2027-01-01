@@ -44,6 +44,7 @@
 <link rel="preconnect" href="https://eglanmhhcccsuhbxywua.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="fame.css">
 <link rel="stylesheet" href="shop-nav.css">
 <style>
 *,*::before,*::after{box-sizing:border-box}
@@ -458,6 +459,14 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
   <a class="link" href="#open-shop">Shop for the New Year</a>
 </section>
 
+<section class="sec" id="weaves-of-fame" tabindex="-1" aria-labelledby="fame-h" hidden>
+  <h2 id="fame-h">Weaves of Fame</h2>
+  <p>Portraits and heirlooms from India’s weaving past. Select any piece to read the story of its weave.</p>
+  <p class="fame-hint">Tap any piece to reveal the weave, then read its story</p>
+  <div id="fame-grid"></div>
+  <p class="fame-note">Disclaimer: Weaves of Fame is about India’s weaving traditions. Nobody pictured is connected with Meensha or has endorsed it. The sarees in these photographs are not ours and are not sold by us. Photo credits and licences relate to the photographs only, not to any endorsement. If you are pictured, or represent someone who is, write to <a href="mailto:meensha.fabrics@gmail.com">meensha.fabrics@gmail.com</a> to request a correction or removal.</p>
+</section>
+
 <div id="catalogue">
   <section class="sec" id="weaves">
     <div class="sec-head"><h2>Shop by weave</h2><div class="arrows"><button type="button" aria-label="Earlier weaves" onclick="slide(-1)">‹</button><button type="button" aria-label="More weaves" onclick="slide(1)">›</button></div><a class="link" href="sarees/">All weaves</a></div>
@@ -746,8 +755,11 @@ body:has(.msh-buybar:not([hidden])) .toast{bottom:calc(var(--msh-buybar-h) + 12p
 </div>
 
 <script src="saree/pages.js"></script>
+<script>window.mshItem ||= id => 'product.html?id=' + encodeURIComponent(id); // if that file did not load, the shop list still draws</script>
 <script src="shop-nav.js"></script>
 <script src="turns.js"></script>
+<script src="fame-data.js"></script>
+<script src="fame.js"></script>
 <script>/* ── SUPABASE ── */
 const _SB='https://eglanmhhcccsuhbxywua.supabase.co',_SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVnbGFubWhoY2Njc3VoYnh5d3VhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ4Nzc2MDQsImV4cCI6MjA5MDQ1MzYwNH0.0qjzkMVVajqMkx7SM-hhd6J62zVVFduVDbdr6juiNgo';
 async function spFetch(t,q='',strict){const r=await fetch(`${_SB}/rest/v1/${t}${q}`,{headers:{'apikey':_SK,'Authorization':'Bearer '+_SK}});if(!r.ok){if(strict)throw new Error('HTTP '+r.status);return[];}try{return await r.json();}catch(e){if(strict)throw e;return[];}}
@@ -2520,7 +2532,8 @@ shopLoaded.then(() => {
 });
 // #open-* links: from other pages, the phone bar and the header. #open-search belongs to shop-nav.js.
 const HASH_OPEN = { '#open-shop': () => openShop('all'), '#open-cart': openCart, '#open-account': openAccountModal,
-  '#events': () => { if ($id('home').hidden) hideShop(); $id('events').scrollIntoView(); } }; // the events are on home, also when asked for from the shop list
+  '#events': () => { if ($id('home').hidden) hideShop(); $id('events').scrollIntoView(); },
+  '#weaves-of-fame': () => { if ($id('home').hidden) hideShop(); window.mshFame?.(); } }; // the events are on home, also when asked for from the shop list
 function spHash() {
   const saved = history.state?.msh === 'shop' ? history.state : null;
   HASH_OPEN[location.hash]?.();

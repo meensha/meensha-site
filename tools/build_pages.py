@@ -252,7 +252,7 @@ def story_html(folder):
     row = lambda items, f: "".join(f"\n    <li>{f(x)}</li>" for x in items)
     n = iter(range(1, 99))
     pic = lambda x: f'<svg viewBox="0 0 96 72" aria-hidden="true">{stories["pictures"][x["icon"]]}</svg>'
-    past = (f'\n  <h2>The story of {s["name"]}</h2>\n  <ol class="ws-time">' + row(s["timeline"], lambda x: f'<b>{x["when"]}</b><p>{x["text"]}</p>') + '\n  </ol>') if s["timeline"] else ""
+    past = (f'\n  <h2 id="story">The story of {s["name"]}</h2>\n  <ol class="ws-time">' + row(s["timeline"], lambda x: f'<b>{x["when"]}</b><p>{x["text"]}</p>') + '\n  </ol>') if s["timeline"] else ""
     return ('<div class="ws">' + past + f'\n  <h2>{s["facts_heading"]}</h2>\n  <ul class="ws-facts">' + row(s["facts"], lambda x: f'<b>{x["title"]}</b> {x["text"]}')
             + '\n  </ul>' + ('\n  <h2>The people</h2>' if s["people"] else "") + "".join(f'\n  <p>{x["text"]}</p>' for x in s["people"])
             + '\n  <h2 id="making">How it is made</h2>\n  <ol class="ws-steps" tabindex="0">' + row(s["steps"], lambda x: f'{pic(x)}<b>{next(n)}. {x["title"]}</b><p>{x["text"]}</p>')
