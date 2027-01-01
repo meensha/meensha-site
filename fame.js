@@ -2,7 +2,7 @@
 (function () {
   const grid = document.getElementById('fame-grid');
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  // Only these licences are ever shown: public domain, CC0, CC BY, CC BY-SA, and the Government of India's GODL-India (Dheeraj, 31 Dec 2026).
+  // Only these licences are ever shown: public domain, CC0, CC BY, CC BY-SA, and the Government of India's GODL-India.
   const free = /^(public domain|CC0( 1\.0)?|CC BY(-SA)? \d\.\d|GODL-India)$/i;
   const need = ['id', 'subjectYear', 'imageUrl', 'altText', 'weaveName', 'catalogueUrl', 'photoTitle', 'authorName', 'sourceName', 'sourceUrl', 'licenseName', 'licenseUrl'];
   const cards = (window.MSH_FAME || []).filter(x => {

@@ -230,6 +230,7 @@ def tile(x):
 # Words and sources: tools/weave_stories.json and tools/saree_lines.json. Every fact there has its source.
 stories = json.loads(read("tools/weave_stories.json"))
 lines3 = json.loads(read("tools/saree_lines.json"))
+news = json.loads(read("tools/weave_news.json"))
 
 
 def three(it):
@@ -245,6 +246,13 @@ def three(it):
     return f'<dl class="pd-three">{body}</dl>' if body else ""
 
 
+def buzz_html(folder):
+    """Recent reports about the weave: tools/weave_news.json. Our own words, paper and date, link only; never a press photo."""
+    rows = "".join(f'\n    <li><a href="{esc(x["url"])}" target="_blank" rel="noopener nofollow">{esc(x["text"])}</a><span>{esc(x["paper"])}, {datetime.date.fromisoformat(x["date"]):%-d %b %Y}</span></li>'
+                   for x in sorted(news.get(folder, {}).get("items", []), key=lambda x: x["date"], reverse=True))
+    return f'\n  <h2 id="buzz">Recent buzz on {esc(news[folder].get("about") or stories["weaves"][folder]["name"])}</h2>\n  <ul class="ws-buzz">{rows}\n  </ul>\n  <p class="ws-note">These links open other websites. The reports are not about Meensha.</p>' if rows else ""
+
+
 def story_html(folder):
     s = stories["weaves"].get(folder)
     if not s:
@@ -253,7 +261,7 @@ def story_html(folder):
     n = iter(range(1, 99))
     pic = lambda x: f'<svg viewBox="0 0 96 72" aria-hidden="true">{stories["pictures"][x["icon"]]}</svg>'
     past = (f'\n  <h2 id="story">The story of {s["name"]}</h2>\n  <ol class="ws-time">' + row(s["timeline"], lambda x: f'<b>{x["when"]}</b><p>{x["text"]}</p>') + '\n  </ol>') if s["timeline"] else ""
-    return ('<div class="ws">' + past + f'\n  <h2>{s["facts_heading"]}</h2>\n  <ul class="ws-facts">' + row(s["facts"], lambda x: f'<b>{x["title"]}</b> {x["text"]}')
+    return ('<div class="ws">' + past + buzz_html(folder) + f'\n  <h2>{s["facts_heading"]}</h2>\n  <ul class="ws-facts">' + row(s["facts"], lambda x: f'<b>{x["title"]}</b> {x["text"]}')
             + '\n  </ul>' + ('\n  <h2>The people</h2>' if s["people"] else "") + "".join(f'\n  <p>{x["text"]}</p>' for x in s["people"])
             + '\n  <h2 id="making">How it is made</h2>\n  <ol class="ws-steps" tabindex="0">' + row(s["steps"], lambda x: f'{pic(x)}<b>{next(n)}. {x["title"]}</b><p>{x["text"]}</p>')
             + f'\n  </ol>\n  <p class="ws-note">{s.get("note") or stories["note"]}</p>'

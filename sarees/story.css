@@ -32,6 +32,10 @@
 .ws-facts { list-style:none; display:grid; gap:12px; }
 .ws-facts li { padding:14px 16px; border:1px solid var(--msh-line); border-radius:var(--msh-r); background:var(--msh-paper); }
 .ws-facts li > b:first-child { display:block; }
+.ws-buzz { list-style:none; border-top:1px solid var(--msh-line); }
+.ws-buzz li { padding:10px 0; border-bottom:1px solid var(--msh-line); }
+.ws-buzz a { display:inline-block; padding:4px 0; }
+.ws-buzz span { display:block; color:var(--msh-ink-2); font-size:var(--msh-f-s); }
 .ws-steps { list-style:none; display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; }
 .ws-steps li { flex:0 0 210px; scroll-snap-align:start; padding:16px; border-radius:var(--msh-r); background:var(--msh-home); }
 .ws-steps b { color:var(--msh-home-t); }
