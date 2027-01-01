@@ -75,5 +75,14 @@ Prices in Indian rupees. The page shows today's price and stock.
 - [Muga Silk (Gotapatti Zari) Saree](https://meensha.in/saree/muga-silk-gotapatti-zari-99c96a6a/): ₹9,000
 - [Silk Pen Kalamkari (Bangalore, Kanji Border) Saree in Bangalore silk](https://meensha.in/saree/silk-pen-kalamkari-bangalore-kanji-border-1d5619fe/): ₹11,500
 - [Cotton Pen Kalamkari Dupatta](https://meensha.in/saree/cotton-pen-kalamkari-dupatta-7c796973/): ₹2,200
+- [Cotton Pen Kalamkari Dupatta (Blue Border 2)](https://meensha.in/saree/cotton-pen-kalamkari-dupatta-blue-border-2-161f667f/): ₹2,300
+- [Cotton Pen Kalamkari Dupatta (Pink Border 2)](https://meensha.in/saree/cotton-pen-kalamkari-dupatta-pink-border-2-60d2c0a4/): ₹2,300
+- [Cotton Pen Kalamkari Dupatta (Pink Border)](https://meensha.in/saree/cotton-pen-kalamkari-dupatta-pink-border-b0470452/): ₹2,300
+- [Cotton Pen Kalamkari Dupatta (Orange Border)](https://meensha.in/saree/cotton-pen-kalamkari-dupatta-orange-border-2ba1a715/): ₹2,300
+- [Cotton Pen Kalamkari Dupatta (Purple Border)](https://meensha.in/saree/cotton-pen-kalamkari-dupatta-purple-border-ecaec14a/): ₹2,300
+- [Cotton Pen Kalamkari Dupatta (Yellow Border)](https://meensha.in/saree/cotton-pen-kalamkari-dupatta-yellow-border-b2070b53/): ₹2,300
+- [Cotton Pen Kalamkari Dupatta (Blue Border)](https://meensha.in/saree/cotton-pen-kalamkari-dupatta-blue-border-0556636f/): ₹2,300
+- [Cotton Pen Kalamkari Dupatta (Red Border)](https://meensha.in/saree/cotton-pen-kalamkari-dupatta-red-border-017db1f2/): ₹2,300
+- [Cotton Pen Kalamkari Dupatta (Yellow Border 2)](https://meensha.in/saree/cotton-pen-kalamkari-dupatta-yellow-border-2-3a0d9598/): ₹2,300
 - [Cotton Chiffon (Surat) Saree](https://meensha.in/saree/cotton-chiffon-surat-1126a19b/): ₹1,800
 - [Tissue Silk Saree in Silk with metal thread](https://meensha.in/saree/tissue-silk-97773b77/): ₹3,200

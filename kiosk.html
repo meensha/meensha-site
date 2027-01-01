@@ -548,6 +548,19 @@ span > .ic,p > .ic{margin-right:8px;}
     </div>
   </div>
 
+  <!-- What's new: opens after log-in until "Got it" is tapped. For the next one, change the text and NEWS_ID. -->
+  <div class="vc-overlay" id="news-overlay" onclick="if(event.target===this)closeNews();">
+    <div class="vc-modal" role="dialog" aria-labelledby="news-title">
+      <button class="vc-close" aria-label="Close" onclick="closeNews()"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <h2 id="news-title">What's new</h2>
+      <ul style="padding-left:20px;color:var(--msh-ink);line-height:1.7;margin-bottom:16px;">
+        <li><b>9 new dupattas renamed.</b> They are now called Cotton Pen Kalamkari Dupatta. Prices and stock are the same.</li>
+        <li><b>Duplicate check.</b> Before a bill is approved, each item shows if a similar one is already in stock.</li>
+      </ul>
+      <button class="btn btn-primary btn-block" onclick="closeNews()">Got it</button>
+    </div>
+  </div>
+
   <!-- Quick look at a saree already in stock, over the intake screens -->
   <div class="vc-overlay" id="like-overlay" onclick="if(event.target===this)closeLike();">
     <div class="vc-modal" role="dialog" aria-label="Saree in stock">
@@ -1977,6 +1990,16 @@ function startKiosk(){
   pollIgAlerts();
   checkMissingPhotosPopup();
   checkAddItemsGuide();
+  showNews();
+}
+const NEWS_ID='2027-01-01', newsKey=()=>'MSN_NEWS_SEEN_'+(CU?.username||'').trim().toLowerCase();
+function showNews(){
+  try{ if(localStorage.getItem(newsKey())===NEWS_ID)return; }catch{}
+  document.getElementById('news-overlay').classList.add('open');
+}
+function closeNews(){
+  try{ localStorage.setItem(newsKey(),NEWS_ID); }catch{}
+  document.getElementById('news-overlay').classList.remove('open');
 }
 
 // Nudges whoever's logged in (every login/restart/returning session, since
